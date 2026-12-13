@@ -3223,7 +3223,7 @@ button,.row,.btn{touch-action:manipulation}
 .cb-tr svg{width:100%;height:100%}
 @keyframes chxtr{from{transform:translateY(30%) scale(.7);opacity:0}to{transform:none;opacity:1}}
 .cb-hero{position:absolute;left:68%;bottom:0;height:100cqh;width:103cqh;margin-left:-51.5cqh;z-index:2;filter:drop-shadow(0 0 3cqh rgba(255,240,200,.28));animation:chxtr 1s .4s cubic-bezier(.2,.9,.3,1.2) both}
-.cb-hero svg{display:block;width:100%;height:100%;overflow:visible}
+.cb-hero>svg{display:block;width:100%;height:100%;overflow:visible}
 .cb-nm{position:absolute;right:3%;bottom:6cqh;z-index:3;max-width:21%;display:flex;flex-direction:column;align-items:flex-end;gap:1.2cqh;padding:2cqh 3cqh;border-radius:2.2cqh;background:linear-gradient(180deg,rgba(24,29,38,.92),rgba(7,9,13,.92));box-shadow:0 1px 0 #F6D98A inset,0 1.5cqh 4cqh rgba(0,0,0,.5);text-align:right;animation:mtin .5s 1.2s cubic-bezier(.2,.9,.3,1) both}
 .cb-nm small{font:800 max(6px,3.6cqh)/1 var(--display);color:#F6D98A;letter-spacing:.2em;white-space:nowrap}
 .cb-nm b{max-width:100%;font:900 max(9px,6.6cqh)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3886,9 +3886,9 @@ main:has(>.wb){padding-bottom:0}
 .g4-hf{position:absolute;top:0;bottom:0;width:58%;z-index:0}
 .g4-hf.l{left:0;clip-path:polygon(0 0,100% 0,72% 100%,0 100%);background:radial-gradient(70% 90% at 30% 55%,color-mix(in srgb,var(--p0) 62%,transparent),color-mix(in srgb,var(--p0) 18%,#0D141B) 70%)}
 .g4-hf.r{right:0;clip-path:polygon(28% 0,100% 0,100% 100%,0 100%);background:radial-gradient(70% 90% at 70% 55%,color-mix(in srgb,var(--p1) 62%,transparent),color-mix(in srgb,var(--p1) 18%,#0D141B) 70%)}
-.g4-pl{position:absolute;bottom:-6cqh;width:37%;height:106cqh;z-index:2;filter:drop-shadow(0 2cqh 3cqh rgba(0,0,0,.6));animation:gb3in .8s .1s cubic-bezier(.2,.9,.3,1.1) both}
-.g4-pl svg{width:100%;height:100%}
-.g4-pl.l{left:-2%}.g4-pl.r{right:-2%;animation-name:gb3inr}
+.g4-pl{position:absolute;bottom:-5cqh;width:35.5%;height:105cqh;z-index:2;filter:drop-shadow(0 2cqh 3cqh rgba(0,0,0,.6));animation:gb3in .8s .1s cubic-bezier(.2,.9,.3,1.1) both}
+.g4-pl>svg{width:100%;height:100%}
+.g4-pl.l{left:0}.g4-pl.r{right:0;animation-name:gb3inr}
 .g4-mid{position:absolute;left:27%;right:27%;top:5cqh;bottom:22cqh;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqh;animation:gb3md .7s .35s cubic-bezier(.2,1.2,.4,1) both}
 .g4-tag{font:800 max(7px,4.2cqh)/1 var(--display);letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:rgba(255,255,255,.8)}
 .g4-bl{display:flex;align-items:center;justify-content:center;width:100%;flex:1;min-height:0;filter:drop-shadow(0 1.5cqh 3cqh rgba(0,0,0,.6))}.g4-bl svg{width:100%;height:100%}
@@ -8547,7 +8547,7 @@ function commSVG(){return `<svg viewBox="0 0 64 64" aria-hidden="true">
   <path d="M24 35.5Q25 37 26.5 37.5M40 35.5Q39 37 37.5 37.5" stroke="#E2B699" stroke-width=".8" fill="none"/></svg>`;}
 /* the champions card: the Bowl MVP from the waist up, the Gridiron Bowl trophy raised in one hand, the other fist in the air */
 function bowlTrophyIn(x,y,k){return `<svg x="${x}" y="${y}" width="${160*k}" height="${222*k}" viewBox="0 0 160 222" overflow="visible">${champTrophy().replace(/^<svg[^>]*>/,'').replace(/<g clip-path="url\(#chcl\)">.*?<\/g><\/svg>$/s,'').replace(/<ellipse cx="80" cy="216"[^>]*\/>/,'')}</svg>`;}
-function mvpHoist(p,t){return `<svg viewBox="10 -84 326 316" class="cb-hs" aria-hidden="true">${coverBust(p,t,'raise','cb'+p.id)}</svg>`;}
+function mvpHoist(p,t){return uniqSVG(`<svg viewBox="-4 -75 316 316" class="cb-hs" aria-hidden="true">${coverBust(p,t,'raise')}</svg>`);}
 function specialArt(x,big){
   if(x.fx){const a=featArt(x,big);if(a)return a;}
   const pm=id=>id!=null?G.players.find(p=>p.id===id):null;
@@ -10056,37 +10056,47 @@ function jerseyTrim(jersey,c2){const lj=lumOf(jersey);let tr=c2||'#FFFFFF';if(Ma
 /* the number a player wears for team t: his own number when he plays for them, the same as in his profile picture */
 function jerseyFor(p,t){return (t&&p.tid===t.id&&G.players.includes(p)?jerseyNum(p):0)||p.jn||jerseyNo(p);}
 /* Shared football illustrations. Local coordinates are centered at x=150. */
-function kitDigits(n,y,h,fill,edge){
+function kitDigits(n,y,h,fill,edge,center=150){
   const digits=['M5 0H23L28 5V39L23 44H5L0 39V5ZM10 9V35H18V9Z','M4 6L13 0H21V36H27V44H2V36H10V13L4 16Z','M0 5L5 0H23L28 5V21L10 33V35H28V44H0V28L18 16V9H10V15H0Z','M0 5L5 0H23L28 5V18L24 22L28 26V39L23 44H5L0 39V30H10V35H18V26H9V18H18V9H10V14H0Z','M12 0H25V26H28V34H25V44H15V34H0V25ZM15 12L8 26H15Z','M0 0H28V9H10V17H23L28 22V39L23 44H5L0 39V31H10V35H18V25H0Z','M5 0H23L28 5V13H18V9H10V17H23L28 22V39L23 44H5L0 39V5ZM10 25V35H18V25Z','M0 0H28V9L15 44H4L18 9H10V15H0Z','M5 0H23L28 5V18L24 22L28 26V39L23 44H5L0 39V26L4 22L0 18V5ZM10 8V18H18V8ZM10 26V36H18V26Z','M5 0H23L28 5V39L23 44H5L0 39V31H10V35H18V27H5L0 22V5ZM10 9V19H18V9Z'];
-  return n?'<g transform="translate(150 '+y+') scale('+h/44+')" fill="'+fill+'" stroke="'+edge+'" stroke-width="2.4" fill-rule="evenodd">'+[...String(n)].map((d,i,a)=>'<path paint-order="stroke" transform="translate('+((i-(a.length-1)/2)*33-14)+' 0)" d="'+digits[d]+'"/>').join('')+'</g>':'';
+  return n?'<g transform="translate('+center+' '+y+') scale('+h/44+')" fill="'+fill+'" stroke="'+edge+'" stroke-width="2.4" fill-rule="evenodd">'+[...String(n)].map((d,i,a)=>'<path paint-order="stroke" transform="translate('+((i-(a.length-1)/2)*33-14)+' 0)" d="'+digits[d]+'"/>').join('')+'</g>':'';
 }
-function kitJersey(c,a,n,small=false){
- const ink='#090f1c',lo=shade(c,.54),hi=shade(c,1.36),white=lumOf(c)>.6?ink:'#fff';
- const side=`<path fill="${lo}" d="M91 111Q60 111 53 135L46 171L86 183L98 161Z"/>
- <path fill="${c}" d="M104 108Q65 108 58 133L51 158L86 169Z"/>
- <path fill="${hi}" d="M58 135Q60 112 101 109L95 114Q69 116 58 135"/>
- <path fill="${a}" d="M52 148L88 157L86 164L50 155Z"/>
- <path fill="${white}" d="M49 159L86 169L85 172L48 162Z"/>
- <path fill="${ink}" opacity=".35" d="M87 130L74 165L56 168L81 169L77 180L98 170Z"/>
- <path fill="${lo}" d="M84 145L91 192L102 211L95 185L114 194L96 174L121 179L96 168Z"/>
- <path fill="${hi}" d="M84 137L94 118L123 110L119 118L99 126L90 151Z"/>
- <path fill="none" stroke="${ink}" stroke-opacity=".42" d="M83 163L91 132L119 122L139 147M96 175L129 184"/>
- <path fill="#fff" opacity=".19" d="M92 133L119 124L99 134L91 156Z"/>`;
- return `<path fill="${c}" d="M80 126Q86 109 126 105H174Q214 109 220 126L206 188L199 256H101L94 188Z"/>
- ${side}<g transform="translate(300 0) scale(-1 1)">${side}</g>
+function baseLayer(c,a){
+ // A team keeps the same compression shirt in every illustration.
+ return lumOf(c)>.32?shade(c,.55):lumOf(a)>.38?shade(a,.94):lumOf(a)<.13?shade(c,1.48):'#edf2f6';
+}
+function faceJersey(p,c){
+ const t=G.teams[p.tid]||{},a=jerseyTrim(c,t.c2),lo=shade(c,.54),hi=shade(c,1.42),base=baseLayer(c,t.c2||'#c9d4df');
+ const side=`<path fill="${lo}" d="M0 54L8 50L13 58L16 71H0Z"/>
+ <path fill="${hi}" d="M0 55Q2 48 23 47L19 49L8 51Z"/>
+ <path fill="${c}" d="M0 55L8 51L12 61L0 59Z"/>
+ <path fill="${a}" d="M0 55L11 57L11.7 59L0 57Z"/>
+ <path fill="white" d="M0 58L12 60L12 60.8L0 58.8Z"/>
+ <path fill="${lo}" d="M9 51L16 57L13 56L17 65L13 62L14 72H10L12 62Z"/>
+ <path fill="#fff" opacity=".16" d="M11 51L19 49L25 55L18 52L14 53Z"/>`;
+ return `<path fill="${c}" d="M0 54Q2 48 22 46.9H42Q62 48 64 54V71H0Z"/>${side}<g transform="translate(64 0) scale(-1 1)">${side}</g>
+ <path fill="${lo}" d="M20 47L23 53L30 58H34L41 53L44 47Z"/>
+ <path fill="${base}" d="M23 47H41Q38 53 32 55Q26 53 23 47Z"/>
+ <path fill="none" stroke="${a}" stroke-width="1.5" d="M22.3 47Q24 52 32 56Q40 52 41.7 47"/>
+ <path fill="white" d="M30 54H34V56.5L32 58L30 56.5Z"/><path fill="${lo}" d="M30.6 54.5H33.4V56.2L32 57.2L30.6 56.2Z"/>
+ ${kitDigits(jerseyNum(p),59,9.4,'#fff',a,32)}`;
+}
+function kitJersey(c,a,n,base){
+ const lo=shade(c,.52),hi=shade(c,1.33);
+ const panel=`<path fill="${lo}" d="M77 130L87 166L94 191L101 249L111 246L100 202L118 213L98 179L113 184L96 168Z"/>
+ <path fill="${hi}" d="M82 133L94 115L121 108L115 118L100 125L90 151Z"/>
+ <path fill="none" stroke="#080e1c" stroke-opacity=".42" d="M87 163L94 132L119 122L139 147M96 175L115 181"/>
+ <path fill="#fff" opacity=".19" d="M94 133L119 124L100 134L91 156Z"/>`;
+ return `<path fill="${c}" d="M75 131Q79 108 126 105H174Q221 108 225 131L206 188L199 251H101L94 188Z"/>
+ ${panel}<g transform="translate(300 0) scale(-1 1)">${panel}</g>
  <path fill="${lo}" d="M119 106L124 123L142 144H158L176 123L181 106Z"/>
- <path fill="${ink}" d="M125 107H175L167 123L150 139L133 123Z"/>
+ <path fill="${base}" d="M124 106H176L167 123L150 139L133 123Z"/>
  <path fill="none" stroke="${a}" stroke-width="5" d="M122 107L129 123L146 140H154L171 123L178 107"/>
- <path fill="${white}" d="M143 134H157V143L150 147L143 143Z"/>
+ <path fill="white" d="M143 134H157V143L150 147L143 143Z"/>
  <path fill="${lo}" d="M145 136H155V142L150 145L145 142Z"/>
- ${small?'':`<text x="150" y="142" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="5" fill="white">GFL</text>`}
- ${kitDigits(n,small?151:154,small?36:61,white,a)}
- <path fill="#030713" opacity=".25" d="M177 124L193 135L172 137L203 144L208 159L192 181L202 178L181 215L204 205L199 255H101L97 207L118 228L178 218L127 239L194 227L201 185L166 207L198 167L188 144Z"/>
+ <text x="150" y="142" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="5" fill="white">GFL</text>
+ ${kitDigits(n,154,61,'#fff',a)}
+ <path fill="#030713" opacity=".21" d="M177 124L193 135L172 137L203 144L208 159L192 181L202 178L182 210L204 205L199 246H101L98 208L118 228L178 218L127 239L194 227L201 185L178 196L198 167L188 144Z"/>
  <path fill="#fff" opacity=".13" d="M100 139L121 132L137 150L115 144L95 155Z"/>`;
-}
-function faceJersey(p,jersey){
- const t=G.teams[p.tid]||{};
- return `<g transform="translate(32 17) scale(.28) translate(-150 0)">${kitJersey(jersey,jerseyTrim(jersey,t.c2),jerseyNum(p),true)}</g>`;
 }
 function kitHelmet(t,c,a,flip){
  const mark=teamLogoURL(t.abbr);
@@ -10111,36 +10121,126 @@ function kitHelmet(t,c,a,flip){
  <path stroke="white" stroke-width="4" d="M149 73L156 78M155 108L158 100"/>
  <circle cx="154" cy="76" r="1.5"/><circle cx="157" cy="105" r="1.5"/>`;
 }
-function coverBust(p,t,pose,u){
+function coverBust(p,t,pose,lookRight){
  const c=t.color,a=jerseyTrim(c,t.c2),ink='#080e1c',skin=shade(SKIN[p.look?.si??Math.floor(seeded(p.id)()*SKIN.length)],p.look?.si!=null?1:.95+seeded(p.id*7919+11)()*.1),sh=shade(skin,.61);
  const mirror=s=>`<g transform="translate(300 0) scale(-1 1)">${s}</g>`;
- const ball=`<g transform="rotate(-31)"><path fill="#63281a" stroke="${ink}" stroke-width="2.5" d="M-39 0Q-3 -42 39 0Q3 42 -39 0Z"/><path fill="#ac4f2b" d="M-36 -1Q-3 -38 37 0Q0 11 -36 -1"/><path fill="none" stroke="#371411" d="M-36 0Q0 -9 37 0"/><path fill="none" stroke="#fff0d6" stroke-width="2.4" d="M-14 -4H14M-11 -8V0M-6 -8V0M-1 -8V0M4 -8V0M9 -8V0"/></g>`;
- const glove=(x,y,rot,carry,point)=>`<g transform="translate(${x} ${y}) rotate(${rot})">
- <path fill="${ink}" d="M-13 9L-15 -10L-6 -19L10 -19L16 -7L12 10Z"/>
- ${carry?`<g transform="translate(2 -20)">${ball}</g>`:''}
- <path fill="#d2dbe5" stroke="${ink}" stroke-width="1.6" d="M-12 8L-19 -9L-14 -14L-7 -7L11 -11L13 4L7 11Z"/>
- ${[0,1,2,3].map(i=>`<g transform="translate(${i*6-9} ${Math.abs(i-1)*2}) rotate(${i*7-10})"><rect x="-3.3" y="-${point&&i===0?38:21}" width="6.6" height="${point&&i===0?34:17}" rx="3" fill="#f8fcff" stroke="${ink}" stroke-width="1.3"/><path stroke="#68768b" d="M-2 -12H2M-2 -9H2"/></g>`).join('')}
- <path fill="${c}" d="M-11 -3L1 2L12 -5L7 5L0 8Z"/><path fill="${a}" stroke="${ink}" stroke-width="2" d="M-12 6L11 6L13 16H-13Z"/></g>`;
- const down=`<path fill="${skin}" stroke="${ink}" stroke-width="2" d="M54 154Q39 170 39 188L34 216Q32 230 49 239L88 257L99 235L72 212Q86 191 80 169Z"/>
- <path fill="${sh}" d="M48 170L45 187L56 178L69 183L57 206L44 215L62 211L77 227L70 212L81 179Z"/>
- <path fill="#fff" opacity=".32" d="M43 184L36 218L42 210L49 187Z"/>`;
- const up=(lift,carry,point)=>`<g transform="rotate(${lift} 75 143)"><path fill="${sh}" stroke="${ink}" stroke-width="2" d="M83 129L50 133L41 85L18 86L13 145Q12 163 30 166L66 172Z"/>
- <path fill="${skin}" d="M22 88L38 89L45 117L41 142L32 153L16 147Z"/>
- <path fill="#fff" opacity=".4" d="M22 95L27 99L16 143Z"/>
- <path fill="${ink}" d="M15 118L46 114L45 131L56 125L64 164L30 165Q8 159 15 118Z"/>
- <path fill="${c}" d="M15 122L46 118L45 124L15 129Z"/>${glove(30,81,-7,carry,point)}</g>`;
- const leftUp=['flex','arms','raise'].includes(pose),rightUp=leftUp||['point','throw','victory'].includes(pose);
- const wrap=`<path fill="${ink}" d="M35 217Q44 198 68 202L125 214L125 241L58 243Q32 241 35 217Z"/><path fill="#354157" d="M38 218Q53 195 92 212L67 211Z"/><path fill="${a}" d="M97 210L106 211L103 242H94Z"/>`;
- const cross=pose==='cross',carry=['stiff','hold','cradle'].includes(pose);
- const bent=`<path fill="${skin}" stroke="${ink}" stroke-width="2" d="M54 154Q38 173 35 218Q39 237 64 229L82 164Z"/><path fill="${sh}" d="M47 169L43 193L56 179L68 187L54 210L70 211L82 175Z"/>`;
- const flip=carry||cross&&p.id%2===0,helmet=pose==='raise'?'':kitHelmet(t,c,a,flip);
- const hero=pose==='raise'?`<svg x="74" y="2" width="152" height="152" viewBox="0 0 64 64">${faceSVG(p,true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`:flip?mirror(helmet):helmet;
- return (leftUp?up(pose==='raise'?21:15):cross?bent:down)+mirror(rightUp?up(pose==='raise'?0:pose==='point'?23:pose==='throw'||pose==='victory'?18:10,pose==='throw'||pose==='victory',pose==='point'):carry||cross?bent:down)
- +kitJersey(c,a,jerseyFor(p,t))+`<path fill="${sh}" d="M128 92H171L167 119L150 134L132 118Z"/>`+hero
- +(cross?mirror(`<g transform="rotate(-7 51 220)">${wrap+glove(136,225,80)}</g>`)+ `<g transform="rotate(-20 51 220)">${wrap+glove(136,225,80)}</g>`:(!leftUp?glove(96,249,119):'')+(!rightUp?carry?mirror(`<g transform="rotate(-31 51 222)">${wrap+glove(125,225,54,true)}</g>`):mirror(glove(96,249,119)):''))
- +(pose==='raise'?bowlTrophyIn(196.4,-90,.82):'');
+ const base=baseLayer(c,t.c2||'#fff'),lo=shade(c,.53),hi=shade(c,1.37),fog='#bccbd9',w='#f9fcff',steel='#56657b';
+ const path=(fill,d,stroke='none',width=1.5)=>`<path fill="${fill}" d="${d}" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const line=(d,col=ink,width=1.5)=>path('none',d,col,width);
+ const group=(tr,s)=>`<g transform="${tr}">${s}</g>`;
+ const shine=d=>`<path fill="white" opacity=".28" d="${d}"/>`;
+ // Each sleeve has its own cap, piping and hem perpendicular to the upper arm.
+ const lowSleeve=path(lo,'M108 107Q73 106 61 120Q50 132 44 168Q59 178 86 179L98 131L113 111Z')
+ +path(c,'M109 107Q61 106 54 137L48 154L84 165L95 129Z')
+ +path(hi,'M58 128Q70 106 110 107L95 113Q71 114 58 128')
+ +path(a,'M49 147Q67 154 89 156L87 164Q67 162 47 155Z')
+ +path(w,'M46 159Q66 166 86 168L85 171Q62 169 45 162Z')
+ +path(lo,'M92 127L78 152L83 143L79 165L70 173L85 174L96 129Z')
+ +line('M45 168Q60 176 85 178',ink,1.1);
+ const highSleeve=path(lo,'M106 108Q87 102 52 104Q43 127 51 157L87 170L98 130Z')
+ +path(c,'M106 108Q89 101 52 104Q47 122 52 141L75 147L88 138Z')
+ +path(hi,'M52 104Q89 100 106 108L86 111L51 110Z')
+ +path(a,'M60 103Q54 126 61 160L69 163Q61 128 69 103Z')
+ +path(w,'M73 103Q66 126 73 164L76 165Q70 129 76 103Z')
+ +path(lo,'M88 125L80 144L62 138L83 153L72 148L88 165L96 127Z')
+ +line('M52 104Q44 128 51 157',ink,1.2);
+ const upper=path(skin,'M52 149Q40 175 36 192L31 213Q32 227 48 228L69 213Q80 202 84 171Z',ink,2)
+ +path(sh,'M44 169L40 190L55 177L68 185L60 202L43 214L62 210L67 212L83 173Z')
+ +shine('M43 179L33 212L38 209L48 178Z');
+ const high=path(skin,'M75 112Q50 100 28 108L13 132Q12 145 28 151L64 159Z',ink,2)
+ +path(sh,'M22 135L43 132L60 144L59 157L29 150Z');
+ const flexArm=path(skin,'M23 76Q15 98 12 119Q7 144 23 149Q37 154 44 139Q49 118 45 78Z',ink,2)
+ +path(sh,'M44 84L36 95L39 108L36 127L22 140L39 136L32 148Q45 146 46 123Z')
+ +shine('M23 86L15 119L16 132L21 107L28 87Z')
+ +path(base,'M16 103L45 109Q48 123 44 138Q38 154 22 149Q7 144 12 119Z',ink,1.3)
+ +path(shade(base,.7),'M45 113L37 134L18 143Q33 156 43 137Z')
+ +path(a,'M16 105L45 111L45 115L15 109Z');
+ // Glove closures sit on the forearm, with the thumb crossing the curled fingers.
+ const band=path(c,'M20 74L48 77L47 90L18 86Z',ink,2)+path(a,'M21 76L46 79L45 85L20 82Z')+path(w,'M32 79L39 80L34 82L28 80Z');
+ const fist=point=>path(fog,'M22 78L15 65L17 52L25 49L43 50L52 57L51 69L45 81Z',ink,2)
+ +path(w,'M20 67L22 54L45 55L48 67L41 76L26 75Z')
+ +path(c,'M24 66L34 70L45 66L38 76L29 75Z')
+ +path(w,'M16 62L16 54Q17 49 21 50Q25 50 25 55L24 64Q20 68 16 62Z',ink)
+ +path(w,'M24 61L25 49Q26 45 30 46Q34 46 34 50L33 63Q28 68 24 61Z',ink)
+ +path(w,'M33 62L34 47Q35 43 39 44Q44 44 43 50L42 62Q38 67 33 62Z',ink)
+ +path(w,point?'M42 61L44 25Q44 20 49 21Q53 21 53 26L51 60Z':'M42 61L43 51Q45 46 49 48Q53 49 52 56L51 64Z',ink)
+ +line('M18 58L22 59M27 55L31 56M36 54L40 55M45 55L50 56',steel,1.15)
+ +path(w,'M45 72L39 67L33 64Q31 61 34 59Q38 56 45 59L51 62L51 68Z',ink)
+ +path(fog,'M35 62L43 63L49 67L46 70L41 66Z')+band;
+ const football=(x,y,angle)=>group(`translate(${x} ${y}) rotate(${angle})`,
+ path('#692918','M-43 0C-27 -27 24 -31 43 0C24 30 -26 28 -43 0Z',ink,2.4)
+ +path('#aa4c27','M-41 0C-18 -30 24 -23 41 0Q-1 17 -41 0')
+ +path('#d57942','M-32 -7Q-4 -29 28 -10Q-1 -20 -32 -7')
+ +line('M-41 0Q0 -9 41 0','#4a1a15',1.4)
+ +line('M-15 -4L15 -4M-12 -8V0M-7 -8V0M-2 -8V0M3 -8V0M8 -8V0M13 -8V0','#fff0d5',2.4));
+ // Open grip. The thumb goes behind the ball, four tapered fingers come around the leather.
+ const grip=path(w,'M18 58L17 46Q19 42 22 45L28 54L29 36Q32 31 35 35L37 50L40 31Q44 26 47 31L47 49L54 32Q58 28 61 33L57 53L67 42Q73 40 73 46L63 61L51 69L46 79L22 77Z',ink,2)
+ +path(fog,'M19 56L29 66L41 72L54 65L46 77L23 75Z')
+ +line('M28 55L29 60M37 49L37 56M47 49L46 55M57 50L55 58M30 43L35 42M41 40L46 41M54 41L59 43M64 49L68 52',steel,1.2)
+ +path(c,'M24 61L35 65L54 59L39 72L29 70Z')+path(a,'M29 64L36 67L45 64L37 69Z');
+ const pass=path(fog,'M30 72L51 44L62 42Q70 45 61 51L54 65L44 80Z',ink)+football(49,43,-19)+grip+band;
+ const hip=path(skin,'M31 210Q26 225 43 235Q62 246 84 251L94 231L62 207L50 202',ink,1.8)
+ +path(sh,'M31 218Q34 230 48 232L83 243L80 251L43 235Q31 229 31 218')
+ +shine('M43 210L56 209L79 228L52 217Z')
+ +path(w,'M79 248L87 229L107 230L117 236Q119 241 114 241L105 240L117 252Q119 257 114 257L112 256Q114 262 108 262L105 260Q106 266 100 265L96 262Q96 267 91 264L82 256Z',ink,2)
+ +path(fog,'M83 251L89 241L104 258L101 263L94 259Z')
+ +line('M104 240L99 238M101 245L112 256M95 250L105 260M90 256L96 262',ink,1.4)
+ +path(c,'M68 247L82 221L94 229L80 254Z',ink,2)+path(a,'M72 245L83 225L88 229L77 249Z');
+ const across=path(base,'M30 213Q26 235 52 238L126 204L119 181L56 199Q36 199 30 213Z',ink,2)
+ +path(shade(base,.68),'M31 216Q39 229 60 223L119 197L123 204L55 236Q34 241 31 216')
+ +shine('M37 207L62 201L105 188L67 204Z')
+ +path(c,'M104 185L118 180L129 206L115 211Z',ink,2)+path(a,'M108 186L114 184L124 205L118 207Z');
+ const carry=football(115,164,32)
+ +across+group('translate(119 191) rotate(19) scale(.88) translate(-34 -78)',grip);
+ // Two hands cup opposite ends. Keep the laces and the center seam visible.
+ const cup=path(fog,'M110 179L111 163L117 152Q120 149 123 153L121 163L135 151Q140 149 141 154L132 165L143 159Q148 159 147 164L135 175L143 171Q149 171 146 177L136 188L124 194Z',ink,1.9)
+ +path(w,'M113 178L113 164L118 154Q121 151 121 155L118 169L135 153Q139 151 140 154L127 170L143 161Q146 160 145 164L131 178L144 173Q146 173 144 177L131 187L123 187Z')
+ +line('M121 164L119 168M132 165L128 169M135 175L131 178M129 158L133 161M136 164L139 168M137 175L139 178',steel,1.2)
+ +path(c,'M114 169L121 179L135 181L124 187L114 178Z')
+ +path(a,'M119 177L123 181L129 182L123 184Z');
+ const cradle=football(150,163,-5)+across+mirror(across)+cup+mirror(cup);
+ const rearFold=path(base,'M30 214Q28 237 52 238L123 218L173 200L166 183L98 195L58 198Q35 196 30 214Z',ink,2)
+ +path(shade(base,.72),'M31 217Q36 231 56 225L141 203L158 205L56 237Q35 240 31 217')
+ +path(a,'M88 197L96 196L105 222L97 224Z')
+ +path(c,'M149 184L165 180L174 202L158 207Z',ink,2)
+ +path(w,'M165 181L186 171L203 170Q208 171 205 176L194 180L210 179Q216 181 211 186L208 187Q213 190 208 193L203 194Q204 198 198 199L174 200Z',ink,2)
+ +line('M194 180L186 182M191 187L208 186M194 193L203 193',steel);
+ const folded=mirror(rearFold)
+ +path(base,'M30 215Q27 240 55 237L122 217L182 204L174 180L110 187L59 196Q35 195 30 215Z',ink,2)
+ +path(shade(base,.72),'M31 216Q39 231 57 225L167 199L170 205L121 216L54 236Q31 240 31 216')
+ +shine('M40 201L61 198L155 186L72 201Z')
+ +path(a,'M92 191L100 189L108 220L100 223Z')
+ +path(w,'M168 182L189 173L207 171Q213 173 209 178L197 182L214 181Q219 183 215 188L211 189Q215 193 211 195L205 196Q206 200 199 201L176 200Z',ink,2)
+ +line('M196 182L189 184M194 189L211 188M194 195L206 195',steel)
+ +path(c,'M157 181L170 178L179 203L165 207Z',ink,2)+path(a,'M160 183L167 182L174 201L168 203Z');
+ // The trophy is drawn in real page orientation. The palm passes behind
+ // the stem and the fingers curl over the front, above the flared base.
+ const hoist=path(skin,'M253 101L258 58L270 39L285 42L287 124Q288 149 271 150Q249 151 253 119Z',ink,2)
+ +path(sh,'M256 100L259 65L268 61L265 102L274 137L257 134Z')
+ +shine('M279 59L284 55L285 118L279 96Z')
+ +path(base,'M253 106L286 101L287 132Q285 150 271 150Q251 149 253 119Z',ink,1.5)
+ +path(a,'M254 109L285 104L285 109L254 114Z')
+ +path(c,'M254 69L256 49L285 46L286 64Z',ink,2)
+ +path(a,'M256 66L257 60L284 55L284 61Z')
+ +path(w,'M257 56L242 44L240 23L245 17L262 17Q276 19 280 30L283 49Z',ink,2)
+ +bowlTrophyIn(176,-74,.78)
+ +path(w,'M267 23L251 18L233 18Q228 19 230 24L233 26Q228 29 232 33Q228 37 233 40Q231 45 237 47L252 49L265 44L273 36Z',ink,2)
+ +path(fog,'M233 22L249 23L256 27L233 25ZM233 30L249 30L256 33L233 33ZM233 37L247 37L253 40L234 40ZM235 44L250 44L260 40L253 48Z')
+ +line('M233 26L249 26L255 28M232 33L248 33L254 35M233 40L248 40L252 41',ink,1.4)
+ +path(w,'M273 30L263 18L249 14L241 15Q236 19 242 23L252 25L261 35Z',ink,1.6)
+ +path(c,'M269 30L278 35L279 45L265 47L259 40Z');
+ const raisedLeft=['raise','arms','flex'].includes(pose),raisedRight=raisedLeft||['throw','victory','point'].includes(pose);
+ const carryBall=pose==='stiff',both=pose==='cradle'||pose==='hold',cross=pose==='cross';
+ const flip=lookRight??(carryBall||both||cross&&p.id%2===0);
+ const head=pose==='raise'?`<svg x="74" y="2" width="152" height="152" viewBox="0 0 64 64">${faceSVG(p,true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`:flip?mirror(kitHelmet(t,c,a,true)):kitHelmet(t,c,a,false);
+ const back=(raisedLeft?high+highSleeve:upper+lowSleeve)+mirror(raisedRight?high+highSleeve:upper+lowSleeve);
+ const chest=kitJersey(c,a,jerseyFor(p,t),base)+(pose==='raise'?'':path(sh,'M128 92H171L167 119L150 134L132 118Z'))
+ +path('#111928','M101 244H199V255H101Z')+path('#909bad','M139 245H161V254H139Z');
+ const left=raisedLeft?flexArm+fist(pose==='arms'):hip;
+ const right=pose==='raise'?hoist:mirror(raisedRight?flexArm+(pose==='point'?fist(true):pose==='flex'||pose==='arms'?fist(false):pass):carryBall?carry:hip);
+ return back+chest+head+(both?cradle:cross?folded:left+right);
 }
-function coverArt(p,t,plain,poseOv){
+function coverArt(p,t,plain,poseOv,lookRight){
  const pose=poseOv||({QB:'throw',RB:'stiff',WR:'stiff',TE:'stiff',CB:'point',S:'point',K:'hold',P:'hold'}[p.pos]||'flex');
  const leg=`<path fill="#cad3de" stroke="#101525" stroke-width="2" d="M105 248Q89 269 94 305L98 322L102 371L128 371L133 316L151 271V248Z"/>
  <path fill="#f7fafc" d="M109 258H145L127 302L117 310L98 299Z"/>
@@ -10148,12 +10248,12 @@ function coverArt(p,t,plain,poseOv){
  <path fill="${shade(t.color,.56)}" d="M123 324L132 320L127 370H112Z"/>
  <path stroke="${t.c2||'#fff'}" stroke-width="4" d="M99 330L131 329"/>
  <path fill="#0a101c" d="M102 364L128 368L130 387L82 389Q76 380 94 376Z"/><path fill="white" d="M83 385L128 382V386L83 388Z"/>`;
- const fig=leg+`<g transform="translate(300 0) scale(-1 1)">${leg}</g>`+coverBust(p,t,pose)+`<path fill="#0b1020" d="M102 244H198V255H102Z"/><rect x="139" y="245" width="22" height="9" fill="#909bad"/>`;
+ const fig=leg+`<g transform="translate(300 0) scale(-1 1)">${leg}</g>`+coverBust(p,t,pose,lookRight);
  return uniqSVG(`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${plain?'<defs><filter id="brz" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".25 .75 .09 0 .16 .17 .52 .06 0 .09 .09 .28 .03 0 .03 0 0 0 1 0"/></filter></defs><g filter="url(#brz)">'+fig+'</g>':fig}</svg>`);
 }
 function faceSVG(p,head){
   const jersey=p.tid!=null&&p.tid>=0&&G.teams[p.tid]?G.teams[p.tid].color:'#6B7682';
-  const key=p.id+'|'+jersey+'|'+p.pos+(p.pos!=='GM'&&p.id>=0&&!head?'|'+jerseyNum(p):'')+(head?'|h':'')+(p.pos==='GM'&&p.age>=34?'|g'+p.age:'')+(p.look?'|'+JSON.stringify(p.look):'');
+  const key=p.id+'|'+p.tid+'|'+jersey+'|'+p.pos+(p.pos!=='GM'&&p.id>=0&&!head?'|'+jerseyNum(p):'')+(head?'|h':'')+(p.pos==='GM'&&p.age>=34?'|g'+p.age:'')+(p.look?'|'+JSON.stringify(p.look):'');
   if(faceCache.has(key))return faceCache.get(key);
   if(p.id<0){const v=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="var(--surface2)"/><path d="M8 64C10 52 20 47 32 47S54 52 56 64Z" fill="var(--line)"/><ellipse cx="32" cy="30" rx="12" ry="14" fill="var(--line)"/></svg>`;return v;}
   const r=seeded(p.id),I=a=>Math.floor(r()*a);
@@ -10222,7 +10322,7 @@ function faceSVG(p,head){
       +`<path d="M44.6 55.4H49.4L48.9 57H45.1Z" fill="${sh}"/>`;})()
     :faceJersey(p,jersey);
   const out=`<svg viewBox="0 0 64 64" aria-hidden="true">${head?'':`<rect width="64" height="64" fill="var(--surface2)"/>`}
-${neck}${head?'':clothes}${back}
+${!head&&p.pos!=='GM'?'<g transform="translate(0 -5.5)">':'<g>'}${neck}${head?'':clothes}${back}
 <ellipse cx="${32-rx}" cy="${cy+1}" rx="${(2.6*earS).toFixed(2)}" ry="${(3.8*earS).toFixed(2)}" fill="${sd}"/><ellipse cx="${32+rx}" cy="${cy+1}" rx="${(2.6*earS).toFixed(2)}" ry="${(3.8*earS).toFixed(2)}" fill="${sd}"/>${stud?`<circle cx="${(32-rx-.4).toFixed(1)}" cy="${cy+4}" r=".9" fill="#E8E2D0"/>`:''}
 <ellipse cx="32" cy="${cy}" rx="${rx}" ry="${ry}" fill="${skin}"/>${fb}${front}
 <path d="${brows}" fill="none" stroke="${hc==='#B5B5B5'||hc==='#8C8C8C'?'#6E6E6E':hc}" stroke-width="${bw}" stroke-linecap="round"/>
@@ -10234,7 +10334,7 @@ ${[`<path d="M32 ${ey+1.5}Q${30.2} ${ey+5.6} 31 ${ey+6.4}Q32 ${ey+7} 33.4 ${ey+6
   `<path d="M${(32-2.4*nw).toFixed(1)} ${ey+5.8}Q32 ${ey+7.4} ${(32+2.4*nw).toFixed(1)} ${ey+5.8}" fill="none" stroke="${shade(skin,.68)}" stroke-width="1.2" stroke-linecap="round"/><path d="M32 ${ey+1.8}L32 ${ey+5}" stroke="${shade(skin,.8)}" stroke-width=".8"/>`,
   `<path d="M32.4 ${ey+1.4}L${(31.2-.8*nw).toFixed(1)} ${ey+6}L33 ${ey+6.3}" fill="none" stroke="${shade(skin,.7)}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`,
   `<ellipse cx="32" cy="${ey+5.6}" rx="${(1.9*nw).toFixed(2)}" ry="1.3" fill="${shade(skin,.84)}"/>`][nose]}
-<path d="${mouths}" fill="${mouth===3?'#FFFFFF':'none'}" stroke="#6A3326" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+<path d="${mouths}" fill="${mouth===3?'#FFFFFF':'none'}" stroke="#6A3326" stroke-width="1.3" stroke-linecap="round"/></g></svg>`;
   (faceCache.size>=1500&&faceCache.clear(),faceCache.set(key,out));return out;
 }
 /* ===================== morale: how your players feel, and what it will cost you ===================== */
@@ -12815,7 +12915,7 @@ function featArt(x,big){
   if(x.k==='gbpreview'&&F.a!=null){const A=T(F.a),N=T(F.n);
     if(!big)return `<span class="sx sx-th fa-th" style="--c0:${A.color};--c1:${N.color}"><span class="fa-tt">${bzTrophy()}</span></span>`;
     /* the matchup on stage: each side's star in uniform under a white spotlight, facing the bowl logo in the middle */
-    const pA=coverStar(A.id),pN=coverStar(N.id),fig=(p,t)=>p?coverArt(p,t):'';
+    const pA=coverStar(A.id),pN=coverStar(N.id),fig=(p,t)=>p?coverArt(p,t,false,null,t===A):'';
     return `<span class="sx fa ox gbp4" style="--p0:${teamPop(A)};--p1:${teamPop(N)}">
       <span class="g4-hf l"></span><span class="g4-hf r"></span>
       <span class="g4-pl l">${fig(pA,A)}</span><span class="g4-pl r">${fig(pN,N)}</span>
@@ -20095,14 +20195,14 @@ function covStyle(c,yr){
 }
 function coverHTML(c,yr){
   const t=T(c.tid),p=G.players.find(x=>x.id===c.pid)||((G.hof||[]).find(h=>h.p&&h.p.id===c.pid)||{}).p||{id:c.pid,tid:c.tid,pos:c.pos,age:28};
-  const yy=String(yr%100).padStart(2,'0'),r=seeded(yr*97+c.pid*13),v=covStyle(c,yr),c1=t.color,c2=t.c2||'#FFFFFF',dk='#0A0D12',u=yr+'_'+c.pid;
+  const yy=String(yr%100).padStart(2,'0'),r=seeded(yr*97+c.pid*13),v=covStyle(c,yr),c1=t.color,c2=t.c2||'#FFFFFF',dk='#0A0D12';
   const D='font-family:var(--display),Impact,sans-serif;font-weight:800';
   const tag=covTag(c);
   const POSN={QB:'QUARTERBACK',RB:'RUNNING BACK',WR:'WIDE RECEIVER',TE:'TIGHT END',DL:'DEFENSIVE LINE',LB:'LINEBACKER',CB:'CORNERBACK',S:'SAFETY',OL:'OFFENSIVE LINE',K:'KICKER',P:'PUNTER'}[c.pos]||c.pos;
   const city=t.city.toUpperCase();
   const special=v==='legend',accent=special?'#ffda81':lumOf(c2)>.24?c2:'#f6f8ff',ink='#080d19';
   const mode=COVER_STYLES.indexOf(v),ang=[-28,24,-14,36,-39,15][mode]||0;
-  const pose=pickS(r,{QB:['throw','throw','cross','point'],RB:['stiff','cross'],WR:['point','stiff','cross'],TE:['stiff','cross'],K:['hold','cross'],P:['hold','cross']}[c.pos]||['flex','cross','point']);
+  const pose=pickS(r,{QB:['throw','throw','cross','point'],RB:['stiff','cradle','cross'],WR:['point','stiff','cradle','cross'],TE:['stiff','cradle','cross'],K:['hold','cross'],P:['hold','cross']}[c.pos]||['flex','cross','point','hips']);
   const label=(x,y,s,h,w,color,ls=0)=>`<text x="${x}" y="${y}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${color}" style="${D};letter-spacing:${ls}px">${s}</text>`;
   const name=c.n.toUpperCase().split(' '),first=name.shift(),last=name.join(' ')||first;
   const inner=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64">${s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`;
@@ -20127,7 +20227,7 @@ function coverHTML(c,yr){
   <g transform="translate(21 0) skewX(-9)">
    ${label(0,88,'GRIDIRON',82,204,'#fff',-2)}${label(207,88,yy,82,66,accent,-2)}
   </g>
-  <g transform="translate(-10 81) scale(1.065) rotate(${pose==='stiff'||pose==='hold'?4:-4} 150 160)">${coverBust(p,t,pose,u)}</g>
+  <g transform="${pose==='flex'?'translate(-1 85) scale(1.01)':pose==='throw'||pose==='point'?'translate(-9 90) scale(1.025)':'translate(-10 81) scale(1.065)'} rotate(${pose==='stiff'||pose==='hold'?4:pose==='flex'?0:-4} 150 160)">${coverBust(p,t,pose)}</g>
   <rect y="265" width="300" height="103" fill="url(#fade)"/><rect y="367" width="300" height="33" fill="${ink}"/>
   <g transform="translate(19 -2) rotate(-4 0 334)"><g transform="skewX(-9)">
   ${last===first?'':label(52,320,first,17,Math.min(130,first.length*9.4),accent,2)}
