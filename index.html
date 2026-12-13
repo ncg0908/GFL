@@ -10049,12 +10049,12 @@ function proposeTrade(){
 
 /* ===================== faces ===================== */
 const SKIN=['#F4D5B8','#EBC09A','#DCA67E','#C98E62','#AE7449','#8E5A37','#704328','#52311E'];
-const HAIRC=['#16100C','#2B1D15','#432C1E','#5E3C22','#8A5A2E','#B88A55','#1E1E22'];
+const HAIRC=['#16100C','#2B1D15','#432C1E','#5E3C22','#8A5A2E','#B88A55','#1E1E22','#984425','#d9b572','#858891','#d1d2d0'];
 function seeded(n){let s=((n+7)*2654435761)>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(clamp(v*f,0,255)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');};
 const faceCache=new Map();
 /* the GM's look: every hairstyle a face can have, and each distinct beard once (2 and 7-9 draw nothing, 6 is 5) */
-const GM_HAIRS=16,GM_BEARDS=[[0,'None'],[1,'Full'],[3,'Goatee'],[4,'Moustache'],[5,'Stubble'],[11,'Chin strap'],[12,'Horseshoe'],[13,'Soul patch'],[14,'Shadow']];
+const GM_HAIRS=22,GM_BEARDS=[[0,'None'],[1,'Full'],[3,'Goatee'],[4,'Moustache'],[5,'Stubble'],[11,'Chin strap'],[12,'Horseshoe'],[13,'Soul patch'],[14,'Shadow'],[15,'Long'],[16,'Boxed']];
 const GM_SUITS=['#1F2A44','#2B2F36','#121417','#4A4F57','#5A4632','#5B1F2A','#3D4A33','#8A7A5E','#2E4A7A','#3A3A4A'];
 /* jersey numbers: unique within a team, kept on the player (p.jn) so they stay put */
 const JN_RANGE={QB:[[1,19]],K:[[1,19]],P:[[1,19]],WR:[[10,19],[80,89],[1,9]],TE:[[80,89],[40,49]],RB:[[20,39],[1,9]],CB:[[20,39],[1,9]],S:[[20,49]],LB:[[40,59],[90,99]],OL:[[60,79],[50,59]],DL:[[90,99],[50,59],[60,79]]};
@@ -10262,62 +10262,119 @@ function coverArt(p,t,plain,poseOv,lookRight){
 }
 function faceSVG(p,head){
   const jersey=p.tid!=null&&p.tid>=0&&G.teams[p.tid]?G.teams[p.tid].color:'#6B7682';
-  const key=p.id+'|'+p.tid+'|'+jersey+'|'+p.pos+(p.pos!=='GM'&&p.id>=0&&!head?'|'+jerseyNum(p):'')+(head?'|h':'')+(p.pos==='GM'&&p.age>=34?'|g'+p.age:'')+(p.look?'|'+JSON.stringify(p.look):'');
+  const key=p.id+'|'+p.tid+'|'+jersey+'|'+p.pos+(p.pos!=='GM'&&p.id>=0&&!head?'|'+jerseyNum(p):'')+(head?'|h':'')+(p.pos==='GM'?'|g'+p.age:'')+(p.look?'|'+JSON.stringify(p.look):'');
   if(faceCache.has(key))return faceCache.get(key);
   if(p.id<0){const v=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="var(--surface2)"/><path d="M8 64C10 52 20 47 32 47S54 52 56 64Z" fill="var(--line)"/><ellipse cx="32" cy="30" rx="12" ry="14" fill="var(--line)"/></svg>`;return v;}
-  const r=seeded(p.id),I=a=>Math.floor(r()*a);
-  const L=p.look||{},si0=I(SKIN.length),si=L.si!=null?L.si:si0;
-  /* second stream: extra features layered on the original look (same draws every render) */
-  const r2=seeded(p.id*7919+11),xv=Array.from({length:16},()=>r2());
-  const skin=L.si!=null?SKIN[si]:shade(SKIN[si],.95+xv[0]*.1),sd=shade(skin,.86);
-  let hc=si>=4||r()<.45?HAIRC[I(3)]:HAIRC[I(6)];
-  if(si<=3&&xv[1]<.16)hc=['#A8532A','#C9A15A','#7A4A26','#D8B878','#8C3B1C'][Math.floor(xv[2]*5)];
-  /* only GMs go grey as they age; players never do, however old */
-  if(p.pos==='GM'&&(p.age||0)>=34&&xv[3]<(p.age-32)*.12)hc=xv[4]<.5?'#8C8C8C':'#B5B5B5';
-  if(L.hc!=null)hc=HAIRC[L.hc];
-  const rx=12+r()*2.2,ry=14+r()*2,cy=31,top=cy-ry;
-  const hair0=I(9),beard0=I(10),hair=L.hair!=null?L.hair:(h=>p.pos==='GM'&&h>=8&&h<=10?[1,12,2][h-8]:h)(xv[5]<.38?9+Math.floor(xv[6]*7):hair0),beard=L.beard!=null?L.beard:beard0,brow=I(3),mouth=I(4),eyeY=30+r()*2,eyeGap=4.6+r()*1.2,band=r()<.12&&p.pos!=='GM';
-  const eyeS=Math.floor(xv[7]*4),nose=Math.floor(xv[8]*4),nw=.85+xv[9]*.4,earS=.85+xv[10]*.35,xb=xv[11],blk=p.pos&&p.pos!=='GM'&&xv[12]<.14,frk=p.pos!=='GM'&&si<=2&&xv[13]<.12,stud=xv[14]<.07,iris=si<=2&&xv[15]<.35?['#3E6E9E','#4F7F52','#7A6038','#5C8FB5'][Math.floor(xv[15]*11)%4]:'#1A1410';
+  const gm=p.pos==='GM',L=p.look||{},id=gm?(L.faceSeed??p.id):p.id;
+  const rng=seeded(Math.imul(id,104729)+937),pick=a=>a[Math.floor(rng()*a.length)],num=n=>Math.floor(rng()*n);
+  const si=L.si??Math.floor(seeded(p.id)()*SKIN.length),skin=L.si!=null?SKIN[si]:shade(SKIN[si],.95+seeded(p.id*7919+11)()*.1);
+  const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+  const age=gm?p.age||38:25,old=age>=51,ink='#14131d',sd=mix(skin,'#3a0e12',.31),deep=mix(skin,'#190c1b',.56),light=mix(skin,'#fff3db',.29),mid=mix(skin,'#fff3db',.125);
+  const h0=pick(gm?[0,1,1,2,3,4,5,6,7,11,12,12,12,13,14,15,16,16,17,17,18,19,20,21]:[0,1,1,2,3,4,5,5,6,7,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,21]);
+  const hair=L.hair??h0,b0=pick([0,0,0,0,1,1,1,3,3,4,5,5,11,12,13,14,15,16]),beard=L.beard??b0;
+  const raw=si>3?pick([0,0,1,2,6,6]):pick([0,1,2,2,3,4,5,6,7,8]),grey=clamp((age-39-num(16))/22,0,.93);
+  const hc=L.hc!=null?HAIRC[L.hc]:mix(HAIRC[raw],'#c5c5c4',grey),hairD=mix(hc,'#070916',.55),hairL=mix(hc,'#ffeacc',.21),browC=mix(hc,'#100e19',.42);
+  const type=num(7),shape=L.shape??type, [jaw,chin,sx,sy]=[[33,17,1,1],[37,23,1.065,.98],[27,11,.94,1.04],[32,15,1.05,.96],[29,16,.93,1.065],[35,14,1.07,1],[32,19,.99,1.02]][shape];
+  const chinY=shape===3?109:112,cheek=shape===3?108:105;
+  const gap=16+num(5),ey=60+num(4),eye=num(4),noseW=8+num(6),lip=num(4),brow=num(5),sm=num(6),smile=L.mood??sm;
+  const iris=pick(si<=3?['#55849a','#593726','#311d1b','#738369','#825331']:['#382322','#291921','#6d4224','#352321']);
+  const specs=gm?(L.glasses??pick([0,0,0,0,1,2,3])):0,band=!gm&&rng()<.16&&![6,10,15,18,19,21].includes(hair),paint=!gm&&rng()<.19,stud=!gm&&rng()<.14;
+  const path=(f,d,o=1)=>'<path fill="'+f+'" d="'+d+'"'+(o===1?'':' opacity="'+o+'"')+'/>',
+    grp=(tr,v)=>'<g transform="'+tr+'">'+v+'</g>',pair=v=>v+grp('translate(100 0) scale(-1 1)',v),
+    stroke=(c,w,d)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>',
+    dot=(c,x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+  const transform='translate(32 45.4) scale('+(sx*.318).toFixed(3)+' '+(Math.min(sy,[3,10,11].includes(hair)?1:1.065)*.321).toFixed(3)+') translate(-50 -116)';
+  const neck=path(sd,'M24 37H40L41 49L32 51.7L23 49Z')+path(deep,'M24 37H40L40.6 45L32 50L24 43Z')+path(skin,'M24 41L26 46L31 49L23.5 47Z');
   let back='',front='';
-  const cap=`M${32-rx-.5} ${cy-2}Q${32-rx} ${top-1} 32 ${top-1.5}Q${32+rx} ${top-1} ${32+rx+.5} ${cy-2}`;
-  if(hair===0)front=`<path d="${cap}Q${32+rx-3} ${top+5} 32 ${top+5}Q${32-rx+3} ${top+5} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;
-  else if(hair===1)front=`<path d="${cap}Q${32+rx-3} ${top+6} 32 ${top+6}Q${32-rx+3} ${top+6} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;
-  else if(hair===2)front=`<path d="${cap}Q${32+rx-2} ${top+8} 36 ${top+7.5}Q30 ${top+10} 24 ${top+8}Q${32-rx+2} ${top+9} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;
-  else if(hair===3){back=`<circle cx="32" cy="${top+9}" r="${rx+3.6}" fill="${hc}"/>`;front=`<path d="${cap}Q32 ${top+7} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;}
-  else if(hair===4)front=`<path d="M${32-rx+1.2} ${cy-6}Q${32-rx+.9} ${top-1.4} ${32-rx+4.2} ${top-2.8}Q32 ${top-4.4} ${32+rx-4.2} ${top-2.8}Q${32+rx-.9} ${top-1.4} ${32+rx-1.2} ${cy-6}Q${32+rx-3} ${top+5} 32 ${top+4.6}Q${32-rx+3} ${top+5} ${32-rx+1.2} ${cy-6}Z" fill="${hc}"/>`;   /* flat-top fade */
-  else if(hair===5){front=`<path d="${cap}Q32 ${top+6} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;for(let i=0;i<9;i++){const a=Math.PI*(1.2+i*.075);front+=`<circle cx="${(32+Math.cos(a)*(rx-1)).toFixed(1)}" cy="${(cy-2.6+Math.sin(a)*(ry-.6)).toFixed(1)}" r="2.2" fill="${hc}"/>`;}}   /* short curls: a soft, textured edge on a full cap */
-  else if(hair===6){back=`<path d="M${32-rx-2} ${cy-4}Q${32-rx-4} ${cy+16} ${32-rx+2} ${cy+18}L${32+rx-2} ${cy+18}Q${32+rx+4} ${cy+16} ${32+rx+2} ${cy-4}Z" fill="${hc}"/>`;front=`<path d="${cap}Q${32+rx-2} ${top+9} 32 ${top+6}Q${32-rx+2} ${top+9} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;}
-  else if(hair===7){front=`<path d="${cap}Q32 ${top+5.5} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;for(let x=-2;x<=2;x++)front+=`<path d="M${32+x*4.2} ${top+.4+Math.abs(x)*1.1}Q${32+x*4.6} ${top+2} ${32+x*5.4} ${top+4.6}" fill="none" stroke="${shade(hc,.6)}" stroke-width=".6" opacity=".8" stroke-linecap="round"/>`;
-    for(const sd of [-1,1])for(let k=0;k<3;k++){const x0=32+sd*(rx-2.4+k*1.3),x1=32+sd*(rx+.6+k*1.5);back+=`<path d="M${x0.toFixed(1)} ${cy-7+k}Q${(x1+sd*.6).toFixed(1)} ${cy+2} ${x1.toFixed(1)} ${cy+12-k*1.4}" fill="none" stroke="${hc}" stroke-width="2.7" stroke-linecap="round"/>`;}}   /* locs */
-  else if(hair===8)front=`<path d="M${32-4.6} ${top+4.4}Q${32-5} ${top-1.4} ${32-1.2} ${top-3.8}Q${32+2} ${top-5.4} ${32+4.2} ${top-2.4}Q${32+5.2} ${top+1.4} ${32+4.4} ${top+4.4}Q32 ${top+5.8} ${32-4.6} ${top+4.4}Z" fill="${hc}"/>`;   /* faux hawk */
-  else if(hair===9)front=`<path d="M${32-rx+1.4} ${cy-6}C${32-rx+.4} ${top-1.2} ${32-rx+3.4} ${top-5.6} 32 ${top-5.8}C${32+rx-3.4} ${top-5.6} ${32+rx-.4} ${top-1.2} ${32+rx-1.4} ${cy-6}Q${32+rx-3} ${top+5} 32 ${top+4.6}Q${32-rx+3} ${top+5} ${32-rx+1.4} ${cy-6}Z" fill="${hc}"/>`;   /* high top */
-  else if(hair===10)front=`<path d="M29.4 ${top+5}Q29 ${top+1} 29.8 ${top-1.6}L30.3 ${top-4.4}L31.2 ${top-2.2}L32 ${top-5.6}L32.8 ${top-2.2}L33.7 ${top-4.4}L34.2 ${top-1.6}Q35 ${top+1} 34.6 ${top+5}Q32 ${top+6} 29.4 ${top+5}Z" fill="${hc}" stroke="${hc}" stroke-width=".5" stroke-linejoin="round"/>`;   /* mohawk */
-  else if(hair===11){back=`<circle cx="32" cy="${top-3.5}" r="4.2" fill="${hc}"/>`;front=`<path d="${cap}Q32 ${top+5} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;}   /* bun */
-  else if(hair===12)front=`<path d="${cap}Q${32+rx-1} ${top+7} ${32+3} ${top+5}Q${32-4} ${top+3} ${32-rx+2} ${top+8}Q${32-rx} ${cy-4} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/><path d="M${32-3.5} ${top}L${32-4.5} ${top+4.5}" stroke="${shade(skin,.8)}" stroke-width=".7"/>`;   /* side part */
-  else if(hair===13){front=`<path d="${cap}Q32 ${top+6} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;for(let x=-2;x<=2;x++)front+=`<path d="M${32+x*4.4} ${top+.6+Math.abs(x)*1.3}L${32+x*4.4+x*.6} ${top+5.5}" stroke="${shade(hc,.6)}" stroke-width=".6" opacity=".8"/>`;}   /* braids */
-  else if(hair===14){front=`<path d="${cap}Q32 ${top+5} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;for(let i=0;i<5;i++)front+=`<circle cx="${(32-rx*.56+i*rx*.28).toFixed(1)}" cy="${(top+1.4-(i===2?.5:i%2?.3:0)).toFixed(1)}" r="2.7" fill="${hc}"/>`;for(let i=0;i<4;i++)front+=`<circle cx="${(32-rx*.42+i*rx*.28).toFixed(1)}" cy="${(top+3.6).toFixed(1)}" r="2.3" fill="${hc}"/>`;}   /* curly top, faded sides */
-  else if(hair===15){back=`<path d="M${32-rx-1.5} ${cy-6}Q${32-rx-3} ${cy+8} ${32-rx+1} ${cy+11}L${32+rx-1} ${cy+11}Q${32+rx+3} ${cy+8} ${32+rx+1.5} ${cy-6}Z" fill="${hc}"/>`;front=`<path d="${cap}Q${32+rx-1} ${top+8} 33 ${top+6}Q${32-rx+1} ${top+8} ${32-rx-.5} ${cy-2}Z" fill="${hc}"/>`;}   /* shoulder-length */
-  if(band)front+=`<path d="M${(32-rx*.86).toFixed(1)} ${top+7}Q32 ${top+2.2} ${(32+rx*.86).toFixed(1)} ${top+7}L${(32+rx*.93).toFixed(1)} ${top+10.2}Q32 ${top+5.6} ${(32-rx*.93).toFixed(1)} ${top+10.2}Z" fill="${jersey}"/>`;
-  const ex=eyeGap,ey=eyeY;
-  const browY=ey-3.6-r()*.8,bw=hair===0?1.6:2;
-  const brows=[`M${32-ex-2.6} ${browY}L${32-ex+2.4} ${browY}M${32+ex-2.4} ${browY}L${32+ex+2.6} ${browY}`,
-    `M${32-ex-2.6} ${browY+.6}Q${32-ex} ${browY-1.2} ${32-ex+2.4} ${browY+.2}M${32+ex-2.4} ${browY+.2}Q${32+ex} ${browY-1.2} ${32+ex+2.6} ${browY+.6}`,
-    `M${32-ex-2.6} ${browY-.8}L${32-ex+2.4} ${browY+.6}M${32+ex-2.4} ${browY+.6}L${32+ex+2.6} ${browY-.8}`][brow];
-  const my=cy+9+r()*1.2;
-  const mouths=[`M${28.5} ${my}Q32 ${my+2.6} ${35.5} ${my}`,`M${29} ${my+.5}L${35} ${my+.5}`,`M${28.5} ${my+.6}Q33 ${my+1.8} ${35.5} ${my-.6}`,`M${28.8} ${my}Q32 ${my+2.6} ${35.2} ${my}Q32 ${my+1} ${28.8} ${my}Z`][mouth];
-  let fb='';
-  const jaw=`M${32-rx+.6} ${cy+1}Q${32-rx+2} ${cy+ry+1} 32 ${cy+ry+1}Q${32+rx-2} ${cy+ry+1} ${32+rx-.6} ${cy+1}Q${32+rx-3} ${my+3} 32 ${my+3.2}Q${32-rx+3} ${my+3} ${32-rx+.6} ${cy+1}Z`;
-  if(beard===1)fb=`<path d="${jaw}" fill="${hc}"/><path d="M28 ${my-1.6}Q32 ${my-3.2} 36 ${my-1.6}L36 ${my-.6}Q32 ${my-1.8} 28 ${my-.6}Z" fill="${hc}"/>`;
-  else if(beard===3)fb=`<path d="M29.2 ${my+1.5}Q32 ${my+2.6} 34.8 ${my+1.5}L34.4 ${my+4.4}Q32 ${my+7.2} 29.6 ${my+4.4}Z" fill="${hc}"/><path d="M28.2 ${my-1.5}Q32 ${my-3} 35.8 ${my-1.5}L35.8 ${my-.6}Q32 ${my-1.8} 28.2 ${my-.6}Z" fill="${hc}"/>`;
-  else if(beard===4)fb=`<path d="M27.6 ${my-1.4}Q32 ${my-3.4} 36.4 ${my-1.4}L36.6 ${my-.2}Q32 ${my-1.6} 27.4 ${my-.2}Z" fill="${hc}"/>`;
-  else if(beard===5||beard===6)fb=`<path d="${jaw}" fill="${hc}" opacity=".28"/>`;
-  else{const k=beard>=11&&beard<=14?beard-11:L.beard==null&&xb<.32?Math.floor(xb*12.5):-1;   /* (11-14: the same four, chosen in the GM's look) */
-    if(k===0)fb=`<path d="M${32-rx+.8} ${cy+1}Q${32-rx+2.2} ${cy+ry+.8} 32 ${cy+ry+.8}Q${32+rx-2.2} ${cy+ry+.8} ${32+rx-.8} ${cy+1}" fill="none" stroke="${hc}" stroke-width="1.6"/>`;   /* chin strap */
-    else if(k===1)fb=`<path d="M27.8 ${my-1.2}Q32 ${my-3.2} 36.2 ${my-1.2}L36.2 ${my+3.5}L35.2 ${my+3.5}L35 ${my-.4}Q32 ${my-1.6} 29 ${my-.4}L28.8 ${my+3.5}L27.8 ${my+3.5}Z" fill="${hc}"/>`;   /* horseshoe */
-    else if(k===2)fb=`<path d="M31 ${my+2.2}L33 ${my+2.2}L32.6 ${my+4.2}L31.4 ${my+4.2}Z" fill="${hc}"/>`;   /* soul patch */
-    else if(k===3)fb=`<path d="${jaw}" fill="${hc}" opacity=".16"/>`;}
-  /* the neck goes in first and the clothes over it, so the collar sits on top of the neck instead of the neck cutting through the collar */
-  const neck=`<path d="M25 ${cy+7}L39 ${cy+7}L40.2 50Q32 54 23.8 50Z" fill="${sd}"/>`;
+  // Cut silhouettes and edge lighting. All styles meet the same temple landmarks.
+  const crop='M10 58Q3 9 50 9Q97 9 90 58L85 49L83 38L73 30L50 32L27 30L17 38L15 50Z';
+  const cap=(d,shine='')=>path(hairD,d)+path(hc,d,.82)+(shine?path(hairL,shine):'');
+  const sweep='M12 57L8 33L14 19L10 15L26 14Q52 -6 82 9L75 10Q98 15 89 57L84 43L80 30L68 26Q48 40 20 34Z';
+  if(hair===0)front=path(hc,crop,.84)+path(hairL,'M15 33Q25 6 61 13L34 18Z',.6);
+  if(hair===1||hair===7||hair===11||hair===13){
+    front=cap(crop,'M13 39Q17 8 59 12Q26 15 13 39Z');
+    if(hair===11)back=cap('M31 16Q25 2 38 -3Q46 -8 53 -4Q75 -5 69 16L53 28Z','M35 11Q33 -4 51 -2L42 2Z')+stroke(hairD,4,'M32 13H68');
+    if(hair===7||hair===13){
+      for(let j=-3;j<=3;j++){
+        let x=50+j*10,y=10+2*j*j;
+        front+=stroke(hairD,6,'M'+x+' '+(y-2)+'l'+(j*1.4)+' '+(31-y))+stroke(hairL,1.6,'M'+(x-1)+' '+(y-3)+'l'+j+' '+(28-y));
+      }
+      if(hair===7)back=pair([0,1,2,3].map(i=>stroke(i%2?hc:hairD,7,'M17 32Q'+(6-i*3)+' 52 '+(14-i*4)+' '+(112-i*6))+stroke(hairL,1.5,'M'+(10-i*3)+' 66l2 28')).join(''));
+    }
+  }
+  if(hair===2||hair===12||hair===20){
+    front=cap(sweep,'M15 23Q43 1 71 9Q48 7 28 22L48 16Q30 28 17 28Z M74 15L87 21L89 35Z');
+    if(hair===12)front+=stroke(sd,2,'M70 11L66 26')+path(hairD,'M19 31Q50 30 65 19L63 26Q43 36 19 31');
+    if(hair===2)front+=path(hc,'M15 29L30 41L27 36L41 40L38 34L63 26Z');
+    if(hair===20){front=grp('translate(100 0) scale(-1 1)',front);back=cap('M15 33Q8 43 9 79L4 91L16 89L11 96L32 89H70L90 96L85 89L96 91Q88 70 90 39Z');}
+  }
+  if([3,5,14,21].includes(hair)){
+    const big=hair===3,sz=big?14:hair===5?7:11,top=big?11:hair===5?18:11;
+    let clouds='',glints='';
+    for(let j=0;j<=10;j++){
+      let a=j*Math.PI/10,x=Math.round(50-36*Math.cos(a)),y=Math.round(41-(41-top)*Math.sin(a)),r=sz+num(4)-1;
+      clouds+=dot(hc,x,y,r);
+      if(j<7)glints+=path(hairL,'M'+(x-r+1)+' '+y+'q1 -'+r+' '+(r+4)+' -'+(r-1)+'l-8 4Z',.78);
+    }
+    front=path(hairD,crop)+path(hc,'M13 45V23Q48 0 86 26V44L77 31L67 34L62 31L47 35L39 32L28 35L22 31Z')+clouds+glints;
+    if(hair===14)front+=path(hc,'M15 34Q23 48 36 36Q42 45 53 36Q61 40 66 30L77 16H21Z')+path(hairL,'M22 31L32 25L28 33L40 28L36 34L27 37Z');
+    if(hair===21)front+=Array.from({length:8},(_,j)=>stroke(j%2?mix(hairD,hc,.62):hc,8,'M'+(18+j*9)+' 23q'+(num(16)-8)+' 5 '+(num(12)-6)+' '+(11+num(9)))).join('');
+  }
+  if(hair===4||hair===9){
+    let y=hair===4?10:0;
+    front=cap('M11 59L8 25Q8 '+y+' 19 '+y+'H78Q92 '+y+' 92 23L89 59L84 45V34L76 29H23L16 35V46Z','M12 37V23Q12 '+(y+3)+' 22 '+(y+3)+'H77L26 '+(y+9)+'Z')+path(hairD,'M75 29L88 17L89 56L83 34Z');
+  }
+  if(hair===6||hair===15){
+    back=pair(cap('M50 10Q5 6 5 48L6 72L0 90L8 87L3 104L17 99L10 111L44 101Z','M9 69L7 84L16 74L9 96L22 85L22 42Z'));
+    front=cap('M7 60Q-3 4 47 6Q101 2 92 63L83 49Q60 40 54 23Q43 44 17 46Z','M10 43Q15 8 50 10L28 20L38 18Z');
+    if(hair===15)front+=path(hc,'M16 36Q39 48 67 27L50 41Q75 39 83 30L55 16Z');
+  }
+  if(hair===8||hair===10)front=path(hc,crop,.46)+cap(hair===8?'M25 27L32 9L48 2L65 6L76 25L51 36Z':'M32 27L30 6L40 14L46 -4L54 7L66 0L68 27L50 36Z','M35 23L42 11L47 7L43 20L56 10L49 22Z');
+  if(hair===16)front=cap('M10 58Q2 15 38 12L29 18L24 36L18 39L15 52Z M90 58Q98 15 62 12L71 18L76 36L82 39L85 52Z','M12 39L16 27L21 22Z');
+  if(hair===18)front=cap('M10 57L6 25L15 28L13 12L23 17L31 5L38 10L51 0L61 9L74 5L78 14L90 11L88 21L97 17L88 56L81 37L71 31L65 36L51 31L42 37L37 31L27 36L19 32Z','M14 33L29 16L27 23L47 9L40 21L56 14L31 28Z');
+  if(hair===19){
+    back=pair(stroke(hairD,11,'M19 38L8 72L15 101M22 42L18 78L26 106'));
+    front=path(hc,crop)+Array.from({length:11},(_,j)=>{let x=13+j*7.5,y=6+Math.round((j-5)**2*.47)+num(5),l=34+num(10)-y;
+        const drift=(j-5)*.85+num(5)-2;return stroke(hc,10,'M'+x+' '+y+'l'+drift+' '+l)+stroke(hairL,2,'M'+(x-2)+' '+y+'l'+(drift*.75)+' '+(l-7));}).join('');
+  }
+  if(gm&&old&&hair!==17)front+=pair(path('#e2e6ed','M10 44L16 38L14 53L11 57Z',.46));
+  if(band)front+=path(jersey,'M9 37Q50 25 91 37L90 48Q50 38 10 48Z')+path('#fff','M10 39Q50 27 90 39V41Q50 29 10 41Z',.72);
+  const j=50-jaw,k=50-chin;
+  const jawline='M10 66L13 82L'+j+' '+(cheek-8)+'L'+k+' '+chinY+'Q50 119 '+(100-k)+' '+chinY+'L'+(100-j)+' '+(cheek-8)+'L87 82L90 66';
+  const ears=pair(path(sd,'M17 60Q1 47 4 67L8 80Q12 85 17 80Z')+path(deep,'M14 65Q4 55 8 70L11 68L12 77L16 75Z')+path(light,'M5 68Q1 51 13 59Q4 57 5 68'))+(stud?dot('#e2ecfa',10,79,2.4):'');
+  let face=path(skin,jawline+'L90 44Q89 10 50 10Q11 10 10 44Z')
+    +path(sd,jawline+'L88 42L72 23L70 40L81 51L74 66L83 70L66 80L72 94L58 105H39L23 92L17 76L14 54Z')
+    +path(deep,'M90 51L87 82L'+(100-j)+' '+(cheek-8)+'L'+(100-k)+' '+chinY+'L77 92L81 79L77 77L84 67Z',.66)
+    +path(mid,'M16 53Q14 17 48 14L66 25L53 44L32 45Z M17 69L37 72L28 78L22 82Z M34 85L41 80L43 86Z M38 101L53 100L58 104L41 105Z')
+    +path(light,'M14 49Q14 19 43 14L24 25Z M16 68L31 71L22 73Z M17 81L'+(j+2)+' 95L30 103L21 92Z')
+    +path(sd,'M16 54L35 49L46 56L41 69L31 67L20 65Z M54 55L78 47L85 60L73 68L58 68Z');
+  if(old)face+=stroke(sd,1.15,'M32 42Q50 39 66 42M38 46Q48 44 62 46M36 81L29 91M64 81L72 92M23 67L17 69M77 67L83 69');
+  if(paint)face+=pair(path('#191923','M17 69L39 72L37 78L19 76Z'));
+  const brows=['M-13 -8L-7 -13L10 -9L11 -5L-6 -8Z','M-13 -8L-9 -12L10 -12L10 -7L-7 -9Z','M-12 -8L-6 -14L9 -11L11 -7L-6 -10Z','M-13 -9L-8 -13L11 -8L10 -4L-8 -9Z','M-12 -7L-7 -11L8 -12L11 -8L-7 -8Z'];
+  const eyeScale=[.96,1.09,.91,1][eye],tilt=[0,1,5,-4,2][brow];
+  const eyeShape=['M-9 0Q-2 -6 9 1Q1 6 -9 0','M-9 0Q0 -8 9 1Q1 7 -9 0','M-9 -1Q0 -4 9 1Q1 5 -9 -1','M-9 1Q-1 -7 9 0Q1 6 -9 1'][eye];
+  face+=pair(grp('translate('+(50-gap)+' '+ey+') rotate('+tilt+') scale('+eyeScale+' 1)',path(browC,brows[brow])+path('#fff9ee',eyeShape)+dot(iris,0,0,eye===2?2.75:3.35)+dot(ink,0,.2,2.12)+dot('#fff',-1,-1,.84)+stroke(ink,1.65,eyeShape.split('Q').slice(0,2).join('Q'))+path(deep,'M-9 3L-3 6L4 5L-3 7Z',.72)));
+  const noseH=[1,1.065,.94,.98][num(4)];
+  face+=grp('translate(50 80) scale('+(noseW/10)+' '+noseH+') translate(0 -80)',path(sd,'M5 55L11 78L3 82H-4L-10 79L-6 74L-3 70L-2 77L3 76Z')+path(deep,'M-10 78L-6 77L0 80L6 77L10 79L6 80L2 82H-3Z')+path(light,pick(['M-3 62L-6 76L0 78L3 75L-2 75Z','M-1 60L-4 73L-1 77L3 75Z','M-6 74L-3 72L3 74L1 77H-3Z'])));
+  const beardBase=jawline+'L86 80L75 86L66 90L60 99L50 101L40 99L34 90L25 86L14 80Z';
+  const must='M31 91L37 85L47 83L50 85L53 83L64 86L69 91L55 89L50 88L44 89Z';
+  if([1,5,14,15,16].includes(beard))face+=path(hairD,beardBase,beard===14?.24:beard===5?.47:1);
+  if(beard===1||beard===15||beard===16){
+    face+=path(hc,'M14 79L27 87L36 90L41 98L47 100L50 97L54 100L61 98L66 90L76 85L86 79L'+(100-j)+' 98L66 '+(beard===15?116:111)+'L50 '+(beard===15?120:115)+'L34 '+(beard===15?116:111)+'L'+j+' 98Z')
+      +path(hairL,'M18 86L38 101L30 98L42 109L24 98Z M46 104L49 109L55 104L52 112Z',.64);
+  }
+  if(beard===11)face+=path(hc,jawline+'L82 82L'+(96-j)+' 94L62 107H38L'+(j+4)+' 94L18 82Z');
+  if(beard===3)face+=path(hc,'M34 88L39 90L41 98L50 101L59 98L61 90L66 88L64 105L58 114H42L36 105Z');
+  if([1,3,4,12,15].includes(beard))face+=path(hc,must)+path(hairD,'M31 91L47 86L50 88Z M50 88L54 86L69 91Z');
+  if(beard===12)face+=pair(path(hc,'M31 91L37 85L35 103H30Z'));
+  if(beard===13||beard===3)face+=path(hc,'M44 99H56L53 105H47Z');
+  const mouthD=['M35 90Q50 95 65 90Q50 106 35 90','M35 92L47 91L65 92L53 94L40 94Z','M35 91Q51 96 65 88Q54 98 35 91','M34 90Q50 93 66 90Q50 101 34 90','M36 94L40 91L52 90L62 92L65 95L54 93L42 93Z','M35 90Q50 96 65 90Q50 99 35 90'][smile];
+  face+=grp('translate(50 0) scale('+[.87,.95,1,1.075][lip]+' 1) translate(-50 0)',path(mix(skin,'#8e3436',.55),'M36 92L46 89L50 90L54 89L64 92L55 97H45Z')+path('#3a1720',mouthD)+(smile===0||smile===3?path('#fff9eb',smile===0?'M38 92Q50 95 62 92Q51 101 38 92':'M37 91Q50 93 63 91Q50 98 37 91'):'')+path(deep,'M43 98H57L52 100H47Z',.66));
+  if(specs){
+    const rim=specs===2?'#835631':specs===3?'#474f5b':'#1a1c29',d=specs===2?'M18 61a13 11 0 1 0 26 0a13 11 0 1 0 -26 0':'M16 56Q29 53 44 56L43 66Q42 71 32 71H24Q17 71 16 56Z';
+    face+=grp('translate(0 '+(ey-61)+')',pair(path('#d3edff',d,.13)+stroke(rim,specs===1?2.8:1.65,d+' M12 56L18 58')+path('#fff','M19 58L27 57L21 64Z',.55))+stroke(rim,2.2,'M44 59Q50 56 56 59'));
+  }
+  const art=grp(transform,back)+neck;
   const clothes=p.pos==='GM'?(()=>{const sr=seeded(p.id*31+7),SU=GM_SUITS,su=p.look&&p.look.su!=null?GM_SUITS[p.look.su%GM_SUITS.length]:SU[Math.floor(sr()*SU.length)],tie=p.tid!=null&&G.teams[p.tid]?G.teams[p.tid].color:['#B23A33','#2E5FA8','#D8A748','#4C7A3C'][Math.floor(sr()*4)];
     const lap=shade(su,.6),edge=shade(su,1.6),sh='#F2EFE8',shd='#BDB7AA';
     /* shirt front, then the tie, then the jacket halves with notched lapels, buttoned low */
@@ -10330,20 +10387,7 @@ function faceSVG(p,head){
       +`<path d="M21.4 46.8L25 49.6L31.2 62.4M42.6 46.8L39 49.6L32.8 62.4" fill="none" stroke="${edge}" stroke-width=".6" opacity=".7"/>`
       +`<path d="M44.6 55.4H49.4L48.9 57H45.1Z" fill="${sh}"/>`;})()
     :faceJersey(p,jersey,skin);
-  const out=`<svg viewBox="0 0 64 64" aria-hidden="true">${head?'':`<rect width="64" height="64" fill="var(--surface2)"/>`}
-${!head&&p.pos!=='GM'?'<g transform="translate(0 -5.5)">':'<g>'}${neck}${head?'':clothes}${back}
-<ellipse cx="${32-rx}" cy="${cy+1}" rx="${(2.6*earS).toFixed(2)}" ry="${(3.8*earS).toFixed(2)}" fill="${sd}"/><ellipse cx="${32+rx}" cy="${cy+1}" rx="${(2.6*earS).toFixed(2)}" ry="${(3.8*earS).toFixed(2)}" fill="${sd}"/>${stud?`<circle cx="${(32-rx-.4).toFixed(1)}" cy="${cy+4}" r=".9" fill="#E8E2D0"/>`:''}
-<ellipse cx="32" cy="${cy}" rx="${rx}" ry="${ry}" fill="${skin}"/>${fb}${front}
-<path d="${brows}" fill="none" stroke="${hc==='#B5B5B5'||hc==='#8C8C8C'?'#6E6E6E':hc}" stroke-width="${bw}" stroke-linecap="round"/>
-${blk?`<path d="M${32-ex-2.4} ${ey+2.6}h4.6v1.5h-4.6zM${32+ex-2.2} ${ey+2.6}h4.6v1.5h-4.6z" fill="#15110E" opacity=".9"/>`:''}${frk?[[-ex-1,3],[-ex+1.2,3.6],[-ex,4.6],[ex+1,3],[ex-1.2,3.6],[ex,4.6]].map(([x,y])=>`<circle cx="${(32+x).toFixed(1)}" cy="${(ey+y).toFixed(1)}" r=".42" fill="${shade(skin,.72)}"/>`).join(''):''}
-<ellipse cx="${32-ex}" cy="${ey}" rx="${[1.9,2.1,1.8,2][eyeS]}" ry="${[1.5,1.2,1.75,1.3][eyeS]}" fill="#FFFFFF"/><ellipse cx="${32+ex}" cy="${ey}" rx="${[1.9,2.1,1.8,2][eyeS]}" ry="${[1.5,1.2,1.75,1.3][eyeS]}" fill="#FFFFFF"/>
-<circle cx="${32-ex}" cy="${ey}" r="${eyeS===1?1.05:1.15}" fill="${iris}"/><circle cx="${32+ex}" cy="${ey}" r="${eyeS===1?1.05:1.15}" fill="${iris}"/>${iris!=='#1A1410'?`<circle cx="${32-ex}" cy="${ey}" r=".5" fill="#1A1410"/><circle cx="${32+ex}" cy="${ey}" r=".5" fill="#1A1410"/>`:''}
-${eyeS===3?`<path d="M${32-ex-2.1} ${ey-.9}Q${32-ex} ${ey-2} ${32-ex+2.1} ${ey-.9}M${32+ex-2.1} ${ey-.9}Q${32+ex} ${ey-2} ${32+ex+2.1} ${ey-.9}" fill="none" stroke="${shade(skin,.68)}" stroke-width=".8"/>`:''}
-${[`<path d="M32 ${ey+1.5}Q${30.2} ${ey+5.6} 31 ${ey+6.4}Q32 ${ey+7} 33.4 ${ey+6.2}" fill="none" stroke="${shade(skin,.7)}" stroke-width="1.2" stroke-linecap="round"/>`,
-  `<path d="M${(32-2.4*nw).toFixed(1)} ${ey+5.8}Q32 ${ey+7.4} ${(32+2.4*nw).toFixed(1)} ${ey+5.8}" fill="none" stroke="${shade(skin,.68)}" stroke-width="1.2" stroke-linecap="round"/><path d="M32 ${ey+1.8}L32 ${ey+5}" stroke="${shade(skin,.8)}" stroke-width=".8"/>`,
-  `<path d="M32.4 ${ey+1.4}L${(31.2-.8*nw).toFixed(1)} ${ey+6}L33 ${ey+6.3}" fill="none" stroke="${shade(skin,.7)}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>`,
-  `<ellipse cx="32" cy="${ey+5.6}" rx="${(1.9*nw).toFixed(2)}" ry="1.3" fill="${shade(skin,.84)}"/>`][nose]}
-<path d="${mouths}" fill="${mouth===3?'#FFFFFF':'none'}" stroke="#6A3326" stroke-width="1.3" stroke-linecap="round"/></g></svg>`;
+  const out=`<svg viewBox="0 0 64 64" aria-hidden="true">${head?'':'<rect width="64" height="64" fill="var(--surface2)"/>'}<g transform="translate(0 ${head?0:gm?-3:-5.5})">${art}${head?'':gm?grp('translate(0 -9.4) scale(1 1.2)',clothes):clothes}${grp(transform,ears+face+front)}</g></svg>`;
   (faceCache.size>=1500&&faceCache.clear(),faceCache.set(key,out));return out;
 }
 /* ===================== morale: how your players feel, and what it will cost you ===================== */
@@ -10862,7 +10906,7 @@ function renderStart(){cached(()=>{
       ${UI.confirmFresh?`<div class="st-warn ask-in">Starting a new dynasty replaces your ${G.retired?'retired career':t?t.city:'current'} save. Export it first if you want to keep it.<div class="btns"><button class="btn danger" data-act="freshYes">Start over</button><button class="btn" data-act="freshNo">Cancel</button></div></div>`
         :`<button class="btn ${has?'':'primary'} st-go ${has?'st-sec':''}" data-act="startGo">Start ${has?'a new':'your'} dynasty</button>`}
       <button class="btn st-imp" data-act="importSave">Import save</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>`;return;}
-  if(!UI.gmDone){const L=UI.gmLook||(UI.gmLook={si:2,hair:1,hc:0,beard:0,su:0}),age=UI.gmAge||(UI.gmAge=38);if(L.su==null)L.su=0;
+  if(!UI.gmDone){const L=UI.gmLook||(UI.gmLook={si:2,hair:1,hc:0,beard:0,su:0}),age=UI.gmAge||(UI.gmAge=38);if(L.su==null)L.su=0;L.faceSeed??=799999;L.shape??=0;L.glasses??=0;L.mood??=2;
     const sw=(k,l,cols)=>`<div class="gmx-row"><span class="gmx-l">${l}</span><div class="gmx-sw" style="--n:${cols.length}">${cols.map((c,i)=>`<button class="gmx-dot${L[k]===i?' on':''}" style="--c:${c}" data-act="gmSet" data-k="${k}" data-v="${i}" aria-label="${l} ${i+1}"></button>`).join('')}</div></div>`;
     const st=(k,l,val)=>`<div class="gmx-st"><span class="gmx-l">${l}</span><div class="gmx-step"><button data-act="gmLook" data-k="${k}" data-v="-1" aria-label="${l}: previous">‹</button><b>${val}</b><button data-act="gmLook" data-k="${k}" data-v="1" aria-label="${l}: next">›</button></div></div>`;
     const nm=((UI.gmF||'').trim()+' '+(UI.gmL||'').trim()).trim().replace(/[<>&"]/g,'');
@@ -10877,7 +10921,8 @@ function renderStart(){cached(()=>{
         <div class="gmq-in"><label><span class="gmx-l">First name</span><input id="gmF" maxlength="14" placeholder="First" autocomplete="off" value="${(UI.gmF||'').replace(/"/g,'')}"></label><label><span class="gmx-l">Last name</span><input id="gmL" maxlength="16" placeholder="Last" autocomplete="off" value="${(UI.gmL||'').replace(/"/g,'')}"></label></div>
         <div class="gmq-sh lk">Look<button class="gmq-shuf" data-act="gmRand" aria-label="Shuffle look"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3"/><circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="11" r="1.3"/><circle cx="8" cy="8" r="1.3"/></svg>Shuffle</button></div>
         ${sw('si','Skin',SKIN)}${sw('hc','Hair color',HAIRC)}${sw('su','Suit',GM_SUITS)}
-        <div class="gmx-sts">${st('hair','Hair',L.hair+1)}${st('beard','Beard',(GM_BEARDS.find(b=>b[0]===L.beard)||GM_BEARDS[0])[1])}${st('age','Age',age)}</div></div>
+        <div class="gmx-sts">${st('hair','Hair',L.hair+1)}${st('beard','Beard',(GM_BEARDS.find(b=>b[0]===L.beard)||GM_BEARDS[0])[1])}${st('age','Age',age)}</div>
+        <div class="gmx-sts">${st('shape','Face',L.shape+1)}${st('glasses','Glasses',['None','Bold','Round','Slim'][L.glasses])}${st('mood','Mood',L.mood+1)}</div></div>
       <button class="btn primary st-go gmx-go" data-act="gmDone">Continue</button></div>`;fitSetupSoon();if(UI._gmPop){UI._gmPop=0;const fc=document.querySelector('#main .gmx-face');if(fc&&fc.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))fc.animate([{transform:'scale(.9)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)'});}return;}
   if(!UI.jobPool)UI.jobPool=G.teams.slice().sort((a,b)=>teamRatings(a.id).ovr-teamRatings(b.id).ovr).slice(0,8).map(t=>t.id);
   {const pool=UI.jobPool,offers=Array.isArray(UI.slotWin)&&UI.slotWin.every(id=>pool.includes(id))?UI.slotWin.map(T):null,win=offers,seedT=k=>T(pool[(k*3+1)%pool.length]),sel=offers&&offers.some(t=>t.id===UI.slotSel)?UI.slotSel:null;
@@ -20641,9 +20686,9 @@ function act(a,v,k,el){
     case 'skBuy':{const g=userGM();if(g&&v&&skBuy(g,v))save();break;}
     case 'offTab':UI.offTab=v;break;
     case 'gmSet':{UI._gmPop=1;const n={si:SKIN.length,hc:HAIRC.length,su:GM_SUITS.length}[k];if(n)UI.gmLook[k]=clamp(+v|0,0,n-1);break;}
-    case 'gmRand':{UI._gmPop=1;const L=UI.gmLook,q=n=>Math.floor(Math.random()*n);L.si=q(SKIN.length);L.hair=q(GM_HAIRS);L.hc=q(HAIRC.length);L.beard=GM_BEARDS[q(GM_BEARDS.length)][0];L.su=q(GM_SUITS.length);UI.gmAge=32+q(22);break;}
+    case 'gmRand':{UI._gmPop=1;const L=UI.gmLook,q=n=>Math.floor(Math.random()*n);L.si=q(SKIN.length);L.hair=q(GM_HAIRS);L.faceSeed=100000+q(800000);L.shape=q(7);L.glasses=q(4);L.mood=q(6);L.hc=q(HAIRC.length);L.beard=GM_BEARDS[q(GM_BEARDS.length)][0];L.su=q(GM_SUITS.length);UI.gmAge=32+q(22);break;}
     case 'gmLook':{const d=+v;UI._gmPop=k!=='age';if(k==='age'){UI.gmAge=clamp((UI.gmAge||38)+d,18,62);break;}if(k==='beard'){const N=GM_BEARDS.length,j=Math.max(0,GM_BEARDS.findIndex(b=>b[0]===UI.gmLook.beard));UI.gmLook.beard=GM_BEARDS[((j+d)%N+N)%N][0];break;}
-      const n={si:SKIN.length,hair:GM_HAIRS,hc:HAIRC.length,su:GM_SUITS.length}[k];UI.gmLook[k]=((UI.gmLook[k]+d)%n+n)%n;break;}
+      const n={si:SKIN.length,hair:GM_HAIRS,shape:7,glasses:4,mood:6,hc:HAIRC.length,su:GM_SUITS.length}[k];UI.gmLook[k]=((UI.gmLook[k]+d)%n+n)%n;break;}
     case 'gmDone':{const f=(UI.gmF||'').replace(/[<>&"]/g,'').trim(),l=(UI.gmL||'').replace(/[<>&"]/g,'').trim();if(!f||!l){warn('Give your GM a first and last name.');break;}UI.gmF=f;UI.gmL=l;UI.gmDone=true;UI.jobPool=null;UI.slotWin=null;window.scrollTo(0,0);break;}
     case 'admin':UI.retAsk=false;openSheet({type:'admin'});break;
     /* Retire from league: asks once, then the career wrap-up */
