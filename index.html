@@ -1096,6 +1096,8 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .ar-hero .sa-face{width:140px;height:140px;position:relative}
 .ar-hero .sa-face svg{width:100%;height:100%}
 .ar-hero .sa-face>svg rect:first-of-type{fill:transparent}
+:is(.ar-hero,.nw-art) .sa-athlete>svg{overflow:visible;display:block}
+.nw-art .sa-athlete .sa-tl{top:16px;right:-24px;width:46px;height:46px}
 .ar-hero .sa-tl{position:absolute;right:-18px;top:18px;width:46px;height:46px}   /* the team logo sits up by the player's head */
 .ar-hero .sa-tl svg{width:100%;height:100%}
 .ar-hero .sa-logo{width:110px;height:110px;align-self:center}
@@ -3205,7 +3207,7 @@ button,.row,.btn{touch-action:manipulation}
 .po-cv.seen .hn-sd>span,.po-cv.seen .hn-sd i svg{animation:none}
 /* --- champions: raise the banner --- */
 .ox-ch{background:radial-gradient(ellipse 70% 100% at 68% 60%,color-mix(in srgb,var(--tc) 55%,#070B14),#05070C 75%)}
-.cb-rays{position:absolute;left:68%;top:55%;width:260cqh;height:260cqh;margin:-130cqh 0 0 -130cqh;z-index:0;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.10) 0 6deg,transparent 6deg 18deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 60%);animation:chxrays 30s linear infinite}
+.cb-rays{position:absolute;left:58.5%;top:55%;width:260cqh;height:260cqh;margin:-130cqh 0 0 -130cqh;z-index:0;background:repeating-conic-gradient(from 0deg,rgba(255,240,200,.10) 0 6deg,transparent 6deg 18deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 60%);animation:chxrays 30s linear infinite}
 @keyframes chxrays{to{transform:rotate(360deg)}}
 .cb-fw{position:absolute;width:0;height:0;z-index:1}
 .cb-fw i{position:absolute;left:-1cqh;top:-1cqh;width:2cqh;height:2cqh;border-radius:50%;opacity:0;transform:rotate(var(--a)) translateY(0);animation:chxfw 4.6s var(--d) ease-out infinite}
@@ -3222,9 +3224,12 @@ button,.row,.btn{touch-action:manipulation}
 .cb-tr{position:absolute;left:68%;top:6cqh;height:72cqh;width:40cqh;margin-left:-20cqh;z-index:2;filter:drop-shadow(0 0 16px rgba(255,255,255,.45));animation:chxtr 1s .4s cubic-bezier(.2,.9,.3,1.2) both}
 .cb-tr svg{width:100%;height:100%}
 @keyframes chxtr{from{transform:translateY(30%) scale(.7);opacity:0}to{transform:none;opacity:1}}
-.cb-hero{position:absolute;left:68%;bottom:0;height:100cqh;width:103cqh;margin-left:-51.5cqh;z-index:2;filter:drop-shadow(0 0 3cqh rgba(255,240,200,.28));animation:chxtr 1s .4s cubic-bezier(.2,.9,.3,1.2) both}
-.cb-hero>svg{display:block;width:100%;height:100%;overflow:visible}
-.cb-nm{position:absolute;right:3%;bottom:6cqh;z-index:3;max-width:21%;display:flex;flex-direction:column;align-items:flex-end;gap:1.2cqh;padding:2cqh 3cqh;border-radius:2.2cqh;background:linear-gradient(180deg,rgba(24,29,38,.92),rgba(7,9,13,.92));box-shadow:0 1px 0 #F6D98A inset,0 1.5cqh 4cqh rgba(0,0,0,.5);text-align:right;animation:mtin .5s 1.2s cubic-bezier(.2,.9,.3,1) both}
+.cb-hero{position:absolute;left:37.5%;bottom:0;height:98%;width:42%;z-index:2;filter:drop-shadow(0 0 2cqh rgba(255,240,200,.15));animation:chxtr .8s .2s ease-out both}
+.cb-hero>svg{display:block;width:100%;height:100%;overflow:hidden}
+.cb-cup{position:absolute;left:79%;width:18%;height:63%;top:5%;z-index:3;filter:drop-shadow(0 0 4cqh #ffe8a944);animation:chxtr .9s .35s ease-out both}
+.cb-cup>svg{display:block;width:100%;height:100%}
+.cb-nm{position:absolute;right:2%;bottom:5%;width:20%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:1cqh;padding:2cqh 1cqh;border-radius:1.5cqh;background:linear-gradient(#1b2029,#080c13);border-top:.65cqh solid #f6d98a;box-shadow:0 2cqh 4cqh #0006}
+.po-cv.seen .cb-cup{animation:none}
 .cb-nm small{font:800 max(6px,3.6cqh)/1 var(--display);color:#F6D98A;letter-spacing:.2em;white-space:nowrap}
 .cb-nm b{max-width:100%;font:900 max(9px,6.6cqh)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cb-nm em{font:700 max(6px,3.4cqh)/1 var(--display);font-style:normal;letter-spacing:.12em;opacity:.7;white-space:nowrap}
@@ -8545,20 +8550,26 @@ function commSVG(){return `<svg viewBox="0 0 64 64" aria-hidden="true">
   <circle cx="27.6" cy="30.2" r="1" fill="#2A2F38"/><circle cx="36.4" cy="30.2" r="1" fill="#2A2F38"/>
   <path d="M31 31.5Q32 35 30.6 35.8" stroke="#C99A78" stroke-width="1" fill="none"/><path d="M28.5 38.4Q32 40 35.5 38.4" stroke="#9B5A48" stroke-width="1.2" fill="none" stroke-linecap="round"/>
   <path d="M24 35.5Q25 37 26.5 37.5M40 35.5Q39 37 37.5 37.5" stroke="#E2B699" stroke-width=".8" fill="none"/></svg>`;}
-/* the champions card: the Bowl MVP from the waist up, the Gridiron Bowl trophy raised in one hand, the other fist in the air */
-function bowlTrophyIn(x,y,k){return `<svg x="${x}" y="${y}" width="${160*k}" height="${222*k}" viewBox="0 0 160 222" overflow="visible">${champTrophy().replace(/^<svg[^>]*>/,'').replace(/<g clip-path="url\(#chcl\)">.*?<\/g><\/svg>$/s,'').replace(/<ellipse cx="80" cy="216"[^>]*\/>/,'')}</svg>`;}
-function mvpHoist(p,t){return uniqSVG(`<svg viewBox="-4 -75 316 316" class="cb-hs" aria-hidden="true">${coverBust(p,t,'raise')}</svg>`);}
+/* The player and the trophy have separate spaces on the champions card. */
+function mvpPortrait(p,t){
+ const gold='#f8d987';
+ const stars=[-2,-1,0,1,2].map(i=>`<path transform="translate(${150+i*19} ${-8+Math.abs(i)*3}) scale(${i?1:1.4})" d="M0 -5L1.5 -1.6L5 -1.5L2 1L3 5L0 3L-3 5L-2 1L-5 -1.5L-1.5 -1.6Z" fill="${gold}"/>`).join('');
+ return uniqSVG(`<svg viewBox="22 -34 256 256" preserveAspectRatio="xMidYMax meet" class="cb-hs" aria-hidden="true">
+ <circle cx="150" cy="80" r="110" fill="${t.color}" fill-opacity=".46" stroke="${gold}" stroke-opacity=".4"/>
+ <circle cx="150" cy="80" r="102" fill="none" stroke="${gold}" stroke-width="2" stroke-dasharray="1 4" opacity=".7"/>
+ ${stars}${coverBust(p,t,'portrait')}</svg>`);
+}
 function specialArt(x,big){
   if(x.fx){const a=featArt(x,big);if(a)return a;}
   const pm=id=>id!=null?G.players.find(p=>p.id===id):null;
   if(x.k==='champ'){const p=pm(x.pid),c0=(x.tids||[])[0],t=c0!=null&&G.teams[c0]?T(c0):p&&p.tid!=null?T(p.tid):T(0);
     if(!big)return `<span class="sx sx-th sx-champ" style="--tc:${t.color}"><span class="sx-ti">${bzTrophy()}</span></span>`;
-    /* raise the banner: the title banner unfurls from the rafters, the Bowl MVP hoists the trophy, fireworks pop in the champion's colors */
+    /* raise the banner: the title banner unfurls from the rafters, the Bowl MVP appears next to the trophy, fireworks pop in the champion's colors */
     {const g=x.gid!=null?gameById(x.gid):null,L=g&&g.played?T(g.hs>g.as?g.a:g.h):null,sc=g&&g.played?`${Math.max(g.hs,g.as)}–${Math.min(g.hs,g.as)}`:'',c2=t.c2||'#FFFFFF',pop=teamPop(t);
       const fw=[[18,30,0],[82,26,1.3],[70,62,2.4],[30,64,3.5]].map(([l,tp,d])=>`<span class="cb-fw" style="left:${l}%;top:${tp}%;--d:${d}s">${Array.from({length:12},(_,k)=>`<i style="--a:${k*30}deg;background:${k%2?pop:'#F7DE8E'}"></i>`).join('')}</span>`).join('');
       return `<span class="sx fa ox ox-ch" style="--tc:${t.color};--tc2:${c2};--tp:${pop}"><span class="cb-rays"></span>${fw}
         <span class="cb-bn"><span class="cb-rod"></span><span class="cb-cl"><i>${logoSVG(t)}</i><span class="cb-bl">${bowlLogo(Math.max(1,(G.history||[]).filter(h=>h.year<(x.y||G.year)).length+1))}</span><b>CHAMPIONS</b>${L?`<em>def. ${L.abbr} ${sc}</em>`:''}</span></span>
-        ${p?`<span class="cb-hero">${mvpHoist(p,t)}</span><span class="cb-nm"><small>BOWL MVP</small><b>${oxEsc(p.l)}</b><em>${p.pos} · ${t.abbr}</em></span>`:`<span class="cb-tr">${bzTrophy()}</span>`}</span>`;}
+        ${p?`<span class="cb-hero">${mvpPortrait(p,t)}</span><span class="cb-cup">${bzTrophy()}</span><span class="cb-nm"><small>BOWL MVP</small><b>${oxEsc(p.l)}</b><em>${p.pos} · ${t.abbr}</em></span>`:`<span class="cb-tr">${bzTrophy()}</span>`}</span>`;}
 }
   if(x.k==='awards'){const p=pm(x.pid);
     if(!big)return `<span class="sx sx-th sx-aw"><span class="sx-fig">${AWFIG}</span></span>`;
@@ -8587,7 +8598,7 @@ function storyArt(x,big){
   if(x.act==='gm'&&x.v!=null){const g=gmById(x.v);if(g)return `<span class="sa-face">${faceSVG(gmFaceObj(g))}${g.tid!=null?`<span class="sa-tl">${logoSVG(T(g.tid))}</span>`:''}</span>`;}
   const tids=x.tids||[],gone=x.rp&&x.rp.id===x.pid?x.rp:null,pm=x.pid!=null?G.players.find(p=>p.id===x.pid)||gone:null;   /* a retired player is no longer on any roster: his story keeps a snapshot of him */
   if(x.tx){const tx=(G.tx||[]).find(t=>t.id===x.tx);if(tx)return `<span class="sa-tr"><span>${logoSVG(T(tx.a))}</span><i>⇄</i><span>${logoSVG(T(tx.b))}</span></span>`;}
-  if(pm){const lt=pm===gone?(tids[0]??pm.tid):pm.tid;return `<span class="sa-face">${faceSVG(pm)}${lt!=null&&G.teams[lt]?`<span class="sa-tl">${logoSVG(T(lt))}</span>`:''}</span>`;}
+  if(pm){const lt=pm===gone?(tids[0]??pm.tid):pm.tid;return `<span class="sa-face sa-athlete">${faceSVG(pm)}${lt!=null&&G.teams[lt]?`<span class="sa-tl">${logoSVG(T(lt))}</span>`:''}</span>`;}
   if(tids.length>1)return `<span class="sa-tr"><span>${logoSVG(T(tids[0]))}</span><i>vs</i><span>${logoSVG(T(tids[1]))}</span></span>`;
   if(tids.length)return `<span class="sa-logo">${logoSVG(T(tids[0]))}</span>`;
   if(x.gid){const g=allGames().find(q=>q.id===x.gid);if(g)return `<span class="sa-logo">${logoSVG(T(g.w))}</span>`;}
@@ -10064,16 +10075,19 @@ function baseLayer(c,a){
  // A team keeps the same compression shirt in every illustration.
  return lumOf(c)>.32?shade(c,.55):lumOf(a)>.38?shade(a,.94):lumOf(a)<.13?shade(c,1.48):'#edf2f6';
 }
-function faceJersey(p,c){
+function faceJersey(p,c,skin){
  const t=G.teams[p.tid]||{},a=jerseyTrim(c,t.c2),lo=shade(c,.54),hi=shade(c,1.42),base=baseLayer(c,t.c2||'#c9d4df');
- const side=`<path fill="${lo}" d="M0 54L8 50L13 58L16 71H0Z"/>
- <path fill="${hi}" d="M0 55Q2 48 23 47L19 49L8 51Z"/>
- <path fill="${c}" d="M0 55L8 51L12 61L0 59Z"/>
- <path fill="${a}" d="M0 55L11 57L11.7 59L0 57Z"/>
- <path fill="white" d="M0 58L12 60L12 60.8L0 58.8Z"/>
- <path fill="${lo}" d="M9 51L16 57L13 56L17 65L13 62L14 72H10L12 62Z"/>
- <path fill="#fff" opacity=".16" d="M11 51L19 49L25 55L18 52L14 53Z"/>`;
- return `<path fill="${c}" d="M0 54Q2 48 22 46.9H42Q62 48 64 54V71H0Z"/>${side}<g transform="translate(64 0) scale(-1 1)">${side}</g>
+ const side=`<path fill="${skin}" d="M-3 56Q-7 61 -8 70H6L10 60Z"/>
+ <path fill="${shade(skin,.67)}" d="M-5 60L-6 65L-2 63L3 64L1 70H9L11 59Z"/>
+ <path fill="#fff" opacity=".22" d="M-5 64L-7 70H-5L-3 64Z"/>
+ <path fill="${lo}" d="M-6 60Q-5 52 3 50L19 47L12 65Z"/>
+ <path fill="${c}" d="M-5.6 58Q-4 52 3 50Q10 47 22 47L10 60Z"/>
+ <path fill="${hi}" d="M-3 54Q1 48 22 46.9L18 49L5 51Z"/>
+ <path fill="${a}" d="M-4.5 55L10 58L9.5 60L-5.3 57Z"/>
+ <path fill="white" d="M-5.5 58L9 61L8.8 61.8L-5.7 58.8Z"/>
+ <path fill="${lo}" d="M8 51L16 57L13 56L17 65L13 62L14 71H10L7 62Z"/>
+ <path fill="#fff" opacity=".16" d="M10 51L19 49L25 55L18 52L14 53Z"/>`;
+ return `<path fill="${c}" d="M4 52Q6 48 22 46.9H42Q58 48 60 52L53 71H11Z"/>${side}<g transform="translate(64 0) scale(-1 1)">${side}</g>
  <path fill="${lo}" d="M20 47L23 53L30 58H34L41 53L44 47Z"/>
  <path fill="${base}" d="M23 47H41Q38 53 32 55Q26 53 23 47Z"/>
  <path fill="none" stroke="${a}" stroke-width="1.5" d="M22.3 47Q24 52 32 56Q40 52 41.7 47"/>
@@ -10173,12 +10187,13 @@ function coverBust(p,t,pose,lookRight){
  +path('#d57942','M-32 -7Q-4 -29 28 -10Q-1 -20 -32 -7')
  +line('M-41 0Q0 -9 41 0','#4a1a15',1.4)
  +line('M-15 -4L15 -4M-12 -8V0M-7 -8V0M-2 -8V0M3 -8V0M8 -8V0M13 -8V0','#fff0d5',2.4));
- // Open grip. The thumb goes behind the ball, four tapered fingers come around the leather.
+ // A five-digit glove, rotated behind the ball for the passing pose.
  const grip=path(w,'M18 58L17 46Q19 42 22 45L28 54L29 36Q32 31 35 35L37 50L40 31Q44 26 47 31L47 49L54 32Q58 28 61 33L57 53L67 42Q73 40 73 46L63 61L51 69L46 79L22 77Z',ink,2)
  +path(fog,'M19 56L29 66L41 72L54 65L46 77L23 75Z')
  +line('M28 55L29 60M37 49L37 56M47 49L46 55M57 50L55 58M30 43L35 42M41 40L46 41M54 41L59 43M64 49L68 52',steel,1.2)
  +path(c,'M24 61L35 65L54 59L39 72L29 70Z')+path(a,'M29 64L36 67L45 64L37 69Z');
- const pass=path(fog,'M30 72L51 44L62 42Q70 45 61 51L54 65L44 80Z',ink)+football(49,43,-19)+grip+band;
+ // Rotate the grip to the far side. Only the heel of the glove shows.
+ const pass=group('translate(-1 4) scale(.96)',grip)+football(46,48,-15)+band;
  const hip=path(skin,'M31 210Q26 225 43 235Q62 246 84 251L94 231L62 207L50 202',ink,1.8)
  +path(sh,'M31 218Q34 230 48 232L83 243L80 251L43 235Q31 229 31 218')
  +shine('M43 210L56 209L79 228L52 217Z')
@@ -10191,54 +10206,39 @@ function coverBust(p,t,pose,lookRight){
  +shine('M37 207L62 201L105 188L67 204Z')
  +path(c,'M104 185L118 180L129 206L115 211Z',ink,2)+path(a,'M108 186L114 184L124 205L118 207Z');
  const carry=football(115,164,32)
- +across+group('translate(119 191) rotate(19) scale(.88) translate(-34 -78)',grip);
- // Two hands cup opposite ends. Keep the laces and the center seam visible.
- const cup=path(fog,'M110 179L111 163L117 152Q120 149 123 153L121 163L135 151Q140 149 141 154L132 165L143 159Q148 159 147 164L135 175L143 171Q149 171 146 177L136 188L124 194Z',ink,1.9)
- +path(w,'M113 178L113 164L118 154Q121 151 121 155L118 169L135 153Q139 151 140 154L127 170L143 161Q146 160 145 164L131 178L144 173Q146 173 144 177L131 187L123 187Z')
- +line('M121 164L119 168M132 165L128 169M135 175L131 178M129 158L133 161M136 164L139 168M137 175L139 178',steel,1.2)
- +path(c,'M114 169L121 179L135 181L124 187L114 178Z')
- +path(a,'M119 177L123 181L129 182L123 184Z');
- const cradle=football(150,163,-5)+across+mirror(across)+cup+mirror(cup);
+ +path(fog,'M111 173L132 173L138 190L124 200L111 193Z',ink,1.5)+across+group('translate(118 194) rotate(15) scale(.89) translate(-34 -78)',grip);
+ // A low palm, four curved fingers and a separate opposing thumb.
+ const cup=path(w,'M111 184L108 171L109 160Q110 155 114 157L117 166L120 151Q122 146 126 150L125 164L130 148Q134 144 137 149L132 166L139 154Q144 151 145 156L137 174L143 171Q150 170 147 176L137 186L124 194Z',ink,1.9)
+ +path(fog,'M110 169L116 177L123 186L138 182L125 192L113 183Z')
+ +line('M117 165L117 169M125 163L124 168M132 165L131 169M137 174L133 177M110 163L114 163M121 157L124 157M130 156L134 157M138 161L141 163',steel,1.1)
+ +path(c,'M115 171L122 177L134 173L124 185L117 181Z')
+ +path(a,'M119 176L123 179L130 177L124 181Z');
+ const cradle=football(150,164,0)+across+mirror(across)+cup+mirror(cup);
+ const foldGlove=path(w,'M165 184L182 173L195 167Q201 165 201 170L193 177L209 174Q216 174 213 180L202 183L216 182Q222 183 218 189L205 190L213 191Q218 194 213 197L200 197L206 199Q208 204 201 204L177 202Z',ink,1.8)
+ +line('M194 176L187 180M204 182L192 185M205 190L193 191M201 197L191 197',steel,1.3)
+ +path(fog,'M172 184L182 195L197 201L178 200Z');
  const rearFold=path(base,'M30 214Q28 237 52 238L123 218L173 200L166 183L98 195L58 198Q35 196 30 214Z',ink,2)
  +path(shade(base,.72),'M31 217Q36 231 56 225L141 203L158 205L56 237Q35 240 31 217')
  +path(a,'M88 197L96 196L105 222L97 224Z')
  +path(c,'M149 184L165 180L174 202L158 207Z',ink,2)
- +path(w,'M165 181L186 171L203 170Q208 171 205 176L194 180L210 179Q216 181 211 186L208 187Q213 190 208 193L203 194Q204 198 198 199L174 200Z',ink,2)
- +line('M194 180L186 182M191 187L208 186M194 193L203 193',steel);
+ +group('translate(-3 -2)',foldGlove);
  const folded=mirror(rearFold)
  +path(base,'M30 215Q27 240 55 237L122 217L182 204L174 180L110 187L59 196Q35 195 30 215Z',ink,2)
  +path(shade(base,.72),'M31 216Q39 231 57 225L167 199L170 205L121 216L54 236Q31 240 31 216')
  +shine('M40 201L61 198L155 186L72 201Z')
  +path(a,'M92 191L100 189L108 220L100 223Z')
- +path(w,'M168 182L189 173L207 171Q213 173 209 178L197 182L214 181Q219 183 215 188L211 189Q215 193 211 195L205 196Q206 200 199 201L176 200Z',ink,2)
- +line('M196 182L189 184M194 189L211 188M194 195L206 195',steel)
+ +foldGlove
  +path(c,'M157 181L170 178L179 203L165 207Z',ink,2)+path(a,'M160 183L167 182L174 201L168 203Z');
- // The trophy is drawn in real page orientation. The palm passes behind
- // the stem and the fingers curl over the front, above the flared base.
- const hoist=path(skin,'M253 101L258 58L270 39L285 42L287 124Q288 149 271 150Q249 151 253 119Z',ink,2)
- +path(sh,'M256 100L259 65L268 61L265 102L274 137L257 134Z')
- +shine('M279 59L284 55L285 118L279 96Z')
- +path(base,'M253 106L286 101L287 132Q285 150 271 150Q251 149 253 119Z',ink,1.5)
- +path(a,'M254 109L285 104L285 109L254 114Z')
- +path(c,'M254 69L256 49L285 46L286 64Z',ink,2)
- +path(a,'M256 66L257 60L284 55L284 61Z')
- +path(w,'M257 56L242 44L240 23L245 17L262 17Q276 19 280 30L283 49Z',ink,2)
- +bowlTrophyIn(176,-74,.78)
- +path(w,'M267 23L251 18L233 18Q228 19 230 24L233 26Q228 29 232 33Q228 37 233 40Q231 45 237 47L252 49L265 44L273 36Z',ink,2)
- +path(fog,'M233 22L249 23L256 27L233 25ZM233 30L249 30L256 33L233 33ZM233 37L247 37L253 40L234 40ZM235 44L250 44L260 40L253 48Z')
- +line('M233 26L249 26L255 28M232 33L248 33L254 35M233 40L248 40L252 41',ink,1.4)
- +path(w,'M273 30L263 18L249 14L241 15Q236 19 242 23L252 25L261 35Z',ink,1.6)
- +path(c,'M269 30L278 35L279 45L265 47L259 40Z');
- const raisedLeft=['raise','arms','flex'].includes(pose),raisedRight=raisedLeft||['throw','victory','point'].includes(pose);
+ const raisedLeft=['arms','flex'].includes(pose),raisedRight=raisedLeft||['throw','victory','point'].includes(pose);
  const carryBall=pose==='stiff',both=pose==='cradle'||pose==='hold',cross=pose==='cross';
  const flip=lookRight??(carryBall||both||cross&&p.id%2===0);
- const head=pose==='raise'?`<svg x="74" y="2" width="152" height="152" viewBox="0 0 64 64">${faceSVG(p,true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`:flip?mirror(kitHelmet(t,c,a,true)):kitHelmet(t,c,a,false);
+ const head=pose==='portrait'?`<svg x="69" y="-2" width="162" height="162" viewBox="0 0 64 64">${faceSVG(p,true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg>`:flip?mirror(kitHelmet(t,c,a,true)):kitHelmet(t,c,a,false);
  const back=(raisedLeft?high+highSleeve:upper+lowSleeve)+mirror(raisedRight?high+highSleeve:upper+lowSleeve);
- const chest=kitJersey(c,a,jerseyFor(p,t),base)+(pose==='raise'?'':path(sh,'M128 92H171L167 119L150 134L132 118Z'))
+ const chest=kitJersey(c,a,jerseyFor(p,t),base)+(pose==='portrait'?'':path(sh,'M128 92H171L167 119L150 134L132 118Z'))
  +path('#111928','M101 244H199V255H101Z')+path('#909bad','M139 245H161V254H139Z');
  const left=raisedLeft?flexArm+fist(pose==='arms'):hip;
- const right=pose==='raise'?hoist:mirror(raisedRight?flexArm+(pose==='point'?fist(true):pose==='flex'||pose==='arms'?fist(false):pass):carryBall?carry:hip);
- return back+chest+head+(both?cradle:cross?folded:left+right);
+ const right=mirror(raisedRight?flexArm+(pose==='point'?fist(true):pose==='flex'||pose==='arms'?fist(false):pass):carryBall?carry:hip);
+ return back+chest+head+(pose==='portrait'?'':both?cradle:cross?folded:left+right);
 }
 function coverArt(p,t,plain,poseOv,lookRight){
  const pose=poseOv||({QB:'throw',RB:'stiff',WR:'stiff',TE:'stiff',CB:'point',S:'point',K:'hold',P:'hold'}[p.pos]||'flex');
@@ -10320,7 +10320,7 @@ function faceSVG(p,head){
       +`<path d="M21.4 46.8L25 49.6L31.2 62.4L26.2 53.4L22.6 53.6L23.8 50.6Z" fill="${lap}"/><path d="M42.6 46.8L39 49.6L32.8 62.4L37.8 53.4L41.4 53.6L40.2 50.6Z" fill="${lap}"/>`
       +`<path d="M21.4 46.8L25 49.6L31.2 62.4M42.6 46.8L39 49.6L32.8 62.4" fill="none" stroke="${edge}" stroke-width=".6" opacity=".7"/>`
       +`<path d="M44.6 55.4H49.4L48.9 57H45.1Z" fill="${sh}"/>`;})()
-    :faceJersey(p,jersey);
+    :faceJersey(p,jersey,skin);
   const out=`<svg viewBox="0 0 64 64" aria-hidden="true">${head?'':`<rect width="64" height="64" fill="var(--surface2)"/>`}
 ${!head&&p.pos!=='GM'?'<g transform="translate(0 -5.5)">':'<g>'}${neck}${head?'':clothes}${back}
 <ellipse cx="${32-rx}" cy="${cy+1}" rx="${(2.6*earS).toFixed(2)}" ry="${(3.8*earS).toFixed(2)}" fill="${sd}"/><ellipse cx="${32+rx}" cy="${cy+1}" rx="${(2.6*earS).toFixed(2)}" ry="${(3.8*earS).toFixed(2)}" fill="${sd}"/>${stud?`<circle cx="${(32-rx-.4).toFixed(1)}" cy="${cy+4}" r=".9" fill="#E8E2D0"/>`:''}
