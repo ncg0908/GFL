@@ -15842,11 +15842,343 @@ function fvReturnPocket(S){
  }catch(e){old.forEach((k,a)=>a.k=k);softErr('pass protection on a return',e);}
 }
 
+// Place the strip at the outside shoulder. Spread the shift over the
+// approach and release, keeping both ball positions fixed.
+function fvStripSpacing(S){
+ const i=S.ball.findIndex(b=>b.sp==='boot');
+ if(i<=0||S.turn)return;
+ const f=S.ball[i],runner=S.ball[i-1].a,recovery=S.ball.slice(i+1).find(b=>b.a);
+ if(!runner||!recovery?.down)return;
+ const unit=1000/FV_RTK;
+ for(const h of S.fx){
+   const a=h.a;
+   if(!a||a.tm===runner.tm||Math.abs(h.t-f.t0)>.48*unit)continue;
+   const t=f.t0,[x,y]=fvAt(runner.k,t),[u,v]=fvAt(a.k,t),dist=Math.hypot(u-x,v-y);
+   if(dist>=.79||dist<.001)continue;
+   const amount=.87-dist;
+   for(const q of a.k){
+     const radius=q.t<t?.52:Math.min(.56,(recovery.t0-t)/unit);
+     const z=Math.abs(q.t-t)/(radius*unit);
+     if(z>=1)continue;
+     const delta=amount*(1-z*z)**2/dist;
+     q.x+=(u-x)*delta;q.y+=(v-y)*delta;
+   }
+ }
+}
+// Work in field yards and elapsed seconds. Filter motion once per scene, never
+// per animation frame. Preserve exchanges, pass arrivals and contact points.
+// Resolve a free rush against the moving passer, after the pocket and
+// assignments are known. Work in seconds relative to release.
+function fvFinishRush(S){
+ const f=S.ball.find(b=>b.sp==='thr'),q=f?.from;
+ if(!S.rt||!q||!q.key.endsWith('oQB')||S.bad)return;
+ const U=1000/FV_RTK,R=f.t0,end=(S.dur-R)/U;
+ const at=(a,s)=>fvAt(a.k,R+s*U),gap=(p,h)=>Math.hypot(p[0]-h[0],p[1]-h[1]);
+ const Q=at(q,0),choices=[],mates=S.act.filter(a=>a.tm===q.tm&&a!==q);
+ // A defender engaged by a blocker cannot deliver a hit through him.
+ function clear(z,p,s){
+   const dx=p[0]-z[0],dy=p[1]-z[1],den=dx*dx+dy*dy||1;
+   for(const a of mates){
+     const [x,y]=at(a,s),u=((x-z[0])*dx+(y-z[1])*dy)/den;
+     if(u>0&&u<1.06&&Math.hypot(x-z[0]-u*dx,y-z[1]-u*dy)<.92)return false;
+   }
+   return true;
+ }
+ for(const a of S.act){
+   if(a.tm===q.tm||a===S.simDrop)continue;
+   const pos=at(a,0),d=gap(pos,Q);
+   if(d>2.15||!clear(pos,Q,0))continue;
+   const before=at(a,-.28),old=gap(before,at(q,-.28));
+   const closing=(old-d)/.28;
+   if(d>1.43&&(closing<.72||d>1.48+closing*.145))continue;
+   if(S.ball.some(b=>b.a===a||b.to===a)||S.turn?.tk===a||S.fx.some(h=>h.a===a&&h.t>R+90))continue;
+   const hot=S.pickups?.every(job=>job[0]!==a.key);
+   if(!a.key.includes('dL')&&a!==S.bzA&&!S.bzX?.includes(a)&&hot&&a.u>2&&d>1.5)continue;
+   choices.push({a,d,closing});
+ }
+ if(!choices.length||S.turn?.tk===q)return;
+ const {a,d,closing}=choices.sort((x,y)=>x.d-y.d)[0];
+ const contact=clamp(.035+(d-1.12)*.16,.025,.145);
+ let start=Math.max(-.49,-R/U+.08);
+ while(start<-.12&&!clear(at(a,start),at(q,start),start))start+=.05;
+ const from=at(a,start),target=at(q,contact),dist=gap(from,target);
+ if(dist<.1||start>=0)return;
+ const nx=(from[0]-target[0])/dist,ny=(from[1]-target[1])/dist;
+ const reach=.86,travel=dist-reach,span=contact-start;
+ if(travel/span>8.45)return;
+ const hit=R+contact*U,hard=closing>4.2||travel/span>5.4;
+ const pre=at(a,start-.13),v=clamp(((pre[0]-from[0])*nx+(pre[1]-from[1])*ny)/.13,0,8);
+ const speed=travel/span,initial=clamp(v-speed,-1.65,1.65);
+ const tail=(h,isQB)=>{
+   const keep=isQB?contact:start,cut=R+keep*U,track=h.k.filter(k=>k.t<cut-1);
+   const put=(s,x,y)=>track.push({t:R+s*U,x,y:clamp(y,.25,FV_FW-.25)});
+   if(!isQB){
+     // Keep the speed he brought into the gap. Close on the shoulder,
+     // with no waypoint behind the QB and no final-frame lunge.
+     const n=Math.ceil(span/.046);
+     for(let j=0;j<n;j++){
+       const u=j/n,l=travel*u+initial*span*u*(1-u);
+       put(start+span*u,from[0]-nx*l,from[1]-ny*l);
+     }
+   }
+   let x=target[0]+(isQB?0:nx*reach),y=target[1]+(isQB?0:ny*reach);
+   put(contact,x,y);
+   const hold=hard?.86:.43,drive=clamp(.42+.088*closing,.5,1.15);
+   let vx=0,vy=0;
+   for(let j=1;j<=Math.ceil((end-contact)/.05);j++){
+     const dt=.05,t=j*dt,s=contact+t;
+     if(t<=hold){
+       const l=drive*(1-Math.exp(-t/.21)),roll=isQB?0:.28*Math.min(1,t/.38)**2;
+       x=target[0]+nx*((isQB?0:reach)-l)-ny*roll;
+       y=target[1]+ny*((isQB?0:reach)-l)+nx*roll;
+     }else{
+       // Recover under control, then trail the action. Rejoining a path
+       // never overrides speed or acceleration to make up lost ground.
+       const [u,w]=at(h,s+.16),dx=u-x,dy=w-y;
+       const k=Math.min(2.25,(isQB?6.8:7.25)/Math.max(.01,Math.hypot(dx,dy)));
+       const m=Math.min(1,.68/Math.max(.01,Math.hypot(k*dx-vx,k*dy-vy)));
+       vx+=(k*dx-vx)*m;vy+=(k*dy-vy)*m;x+=vx*dt;y+=vy*dt;
+     }
+     put(s,x,y);
+   }
+   return track;
+ };
+ const qa=tail(q,true),da=tail(a,false);
+ q.k=qa;a.k=da;
+ S.qContact={a,q,t:hit};
+ (S.fx=S.fx||[]).unshift({a,t:hit,pressure:true});
+ if(hard)for(const h of [q,a])(S.mv=S.mv||[]).push({a:h,kind:'down',t0:hit+.09*U,t1:hit+.85*U});
+}
+
+function fvStride(S){
+ if(S.rt&&!S.bad)fvFinishRush(S);
+ const unit=1000/FV_RTK,dt=.05*unit,n=Math.ceil(S.dur/dt);
+ if(!S.rt||n<5||n>1500||S.bad)return;
+ const w=[1,4,8,12,14,12,8,4,1],N=64;
+ for(const a of S.act){
+   const k=a.k;if(k.length<2)continue;
+   const pins=[0,S.dur];
+   for(const b of S.ball){
+     if(b.a===a||b.from===a)pins.push(b.t0);
+     if(b.a===a||b.to===a)pins.push(b.t1);
+   }
+   for(const f of S.fx||[])if(f.a===a)pins.push(f.t);
+   if(S.turn&&a===S.turn.tk)pins.push(S.turn.end);
+   const pts=Array.from({length:n+1},(_,i)=>fvAt(k,Math.min(i*dt,S.dur)));
+   const out=pts.map((p,i)=>{
+     if(!i||i===n)return {t:i*dt,x:p[0],y:p[1]};
+     let x=0,y=0;for(let j=-4;j<=4;j++){let q=pts[clamp(i+j,0,n)];x+=q[0]*w[j+4];y+=q[1]*w[j+4]}
+     // Keep the snap and finish velocities continuous with their first and last strides.
+     const f=Math.min(1,i/4,(n-i)/4);
+     return {t:i*dt,x:p[0]+f*(x/N-p[0]),y:p[1]+f*(y/N-p[1])}
+   });
+   // Spread the small residuals over a stride, instead of snapping a single sample.
+   const anchors=[...new Set(pins)].filter(t=>t>=0&&t<=S.dur).sort((a,b)=>a-b).map(t=>{
+     const [x,y]=fvAt(k,t),q=fvAt(out,t);return {t,x:x-q[0],y:y-q[1]};
+   });
+   for(const o of out){
+     let sx=0,sy=0,r=0;
+     for(const h of anchors){
+       const u=Math.abs(o.t-h.t)/(.54*unit);if(u>=1)continue;
+       const m=(1-u*u)**2;sx+=h.x*m;sy+=h.y*m;r+=m;
+     }
+     o.x+=sx/Math.max(1,r);o.y+=sy/Math.max(1,r);
+   }
+   a.k=out;
+ }
+}
+// A change of possession starts a new phase. Take live positions and
+// momentum at possession. No pursuit keyframes survive the old phase.
+function fvTransition(S,p){
+ if(!S.rt||S.bad||p.nul||!['int','fum'].includes(p.type))return;
+ const pick=p.type==='int',b=S.ball.find(b=>b.gold&&b.a);
+ if(!b||b.down||/touchback/i.test(p.txt)||(!pick&&!p.m?.rt))return;
+ const score=/returned for a TOUCHDOWN/i.test(p.txt),unit=1000/FV_RTK,t0=b.t0,dir=-S.dir,car=b.a;
+ const loose=S.ball.find(q=>q.sp==='boot'),ground=S.ball.find(q=>q.sp==='g'&&q.t1===t0);
+ const prev=S.ball.filter(q=>q.t1<=t0+1&&q.a).at(-1)?.a;
+ const from=fvAt(car.k,t0),end=score?(dir>0?102.3:-2.3):physAbs(...p.post);
+ let X=from[0],Y=clamp(from[1],1.2,FV_FW-1.2);
+ const yards=pick?(/, returned (\d+)/.exec(p.txt)?.[1]??(/no return/.test(p.txt)?0:null)):p.m.rt;
+ if(!score&&yards!=null)X=end-dir*Number(yards);
+ if(!pick&&p.m.fa!=null)X=physAbs(p.pos,p.m.fa);
+ const L=Math.max(0,dir*(end-X)),hyp=Math.hypot;
+ if(!Number.isFinite(L)||L>115)return;
+ const state=S.act.map((a,i)=>{
+   const [x,y]=fvAt(a.k,t0),q=fvAt(a.k,t0-.19*unit),line=/oL|dL/.test(a.key);
+   return {a,i,x:(x-X)*dir,y:y-Y,vx:(x-q[0])*dir/.19,vy:(y-q[1])/.19,
+     dead:!pick&&a===prev,opp:a.tm!==car.tm,top:line?7.25:/QB/.test(a.key)?8.25:9.65};
+ });
+ const C=state.find(s=>s.a===car),chase=state.filter(s=>s.opp&&!s.dead),crew=state.filter(s=>!s.opp&&s!==C);
+ if(!C||!chase.length)return;
+ const edge=v=>clamp(v,1-Y,FV_FW-1-Y),sign=x=>x<0?-1:1;
+ // Score the first cut against the moving front, independent of the tackle.
+ // Look beyond the first gap, including both boundary lanes.
+ const span=Math.min(17,L*.85+1),bend=Math.min(12,span*.79,L*.72);
+ let best=-Infinity,lane=0;
+ for(let j=-12;j<=12;j++){
+   const v=edge(bend*j/12),slope=v/span;
+   let value=-.15*Math.abs(v)+.12*clamp(C.vy,-4,4)*slope;
+   for(const d of chase){
+     if(d.x< -2||d.x>span+7)continue;
+     const t=clamp(d.x/8,0,.43),x=d.x+d.vx*t,y=d.y+d.vy*t;
+     const gap=Math.abs(y-v*clamp(x/span,0,1))/Math.sqrt(1+slope*slope);
+     value-=Math.max(0,5-gap)**2*(x<0?.12:1)/(1+.06*Math.max(0,x));
+   }
+   if(value>best){best=value;lane=v}
+ }
+ // Linear acceleration to cruising speed along an arc-length parametrized lane.
+ const line=x=>lane*(1-Math.pow(1-clamp(x/(span*1.6),0,1),1.6));
+ const path=[0];for(let j=1;j<=100;j++)path.push(path[j-1]+hyp(L*.01,line(L*j/100)-line(L*(j-1)/100)));
+ const D=path[100],v0=clamp(C.vx,1.6,4.2),vmax=score?9.45:8.65,ramp=.78,acc=(vmax-v0)/ramp,base=(vmax+v0)*ramp/2;
+ let T=D<base?(Math.sqrt(v0*v0+2*acc*D)-v0)/acc:ramp+(D-base)/vmax;
+ T=Math.max(.18,T);
+ const ey=line(L);
+ // Select an angle of pursuit from the live formation. The lead player
+ // attacks the near hip. Others retain inside leverage or work through blocks.
+ let lead=null;
+ function angle(d){
+   const side=sign(d.y-ey),tx=L+clamp((d.x-L)*.32,-.68,.55),ty=edge(ey+side*.79);
+   const dx=tx-d.x,dy=ty-d.y,dist=hyp(dx,dy),proj=clamp((dx*d.vx+dy*d.vy)/(dist||1),-3,6);
+   const lag=Math.min(.50,T*.65,Math.max(.1,(d.top-proj)/19)),need=dist/(T-lag*.5);
+   const cost=(d.top<8?4:0)+Math.abs(need-d.top*.87)+Math.max(0,need-d.top)*20+(fvActPl(S,d.a)?.id===p.m?.ti?-6:0)+(Math.abs(d.y-ey)<1.4&&d.x>1&&d.x<L-1?4:0);
+   return {d,tx,ty,dist,lag,need,cost};
+ }
+ if(!score){
+   lead=chase.map(angle).sort((a,b)=>a.cost-b.cost)[0];
+   // For a contested pick, run the receiver through the catch point.
+   // Give him a real route into contact, never a late burst or a long wait.
+   if(lead.need>lead.d.top||L<1){
+     const d=lead.d,dx=d.x-lead.tx,dy=d.y-lead.ty;
+     const f=Math.min(1,Math.max(.08,T-.12)*d.top*.79/(hyp(dx,dy)||1));
+     d.x=lead.tx+dx*f;d.y=lead.ty+dy*f;
+     lead=angle(d);
+   }
+ }
+ C.x=0;C.y=0;
+ const step=.055,tracks=new Map(),finish=t0+T*unit,tail=score?.53:.58;
+ for(const d of state){
+   const k=d.a.k,cut=k.filter(h=>h.t<t0-.001),[x,y]=fvAt(k,t0),dx=X+dir*d.x-x,dy=Y+d.y-y;
+   const run=Math.min(t0,unit*Math.max(.56,hyp(dx,dy)/4.5));
+   const staged=cut.map(h=>{
+     const u=clamp(1-(t0-h.t)/run,0,1),r=u*u*(3-2*u);
+     return {...h,x:h.x+dx*r,y:h.y+dy*r}
+   });
+   // Fold any pre-catch adjustment into the preceding route. Constrain
+   // neighboring samples in both directions, keeping the catch and snap fixed.
+   if(hyp(dx,dy)>.04&&staged.length){
+     const cap=Math.max(10.05,hyp(X+dir*d.x-staged[0].x,Y+d.y-staged[0].y)*unit/t0+.05);
+     staged.push({t:t0,x:X+dir*d.x,y:Y+d.y});
+     for(let pass=0;pass<4;pass++){
+       const inc=pass%2?1:-1;
+       for(let j=inc>0?1:staged.length-2;j>0&&j<staged.length-1;j+=inc){
+         const o=staged[j],h=staged[j-inc],r=hyp(o.x-h.x,o.y-h.y),m=cap*Math.abs(o.t-h.t)/unit;
+         if(r>m){o.x=h.x+(o.x-h.x)*m/r;o.y=h.y+(o.y-h.y)*m/r}
+       }
+     }
+     staged.pop();
+   }
+   tracks.set(d,staged);
+   d.side=sign(d.y-line(Math.max(0,d.x)));d.wait=.11+.035*(d.i%4);
+ }
+ const put=(d,t)=>tracks.get(d).push({t:t0+t*unit,x:X+dir*d.x,y:Y+d.y});
+ const active=state.filter(d=>d!==C&&d!==lead?.d&&!d.dead);
+ const marked=new Set();
+ for(const h of crew.slice().sort((a,b)=>b.x-a.x)){
+   let best=10;
+   for(const d of chase){
+     if(d===lead?.d||marked.has(d))continue;
+     const dist=hyp(h.x-d.x,h.y-d.y);
+     if(dist<best){best=dist;h.mark=d}
+   }
+   if(h.mark){marked.add(h.mark);h.mark.block=h}
+ }
+ const start=lead&&{x:lead.d.x,y:lead.d.y};
+ for(const d of state)put(d,0);
+ const n=Math.ceil(T/step),dt=T/n;
+ for(let j=1;j<=n;j++){
+   const t=j*dt,s=t<ramp?v0*t+acc*t*t*.5:base+(t-ramp)*vmax;
+   let ix=1;while(ix<100&&path[ix]<s)ix++;
+   C.x=j===n?L:L*(ix-1+clamp((s-path[ix-1])/(path[ix]-path[ix-1]||1),0,1))*.01;C.y=line(C.x);
+   if(lead){
+     const {d,tx,ty,lag}=lead,f=(t<lag?t*t/(2*lag):t-lag/2)/(T-lag/2);
+     d.x=start.x+(tx-start.x)*f;d.y=start.y+(ty-start.y)*f;
+     // Chase from the side, outside the runner's track until the wrap.
+     const reach=Math.min(1,(T-t)*2.1,t*1.9);
+     d.y=edge(d.y+sign(ty-ey)*reach*clamp(1.9-Math.abs(d.y-C.y),0,1.9)*clamp(1-Math.abs(d.x-C.x)/4,0,1));
+   }
+   for(const d of active){
+     const dx=d.x-C.x,dy=d.y-C.y;
+     let u,w;
+     if(d.opp){
+       const look=clamp(.3+dx*.075+Math.abs(dy)*.04,.12,1.35);
+       u=C.x+look*vmax;w=line(u)+d.side*(1.65+.55*(d.i%3));
+       if(dx<1)u=C.x-1.8;
+       if(d.block&&hyp(d.x-d.block.x,d.y-d.block.y)<2.2&&t<1.65){
+         u=d.block.x+1;w=d.block.y+d.side*.75;
+       }
+     }else if(d.mark&&t<2.1&&d.mark.x>C.x-4){
+       u=d.mark.x-.95;w=d.mark.y;
+     }else{u=C.x+clamp(dx+2,-4,6);w=C.y+d.side*(3+d.i%5)}
+     let ax=u-d.x,ay=edge(w)-d.y;
+     const speed=Math.min(d.top*(d.opp?.94:.88),hyp(ax,ay)*2.3),m=speed/(hyp(ax,ay)||1);
+     ax*=m;ay*=m;
+     if(t<d.wait){ax=d.vx;ay=d.vy}
+     for(const h of state){
+       if(h===d)continue;
+       const x=d.x-h.x,y=d.y-h.y,rr=x*x+y*y,rad=h===C?2.2:1.42;
+       if(rr<rad*rad){
+         const z=Math.sqrt(rr)||.01,push=(rad-z)*6/z;
+         ax+=x*push;ay+=y*push;
+       }
+     }
+     // Look one plant step ahead. A beaten pursuer skims the runner's
+     // outside shoulder instead of cutting straight through him.
+     const ahead=.29,rx=dx+ahead*(d.vx-Math.min(vmax,v0+acc*t)),
+           ry=dy+ahead*d.vy-(line(C.x+ahead*vmax)-C.y);
+     if(Math.abs(rx)<2.5&&Math.abs(ry)<2.1&&t>d.wait){
+       const side=Math.abs(dy)>.3?sign(dy):d.side;
+       ay+=side*(2.1-side*ry)*(2.5-Math.abs(rx))*2.4;
+     }
+     const cap=Math.min(1,d.top/(hyp(ax,ay)||1));ax*=cap;ay*=cap;
+     const k=Math.min(1,dt*16/(hyp(ax-d.vx,ay-d.vy)||1));
+     d.vx+=(ax-d.vx)*k;d.vy+=(ay-d.vy)*k;
+   }
+   for(const d of active){d.x+=d.vx*dt;d.y=edge(d.y+d.vy*dt)}
+   for(const d of state)put(d,t);
+ }
+ for(const d of state){
+   const k=tracks.get(d),q=k.at(-2),e=k.at(-1);
+   const coast=d.dead?0:d===C&&score?.36:d===C||d===lead?.d?0:.19;
+   for(let j=1;j<=10;j++){
+     const t=j*tail/10,f=coast*(1-Math.exp(-t/(coast||1)))/dt;
+     k.push({t:finish+t*unit,x:e.x+(e.x-q.x)*f,y:clamp(e.y+(e.y-q.y)*f,.35,FV_FW-.35)});
+   }
+ }
+ for(const k of tracks.values())if(k.some(h=>!Number.isFinite(h.x+h.y+h.t)))return;
+ for(const [d,k] of tracks)d.a.k=k;
+ S.ball=S.ball.slice(0,S.ball.indexOf(b)+1);
+ for(const q of S.ball)if(q.sp==='thr'&&pick||!pick&&(q===ground||q===loose)){q.B=[X,Y];if(q===ground)q.A=q.B}
+ b.yd=[X,dir];b.t1=finish;S.dur=finish+tail*unit;S.rdur=S.dur*FV_RTK;
+ S.fx=S.fx.filter(f=>f.t<t0-1);S.mv=(S.mv||[]).filter(h=>h.t0<t0&&(h.kind!=='down'||h.a===prev||h.t1<t0));
+ if(lead){
+   // Where two receivers can exchange alignments, cast the credited player
+   // on the pursuit route from the snap. Keep the passer and ball handlers.
+   const id=p.m?.ti,a=lead.d.a,h=chase.find(q=>fvActPl(S,q.a)?.id===id)?.a;
+   if(h&&a!==h&&fvSwapOK(S,a,h)&&![a,h].some(z=>S.ball.some(q=>q.a===z||q.from===z||q.to===z))){
+     const one=fvActPl(S,a),two=fvActPl(S,h);a.pl=two;h.pl=one;
+     if(S.cast)S.cast={...S.cast,[a.key]:two,[h.key]:one};
+   }
+   S.fx.push({t:finish,a:lead.d.a});S.ball.push({a:car,t0:finish,t1:S.dur,k:'h',down:1})}
+ else S.ball.push({...b,t0:finish,t1:S.dur});
+ const above=lead&&fvAt(lead.d.a.k,Math.max(t0,finish-.48*unit))[1]<fvAt(car.k,Math.max(t0,finish-.48*unit))[1];
+ S.turn={tk:lead?.d.a,end:finish,start:t0,score,above};S.oobRet=0;
+}
+
 function fvScript(g,i,ko,rt=fvRT()){
   if(FV.gid!==g.id){FV.sc.clear();FV.gid=g.id;}
   const ck=i+':'+(ko===2?2:ko?1:0)+(rt?':rt':'');let S=FV.sc.get(ck);
   if(!S){
-    if(!ko&&rt){S=fvDirect(g,i);if(S){FV.sc.set(ck,S);return S;}}
+    if(!ko&&rt){S=fvDirect(g,i);if(S){fvStride(S);FV.sc.set(ck,S);return S;}}
     S=fvCast(g,i,ko,rt);
     try{fvBallSane(S);}catch(e){softErr('fvBallSane',e);}
     try{fvDownStill(S);}catch(e){softErr('fvDownStill',e);}
@@ -15860,6 +16192,9 @@ function fvScript(g,i,ko,rt=fvRT()){
     try{fvAfterScore(S,g,i,ko);}catch(e){console.warn(e);}
     if(!ko&&rt)fvReturnPocket(S);
     try{fvSpeedCap(S);}catch(e){softErr('fvSpeedCap',e);}try{S.deOv=0;fvDeOverlap(S,g,i,ko);}catch(e){console.warn(e);}try{fvHitKeep(S);}catch(e){console.warn(e);}
+    if(rt&&!ko){
+      try{fvTransition(S,g.plays[i]);fvStripSpacing(S);fvStride(S);}catch(e){softErr('field transition',e);}
+    }
     FV.sc.set(ck,S);
   }
   return S;
@@ -20245,7 +20580,7 @@ function fvDraw(now){
       let yd=null;if(seg.yd){yd=Math.round((ball.x-seg.yd[0])*seg.yd[1]);if(S.kick&&yd<0)yd=0;if(S.cap!=null&&seg.yd[0]===S.P0)yd=Math.min(yd,S.cap);}
       ctx.font=`800 ${seg.mute?10:11}px "Saira Condensed","Arial Narrow",sans-serif`;ctx.textBaseline='middle';
       const ys=yd==null||seg.mute?'':(yd>0?' +':' ')+yd,w1=ctx.measureText(seg.name).width,w2=ys?ctx.measureText(ys).width:0,w=w1+w2+10,hh=14;
-      let lx=clamp(bx-w/2,3,W-w-3),ly=byy-r-7-hh;if(ly<2)ly=byy+r+7;
+      let lx=clamp(bx-w/2,3,W-w-3),ly=byy-r-7-hh;if(ly<2||(seg.gold&&S.turn?.above&&byy+r+7+hh<H-2))ly=byy+r+7;
       ctx.globalAlpha=seg.mute?.7:.92;ctx.fillStyle='rgba(8,12,18,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx,ly,w,hh,4);else ctx.rect(lx,ly,w,hh);ctx.fill();
       ctx.globalAlpha=seg.mute?.85:1;ctx.fillStyle='#FFFFFF';ctx.fillText(seg.name,lx+5,ly+hh/2+.5);
       if(ys){ctx.fillStyle=yd<0?'#FF8A8A':seg.gold?'#FFD83A':'#7CFF9B';ctx.fillText(ys,lx+5+w1,ly+hh/2+.5);}
