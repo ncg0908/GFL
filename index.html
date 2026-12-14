@@ -109,6 +109,9 @@
 #main .slx .slm-col:focus,#main .slx .slm-reel:focus,#main .slx .slm-go:focus:not(:focus-visible){outline:none}
 @media (prefers-reduced-motion: reduce){#main .slx .slx-op.win{animation:none}}
 @media (prefers-reduced-motion: reduce){#main .slx .slm.kick{animation:none}}
+.sun-section .sun-visual+.sun-copy[data-result]{margin-top:22px}
+.sun-section .sun-visual>.fx-scs{margin:0}
+.round-score{white-space:nowrap}
 </style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4468,7 +4471,11 @@ body.fitpg:has(#main>.gmx){overflow-y:auto}
 .press-body .fx-eb{margin-bottom:5px}
 .press-body .ax-ptl{right:0;opacity:.06}
 
-.press-body .sun-section{margin:0;padding:18px 0 20px;border-bottom:1px solid #fff}
+.press-body .sun-section{margin:0;padding:18px 0 20px;border:0}
+.press-body .sun-section:not(:last-child){border-bottom:1px solid #fff}
+.press-body .sun-section:last-child{padding-bottom:0}
+.press-body .sun-section>.sun-visual+.sun-copy{margin-top:19px}
+.press-body .sun-section>.sun-visual+.sun-copy p:first-child{margin-top:0}
 .press-body .sun-section:first-child{padding-top:10px}
 .press-body .sun-section .sun-title{display:block;color:#fff;margin:0;padding:0;border:none;font:800 20px/1.16 var(--display);text-transform:uppercase;letter-spacing:.035em;text-wrap:pretty;overflow-wrap:anywhere}
 .press-body .sun-copy p{margin:9px 0 0;line-height:1.52;text-wrap:pretty}
@@ -9330,6 +9337,8 @@ function sundayArticle(x,view){
   const tmp=document.createElement('template');tmp.innerHTML=view;
   const doc=tmp.content,body=doc.querySelector('.ar-body');if(!body)return view;
   const target=body.querySelector(':scope > .gq')||body;
+  // A hand-paired article can have multiple copy/visual pairs in a single section.
+  if(target.querySelector(':scope > .sun-section'))return view;
   const tags=[...target.children,...doc.children].filter(n=>n!==body&&!n.matches('header.ar-front'));
   const node=(tag,cl,txt)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(txt)n.textContent=txt;return n};
   const label=v=>v?.querySelector(':scope > .fx-eb > span, :scope > .sr-hd > span')?.textContent.trim()||'';
@@ -9367,7 +9376,12 @@ function sundayArticle(x,view){
     live.push(g);
   }
   if(!live.length)live.push({title:groups.find(g=>g.title)?.title,copy:[],art:[]});
-  live.at(-1).copy.push(...waiting);
+  // A short coda (for example, the next opponent) belongs after the stats it follows.
+  const lastGroup=live.at(-1);
+  if(lastGroup.copy.length&&lastGroup.art.length&&waiting.length&&
+     !['porecap','popreview','champ','gotw','giq'].includes(x.k)&&
+     waiting.reduce((n,c)=>n+c.textContent.length,0)<=400)lastGroup.close=waiting;
+  else lastGroup.copy.push(...waiting);
   if(!live[0].copy.length&&live.length>1)live[1].art.unshift(...live.shift().art);
   if(!live[0].art.length){
     const box=node('div','fx-card sun-backup');
@@ -9385,13 +9399,15 @@ function sundayArticle(x,view){
     const section=node('section','sun-section'),copy=node('div','sun-copy'),art=node('div','sun-visual');
     if(!g.copy.length)g.copy.push(node('p','',fxDek(x)||x.h));
     for(const v of g.art){
-      if(label(v).toLowerCase()===title.toLowerCase()){
+      if(label(v).toLowerCase()===title.toLowerCase()||(title==='The deal'&&label(v)==='The trade')){
         const bar=v.querySelector(':scope > .fx-eb');
         if(bar?.children.length===1)bar.remove();
       }
     }
     copy.append(...g.copy);art.append(...g.art);
-    section.append(node('h4','sun-title',title),copy,art);target.append(section);
+    section.append(node('h4','sun-title',title),copy,art);
+    if(g.close){const close=node('div','sun-copy sun-close');close.append(...g.close);section.append(close)}
+    target.append(section);
   }
   return tmp.innerHTML;
 }
@@ -9399,7 +9415,7 @@ function storySheet(s){
   const x=findStory(s.id);if(!x)return '';
   const q=x.quotes||[];let ab='';STORY_AT=x;try{ab=x.k==='giq'?giqHTML(x):x.lay?fxBody(x):autoBody(x);}catch(e){console.error(e);}finally{STORY_AT=null;}
   ab=storyEchoBody(x,ab);
-  const view=`<header class="ar-front ${pressDeskStyle(x)}">${wireDateline(x)}<h2 class="ar-h">${x.h}</h2><p class="ar-dek">${fxDek(x)||''}</p>
+  const view=`<header class="ar-front ${pressDeskStyle(x)}">${wireDateline(x)}<h2 class="ar-h">${x.h}</h2><p class="ar-dek">${x.k==='porecap'&&ab.includes('data-result=')?x.body[0]:fxDek(x)||''}</p>
     <div class="ar-by"><span>By <b>${pressEsc(x.by||'The Wire')}</b> · Gridiron Wire</span><time datetime="PT${read(x)}M">${read(x)} min read</time></div></header>
     ${ab?`<div class="ar-body wfx press-body ${pressDeskStyle(x)}">${noAdjQ(ab)}</div>`:`<div class="ar-body press-body ${pressDeskStyle(x)}">${qWeave(paraMerge(x.body),q)}</div>`}
     ${x.picks?`<div class="ar-picks"><div class="eyebrow" style="margin:14px 0 6px">First round, graded</div>${x.picks.map(([n,tid,pid,nm,pos,col,ovr,pl,g,note])=>`<button class="ar-pk ${tid===G.user?'me':''}" data-act="player" data-v="${pid}"><span class="ar-n">${n}</span>${badge(T(tid),'sm')}<span class="ar-pn"><b>${nm}</b><small>${pos} · ${col} · ${ovr} OVR · ${pl}</small><small class="ar-note">${note}</small></span><span class="ar-g qb${g==='A+'||g==='A'?1:g==='A-'||g==='B+'?2:g==='B'?3:g==='B-'||g==='C+'?4:g==='C'?5:6}">${g}</span></button>`).join('')}</div>`:''}
@@ -13824,9 +13840,130 @@ function mockStory(){
    byline (no rule of its own: the byline's line is just above it); each section after that has the white rule and its title */
 const HEAD_K={gotw:'The setup',popreview:'The field',porecap:'The round',gbpreview:'The matchup',champ:'The title game',awards:'The night',mock:'The board',fapreview:'The market',farecap:'The market',draftgrades:'The night',giq:''};
 const headLead=h=>h.replace('<h4 class="fx-h">','<h4 class="fx-h lead">');
-function fxBody(x){const q=x.quotes||[],B=x.body||[],bq=z=>z&&z[2]?`<blockquote${qSty(z)}>“${z[2]}”<cite>${z[0]}, ${z[1]}</cite></blockquote>`:'';
+function driveRound(x){
+  const F=x.fx||{},L=x.lay||[],B=x.body||[],wins=F.win||[],scores=F.scores||[];
+  if(!wins.length||wins.length!==scores.length||!F.next?.length||x.y!==G.year)return '';
+  const h=L.findIndex(k=>k.startsWith('h:')),n=L.findIndex((k,i)=>i>h&&k.startsWith('h:')),d=L.indexOf('next');
+  if(h<0||n<=h||d<=n)return '';
+  const text=(a,b)=>L.slice(a,b).filter(k=>/^p\d+$/.test(k)).map(k=>B[+k.slice(1)]).filter(Boolean);
+  const intro=text(0,h),games=text(h+1,n),next=text(n+1,d),more=text(d+1);
+  if(games.length!==wins.length||!next.length)return '';
+  const byId=new Map(allGames().map(g=>[g.id,g]));
+  const sections=(heading,html)=>'<section class="sun-section"><h4 class="sun-title">'+heading+'</h4>'+html+'</section>';
+  const prose=t=>t.replace(/\b\d{1,2}–\d{1,2}\b/g,n=>'<span class="round-score">'+n+'</span>');
+  const pair=(lines,art,gid)=>'<div class="sun-copy"'+(gid!=null?' data-result="'+gid+'"':'')+'>'+lines.map(t=>'<p>'+prose(t)+'</p>').join('')+'</div><div class="sun-visual">'+art+'</div>';
+  let body='';
+  for(const [i,[winner]] of wins.entries()){
+    const record=scores.find(([gid])=>byId.get(gid)?.w===winner);
+    if(!record)return '';
+    const graphic=fxBlock({...x,fx:{...F,scores:[record]}},'scores');
+    if(!graphic.includes('data-act="game"'))return '';
+    const line=[games[i]];
+    if(!i&&intro.length>1)line.push(...intro.slice(1));
+    body+=pair(line,graphic,record[0]);
+  }
+  let result=sections(['Wild card results','Divisional results','Conference championship results'][F.rd]||'Game by game',body);
+  let odds=more.shift();
+  if(F.rd===2&&F.odds?.length===2&&F.odds.every(r=>Math.round(r[2]*100)===50))odds='The title forecast rounds to 50% for each team.';
+  const chart=fxBlock(x,'next').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'');
+  if(F.rd!==0&&odds)next.push(odds);
+  next.push(...more);
+  result+=sections(F.rd===2?CUP:F.rd===1?'Conference championships':'Divisional round',pair(next,chart));
+  if(F.rd===0&&odds&&F.odds?.length)result+=sections('Title odds',pair([odds],fxBlock(x,'alive').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'')));
+  return result;
+}
+function fxBody(x){if(x.k==='porecap'){const round=driveRound(x);if(round)return round;}const q=x.quotes||[],B=x.body||[],bq=z=>z&&z[2]?`<blockquote${qSty(z)}>“${z[2]}”<cite>${z[0]}, ${z[1]}</cite></blockquote>`:'';
   let lay=fxNoAds(x.lay||[]);if(HEAD_K[x.k]&&!(lay[0]||'').startsWith('h:')){const t=HEAD_K[x.k];lay=['h:'+(lay.includes('h:'+t)?'The story':t),...lay];}   /* (never the same title as a section further down) */
+  const returnPreviewCopy=new Map();
+  // Group frozen preview text by its own matchup rather than a neighbouring board.
+  if(x.k==='popreview'&&x.fx?.mu){
+    lay=lay.slice();
+    const start=lay.indexOf('h:The opening round'),one=lay.findIndex(k=>/^mu[01]$/.test(k)),two=lay.findIndex((k,i)=>i>one&&/^mu[01]$/.test(k));
+    if(start>=0&&one>start&&two>one+1){
+      const title=k=>'h:'+CONF_L[+k.slice(2)]+' wild card games';
+      lay[start]=title(lay[one]);
+      lay.splice(one+1,0,title(lay[two]));
+      const bye=lay[start+1],day=lay.indexOf('day');
+      if(day>=0&&day<start&&/^p\d+$/.test(bye)&&B[+bye.slice(1)]?.includes('have the byes.')){
+        lay.splice(start+1,1);lay.splice(day,0,bye);
+      }
+    }
+    const odds=lay.indexOf('odds'),lead=x.fx.odds?.[0];
+    if(lead&&odds>0&&lay[odds-1]==='h:The title race'){
+      lay.splice(odds,0,'previewTitle');
+    }
+  }
+  if(x.k==='gbpreview'&&x.fx?.panel?.length&&lay.includes('panel')&&lay.includes('sd:path')){
+    lay=lay.slice();
+    const notes=lay.filter(k=>/^p\d+$/.test(k)&&/in the conference final:|^The last time these clubs met in the /.test(B[+k.slice(1)]||''));
+    lay=lay.filter(k=>!notes.includes(k));
+    lay.splice(lay.indexOf('sd:path'),0,...notes);
+    lay.splice(lay.indexOf('panel'),0,'previewPanel');
+    const n=lay.indexOf('pick'),F=x.fx;
+    if(n>0&&F.pick?.length===3&&F.tape&&/^p\d+$/.test(lay[n-1])){
+      const [id,a,h]=F.pick,line=F.tape.find(z=>z[0]==='Points per game'),score=id===F.a?a:h,rate=Number(line?.[id===F.a?1:2]);
+      if(Number.isFinite(rate)&&score>0){
+        const ix=+lay[n-1].slice(1),diff=score-rate;
+        const more=Math.abs(diff)>=2?' That would put '+cn(T(id))+' '+Math.abs(diff).toFixed(1)+' points '+(diff>0?'above':'below')+' its regular-season scoring average.':' That puts '+cn(T(id))+' close to its regular-season pace of '+rate+' points per game.';
+        returnPreviewCopy.set(lay[n-1],B[ix]+' Our call: '+cn(T(id))+' to win '+Math.max(a,h)+'–'+Math.min(a,h)+'.'+more);
+      }
+    }
+  }
+  if(x.k==='fapreview'&&x.fx?.board){
+    const F=x.fx,focus=[
+      ['farisk',F.risk,p=>fname(p)+' had the highest asking price among the top-30 free agents age 31 or older.'],
+      ['fayoung',F.young,p=>fname(p)+' opened bidding as the highest-rated free agent age 25 or younger, excluding specialists.'],
+      ['fabarg',F.barg,p=>fname(p)+' led the value list, which compares player ratings with asking prices outside the top five.']
+    ];
+    for(const [key,list,copy] of focus){
+      const at=lay.indexOf(key),p=at>=0&&list?.length?anyP(list[0]):null;
+      if(p){lay=lay.slice();lay.splice(at,0,'copy:'+copy(p));break;}
+    }
+  }
+  if(['mock','draftgrades','farecap'].includes(x.k)&&x.fx){
+    const F=x.fx;lay=lay.slice();
+    const move=(key,after)=>{if(!lay.includes(key)||!lay.includes(after))return;lay.splice(lay.indexOf(key),1);lay.splice(lay.indexOf(after)+1,0,key);};
+    const before=(key,t)=>{const i=lay.indexOf(key);if(i>=0&&t)lay.splice(i,0,'copy:'+t)};
+    if(x.k==='mock'&&lay.includes('board')&&lay.includes('room')){
+      move('board','p0');
+      if(lay.includes('psfork'))move('room','p1');
+      const left=F.rest?.length&&anyP(F.rest[0]);
+      if(left){
+        const rest=lay.indexOf('rest'),prev=lay[rest-1];
+        if(/^p\d+$/.test(prev)){lay.splice(rest-1,1);lay.splice(lay.indexOf('pos'),0,prev);}
+        before('rest',fname(left)+' is still on the board when the second round opens in this projection.');
+      }
+    }
+    if(x.k==='draftgrades'){
+      move('dnr1','p0');
+      if(lay.includes('dnmine'))lay.splice(lay.indexOf('dnr1')+1,0,'h:Your draft class');
+      if(F.forecast?.length){
+        const [pid,b,bt,n,nt]=F.forecast[0],p=anyP(pid);
+        if(p)before('dncompare',fname(p)+' went to '+cn(T(nt))+' at No. '+n+'. '+(b===n?'That was the exact spot we projected.':'We had him at No. '+b+' to '+cn(T(bt))+'.'));
+      }
+      if(F.tr?.length&&!F.chain)before('psmoves',F.tr[0][1]+(/[.!?]$/.test(F.tr[0][1])?'':'.'));
+      if(F.pos?.length){
+        const [pos,num]=F.pos[0];
+        before('dnpos',num+' of the first '+F.r1.length+' picks went to '+(num===1?'a '+posW(pos):posWs(pos))+'.');
+      }
+      if(F.late?.length){
+        const [n,tid,pid]=F.late[0],p=anyP(pid);
+        if(p)before('dnlate',cn(T(tid))+' waited until pick No. '+n+' to take '+posW(p.pos)+' '+fname(p)+'.');
+      }
+    }
+    if(x.k==='farecap'&&F.why?.length){
+      const [key,n]=F.why.slice().sort((a,b)=>b[1]-a[1])[0];
+      if(FA_WHY[key])before('frwhy','Among players rated 72 or higher, '+n+' '+(n===1?'signing fell':'signings fell')+' into the “'+FA_WHY[key][0]+'” category.');
+    }
+  }
   const out=lay.map(k=>{try{
+    if(k.startsWith('copy:'))return `<p>${pressEsc(k.slice(5))}</p>`;
+    if(returnPreviewCopy.has(k))return '<p>'+returnPreviewCopy.get(k)+'</p>';
+    if(k==='previewTitle'){const [id,seed,p]=x.fx.odds[0];return '<p>'+cn(T(id))+' enters as a No. '+seed+' seed with a projected '+fxPct(p)+' chance of winning the '+CUP+'.</p>';}
+    if(k==='previewPanel'){
+      const pts=x.fx.panel.map(q=>q[2]-q[3]),close=pts.filter(m=>m<=8).length;
+      return '<p>'+(close===pts.length?'Every writer expects a one-score game.':close?cap1(nWord(close))+' of our '+nWord(pts.length)+' writers '+(close===1?'expects':'expect')+' a one-score game.':'Every writer expects a margin of more than eight points.')+' The closest pick is decided by '+plzW(Math.min(...pts),'point')+'.</p>';
+    }
     if(/^p\d+$/.test(k))return B[+k.slice(1)]?`<p>${B[+k.slice(1)]}</p>`:'';
     if(/^q\d+$/.test(k))return bq(q[+k.slice(1)]);
     if(k.startsWith('h:'))return `<h4 class="fx-h">${k.slice(2)}</h4>`;
@@ -13851,7 +13988,7 @@ function fxBlock(x,k){
   if(/^field[01]$/.test(k)&&F.conf){const c=+k.slice(5);
     return `<div class="fx-card fx-fld"><div class="fx-eb"><span>${CONF_L[c]} field</span></div>${F.conf[c].map(([id,s,fl])=>{const t=T(id);
       return `<button class="fx-fr${id===G.user?' me':''}" data-act="team" data-v="${id}" style="--tc:${fxCol(t)}"><span class="fx-sd">${s}</span>${badge(t,'sm')}<span class="fx-fn">${cn(t)}<small>${recStr(t)}${fl?` · <i class="fx-late">${fl==='in'?'Clinched Week '+G.sched.length:fl==='div'?'Won division Week '+G.sched.length:'Took bye Week '+G.sched.length}</i>`:''}</small></span><span class="fx-ch ${s===1?'bye':s<=4?'div':'wc'}">${s===1?'Bye':s<=4?'Division':'Wild card'}</span></button>`;}).join('')}</div>`;}
-  if(/^mu[01]$/.test(k)&&F.mu){const c=+k.slice(2);return fxMuCards(F.mu.filter(m=>m[2]===c),`${CONF_L[c]} wild card games`);}
+  if(/^mu[01]$/.test(k)&&F.mu){const c=+k.slice(2);return fxMuCards(F.mu.filter(m=>m[2]===c).sort((a,b)=>Math.abs(a[3]-.5)-Math.abs(b[3]-.5)),`${CONF_L[c]} wild card games`);}
   if(k==='next'&&F.next)return fxMuCards((x.y===G.year?F.next.map(m=>m[4]?m:[m[0],m[1],m[2],m[3],wxMeetNote(m[0],m[1])]):F.next),F.rd===2?CUP:F.rd===1?'Conference championships':'Divisional round',F.rd===2);
   if(k==='day'&&F.day&&F.day.length){const row=on=>F.day.filter(d=>!!d[1]===on).map(([id,,res])=>{const t=T(id);return `<button class="fx-dy ${on?'in':'out'}" data-act="team" data-v="${id}">${badge(t,'sm')}<b>${t.abbr}</b><small>${res}</small></button>`;}).join('');
     return `<div class="fx-card"><div class="fx-eb"><span>Decided on the final day</span></div>${row(true)?`<div class="fx-dl in">In</div><div class="fx-dr">${row(true)}</div>`:''}${row(false)?`<div class="fx-dl out">Out</div><div class="fx-dr">${row(false)}</div>`:''}</div>`;}
@@ -14306,15 +14443,14 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:'The request',g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'Wants out'}))]},
       {t:'Why he wants out',g:'why',c:[p&&(()=>axContract(p,p.salary,Math.max(1,p.yrs),'What he makes, and what he is worth','Current deal'))]},
       {t:['The market','Who might call'],g:'mkt',c:[p&&t0&&(()=>axDepth(p,t0,'',`${t0.abbr} at ${p.pos}`))]}];
-    case 'race':return [
-      {t:['The race at the top','The front-runner'],g:'lead *'},
-      {t:['The movers','The rest of the field'],g:'race'},
-      {t:'The road ahead',g:'ahead'},
-      {t:x.rowsT||'The ladder',c:[rows],keep:1}];
-    case 'rookies':return [
-      {t:['The leader','Top of the class'],g:'lead *'},
-      {t:'The rest of the class',g:'class'},
-      {t:x.rowsT||'The board',c:[rows],keep:1}];
+    case 'race':
+    case 'rookies':{
+      const rook=k==='rookies',rest=rook?'class':'race';
+      if(x.rows?.length>1&&has('lead')&&has(rest))return [
+        {t:rook?'Top of the class':'The front-runner',g:'lead *',c:[()=>storyRows({...x,rows:x.rows.slice(0,1)},1)]},
+        {t:rook?'The rest of the class':'The challengers',g:rest+' ahead',c:[()=>storyRows({...x,rows:x.rows.slice(1)},1).replace('sr-r top','sr-r')]}];
+      return [{t:x.rowsT||'The rankings',g:'lead * class race ahead',c:[rows]}];
+    }
     case 'clinch':{const out=x.tag==='Eliminated';return [
       {t:out?['Eliminated','The end of the line']:x.tag==='Division champs'?['Division champions','The banner']:['Clinched','Playoff bound'],g:'lead *',c:[t0&&(()=>axForm(t0,0,out?'How it ended':'How they got here'))]},
       {t:out?'What went wrong':'The season',g:'road'},
@@ -14333,9 +14469,8 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:'The career',g:'car',c:[t0&&(()=>axHist(t0))]},
       {t:'The legacy',g:'legacy'}];
     case 'sign':return [
-      {t:['The deal','The signing'],g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'New arrival'})),p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
-      {t:tm?`Why ${tm.city}`:'Why here',g:'why'},
-      {t:'The fit',g:'fit'}];
+      {t:['The deal','The signing'],g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'New arrival'}))]},
+      {t:'The contract and the fit',g:'why fit',c:[p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]}];
     case 'resigned':return [
       {t:['The deal','Staying put'],g:'lead deal *',c:[p&&(()=>axPlayer(p,{eb:'Staying put'})),p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
       {t:'Why he stayed',g:'why',c:[p&&(()=>axSeason(p))]},
@@ -14345,9 +14480,8 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:'Where he could land',g:'next'},
       {t:t0?`For ${t0.city}`:'The team',g:'team',c:[t0&&(()=>axRoom(t0.id))]}];
     case 'fo':return tx?[
-      {t:['The deal','The trade'],g:'lead *',c:[()=>axTrade(tx,x)]},
-      {t:['The dealmaker','The front office'],g:'gm',c:[()=>axGM(gmX(),'The architect')]},
-      {t:'The other side',g:'other',c:[t0&&(()=>axHist(t0))]}]:[
+      {t:'The trade',g:'lead other *',c:[()=>axTrade(tx,x)]},
+      {t:['The dealmaker','The front office'],g:'gm',c:[()=>axGM(gmX(),'The architect')]}]:[
       {t:['The signing','The deal'],g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'The signing'})),p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
       {t:'The value',g:'val'},
       {t:'The fit',g:'fit',c:[p&&tm&&(()=>axDepth(p,tm,'',`${tm.abbr} at ${p.pos}`))]}];
@@ -14364,10 +14498,8 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
         {t:'How it got here',g:'why',c:[t0&&(()=>axGM(gmX(),'General manager'))]},
         {t:'What comes next',g:'next',c:[t0&&(()=>axHist(t0))]}];
     case 'trade':return [
-      {t:['The deal','The trade'],g:'lead *',c:[tx&&(()=>axTrade(tx,x))]},
-      {t:'Why they did it',g:'why'},
-      {t:'The centerpiece',g:'star'},
-      {t:'The grades',g:'grade',c:[()=>ledger()],keep:1}];
+      {t:'The trade',g:'lead * star grade',c:[tx&&(()=>axTrade(tx,x))]},
+      {t:'Why they did it',g:'why',c:[()=>ledger()],keep:1}];
     case 'dtrade':return [
       {t:['The trade','The move up'],g:'lead *',c:[tx&&(()=>axTrade(tx,x))]},
       {t:'The pick',g:'fit',c:[p&&(()=>axPlayer(p,{eb:'The pick'}))],keep:1},
