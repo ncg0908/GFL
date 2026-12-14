@@ -345,6 +345,7 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .tb .tb-cap{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-size:11px;font-variant-numeric:tabular-nums}
 .tb-cap>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 4px}
 .tb-cap .tb-delta{color:var(--win)}
+.tb-cap .tb-decrease{color:var(--loss)}
 .tb-caveat{color:var(--loss)}
 .tb-caveat{font-size:12px;margin-top:6px}
 .tb:focus-visible,.tb-go .btn:focus-visible,.tb .tb-it:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
@@ -4354,11 +4355,6 @@ body.fitpg:has(#main>.gmx){overflow-y:auto}
 .sheet-exit[hidden]{display:none}
 .sheet{padding-top:env(safe-area-inset-top,0px)}
 .sheet-panel{min-height:0;max-height:min(var(--sheetH),calc(100% - 50px))}
-.fa-view.chips{margin-bottom:6px}
-.fa-view .chip{flex:1 1 0;min-width:0;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px}
-.fa-view .chip b{font:inherit;font-size:.88em;font-variant-numeric:tabular-nums}
-.fa-view .chip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.fa-note{font-size:12px;color:var(--muted);line-height:1.35;margin:8px 0 4px}
 .fa-edge{font-weight:600;display:inline-block;font-size:12px}
 .fa-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-top:1px solid var(--line)}
 .fa-choice:first-child{border:0}
@@ -4471,6 +4467,17 @@ body.fitpg:has(#main>.gmx){overflow-y:auto}
 /* Keep supporting reports within a phone-length reading rhythm. */
 .press-body .fx-eb{margin-bottom:5px}
 .press-body .ax-ptl{right:0;opacity:.06}
+
+.press-body .sun-section{margin:0;padding:18px 0 20px;border-bottom:1px solid #fff}
+.press-body .sun-section:first-child{padding-top:10px}
+.press-body .sun-section .sun-title{display:block;color:#fff;margin:0;padding:0;border:none;font:800 20px/1.16 var(--display);text-transform:uppercase;letter-spacing:.035em;text-wrap:pretty;overflow-wrap:anywhere}
+.press-body .sun-copy p{margin:9px 0 0;line-height:1.52;text-wrap:pretty}
+.press-body .sun-visual{margin-top:14px}
+.press-body .sun-visual>:first-child{margin-top:0}
+.press-body .sun-visual>:last-child{margin-bottom:0}
+.press-body .sun-visual>.fx-card+.fx-card{margin-top:8px}
+.sun-identity{display:flex;gap:12px;align-items:center;font:800 17px var(--display)}
+.sun-identity>span{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -8808,7 +8815,7 @@ function giqBuild(){
       ${logos}</svg>`;
     const uQuad=rat[u].off>=avgO&&rat[u].def>=avgD?'sits in the coveted top-right quadrant — above average on both sides of the ball':rat[u].off>=avgO?'leans heavily on its offense to outscore defensive flaws':rat[u].def>=avgD?'is built to win ugly with a top-half defense carrying a work-in-progress attack':'starts in the bottom-left rebuilding box, needing growth on both sides';
     const qP=`Balance wins in January, and plotting every club's offense against its defense shows who actually has it. ${Nm(U)} ${uQuad}. Meanwhile, ${nm(glass)} ${vb(glass,'shapes','shape')} up as the league's most offense-first roster (${Math.round(rat[glass.id].off)} OFF / ${Math.round(rat[glass.id].def)} DEF), while ${nm(iron)} will try to drag opponents into 17–13 rock fights (${Math.round(rat[iron.id].def)} DEF).`;
-    M.quad=sec('The league power map','Offense vs. defense map',svg,`${cn(U)} ${vb(U,'ranks','rank')} ${rat[u].off>=avgO?'at or above':'below'} the league average on offense and ${rat[u].def>=avgD?'at or above it':'below it'} on defense.`);}
+    M.quad=sec('The league power map','Offense vs. defense map',svg,`The offense in ${U.city} ranks ${rat[u].off>=avgO?'at or above':'below'} the league average. The defense ${(rat[u].off>=avgO)===(rat[u].def>=avgD)?'falls on the same side of the line':rat[u].def>=avgD?'rates at or above average':'falls below it'}.`);}
 
   /* ---- 5. NEW: Risers & Regression Watch (Year 2+) ---- */
   {const withPrev=G.teams.map(t=>{const L=last(t);return L?{t,L,d:pw[t.id]-L.w}:null;}).filter(Boolean);
@@ -8818,7 +8825,7 @@ function giqBuild(){
       const sRow=(o,up)=>tRow(o.t,`${o.L.w}–${o.L.l} last year → ${rec(o.t.id)} proj`,`<span class="gq-sw ${up?'up':'dn'}">${up?'+':''}${o.d.toFixed(1)} W</span>`);
       const body=`<div class="gq-dv"><div class="gq-dh">Biggest projected risers</div>${risers.map(o=>sRow(o,true)).join('')}</div>
         <div class="gq-dv"><div class="gq-dh">Regression watch</div>${fallers.map(o=>sRow(o,false)).join('')}</div>`;
-      const sP=`Last year's standings lie more often than front offices admit. ${Nm(risers[0].t)} ${vb(risers[0].t,'grades','grade')} out as the league's sharpest climber after going ${risers[0].L.w}–${risers[0].L.l} a season ago — the model sees a +${risers[0].d.toFixed(1)}-win leap to ${rec(risers[0].t.id)}. On the flip side, ${nm(fallers[0].t)} (${fallers[0].L.w}–${fallers[0].L.l} in ${y-1}) faces the steepest gravity check in football.`;
+      const sP=`${cn(risers[0].t)} went ${risers[0].L.w}–${risers[0].L.l} last season. Our projection puts that team at ${rec(risers[0].t.id)}. At the other end of the board, ${cn(fallers[0].t)} goes from ${fallers[0].L.w}–${fallers[0].L.l} to a projected ${rec(fallers[0].t.id)}.`;
       M.swings=sec('Risers and regression watch','Projected win swings',body,sP);}}
 
   /* ---- 6. NEW: Quarterback Hierarchy ---- */
@@ -8827,7 +8834,7 @@ function giqBuild(){
       const top5=qbs.slice(0,5),meQ=qbs.findIndex(x=>x.t.id===u);
       const qRow=(x,i)=>pRow(x.p,`${x.t.abbr} · age ${x.p.age} · ${rec(x.t.id)} proj · #${i+1} QB`,x.p.ovr);
       const body=top5.map(qRow).join('')+(meQ>=5?`<div class="gq-gap">• • •</div>${qRow(qbs[meQ],meQ)}`:'');
-      const uLine=meQ>=0?(meQ<5?`${fname(qbs[meQ].p)} puts ${cn(U)} right inside the elite tier at #${meQ+1}.`:meQ<14?`${fname(qbs[meQ].p)} ranks ${ordW(meQ+1)} on this board — good enough to win with the right supporting cast around him.`:`${fname(qbs[meQ].p)} checks in ${ordW(meQ+1)} among starters, leaving ${cn(U)} hunting for answers or a breakout at the most important spot on the field.`):'';
+      const uLine=`${fname(qbs[0].p)} leads our index, which weighs current rating and potential.${meQ>0?' '+fname(qbs[meQ].p)+' ranks No. '+(meQ+1)+' for '+cn(U)+'.':' '+fname(qbs[1].p)+' is second for '+cn(qbs[1].t)+'.'}`;
       const qP=`Every playoff bracket eventually turns into a quarterback audit. ${fname(qbs[0].p)} (${qbs[0].p.ovr} OVR) sits atop the hierarchy for ${cn(qbs[0].t)}, with ${fname(qbs[1].p)} (${qbs[1].p.ovr}) right behind him. ${uLine}`;
       M.qbs=sec('The quarterback hierarchy','Starting quarterback index',body,uLine);}}
 
@@ -8857,7 +8864,7 @@ function giqBuild(){
     add(all[0],`Heavyweight clash between two of the league's deepest rosters.`);
     add(all.find(x=>T(x.g.h).conf===T(x.g.a).conf&&T(x.g.h).div===T(x.g.a).div),`Division title implications written all over it.`);
     add(all[1],`Two genuine contenders measuring each other early.`);
-    if(out.length>=2)M.games=sec('Games to circle','Marquee dates on the calendar',out.join(''),P([`Not every Sunday carries the same weight. If ${y} had a table of contents, these ${out.length} matchups would be the chapters.`,`Circle these dates now: tiebreakers, revenge games, and heavyweight measuring sticks that will echo in January.`])+(mine?` For ${cn(U)}, Week ${mine.i+1} is the litmus test at ${Math.round(mine.p*100)}% win probability.`:''));}
+    if(out.length>=2)M.games=sec('Games to circle','Marquee dates on the calendar',out.join(''),mine?`The toughest test for ${cn(U)} comes in Week ${mine.i+1} against ${cn(T(mine.g.h===u?mine.g.a:mine.g.h))}. The preseason model gives ${cn(U)} a ${Math.round(mine.p*100)}% chance to win.`:`We split each matchup by win probability. The closer the two bars, the less there is between the teams before kickoff.`);}
 
   /* ---- 9. New addresses (with revenge-game calendar check & GM quote!) ---- */
   {const adds=[];(G.tx||[]).filter(x=>x.y===y).forEach(x=>{if(x.k==='sign'){const q=pm.get(x.pid);if(q&&q.tid===x.tid)adds.push({p:q,how:'free agency',from:null});}
@@ -8923,7 +8930,7 @@ function giqBuild(){
   /* ---- 17. Schedule luck ---- */
   {const col=(L,l)=>`<div class="gq-dv"><div class="gq-dh">${l}</div>${L.map(t=>tRow(t,`${rec(t.id)} proj · ${sos[t.id].toFixed(1)} avg opp`,ordn(bySOS.findIndex(z=>z.id===t.id)+1))).join('')}</div>`;
     const uSos=bySOS.findIndex(t=>t.id===u)+1;
-    M.sos=sec('Schedule breaks','Strength of schedule',col(bySOS.slice(0,1),'Hardest slates')+col(bySOS.slice(-1).reverse(),'Easiest slates'),`Before a whistle blows, the calendar has already handed out advantages. ${Nm(bySOS[0])} ${vb(bySOS[0],'stares','stare')} down the league's nastiest gauntlet (${bySOS[0].abbr}: ${sos[bySOS[0].id].toFixed(1)} average opponent rating), while ${nm(bySOS[bySOS.length-1])} drew the gentlest path. ${uSos<=10?`${cap1(cn(U))} drew a brutal road (${ordW(uSos)} hardest) — worth a game or two of friction.`:uSos>=23?`${cap1(cn(U))} caught a real break at ${ordW(uSos)} hardest.`:`${cap1(cn(U))} landed right in the middle of the pack (${ordW(uSos)}).`}`);}
+    M.sos=sec('Strength of schedule','Strength of schedule',col(bySOS.slice(0,1),'Hardest slates')+col(bySOS.slice(-1).reverse(),'Easiest slates'),`The schedule for ${cn(U)} ranks ${ordW(uSos)} in difficulty. Opponents average ${sos[u].toFixed(1)} overall, compared with ${sos[bySOS[0].id].toFixed(1)} for the toughest schedule in the league.`);}
 
   /* ---- 18. Cap flexibility ---- */
   {const L=G.teams.slice().sort((a,b)=>capRoom(b.id)-capRoom(a.id)),col=(A,l)=>`<div class="gq-dv"><div class="gq-dh">${l}</div>${A.map(t=>tRow(t,`${rec(t.id)} proj`,money(capRoom(t.id)))).join('')}</div>`;
@@ -8940,7 +8947,7 @@ function giqBuild(){
     if(chT&&chT.id!==u)B.push(rkPW(chT.id)<=4?`${cn(chT)} ${vb(chT,'reaches','reach')} the ${CUP} again with a real chance to defend the crown.`:`${cn(chT)} ${vb(chT,'suffers','suffer')} a title hangover and fails to even win its division.`);
     const uCall=inPO(u)?`${cn(U)} ${vb(U,'wins','win')} at least one playoff game in January.`:rkPW(u)<=20?`${cn(U)} ${vb(U,'stays','stay')} alive in the wild-card hunt into the final month.`:`${cn(U)} ${vb(U,'springs','spring')} a major upset against a top-five title contender.`;
     const pickd=[...B.map(t=>({t,z:r()})).sort((a,b)=>b.z-a.z).slice(0,3).map(o=>o.t),uCall];
-    M.bold=sec(`Bold calls for ${y}`,`${cap1(nWord(pickd.length))} predictions on the record`,`<ol class="gq-b">${pickd.map(t=>`<li>${t}</li>`).join('')}</ol>`,`Projections love the middle of the bell curve, but football never stays polite for ${N} weeks. Here are ${nWord(pickd.length)} swings the Gridiron IQ desk is willing to put in ink before kickoff.`);}
+    M.bold=sec(`Bold calls for ${y}`,`${cap1(nWord(pickd.length))} predictions on the record`,`<ol class="gq-b">${pickd.map(t=>`<li>${t}</li>`).join('')}</ol>`,`The model projects a ${rec(u)} finish for ${cn(U)}. We’re going further than the win total with ${nWord(pickd.length)} calls to revisit after the season.`);}
 
   /* ---- Assemble this year's edition: strong anti-repeat rotation across seasons ---- */
   const prev1=(G.ppi&&G.ppi.y===y-1&&G.ppi.segs)||[],prev2=(G.ppi&&G.ppi.prev)||[];
@@ -8988,9 +8995,10 @@ function giqBuild(){
   cards[1]=cards[1].replace(radar,figure('you'));
   const reports=keys.filter(k=>M[k]).map(k=>{
     const copy=(M[k].match(/<p>([\s\S]*?)<\/p>/)||[])[1]||'';
-    const prose=copy && !['bold','games'].includes(k)?copy:'';
+    const prose=copy;
+    const heading=(M[k].match(/<h4[^>]*>[\s\S]*?<\/h4>/)||[])[0]||'';
     if(prose)body.push(prose);
-    return (prose?'<p>'+prose+'</p>':'')+figure(k);
+    return heading+(prose?'<p>'+prose+'</p>':'')+figure(k);
   }).join('');
   const head=chT&&reunion?`Gridiron IQ: a title rematch in Week ${reunion.i+1}`:chT&&chI>0?`Gridiron IQ: ${cn(chT)} won it. Why is ${cn(fav)} favored?`:`Gridiron IQ: ${cn(U)} at ${rec(u)}? Here’s the schedule test`;
   const dek=`${U.abbr} enters the season with ${uPO!=null?pct(uPO)+' playoff odds':'a '+rec(u)+' forecast'}. Three questions worth keeping open until January.`;
@@ -9007,7 +9015,29 @@ function ppiStory(){
 function giqFav(){try{if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return GIQ_C.fav||null;}catch(e){return null;}}
 function inlineIQ(raw){
   // Old saves contain a frozen issue; don't recalculate the forecast after kickoff.
-  return raw.replace(/<h4[^>]*>The forecast book<\/h4>/gi,'').replace(/<details class="iq-detail"[^>]*><summary>[^<]*<\/summary>([\s\S]*?)<\/details>/g,'$1');
+  const saved=raw.replace(/<h4[^>]*>The forecast book<\/h4>/gi,'').replace(/<details class="iq-detail"[^>]*><summary>[^<]*<\/summary>([\s\S]*?)<\/details>/g,'$1');
+  // Older snapshots may contain a figure with no surrounding title or prose.
+  // Split on the frozen card roots, never reconstruct the preview from today's roster.
+  const parts=saved.split(/(?=<div class="fx-card gq-card">)/);
+  let intro=parts.shift(),result='';
+  for(const piece of parts){
+    const end=piece.lastIndexOf('</div>')+6;
+    if(end<6)return saved;
+    const fig=piece.slice(0,end),after=piece.slice(end);
+    const eb=/<div class="fx-eb"><span>([^<]*)<\/span><\/div>/;
+    const label=fig.match(eb)?.[1]||'Preseason outlook';
+    const heading=intro.match(/<h4[^>]*>([^<]*)<\/h4>/)?.[1]||label;
+    let story=intro.replace(/<h4[^>]*>[^<]*<\/h4>/g,'').trim();
+    story=story.replace(/<p>([^<.]+?) rank (at or above|below) the league average on offense and (at or above it|below it) on defense\.<\/p>/g,(_,city,off,def)=>'<p>On offense, '+city+' sits '+off+' the league average. Its defense rates '+def+'.</p>');
+    if(!/<p>[^<]/.test(story)){
+      const match=fig.match(/class="gq-wk">WK<b>(\d+)<\/b>[\s\S]*?class="gq-n"><b>([^<]+)<\/b><small>([^<]+)<\/small>/);
+      const who=fig.match(/class="gq-n"><b>([^<]+)<\/b>/)?.[1];
+      story='<p>'+(match?'Week '+match[1]+': '+match[2]+'. '+match[3]:fig.includes('gq-b"')?'These are preseason predictions, not results. The win projections describe the most likely finish; these calls take a side on what happens next.':who?who+' leads this preseason list, which reflects the roster before opening week.':'The preseason forecast compares each team before a regular-season game has been played.')+'</p>';
+    }
+    result+='<h4 class="fx-h">'+heading+'</h4>'+story+fig.replace(eb,'');
+    intro=after;
+  }
+  return result||saved;
 }
 function giqHTML(x){try{if(x&&x.gq)return `<div class="gq">${headLead(inlineIQ(x.gq))}</div>`;if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return `<div class="gq">${headLead(inlineIQ(GIQ_C.html))}</div>`;}catch(e){console.error(e);return '';}}
 function giqLogo(){return `<svg class="giq-logo" viewBox="0 8 200 100" preserveAspectRatio="xMidYMid meet" aria-label="Gridiron IQ"><g fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.6" stroke-linecap="round">
@@ -9295,6 +9325,76 @@ function storyEchoBody(x,html){
   let note;try{note=storyEcho(x);}catch(_){return html;}if(!note)return html;
   return html.replace(/<p>([^<]+)<\/p>/,(match,t)=>t.length+note.length<300?'<p>'+t+' '+pressEsc(note)+'</p>':match+'<p>'+pressEsc(note)+'</p>');
 }
+function sundayArticle(x,view){
+  if(typeof document.createElement!=='function')return view;
+  const tmp=document.createElement('template');tmp.innerHTML=view;
+  const doc=tmp.content,body=doc.querySelector('.ar-body');if(!body)return view;
+  const target=body.querySelector(':scope > .gq')||body;
+  const tags=[...target.children,...doc.children].filter(n=>n!==body&&!n.matches('header.ar-front'));
+  const node=(tag,cl,txt)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(txt)n.textContent=txt;return n};
+  const label=v=>v?.querySelector(':scope > .fx-eb > span, :scope > .sr-hd > span')?.textContent.trim()||'';
+  // Honors Night originally places each ballot before its own analysis.
+  if(x.k==='awards')for(let i=0;i+1<tags.length;i++){
+    const card=tags[i],title=label(card);
+    if(card.matches('.fx-card')&&tags[i+1].matches('p')&&title){
+      tags.splice(i,2,node('h4','fx-h',title),tags[i+1],card);i+=2;
+    }
+  }
+  const groups=[];let group;
+  function start(title=''){group={title,copy:[],art:[]};groups.push(group)}
+  start();
+  for(const n of tags){
+    if(n.matches('h4,.fx-h')){start(n.textContent.trim());continue}
+    if(n.matches('p,blockquote')){
+      if(!n.textContent.trim())continue;
+      if(n.matches('p')&&group.art.length&&group.copy.length)start();
+      group.copy.push(n);
+    }else if(n.textContent.trim()||n.querySelector('svg,img'))group.art.push(n);
+  }
+  const live=[];let waiting=[];
+  for(const g of groups){
+    if(!g.art.length){waiting.push(...g.copy);continue}
+    if(!g.copy.length&&!waiting.length&&label(g.art[0])==='Fan vote before kickoff'){
+      const m=gameById(x.gid);
+      if(m?.played&&m.fv!=null&&[m.a,m.h].includes(m.w)){
+        const pct=m.w===m.h?m.fv:100-m.fv;
+        g.copy.push(node('p','',pct<50?'Just '+pct+'% of fans picked '+cn(T(m.w))+' to win before kickoff.':cn(T(m.w))+' had the backing of '+pct+'% of fans before kickoff.'));
+      }
+    }
+    if(!g.copy.length&&!waiting.length&&live.length){live.at(-1).art.push(...g.art);continue}
+    g.copy.unshift(...waiting);waiting=[];
+    if(!g.title)g.title=label(g.art[0]);
+    live.push(g);
+  }
+  if(!live.length)live.push({title:groups.find(g=>g.title)?.title,copy:[],art:[]});
+  live.at(-1).copy.push(...waiting);
+  if(!live[0].copy.length&&live.length>1)live[1].art.unshift(...live.shift().art);
+  if(!live[0].art.length){
+    const box=node('div','fx-card sun-backup');
+    if(x.facts?.length)box.innerHTML=axTiles(x.facts.slice(0,4));
+    else{
+      box.classList.add('sun-identity');
+      const ts=(x.tids||[]).filter(id=>G.teams[id]).slice(0,2);
+      box.innerHTML=ts.map(id=>'<span>'+badge(T(id),'sm')+pressEsc(T(id).abbr)+'</span>').join('')||pressEsc(x.tag||'Gridiron Wire');
+    }
+    live[0].art.push(box);
+  }
+  target.replaceChildren();
+  for(const g of live){
+    const title=g.title||label(g.art[0])||x.tag||'The story';
+    const section=node('section','sun-section'),copy=node('div','sun-copy'),art=node('div','sun-visual');
+    if(!g.copy.length)g.copy.push(node('p','',fxDek(x)||x.h));
+    for(const v of g.art){
+      if(label(v).toLowerCase()===title.toLowerCase()){
+        const bar=v.querySelector(':scope > .fx-eb');
+        if(bar?.children.length===1)bar.remove();
+      }
+    }
+    copy.append(...g.copy);art.append(...g.art);
+    section.append(node('h4','sun-title',title),copy,art);target.append(section);
+  }
+  return tmp.innerHTML;
+}
 function storySheet(s){
   const x=findStory(s.id);if(!x)return '';
   const q=x.quotes||[];let ab='';STORY_AT=x;try{ab=x.k==='giq'?giqHTML(x):x.lay?fxBody(x):autoBody(x);}catch(e){console.error(e);}finally{STORY_AT=null;}
@@ -9304,7 +9404,7 @@ function storySheet(s){
     ${ab?`<div class="ar-body wfx press-body ${pressDeskStyle(x)}">${noAdjQ(ab)}</div>`:`<div class="ar-body press-body ${pressDeskStyle(x)}">${qWeave(paraMerge(x.body),q)}</div>`}
     ${x.picks?`<div class="ar-picks"><div class="eyebrow" style="margin:14px 0 6px">First round, graded</div>${x.picks.map(([n,tid,pid,nm,pos,col,ovr,pl,g,note])=>`<button class="ar-pk ${tid===G.user?'me':''}" data-act="player" data-v="${pid}"><span class="ar-n">${n}</span>${badge(T(tid),'sm')}<span class="ar-pn"><b>${nm}</b><small>${pos} · ${col} · ${ovr} OVR · ${pl}</small><small class="ar-note">${note}</small></span><span class="ar-g qb${g==='A+'||g==='A'?1:g==='A-'||g==='B+'?2:g==='B'?3:g==='B-'||g==='C+'?4:g==='C'?5:6}">${g}</span></button>`).join('')}</div>`:''}
     ${ab&&ab.includes('<div class="sr">')?'':storyRows(x)}`;
-  return view;
+  return sundayArticle(x,view);
 }
 /* two quotes never sit side by side: a quote follows a paragraph, one quote to a paragraph, and a quote with no
    paragraph left to follow is left out */
@@ -12497,6 +12597,64 @@ function sdLens(x,k){
   return '';
 }
 
+function sundayAngle({A,H,wk,P,C,logs,meet,desk,st,has,SA,SH,top,r}){
+  const a=cn(A),h=cn(H),both=[A,H],other=t=>t===H?A:H,opp=t=>cn(other(t)),n=cn;
+  const say=(title,copy,headline)=>({title,copy,headline});
+  const q=t=>t===A?SA.qb:SH.qb;
+  const score=m=>Math.max(m.pf,m.pa)+'–'+Math.min(m.pf,m.pa);
+  const latest=t=>logs(t).at(-1),margin=m=>Math.abs(m.pf-m.pa);
+  const closest=t=>logs(t).slice().sort((x,y)=>margin(x)-margin(y))[0];
+  const battle=has('rematch')||has('porematch'),reun=has('reunion');
+  const ranked=both.slice().sort((x,y)=>C.rank[x.id]-C.rank[y.id]),best=ranked[0],next=ranked[1];
+  if(battle){
+    const win=T(battle.champ??battle.win),lost=other(win),last=battle.k==='rematch'?CUP:poRoundName(battle.rd,battle.c);
+    return say('One result still stands',`The last time these teams met in the playoffs, ${n(win)} ended ${possT(lost)} season${battle.sc?' '+battle.sc:''} in the ${last}. This time the game is in ${H.city}.${q(lost)&&!out(q(lost))?' Watch what '+fname(q(lost))+' does on the first third-and-short. Does he take the easy yards or go after the defense that sent his team home?':''}`,`${n(lost)} gets another shot at ${n(win)}`);
+  }
+  if(meet){
+    const win=meet.w?H:A,lost=other(win),diff=margin(meet),i=+(meet.g.h===win.id),lin=meet.g.lines,half=lin?.[i]&&lin?.[1-i]?lin[i][0]+lin[i][1]-lin[1-i][0]-lin[1-i][1]:0;
+    const since=logs(lost).filter(z=>z.wk>meet.wk),wins=since.filter(z=>z.w).length;
+    const change=since.length>=2?` Since then, ${n(lost)} went ${wins}–${since.length-wins}.`:'';
+    const lead=`In Week ${meet.wk}, ${n(win)} beat ${n(lost)} ${score(meet)}${meet.g.ot?' in overtime':''}.`;
+    if(half<0)return say('The lead that got away',`${n(lost)} led by ${nWord(-half)} at halftime in Week ${meet.wk}. By the end, ${n(win)} had turned it into a ${score(meet)} win.${change} If ${n(lost)} gets the lead again, watch the first drive after halftime. Will the offense still take a shot downfield?`,`${n(lost)} had ${n(win)} down at halftime. Now comes the rematch`);
+    if(diff<=3||meet.g.ot)return say('Field-goal range',`${lead}${change} Picture fourth-and-two inside the 30 with the score tied. After a finish that close, would you settle for three against ${n(win)}?`,`${score(meet)} last time. Can ${n(lost)} turn the tables?`);
+    const tb=meet.g.tt,duress=tb?.[1-i]?.sk||0,give=tb?.[1-i]?.to||0;
+    if(give>=2&&wk%3!==0&&!(duress>=3&&wk%2===0))return say('The possessions that got away',`${lead} ${n(lost)} gave the ball away ${nWord(give)} times in that game.${change} On third-and-long, does ${n(lost)} risk another turnover trying to move the chains or trust its defense after a punt?`,`${n(lost)} gets a second chance against ${n(win)}`);
+    if(duress>=3&&wk%3!==1)return say('A shorter clock',`${lead} ${n(win)} recorded ${plzW(duress,'sack')} that day. Watch the first obvious passing down in ${H.city}. Does ${n(lost)} keep an extra blocker in, or send another receiver out for a quick throw?`,`How will ${n(lost)} handle the ${n(win)} rush this time?`);
+    if(since.length>=3&&wins>since.length/2&&wk%2===0)return say('A different opponent',`${lead} In the ${nWord(since.length)} games since, ${n(lost)} won ${nWord(wins)} and scored ${since.reduce((a,b)=>a+b.pf,0)} points. Has the offense found enough to deny ${n(win)} the sweep?`,`${n(lost)} ${vb(lost,'has','have')} changed since Week ${meet.wk}. Has ${n(win)}?`);
+    return say('A chance to split',`${lead}${change} ${n(win)} can finish the sweep in ${H.city}. The first stop matters for ${n(lost)}: an early deficit would put the same defense back in position to play the pass.`,wk%3?`${n(win)} goes for the sweep against ${n(lost)}`:`${n(lost)} looks for a split in ${H.city}`);
+  }
+  if(reun){
+    const p=anyP(reun.pid),old=T(reun.o),now=T(reun.t);
+    if(p&&now&&old&&p.tid===now.id&&!out(p))return say('Across the line',`Last season ${fname(p)} played for ${n(old)}. On Sunday he lines up for ${n(now)} against the players who saw him in practice. ${['RB','WR','TE'].includes(p.pos)?'How soon does '+n(now)+' put the ball in his hands?':p.pos==='QB'?'What does his old defense show him on the first snap, and what does it change just before the ball moves?':'Watch where '+n(old)+' chooses to run its first few plays. Toward '+p.l+', or away from him?'}`,`${fname(p)} faces his old team in ${H.city}`);
+  }
+  if(wk===1){
+    const champ=has('champ'),t=champ?T(champ.t):best,o=other(t),arm=q(o),qb=q(t);
+    if(champ)return say('The first challenger',`${n(t)} finished last season with the trophy. ${n(o)} gets the first chance to put a loss on the champions’ record.${arm&&!out(arm)?' If '+fname(arm)+' gets a short field early, watch whether '+n(o)+' takes a deep shot before the defense can settle in.':''}`,`${n(o)} gets first crack at the defending champions`);
+    if(arm&&qb&&!out(arm)&&!out(qb))return say('The first answer',`Suppose ${fname(qb)} takes No. ${C.rank[t.id]} ${n(t)} straight down the field for seven. Would you let ${fname(arm)} fire right back? Or make ${qb.l} spend the next eight minutes on the sideline? For No. ${C.rank[o.id]} ${n(o)}, that choice could shape opening day.`,`${qb.l} and ${arm.l} open the season in ${H.city}`);
+    return say('Opening day',`The preseason rankings put ${n(t)} at No. ${C.rank[t.id]} and ${n(o)} at No. ${C.rank[o.id]}. The quickest way for ${n(o)} to challenge that order is to win on first down. Give the defense a string of third-and-longs and see how much those rankings mean.`,`No. ${C.rank[A.id]} ${a} at No. ${C.rank[H.id]} ${h} to open the season`);
+  }
+  if(!latest(A)||!latest(H))return null;
+  const u=both.filter(t=>!t.l);
+  if(u.length===2&&wk>=3){
+    const tight=both.slice().sort((x,y)=>margin(closest(x))-margin(closest(y)))[0],z=closest(tight);
+    return say('Two perfect records',`${a} and ${h} have played ${A.w+H.w} games between them without a loss. The narrowest escape came against ${n(T(z.opp))}, beaten ${score(z)} by ${n(tight)} in Week ${z.wk}. By Sunday night, only one of them will still be unbeaten.`,`${recStr(A)} against ${recStr(H)}: only one stays perfect`);
+  }
+  if(has('divlead')&&A.w+A.l===H.w+H.l&&Math.abs(A.w-H.w)<=1){
+    const t=A.w>=H.w?A:H,o=other(t),gap=t.w-o.w;
+    return say('The division math',gap?`${n(t)} ${vb(t,'leads','lead')} ${n(o)} by a game in the ${divName(t)}. A win for ${n(o)} pulls the two level. A win for ${n(t)} opens a two-game gap with ${plzW(G.sched.length-wk,'game')} left. That makes fourth-and-short near midfield a much bigger decision than usual.`:`Both teams arrive at ${recStr(t)}. By the end of the day, one will have a full game on the other in the ${divName(t)}. ${a} just ${latest(A).w?'beat':'lost to'} ${n(T(latest(A).opp))} ${score(latest(A))}; ${h} is coming off a ${score(latest(H))} ${latest(H).w?'win':'loss'} against ${n(T(latest(H).opp))}.`,wk%2?`${a} and ${h} can redraw the ${divName(t)} standings`:`The ${divName(t)} race comes to ${H.city}`);
+  }
+  if(has('seed1')){
+    return say('A week off is at stake',`Only the top seed in the ${CONF_S[H.conf]} skips the opening playoff round. ${a} (${recStr(A)}) and ${h} (${recStr(H)}) are chasing that same week off. ${wk===G.sched.length?'After this, neither gets another regular-season game to make up ground.':'After Sunday, each has just '+plzW(G.sched.length-wk,'game')+' left to improve its record.'}`,`${a} at ${h}: the race for the ${CONF_S[H.conf]} bye`);
+  }
+  if(has('unb1')&&wk%2===0){
+    const t=T(has('unb1').t),z=closest(t),o=other(t),l=latest(o);
+    return say('The closest call',`${n(T(z.opp))} got as close as anyone to beating ${n(t)}, falling ${score(z)} in Week ${z.wk}. Now the ${recStr(t)} start goes up against ${n(o)}, coming off a ${score(l)} ${l.w?'win over':'loss to'} ${n(T(l.opp))}. Can ${n(o)} make the unbeaten team chase the score?`,`${n(o)} takes a swing at ${recStr(t)} ${n(t)}`);
+  }
+  const last=both.map(t=>({t,m:latest(t)})).sort((x,y)=>margin(x.m)-margin(y.m)),{t,m}=last[0],o=other(t),z=latest(o);
+  if(wk===2)return say('After opening day',`${n(t)} opened with a ${score(m)} ${m.w?'win over':'loss to'} ${n(T(m.opp))}. ${n(o)} ${z.w?'beat':'lost to'} ${n(T(z.opp))} ${score(z)}. ${m.w&&z.w?'A win here means a 2–0 start. The loser is back to even after just two weeks.':!m.w&&!z.w?'Someone is leaving this game 0–2. Who takes the first fourth-down gamble?':'One result would leave both clubs at 1–1. The other would put two games between them already.'}`,`${a} at ${h}: what carried over from Week 1?`);
+  return null;
+}
+
 function gotwStory(wk,P){
   const g=P.g,H=T(g.h),A=T(g.a),C=P.C,me=G.user,meT=T(me),gp=wk-1,wk1=wk===1;
   const r=seeded(G.year*977+wk*131+g.id*7),Pk=a=>pickS(r,a.filter(Boolean)),rot=fxRot(r),L=fxLay(),rk=C.rk,top=P.hooks[0],has=k=>P.hooks.find(h=>h.k===k);
@@ -12595,56 +12753,92 @@ function gotwStory(wk,P){
   const main=angle[0],hook=why[0]?.[2]||`${cn(A)} at ${cn(H)} in Week ${wk}.`;
   const desk=sdEvidence(A,H,wk,r),own=t=>t===H?SH:SA;
   const clubs=[A,H],unavailable=clubs.find(t=>wxMissingQB(t.id)),off=pkT,opp=off===A?H:A,ps=logs(pkT),margin=Math.abs(sh-sa),winner=cn(pkT),loser=cn(opp);
-  const led=meet&&meet.g.played?pwFacts(meet.g):null,delayed=led&&led.ahead&&led.ahead.q>=3?pwFinish(led,led.ahead):'';
-  const starter=own(off).qb,stop=own(opp).df,rs=gwLast(off),duo=own(off).sk;
-  const pr=ps.filter(x=>x.w&&x.pf-x.pa<=8).length,other=logs(opp),recent=ps.slice(-3),close=other.filter(x=>Math.abs(x.pf-x.pa)<=8);
-  const formal=unavailable||meet||['rematch','unb1','unb2','porematch','seed1','reunion','streak'].includes(top.k);
-  const opposing=desk&&desk.id===A.id?H:A;
-  const headline=unavailable?`${cn(unavailable)} ${vb(unavailable,'faces','face')} ${cn(unavailable===A?H:A)} without ${wxMissingQB(unavailable.id).l}`:!formal&&desk&&r()<.78?desk.headline:h;
-  if(unavailable){
-    const p=wxMissingQB(unavailable.id),bk=own(unavailable).qb;
-    L.p(`${fname(p)} is out. That changes the question for ${cn(unavailable)} from how to move the ball against ${cn(unavailable===A?H:A)} to how much of the offense can travel without its starting quarterback.${bk&&bk.id!==p.id&&!out(bk)?` ${fname(bk)} has thrown ${plz(bk.s.att||0,'pass','passes')} this season.`:''}`);
-  }else if(meet){
-    const W=meet.w?H:A,Ls=meet.w?A:H,f=led,first=meet.g.tt,ts=+(W.id===meet.g.h),diff=first?first[1-ts].to-first[ts].to:0;
-    const details=delayed|| (diff>0?`${cn(Ls)} gave away the ball ${plz(diff,'more time')} than ${cn(W)}.`:f?.rbW?.o?.rY>=85?`${fname(f.rbW.p)} ran for ${f.rbW.o.rY} yards.`:f?.qbW?.o?.pT>=2?`${fname(f.qbW.p)} threw ${plz(f.qbW.o.pT,'touchdown pass','touchdown passes')}.`:'' );
-    L.p(`In Week ${meet.wk}, ${cn(W)} beat ${cn(Ls)} ${wxSc(meet)}${meet.g.ot?' in overtime':''}. ${details} ${cn(Ls)} ${vb(Ls,'gets','get')} a chance to split the regular-season series, this time in ${H.city}.`);
-  }else if(wk1){
-    const duoA=SA.qb,duoB=SH.qb,old=[A,H].filter(t=>gwLast(t)),best=old.sort((a,b)=>gwLast(b).w-gwLast(a).w)[0];
-    L.p(best?`${cn(best)} went ${gwLast(best).w}–${gwLast(best).l} last year. How much of that team is left? ${cn(A)} and ${cn(H)} start the new season ${ordW(C.rank[A.id])} and ${ordW(C.rank[H.id])} in the Wire rankings, before either has played a down.`:`Start with the quarterbacks. ${duoA&&duoB?`${fname(duoA)} takes ${cn(A)} into ${H.city} to face ${fname(duoB)}. `:''}The preseason rankings put ${cn(A)} at No. ${C.rank[A.id]} and ${cn(H)} at No. ${C.rank[H.id]}. Unlike a week from now, that order is all projection.`);
-  }else if(desk){
-    L.p(desk.copy);
-  }else L.p(main?.copy||hook);
-  if(desk&&(meet||unavailable)){L.h(desk.title);L.p(desk.copy);}
-  if(desk)L.b('sd:film');else if(duel)L.b('duel');
-  if(!desk&&starter&&stop){
-    L.h('The first test');L.p(`${fname(stop)}, rated ${stop.ovr} at ${stop.pos}, is one reason to hesitate before taking ${winner}. ${duo?`We’d start by getting ${fname(duo)} involved early. `:''}Can ${starter.l} find a second option if ${loser} takes the first away? That’s the matchup to watch on third down.`);
-  }else if(!meet&&!unavailable&&desk){
-    const al=angle.find(z=>['Inside eight points'].includes(z.title)&&z.title!==desk.title);
-    if(al&&desk.k!=='late')L.p(al.copy);
-    else if(gp>=3&&recent.length===3){const best=recent.slice().sort((a,b)=>Math.abs(a.pf-a.pa)-Math.abs(b.pf-b.pa))[0];
-      const need=best.pf-best.pa,close=other.filter(x=>Math.abs(x.pf-x.pa)<=8),wins=close.filter(x=>x.w).length;
-      L.p(`${lpick(r,[`The closest of ${possT(off)} last three was ${aOf(wxSc(best))} ${wxSc(best)} ${need>0?'win over':'loss to'} ${cn(T(best.opp))}.`,`Think back to Week ${best.wk}. ${winner} ${need>0?'beat':'lost to'} ${cn(T(best.opp))} ${wxSc(best)}. Neither of the other two recent games was closer.`])}${close.length?` ${loser} ${vb(opp,'is','are')} ${wins}–${close.length-wins} in one-score games this season.`:''}`);}
-    else if(own(opposing).qb){const qb=own(opposing).qb;L.p(`On the other side, ${fname(qb)} has ${plz(qb.s.pT||0,'touchdown pass','touchdown passes')} and ${plz(qb.s.pI||0,'interception')} through ${plz(gp,'game')}. ${cn(opposing)} ${vb(opposing,'is','are')} ${recStr(opposing)} heading into Week ${wk}.`);}
+
+  const opener=sundayAngle({A,H,wk,P,C,logs,meet,desk,st,has,SA,SH,top,r});
+  const missingClub=[A,H].find(t=>wxMissingQB(t.id));
+  const headline=opener?.headline||(missingClub?cn(missingClub)+' has to face '+cn(missingClub===A?H:A)+' without '+wxMissingQB(missingClub.id).l:!wk1&&desk&&!meet&&wk%2?desk.headline:h);
+  const section=(title,copy,key)=>{L.h(title);L.p(copy);L.b(key);};
+  const latest=logs(opp).at(-1),place=off===H?'at home':'on the road';
+  const ranks=t=>C.rank[t.id],unit=(t,k)=>Math.round(teamRatings(t.id)[k]);
+  const edge=(t,o)=>unit(t,'off')-unit(o,'def');
+  const host=cn(H),visitor=cn(A);
+  const starts=missingClub?own(missingClub).qb:null;
+  const safer=[A,H].slice().sort((x,y)=>logs(x).filter(z=>Math.abs(z.pf-z.pa)<=8&&z.w).length-logs(y).filter(z=>Math.abs(z.pf-z.pa)<=8&&z.w).length)[1];
+  let question='';
+  if(missingClub)question=starts?` Watch whether ${starts.l} gets a simple throw on first down. One completion can keep ${cn(missingClub)} out of the long third downs that leave a backup exposed.`:' Watch the play call after the first stalled drive. Can the running game buy the new quarterback a manageable third down?';
+  else if(main?.title==='Possessions to spare?')question=` Keep an eye on the first drive after a turnover. Can ${cn(A)} or ${cn(H)} make the short field worth seven instead of three?`;
+  else if(main?.title==='Inside eight points')question=` If this is another one-score game in the fourth quarter, watch ${cn(safer)} just outside field-goal range. Will the offense go for the conversion or trust its defense to get the ball back?`;
+  else if(main?.title.startsWith('The last three for '))question=` The first red-zone trip is the early test: can ${cn(off)} finish the drive before ${cn(opp)} gets a chance to answer?`;
+  const first=opener?.copy||(!wk1&&main?main.copy+(main.copy.endsWith('?')?'':question):hook+' '+visitor+' open on the road at '+host+'.');
+  section(opener?.title||visitor+' at '+host,first,gp>=3&&!wk1&&(meet||top.k==='streak'||wk%3===0)?'form':'tape');
+  const arm=(t,p)=>{const y=p.s||{},attempts=y.att||0,loss=y.pI||0,td=y.pT||0;
+    return {p,t,attempts,loss,td,yards:y.pY||0,rate:attempts?(y.pY||0)/attempts:0};};
+  const playerSection=()=>{
+    if(!duel)return;
+    const [x,y]=duel,tx=T(x.tid),ty=T(y.tid),xn=fname(x),yn=fname(y);
+    if(out(x)||out(y))return;
+    let title=x.l+' and '+y.l,copy='';
+    if(x.pos==='QB'&&y.pos==='QB'){
+      const a=arm(tx,x),b=arm(ty,y),[m,n]=a.rate>=b.rate?[a,b]:[b,a],hero=fname(m.p),rival=fname(n.p);
+      if(wk1||!a.attempts||!b.attempts){
+        const [low,high]=x.ovr<y.ovr?[x,y]:[y,x],help=own(T(low.tid)).sk;
+        title=low.l+' on third down';
+        copy=low.ovr===high.ovr?`The two quarterbacks start the year on the same rating. Give ${xn} and ${yn} a third-and-four near midfield. Who gets the ball out quickly for five yards, and who takes a shot over the top? The first defense to force a punt gives its quarterback a chance to play from ahead.`:`${fname(high)} has the higher rating, but ${fname(low)} has a way to put the pressure back on the defense. ${help&&!out(help)?help.pos==='RB'?'A steady diet of '+fname(help)+' on early downs could leave '+low.l+' with short throws to move the chains.':'A quick completion to '+fname(help)+' would make the defense decide how closely to crowd the line.':'A few early completions underneath would force the defense to step up.'} Watch the safeties on third-and-short. If both come downhill, that’s the moment to try a deep ball.`;
+      }else if(Math.abs(a.loss-b.loss)>=2&&wk%3!==0){
+        const [u,v]=a.loss>b.loss?[a,b]:[b,a];
+        title='How much risk can '+u.p.l+' take?';
+        copy=`${fname(u.p)} has thrown ${plz(u.loss,'interception')} in ${u.attempts} attempts. ${fname(v.p)} has thrown ${nWord(v.loss)} in ${v.attempts}. If ${cn(u.t)} trails late, look for the safety on ${possN(u.p.l)} first deep shot. Can he move that defender with his eyes before he lets it go?`;
+      }else if(m.rate-n.rate>=.7){
+        title=m.p.l+' needs fewer throws';
+        copy=`${hero} is averaging ${m.rate.toFixed(1)} yards per attempt to ${possN(rival)} ${n.rate.toFixed(1)}. Over 30 throws at those rates, that’s about ${Math.round(30*(m.rate-n.rate))} yards of field position. ${[`Does ${cn(n.t)} concede the short completion or bring an extra rusher and risk one big play?`,`If ${n.p.l} has to keep up, how early does he go after the deep middle?`,`Watch ${m.p.l} on second-and-short. Does he take the easy first down or use the free shot downfield?`,`For ${cn(n.t)}, tackling a receiver immediately after the catch could be worth as much as breaking up the pass.`][wk%4]}`;
+      }else{
+        title=Pk(['Who comes away with six?','A shorter field for '+x.l+' and '+y.l,'The throw near the goal line']);
+        copy=`${xn} has thrown ${plz(a.td,'touchdown pass','touchdown passes')} on ${a.attempts} attempts. ${yn} has ${nWord(b.td)} on ${b.attempts}. ${Pk(['Inside the 10, watch which quarterback can get a defender to bite on the run fake. A single step opens up the back of the end zone.','With the end line taking away the deep ball, who can get a receiver free on the first cut? That’s the difference between a short field goal and a walk-in touchdown.','Watch what happens when the first read is covered near the goal line. The scramble drill could be the best chance either has to find an open receiver.'])}`;
+      }
+    }else{
+      title=x.pos==='RB'?'The first hit on '+x.l:'Finding room for '+x.l;
+      const v=x.s||{},z=y.s||{};
+      const touch=x.pos==='RB'?plz(v.car||0,'carry','carries')+' for '+(v.rY||0)+' yards':plz(v.c||0,'catch','catches')+' for '+(v.cY||0)+' yards';
+      const match=x.pos==='RB'?y.pos==='DL'?'Can the line keep '+y.l+' out of the backfield long enough for '+x.l+' to pick a gap?':'If '+x.l+' reaches the second level untouched, how much ground will '+y.l+' have to cover to cut him off?':y.pos==='DL'?'Can '+y.l+' get home before '+x.l+' has time to break downfield?':'Can '+cn(ty)+' keep a second defender near '+x.l+' without leaving the other side open?';
+      copy=(gp?`${xn} has ${touch} this season. ${yn} has ${plz(z.tk||0,'tackle')}${z.sk?', including '+plz(z.sk,'sack'):''}. `:`${cn(tx)} can put ${xn} to work immediately. On the other side, ${yn} starts at ${y.pos} for ${cn(ty)}. `)+match;
+    }
+    section(title,copy,'duel');
+  };
+  const film=()=>{if(desk)section(desk.title,desk.copy,'sd:film');};
+  if(wk%2){playerSection();film();}else{film();playerSection();}
+  if(st&&swing>=.15){
+    const z=st.slice().sort((a,b)=>(b[2]-b[3])-(a[2]-a[3]))[0],t=T(z[0]),left=G.sched.length-wk;
+    const next=G.sched[wk]?.find(m=>[m.h,m.a].includes(t.id));
+    const follow=next?' Next up: '+(next.h===t.id?'a home game against ':'a trip to ')+cn(T(next.h===t.id?next.a:next.h))+'.':' There’s no regular-season game left to make up the difference.';
+    section(Pk(['What a win buys '+cn(t),'The playoff swing','A win changes the math']),`${wk%2?`A win would put ${cn(t)} at ${fxPct(z[2])} to make the playoffs in our forecast. With a loss, that drops to ${fxPct(z[3])}.`:`For ${cn(t)}, our playoff forecast moves ${Math.round((z[2]-z[3])*100)} percentage points on this one result. A win brings the projection to ${fxPct(z[2])}.`}${follow}`,'stakes');
   }
-  if(st){const z=st.slice().sort((a,b)=>(b[2]-b[3])-(a[2]-a[3]))[0],t=T(z[0]),left=G.sched.length-wk,delta=Math.round((z[2]-z[3])*100);
-    L.h('The price of a loss');L.p(`${lpick(r,[`${cn(t)} ${vb(t,'has','have')} the most riding on the result: a swing of ${plz(delta,'percentage point')} in the playoff forecast.`,`For ${cn(t)}, victory puts a playoff berth at ${fxPct(z[2])} in our projections. A loss brings it down to ${fxPct(z[3])}.`,`The difference between winning and losing is ${plz(delta,'percentage point')} in ${possT(t)} playoff odds, the larger swing of the two.`])}${left===0?' This is the last game on the regular-season schedule.':left<=4?` Only ${plz(left,'game')} ${left===1?'remains':'remain'} after this one.`:''}`);L.b('stakes');}
-  else if(race&&!meet&&wk>4){L.h('The division');L.p(`${cn(A)} and ${cn(H)} are ${recStr(A)} and ${recStr(H)}, respectively. They can’t both keep pace: one of them will have to absorb a division loss.`);L.b('race');}
-  else if(!desk)L.b('tape');
-  L.h('The pick');
-  const loc=ps.filter(x=>(x.g.h===off.id)===(off===H)),win=loc.filter(x=>x.w).length;
-  const formWins=ps.filter(x=>x.w&&x.pf-x.pa>=margin).length;
-  const evidence=[loc.length>=3?`${winner} ${vb(off,'is','are')} ${win}–${loc.length-win} ${off===H?'at home':'on the road'}.`:'',formWins>=3?`${winner} ${vb(off,'has','have')} won by at least ${plz(margin,'point')} ${plz(formWins,'time')} this season.`:'',starter&&desk?.id===off.id&&!out(starter)&&starter.s.att>=20&&starter.s.pT>starter.s.pI?`We like ${possN(starter.l)} chances here: ${plz(starter.s.pT,'touchdown pass','touchdown passes')} against ${plz(starter.s.pI||0,'interception')} this season.`:''].filter(Boolean);
-  const line2=pkT===dog?`The model leans toward ${cn(fav)}. We’re taking the other side: ${winner} by ${nWord(margin)}.`:margin<=3?lpick(r,[`Give us ${winner} by ${nWord(margin)}. A field goal could decide it.`,`We make ${winner} the narrow choice, by ${plz(margin,'point')}.`,`That leaves ${winner} just ${plz(margin,'point')} ahead on our card.`]):lpick(r,[`Our call: ${winner} by ${nWord(margin)}.`,`We like ${winner} by ${plz(margin,'point')}.`]);
-  L.p([evidence.length?Pk(evidence):`${winner} ${vb(off,'ranks','rank')} No. ${C.rank[off.id]} in the Wire table, ${loser} No. ${C.rank[opp.id]}.`,line2].join(' '));L.b('pick');
+  const h2h=ps.filter(x=>Math.abs(x.pf-x.pa)<=8),wr=h2h.filter(x=>x.w).length;
+  const places=ps.filter(x=>(x.g.h===off.id)===(off===H)),win=places.filter(x=>x.w).length;
+  const starter=own(off).qb,recent=ps.slice(-3),l3=logs(opp).slice(-3),favPoints=recent.reduce((a,x)=>a+x.pf,0),dogPoints=l3.reduce((a,x)=>a+x.pa,0);
+  const reasons=[];
+  const lastPick=(G.recaps||[]).slice(-2).flatMap(r=>r.stories||[]).filter(q=>q.k==='gotw').map(q=>q.body.at(-1)).join(' ');
+  const leadEdge=ps.filter(x=>x.pf>=24),held=logs(opp).filter(x=>x.pa>=24);
+  if(leadEdge.length>=3&&held.length>=3&&leadEdge.every(x=>x.w))reasons.push(`${winner} won all ${nWord(leadEdge.length)} games in which it reached 24. ${loser} conceded that many ${nWord(held.length)} times. We like the chances of a fourth score.`);
+  if(meet&&margin<=8&&pkT.id!==(meet.w?H:A).id)reasons.push(`We’ll take the split. ${winner} needs a different finish this time, and we’re betting on ${starter&&!out(starter)?fname(starter):'the offense'} to get the ball into range on the last drive.`);
+  if(gp&&latest&&latest.pa>=35)reasons.push(`${cn(T(latest.opp))} just put ${latest.pa} on ${loser}. We’re taking ${winner} to find enough of those same openings before the defense can adjust.`);
+  if(places.length>=3&&win>=places.length*.666&&!lastPick.includes('backing that home record')&&!lastPick.includes('sting out of the trip'))reasons.push(`${winner} went ${win}–${places.length-win} ${place}. ${off===H?'We’re backing that home record':'That takes some of the sting out of the trip to '+H.city}.`);
+  if(gp>=3&&favPoints>=75&&dogPoints>=69)reasons.push(`${winner} put up ${favPoints} points in three games. ${loser} gave up ${dogPoints} in the same stretch. We like ${winner} to keep scoring even if the first drive stalls.`);
+  if(margin<=8&&h2h.length>=3&&wr>h2h.length/2)reasons.push(`Put the ball in ${possT(off)} hands with a score to get. The record in one-possession games is ${wr}–${h2h.length-wr}, and we expect another one.`);
+  if(gp>=3&&margin<=8&&+pag(off)<+pag(opp)-2)reasons.push(`Give us the defense allowing ${pag(off)} a game rather than ${pag(opp)}. One more stop for ${winner} should do it.`);
+  if(starter&&starter.s.att>0&&starter.s.pT>=4&&starter.s.pT>=3*(starter.s.pI||0))reasons.push(`${fname(starter)} has thrown ${plz(starter.s.pT,'touchdown pass','touchdown passes')} against ${plz(starter.s.pI||0,'interception')}. ${['We trust him to keep a late drive alive without forcing a throw.','We’ll take those odds on a third down in the red zone.', 'With the ball near midfield late, we like his chances against the blitz.', 'Give him one more possession than the other side and we think he’ll cash it in.'][wk%4]}`);
+  for(let i=reasons.length-1;i>=0;i--)if(lastPick.includes(reasons[i].split('. ').at(-1)))reasons.splice(i,1);
+  if(!reasons.length)reasons.push(edge(off,opp)>0?`${possT(off)} offense grades out ${unit(off,'off')} against a defense rated ${unit(opp,'def')}. ${wk%2?'That’s the side we’d trust to turn a short field into seven.':'We think the offense gets the deciding drive, even if it takes all four downs.'}`:unit(off,'def')>=unit(opp,'off')?`We’re siding with ${possT(off)} defense. At ${unit(off,'def')}, it rates ${unit(off,'def')===unit(opp,'off')?'even with':'above'} the ${loser} offense. We think it can force a field goal when ${loser} needs six.`:`The ratings favor ${loser} on both sides of the ball. Our case for ${winner} depends on stealing a possession, ideally with a short field attached.`);
+  const call=pkT===dog&&fpv>.505?`We’re going against the model: ${winner} by ${nWord(margin)}.`:Pk([`${winner} by ${nWord(margin)}.`,`We’ll take ${winner}, ${Math.max(sh,sa)}–${Math.min(sh,sa)}.`,`Our call is ${winner} by ${plz(margin,'point')}.`]);
+  section(Pk(['The pick','How it ends','The call in '+H.city,'Who gets the last word?']),Pk(reasons)+' '+call,'pick');
   const tape=[...(wk1?[]:[['Record',recStr(A),recStr(H),gwPct(A)>gwPct(H)?1:gwPct(H)>gwPct(A)?2:0]]),['Power rank',`#${C.rank[g.a]}`,`#${C.rank[g.h]}`,C.rank[g.a]<C.rank[g.h]?1:2],
     ...(gp?[['Points per game',ppg(A),ppg(H),+ppg(A)>+ppg(H)?1:+ppg(H)>+ppg(A)?2:0],['Points allowed',pag(A),pag(H),+pag(A)<+pag(H)?1:+pag(H)<+pag(A)?2:0]]:gwLast(A)||gwLast(H)?[['Last season',gwLast(A)?`${gwLast(A).w}–${gwLast(A).l}`:'—',gwLast(H)?`${gwLast(H).w}–${gwLast(H).l}`:'—',0]]:[]),
     ...[['Offense','off'],['Defense','def']].map(([l,k])=>{const a=Math.round(teamRatings(g.a)[k]),n=Math.round(teamRatings(g.h)[k]);return [l,a,n,a>n?1:n>a?2:0];}),
     ...(gp?[['Streak',(s=>s>0?`W${s}`:s<0?`L${-s}`:'—')(gwStreak(g.a)),(s=>s>0?`W${s}`:s<0?`L${-s}`:'—')(gwStreak(g.h)),0]]:[])];
   const form=gp?[A,H].map(t=>wxRes(t.id).slice(-5).map(x=>[x.w?1:0,x.opp,x.pf,x.pa,x.g.h===t.id?0:1,x.g.id])):null;
   return mkStory({k:'gotw',tag:'Game of the Week',s:200,wk,h:headline,
-    dek:main&&top.k!=='div'&&top.k!=='again'?hook:`${cn(A)} at ${cn(H)} · ${wk1?'Opening week':recStr(A)+' vs. '+recStr(H)}`,
+    dek:`${cn(A)} at ${cn(H)} · ${wk1?'Opening week':recStr(A)+' vs. '+recStr(H)}`,
     body:L.body,lay:L.lay,quotes,tids:[g.a,g.h],gid:g.id,
-    fx:{desk:desk?{k:desk.k,key:desk.key,rows:desk.rows,unit:desk.unit}:null,a:g.a,h:g.h,gid:g.id,wk,wp:wpH,av,why,tape,form,st,race:race?race.map(id=>{const t=T(id);return [id,t.w,t.l];}):null,duel:duel?[duel[0].id,duel[1].id,pd(duel[0]),pd(duel[1]),wk1?1:0]:null,
+    fx:{desk:desk?{k:desk.k,key:desk.key,rows:desk.rows,unit:desk.unit}:null,a:g.a,h:g.h,gid:g.id,wk,wp:wpH,av,why,tape,form,st,race:race?race.map(id=>{const t=T(id);return [id,t.w,t.l];}):null,duel:duel?[duel[0].id,duel[1].id,pd(duel[0]),pd(duel[1]),wk1?1:0,{[duel[0].id]:duel[0].tid,[duel[1].id]:duel[1].tid}]:null,
       pick:[pkT.id,sa,sh],line:bk?[line,bk.tot,bk.ml]:null,wx:[wx.k,wx.t],rank:[C.rank[g.a],C.rank[g.h]],rec:[wk1?(gwLast(A)?`${gwLast(A).w}–${gwLast(A).l}`:''):recStr(A),wk1?(gwLast(H)?`${gwLast(H).w}–${gwLast(H).l}`:''):recStr(H)],
       div:H.conf===A.conf&&H.div===A.div?divName(H):'',top:top.k}});
 }
@@ -13082,7 +13276,7 @@ function gotwBlock(x,k){const F=x.fx||{},A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(
   if(k==='tape'&&F.tape)return `<div class="fx-card fx-tape" style="--ca:${ca};--cn:${ch}"><div class="fx-th"><button data-act="team" data-v="${A.id}">${badge(A,'lg')}<b>${cn(A)}</b></button><span>Tale of the tape</span><button data-act="team" data-v="${H.id}">${badge(H,'lg')}<b>${cn(H)}</b></button></div>
       ${F.tape.map(([l,a,n,w])=>`<div class="fx-tr"><b class="${w===1?'w':''}">${a}</b><span>${l}</span><b class="${w===2?'w':''}">${n}</b></div>`).join('')}</div>`;
   if(k==='form'&&F.form&&F.form.some(f=>f.length))return `<div class="fx-card gw-form"><div class="fx-eb"><span>Recent form</span></div>${[A,H].map((t,i)=>`<div class="gw-fr"><span class="gw-ft">${badge(t,'sm')}<b>${t.abbr}</b></span><span class="gw-fg">${F.form[i].map(([w,opp,pf,pa,away,gid])=>`<button class="gw-fc ${w?'w':'l'}" data-act="game" data-v="${gid}"><i>${w?'W':'L'}</i><span>${logoSVG(T(opp))}</span><small>${pf}–${pa}</small></button>`).join('')}</span></div>`).join('')}</div>`;
-  if(k==='duel'&&F.duel){const [xi,yi,xs,ys]=F.duel,X=anyP(xi),Y=anyP(yi);if(!X||!Y)return '';const tmOf=(p,dflt)=>p.tid!=null&&G.teams[p.tid]?T(p.tid):dflt;
+  if(k==='duel'&&F.duel){const [xi,yi,xs,ys]=F.duel,X=anyP(xi),Y=anyP(yi);if(!X||!Y)return '';const tmOf=(p,dflt)=>F.duel[5]?.[p.id]!=null?T(F.duel[5][p.id]):p.tid!=null&&G.teams[p.tid]?T(p.tid):dflt;
     const rows=(xs||[]).map((r0,i)=>{const a=r0[1]||0,b=((ys||[])[i]||[])[1]||0,same=(ys||[])[i]&&r0[0]===ys[i][0],lowW=r0[2],mx=Math.max(1,a,b),win=same?(lowW?(a<b?1:b<a?2:0):(a>b?1:b>a?2:0)):0;
       return same?`<div class="gw-dr"><b class="${win===1?'w':''}">${wxNum(a)}</b><span><i style="width:${a/mx*100}%;background:${gwCol(tmOf(X,A))}"></i></span><em>${r0[0]}</em><span class="r"><i style="width:${b/mx*100}%;background:${gwCol(tmOf(Y,H))}"></i></span><b class="${win===2?'w':''}">${wxNum(b)}</b></div>`:'';}).join('');
     const card=(p,i)=>{const t=tmOf(p,i?H:A);return `<button class="gw-dp" data-act="player" data-v="${p.id}" style="--tc:${gwCol(t)}"><span class="gw-df">${faceSVG(p)}</span><b>${fname(p)}</b><small>${p.pos} · ${t.abbr}</small><i>${p.ovr}</i></button>`;};
@@ -14905,7 +15099,7 @@ function renderTrade(){
     const me=side==='mine',before=me?tradeRoom():capRoom(t.id),delta=r2(room-before);
     return `<div class="tb-col" style="--tc:${t.color}"><div class="tb-hd">${badge(t,'xs')}<b>${t.abbr}</b><span>${me?'You send':'You get'}</span></div>
     <div class="tb-list">${pl.map(p=>it(side,`<span class="tb-pos">${p.pos}</span><span>${pname(p)}</span><b class="${ovrCls(p.ovr)}">${ovrS(p)}</b><small>${cash(p.salary)} × ${p.yrs} yr</small>`,'tgl',p.id)).join('')}${pk.map(x=>it(side,`<span class="tb-pos pk">R${x.rd}</span>${x.y} ${x.orig!==x.own?'via '+T(x.orig).abbr:''}<small>${/^No/.test(pickProj(x))?pickProj(x):'Proj. '+pickProj(x).toLowerCase()}</small>`,'tglp',x.id)).join('')}${pl.length+pk.length?'':'<div class="tb-empty">Nothing yet</div>'}</div>
-    <div class="tb-cap"><div>${me&&pendingTradeBids()?'Net room':t.abbr+' room'} <span>${cash(before)}</span></div>${e.empty||stale?'':`<div>After <b class="${room<0?'neg':''}">${cash(room)}</b></div><div>Change <span class="${delta>0?'tb-delta':''}">${delta>0?'+':''}${cash(delta)}</span></div>`}</div></div>`;};
+    <div class="tb-cap"><div>${me&&pendingTradeBids()?'Net room':t.abbr+' room'} <span>${cash(before)}</span></div>${e.empty||stale?'':`<div>After <b class="${room<0?'neg':''}">${cash(room)}</b></div><div>Change <span class="${delta>0?'tb-delta':delta<0?'tb-decrease':''}">${delta>0?'+':''}${cash(delta)}</span></div>`}</div></div>`;};
   const count=(pl,pos)=>pl.filter(p=>p.pos===pos&&!out(p)).length;
   const holes=stale?[]:[...new Set(e.mine.map(p=>p.pos))].map(pos=>{
     const now=healthyAt(G.user,pos),after=now-count(e.mine,pos)+count(e.theirs,pos);
@@ -15025,20 +15219,11 @@ function faResRow(r,pm,spin){
 /* Free-agent browsing is per league and phase, never part of a save.
    Use the same healthy-starter baseline as the needs cards. A player's
    current bid is replaceable, so it belongs in his own budget only. */
-const faViews=new WeakMap();
-function faView(){
-  const key=G.user+'|'+G.year+'|'+G.phase+'|'+(G.fae?.stage||'');
-  if(faViews.get(G)?.key!==key){faViews.set(G,{key,cap:false,up:false});UI.faAll=0;}
-  return faViews.get(G);
-}
-document.addEventListener('click',e=>{
-  const b=e.target.closest?.('.fa-view button[data-fa-view]');if(!b)return;
-  const view=faView(),k=b.dataset.faView;
-  view[k]=!view[k];UI.faAll=0;render();
-  document.querySelector(`.fa-view button[data-fa-view="${k}"]`)?.focus({preventScroll:true});
-});
+const faBrowseKeys=new WeakMap();
 function faBrowse(){
-  const view=faView(),bidding=G.phase==='fa'&&G.fae?.stage==='offer';
+  const key=G.user+'|'+G.year+'|'+G.phase+'|'+(G.fae?.stage||'');
+  if(faBrowseKeys.get(G)!==key){faBrowseKeys.set(G,key);UI.faAll=0;}
+  const bidding=G.phase==='fa'&&G.fae?.stage==='offer';
   const bids=new Map(bidding?myOffers(G.user).map(o=>[o.pid,o.amt]):[]);
   const room=r2(capRoom(G.user)-(bidding?committed(G.user):0));
   const healthy=roster(G.user).filter(p=>!out(p)).sort((a,b)=>b.ovr-a.ovr);
@@ -15050,16 +15235,9 @@ function faBrowse(){
     const edge=base==null?'Open spot':`+${p.ovr-base} vs starter`;
     const caution=!open?(p.spurn?'Refuses':'Passed'):!cap?'Over cap':'';
     const mark=[up&&open?`<span class="fa-edge win">${edge}</span>`:'',caution?`<span class="fa-edge loss">${caution}</span>`:''].filter(Boolean).join(' · ');
-    return {p,ask,cap:open&&cap,up:open&&up,mark};
+    return {p,ask,mark};
   });
-  const all=rows.filter(r=>(!view.cap||r.cap)&&(!view.up||r.up));
-  const toggle=(k,label,n)=>`<button type="button" class="chip ${view[k]?'on':''}" data-fa-view="${k}" aria-pressed="${view[k]}">${label} <b>${n}</b></button>`;
-  const controls=`${chips('faPos')}<div class="chips fa-view" role="group" aria-label="Free agent filters">
-    ${toggle('cap','Fits cap',rows.filter(r=>r.cap&&(!view.up||r.up)).length)}
-    ${toggle('up','Upgrades',rows.filter(r=>r.up&&(!view.cap||r.cap)).length)}</div>
-    ${view.cap||view.up?`<div class="fa-note" role="status">${view.cap?`Asking price within ${money(room)}${bids.size?' plus any bid you’ve made on that player':''}. `:''}${view.up?'Compared with your lowest-rated healthy starter at each position.':''}</div>`:''}`;
-  const empty=`<div class="empty">${!rows.length?'No free agents at this position.':view.cap&&view.up?'No upgrades fit your cap. Try turning off a filter.':view.cap?'No available asks fit your cap. Turn off Fits cap to see everyone.':'No available upgrades. Turn off Upgrades to see everyone.'}</div>`;
-  return {all,controls,empty};
+  return {all:rows,controls:chips('faPos'),empty:'<div class="empty">No free agents at this position.</div>'};
 }
 function faMore(count,total,start){
   return total>start?`<button class="link" data-act="faAll" data-v="${count<total?count+60:0}">${count<total?`Show more free agents (${count}/${total})`:'Show fewer'}</button>`:'';
