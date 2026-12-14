@@ -243,27 +243,10 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .row.on{background:var(--accent-soft)}
 .row.on[data-act=tgl],.row.on[data-act=tglp]{background:none}
 /* chips & segments */
-/* My roster only: depth chart and unit drill-down */
-.rd9-cols{display:grid;grid-template-columns:68px minmax(0,1fr) 44px 32px 10px;gap:6px;align-items:center;text-align:left}
-.rd9-cols>:nth-child(3),.rd9-cols>:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
-.rd9-board p{font-size:13px;color:var(--muted);margin:8px 0 12px}
-.rd9-board .eyebrow{font-size:11px;letter-spacing:.05em;padding-bottom:4px}
-.rd9-board button{width:100%;border:0;border-top:1px solid var(--line);background:none;padding:7px 0;min-height:50px}
-.rd9-board button:active,.rd9-back:active{background:var(--surface2)}
-.rd9-cols strong{font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
-.rd9-cols small{display:block;color:var(--muted);font-size:12px}
-.rd9-cols .rd9-st{display:flex;align-items:baseline;justify-content:space-between;padding-right:8px}
-.rd9-cols .rd9-stars{display:flex;gap:2px;margin-top:4px;margin-right:8px}
-.rd9-stars i{flex:1;height:4px;background:var(--win);border-radius:3px}
-.rd9-stars i.open{background:var(--loss)}
-.rd9-cols .rd9-arrow{color:var(--muted);font-size:20px}
-.rd9-unit,.rd9-divider{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
-.rd9-unit{margin:0 0 6px;text-align:right}
-.rd9-back{border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font-weight:600;min-height:38px;padding:0 10px;white-space:nowrap}
-.rd9-divider{background:var(--surface2);padding:5px 8px;border-radius:6px}
-.rd9-divider+.row{border-top:0}
-.rd9-divider b{color:var(--ink)}
-@media(max-width:360px){.rd9-board .eyebrow{font-size:10px;letter-spacing:0}.rd9-cols{grid-template-columns:53px minmax(0,1fr) 32px 26px 8px;gap:4px}.rd9-cols .rd9-st,.rd9-cols .rd9-stars{padding:0;margin-right:4px}}
+/* Give each position a simple lineup grouping. */
+.roster-group{margin:0 0 4px;padding:5px 8px;border-radius:6px;background:var(--surface2);color:var(--ink);font-size:13px;font-weight:700}
+.roster-group:not(:first-child){margin-top:6px}
+.roster-group+.row{border-top:0}
 /* position filters look like the game's tabs (My roster / My schedule / Morale), in a strip that still scrolls sideways */
 .chips{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}
 .chips::-webkit-scrollbar{display:none}
@@ -1730,10 +1713,17 @@ body.dnight .top{z-index:5}
 body.dnight .tabs{z-index:6}
 @media(max-width:375px){.dnw .need{padding:7px 4px}.dnw .need span{white-space:normal;font-size:10.5px}}
 .dn-seg button[data-act=dtab]{min-width:0;min-height:40px;font-size:clamp(11px,3.2vw,14px);letter-spacing:.02em}
-.dn-actions{grid-column:1/-1;display:flex;gap:8px}
-.dn-actions .sc-dr{flex:1;min-width:0;min-height:42px;font-size:14px}
-.dn-actions .dn-pin{color:#D3DDEC}
-.dn-actions .dn-pin[aria-pressed=true]{color:#F5D485;border-color:#B18B46;background:#322B1C}
+.sc-card,.dn-target{position:relative}
+.dn-pin{position:absolute;z-index:1;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:#BBC9DA}
+.dn-pin svg{width:17px;height:17px;fill:transparent;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.dn-pin[aria-pressed=true]{color:#F5D485}
+.dn-pin[aria-pressed=true] svg{fill:currentColor}
+.dn-pin:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+@media(hover:hover){.dn-pin:hover{color:#F5D485}}
+.sc-card .sc-n,.sc-card .sc-m{padding-inline-end:32px;overflow-wrap:anywhere}
+.dn-target .dn-info{padding-inline-end:34px}
+.dn-target .sc-dr{width:100%}
+.sc-card .sc-dr,.dn-target .sc-dr{min-height:42px;font-size:14px}
 .dn-compare{display:grid;gap:9px;color:#F2EEE6}
 .dn-help{margin:0;color:#B2C3D7;font-size:13px;line-height:1.45}
 .dn-target{padding:10px 12px;border-radius:14px;background:linear-gradient(115deg,#17253D,#0D1627);box-shadow:inset 0 0 0 1px #32415B}
@@ -2038,6 +2028,7 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .gx-path{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .gx-path summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:48px;background:var(--surface2);padding:9px 13px 9px 11px;list-style:none;font-weight:650;font-size:13px;line-height:1.35}
 .gx-path summary::-webkit-details-marker{display:none}
+.gx-path-body[data-sliding]{overflow:hidden}
 .gx-path summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .gx-path summary:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:8px;height:8px;transform:rotate(45deg) translate(-1px,-1px);flex:none}
 .gx-path[open] summary:after{transform:rotate(225deg) translate(-1px,-1px)}
@@ -4240,29 +4231,6 @@ main:has(>.wb){padding-bottom:0}
 .bkg .wg-tags>.dv-tag{background:rgba(8,12,17,.78);color:var(--dc)}
 @media (prefers-reduced-motion:reduce){.mu3-gw,.dv-tag em,.dv-tag .dv-fx b{animation:none!important}.dv-tag em{background:none;-webkit-text-fill-color:var(--dc)}}
 .mu3 .btns{margin-top:14px}
-/* Pregame personnel report. The fold is one touch target; the game buttons stay in place until opened. */
-.mu-scout{border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-variant-numeric:tabular-nums}
-.mu-scout summary{display:flex;align-items:center;min-height:44px;gap:8px;cursor:pointer;list-style:none;padding:6px 12px;font:700 14px var(--display)}
-.mu-scout summary::-webkit-details-marker{display:none}
-.mu-scout summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
-.mu-scout summary::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px;flex:none}
-.mu-scout[open] summary::after{transform:translateY(2px) rotate(225deg)}
-.mu-scout summary .eyebrow{margin-right:auto}
-.mu-scout summary b{font-size:16px}
-.mu-scout section{padding:0 10px 10px}
-.mu-scout table{width:100%;table-layout:fixed;border-collapse:collapse;font:700 14px var(--display)}
-.mu-scout tr{border-top:1px solid var(--line)}
-.mu-scout th,.mu-scout td{text-align:center;padding:5px 0}
-.mu-scout th:first-child{text-align:left;width:47%;padding-left:4px}
-.mu-scout tr.mu-focus{background:var(--surface)}
-.mu-scout p{margin:9px 0 7px;font-size:12px;line-height:1.35;color:var(--muted)}
-.mu-scout .mu-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.mu-scout button{padding:6px 8px;display:grid;gap:2px;min-height:44px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;font:700 14px var(--display)}
-.mu-scout button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mu-scout button b{float:right;color:var(--muted)}
-@media(max-width:380px){.mu-scout summary{gap:5px;padding-inline:8px;font-size:13px}.mu-scout .eyebrow{font-size:11px;letter-spacing:.04em}}
-@media(max-width:360px){.mu-scout summary .eyebrow span{display:none}}
-
 /* story tags: one solid colour per type, grouped by family */
 .pill.t-game-of-the-week{background:#6D28D9;color:#FFFFFF;box-shadow:none}
 .pill.t-upset{background:#A855F7;color:#FFFFFF;box-shadow:none}
@@ -4307,15 +4275,13 @@ body.fitpg:has(#main>.gmx){overflow-y:auto}
 #main .gmx .gmq-role,#main .gmx .gmq-org b{white-space:normal}
 #main .slx .slm-reel:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .sheet-exit{position:relative;z-index:3;align-self:flex-end;flex:none;margin:0 max(12px,calc((100% - 608px)/2)) 6px 0;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);font:700 14px var(--display);padding:0 15px;height:40px}
+.sheet-exit[hidden]{display:none}
 .sheet{padding-top:env(safe-area-inset-top,0px)}
 .sheet-panel{min-height:0;max-height:min(var(--sheetH),calc(100% - 50px))}
-.fa-view{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:6px}
-.fa-view button{border:1px solid var(--line);background:none;border-radius:10px;color:var(--ink);font-size:13px;font-weight:600;min-height:40px;padding:4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.fa-view button b{font-variant-numeric:tabular-nums;color:var(--muted)}
-.fa-view button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-.fa-view button[aria-pressed=true] b{color:inherit}
-.fa-view button[aria-pressed=true]:before{content:'✓'}
-.fa-view button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fa-view.chips{margin-bottom:6px}
+.fa-view .chip{flex:1 1 0;min-width:0;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px}
+.fa-view .chip b{font:inherit;font-size:.88em;font-variant-numeric:tabular-nums}
+.fa-view .chip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .fa-note{font-size:12px;color:var(--muted);line-height:1.35;margin:8px 0 4px}
 .fa-edge{font-weight:600;display:inline-block;font-size:12px}
 .fa-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-top:1px solid var(--line)}
@@ -4368,7 +4334,7 @@ body.fitpg:has(#main>.gmx){overflow-y:auto}
 <header class="top" id="top" hidden></header>
 <main id="main"></main>
 <nav class="tabs" id="tabs" hidden></nav>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Game details" hidden><div class="sheet-bg" data-act="close"></div><button type="button" class="sheet-exit" id="sheetExit" data-act="close">Close ×</button><div class="sheet-panel under" id="sheetUnder" inert hidden></div><div class="sheet-panel" id="sheetPanel"></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Game details" hidden><div class="sheet-bg" data-act="close"></div><button type="button" class="sheet-exit" id="sheetExit" data-act="close" hidden>‹ Back</button><div class="sheet-panel under" id="sheetUnder" inert hidden></div><div class="sheet-panel" id="sheetPanel" tabindex="-1"></div></div>
 <div class="live" id="live" hidden></div>
 <div class="aw" id="aw" hidden></div>
 <div class="cov" id="cov" hidden></div>
@@ -11888,29 +11854,6 @@ const tagStyle=t=>{const c=lumOf(t.color)<.11?t.c2:t.color;return `background:${
 /* a division game's tag: the division's name, red (AGC) or blue (NGC), sparkling */
 const dvTag=t=>`<span class="dv-tag ${t.conf?'dv-n':'dv-a'}"><i class="dv-fx" aria-hidden="true">${'<b></b>'.repeat(5)}</i><em>${divName(t)}</em></span>`;
 
-/* The same four pre-snap composites used by simGame. Compare displayed ratings,
-   not the point spread, future score or live play log. User is always on the left. */
-function muScout(t,o){
-  const us=unitRatings(t.id),them=unitRatings(o.id);
-  if([us,them].some(r=>Object.values(r.st1).flat().some(p=>p.id<0)))return '';
-  const groups={passO:['QB','WR','TE','OL'],runO:['RB','OL','TE','QB'],passD:['CB','S','LB','DL'],runD:['DL','LB','S']};
-  const pairs=[['Pass offense','passO','passD'],['Run offense','runO','runD'],['Pass defense','passD','passO'],['Run defense','runD','runO']].map(([label,u,v])=>{
-    const a=Math.round(us[u]),b=Math.round(them[v]);return {label,u,v,a,b,d:a-b};
-  });
-  const key=pairs.reduce((a,b)=>Math.abs(b.d)>Math.abs(a.d)?b:a);
-  const diff=d=>`<b class="${d>0?'win':d<0?'loss':'muted'}">${d>0?'+'+d:d<0?'−'+(-d):'0'}</b>`;
-  const star=(team,r,k)=>{
-    const p=groups[k].flatMap(pos=>r.st1[pos]).filter(p=>p.id>=0).sort((a,b)=>b.ovr-a.ovr)[0];
-    return p?`<button data-act="player" data-v="${p.id}"><span class="eyebrow">${team.abbr} · ${p.pos}<b>${p.ovr}</b></span><span>${pname(p)} ›</span></button>`:'';
-  };
-  return `<details class="mu-scout"><summary><span class="eyebrow"><span>Key </span>matchup</span>${key.d?key.label+' '+diff(key.d):'All units even'}</summary>
-    <section><table aria-label="Starter ratings against opposing units"><thead class="eyebrow"><tr><th>${t.abbr} unit</th><th>${t.abbr}</th><th>${o.abbr}</th><th>Gap</th></tr></thead>
-      <tbody>${pairs.map(x=>`<tr class="${key.d&&x===key?'mu-focus':''}"><th scope="row">${x.label}</th><td>${x.a}</td><td>${x.b}</td><td>${diff(x.d)}</td></tr>`).join('')}</tbody></table>
-      <p>Starter ratings vs. the opposing unit, not projected points.</p>
-      <p class="eyebrow">Top starters · ${key.u.startsWith('pass')?'Passing':'Rushing'} · ${key.u.endsWith('O')?t.abbr:o.abbr} ball</p>
-      <div class="mu-duo">${star(t,us,key.u)}${star(o,them,key.v)}</div>
-    </section></details>`;
-}
 function muCard(g,eb,btns){
   const t=T(G.user),home=g.h===G.user,o=T(home?g.a:g.h),ur=teamRatings(G.user),or=teamRatings(o.id),po=G.phase==='playoffs',prm=po?null:Object.fromEntries(powerRank().map((x,i)=>[x.id,i+1]));
   const sub=x=>po?`${x.w}–${x.l} · ${ordn(seedNo(x.id))} seed`:`${x.w}–${x.l} · #${prm[x.id]} power`;
@@ -11926,7 +11869,7 @@ function muCard(g,eb,btns){
       <div class="mu3-mid"><span class="mu3-up">${(()=>{try{return wxTag(wxOf(g));}catch(e){return '';}})()}${gotw?`<span class="mu3-gw">${gwIc('star')}<em>GOTW</em></span>`:''}${dv?dvTag(t):''}</span><span class="mu3-vs">${home?'VS':'AT'}</span><span class="mu3-dn"></span></div>
       <button class="mu3-s" data-act="team" data-v="${o.id}">${side(o,or)}</button></div>
     </div>
-    ${issueHTML(rosterIssue(false))||(!g.played?muScout(t,o):'')}
+    ${issueHTML(rosterIssue(false))}
     ${btns}</div>`;
 }
 function renderHome(){
@@ -14475,8 +14418,8 @@ function renderDraft(){
     <div class="dn-mine">${myPicks.map(i=>{const l=D.log.find(x=>x.n===i+1),p2=l&&pm.get(l.pid);return `<span class="dn-mp ${i===D.idx?'now':l?'done':''}">R${Math.floor(i/NT)+1} · #${i+1}${p2?` <b>${p2.l}</b>`:''}</span>`;}).join('')||'<span class="muted">You have no picks this year.</span>'}</div></div>`;
   const pins=draftPins.get(D),targets=pins?D.pros.filter(p=>pins.has(p.id)).sort((a,b)=>(a.brk||999)-(b.brk||999)):[];
   const dt=UI.dtab==='board'?'board':UI.dtab==='targets'&&pins?'targets':'pros';
-  const actions=p=>{const pinned=!!pins?.has(p.id);return `<div class="dn-actions"><button class="sc-dr dn-pin" data-act="dtab" data-k="pin" data-v="${p.id}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin':'Pin'} ${fname(p)}">${pinned?'★ Pinned':'☆ Pin'}</button>
-    <button class="sc-dr ${me?'on':''}" data-act="draft" data-v="${p.id}" ${me?'':'disabled'}>Draft</button></div>`;};
+  const actions=p=>{const pinned=!!pins?.has(p.id);return `<button type="button" class="dn-pin" data-act="dtab" data-k="pin" data-v="${p.id}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin':'Pin'} ${fname(p)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.1 6.3L12 17.2l-5.65 2.95 1.1-6.3L2.9 9.4l6.3-.9z"/></svg></button>
+    <button class="sc-dr ${me?'on':''}" data-act="draft" data-v="${p.id}" ${me?'':'disabled'}>Draft</button>`;};
   h+=`<div class="seg dn-seg">${[['pros','Prospects'],['targets','Pinned '+targets.length],['board','Big board']].map(([k,l])=>`<button class="${dt===k?'on':''}" data-act="dtab" data-v="${k}">${l}</button>`).join('')}</div>`;
   if(dt==='targets'){
     const needs=winNeeds(G.user),taken=D.log.filter(l=>pins.has(l.pid)&&pm.has(l.pid)).reverse();
@@ -14506,7 +14449,7 @@ function renderDraft(){
         ${pl?`<span class="bbt-p"><small>${pl.f}</small><b>${pl.l}</b><em>${pl.pos} · ${pl.col||''}</em></span>`:`<span class="bbt-p"><b class="bbt-tm">${tm.abbr}</b><em>${now?'ON THE CLOCK':via||'&nbsp;'}</em></span>`}</${pl?'button':'div'}>`;}).join('')}</div></div>`;
   return h;
 }
-function chips(key,withAll=true,withPicks=false){return `<div class="chips" data-key="${key}">${(withAll?key==='rosterPos'?['All','Depth']:['All']:[]).concat(POS_ORDER,withPicks?['Picks']:[]).map(p=>`<button class="chip ${UI[key]===p?'on':''}" data-act="chip" data-k="${key}" data-v="${p}">${p}</button>`).join('')}</div>`;}
+function chips(key,withAll=true,withPicks=false){return `<div class="chips" data-key="${key}">${(withAll?['All']:[]).concat(POS_ORDER,withPicks?['Picks']:[]).map(p=>`<button class="chip ${UI[key]===p?'on':''}" data-act="chip" data-k="${key}" data-v="${p}">${p}</button>`).join('')}</div>`;}
 
 /* ---------- roster ---------- */
 function playerRow(p,opts={}){
@@ -14526,34 +14469,7 @@ function teamOverview(tid,plain){
       <p class="muted" style="font-size:12px;margin:8px 0 0">A release leaves 40% of salary on the cap for the first remaining season and 20% for each of up to two more. Trades, expired deals and salaries of ${money(DEAD_MIN)} or less leave nothing.</p></div>`;})()}
     ${issueHTML(iss)}</div>`;
 }
-/* Mirror teamRatings' stable order; never count practice placeholders as actual players. */
-function rd9Depth(tid,filter){
-  const pool=roster(tid),st=new Set(starterIds(tid));
-  const at=pos=>{
-    const group=pool.filter(p=>p.pos===pos).sort((a,b)=>b.ovr-a.ovr),first=group.filter(p=>st.has(p.id)),bench=group.filter(p=>!out(p)&&!st.has(p.id)),off=group.filter(out);
-    const gap=bench.length&&first.length?first[first.length-1].ovr-bench[0].ovr:null;
-    return {first,bench,off,gap,short:REQ[pos]-first.length};
-  };
-  if(filter==='Depth')return `<div class="rd9-board"><p>Gap compares the top reserve with the lowest-rated starter at each position.</p>
-    <div class="rd9-cols eyebrow"><span>Starters</span><span>Next up</span><span>OVR</span><span>Gap</span></div>
-    ${POS_ORDER.map(pos=>{
-      const {first,bench,off,gap,short}=at(pos),next=bench[0];
-      return `<button class="rd9-cols" data-act="chip" data-k="rosterPos" data-v="${pos}">
-        <span><span class="rd9-st"><b>${pos}</b><small>${first.length}/${REQ[pos]}</small></span><span class="rd9-stars" aria-hidden="true">${Array.from({length:REQ[pos]},(_,i)=>`<i class="${i>=first.length?'open':''}"></i>`).join('')}</span></span>
-        <span><strong class="${short?'loss':''}">${short?short+' starter'+(short===1?'':'s')+' short':next?fname(next):'No reserve'}</strong>
-        <small>${bench.length?bench.length+' reserve'+(bench.length===1?'':'s'):first.length+' active'}${off.length?' · '+off.length+' out':''}</small></span>
-        <b>${next?next.ovr:'—'}</b><span class="muted">${gap==null?'—':gap}</span><span class="rd9-arrow" aria-hidden="true">›</span></button>`;
-    }).join('')}</div>`;
-  const {first,bench,off,gap,short}=at(filter),req=REQ[filter];
-  const rows=players=>players.map(p=>playerRow(p,{meta:(st.has(p.id)?' · Starter':p===bench[0]?' · Next up':'')+(p.req?'<br><b class="loss">Wants out</b>':'')})).join('');
-  return `<div class="rd9-unit"><button class="rd9-back" data-act="chip" data-k="rosterPos" data-v="Depth">‹ Depth</button>
-    <span><b class="${short?'loss':''}">${filter} · ${first.length}/${req} starters</b> · ${bench.length} reserve${bench.length===1?'':'s'}${off.length?' · '+off.length+' out':''}</span></div>
-    <div class="list">${short?`<div class="rd9-divider"><span class="loss">${short} open starting slot${short===1?'':'s'} at ${filter}</span></div>`:''}
-    ${rows(first)}
-    ${bench.length?`<div class="rd9-divider"><b>Reserves</b><span>${filter}${req+1} · ${gap?gap+' OVR below':'Tied with'} ${filter}${req}</span></div>${rows(bench)}`:''}
-    ${off.length?`<div class="rd9-divider"><b>Unavailable</b><span>${off.length} out</span></div>${rows(off)}`:''}</div>`;
-}
-function rd9Focus(){
+function rosterPositionFocus(){
   const strip=document.querySelector('#main .chips[data-key="rosterPos"]'),sel=strip?.querySelector('.on');
   if(!sel)return;
   const x=sel.getBoundingClientRect().left-strip.getBoundingClientRect().left;
@@ -14562,15 +14478,15 @@ function rd9Focus(){
   if(top<60||top>innerHeight*.4)window.scrollBy(0,top-80);
 }
 function rosterCard(tid,key,plain){
-  const st=new Set(starterIds(tid)),mine=tid===G.user&&!plain;
+  const st=new Set(starterIds(tid));
+  if(UI[key]!=='All'&&UI[key]!=='Picks'&&!POS_ORDER.includes(UI[key]))UI[key]='All';
   if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)">${badge(T(x.orig),'sm')}<div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
-  if(mine&&key==='rosterPos'&&(UI[key]==='Depth'||POS_ORDER.includes(UI[key])))return `<div class="card">${chips(key,true,true)}${rd9Depth(tid,UI[key])}</div>`;
-  const list=roster(tid).filter(p=>UI[key]==='All'||p.pos===UI[key]).sort((a,b)=>b.ovr-a.ovr);
-  let last=null;const rows=list.map(p=>{let hd='';
-    if(mine&&UI[key]!=='All'&&p.pos!==last){last=p.pos;const h=healthyAt(tid,p.pos),n=roster(tid).filter(x=>x.pos===p.pos).length;
-      hd=`<div class="poshd ${h<REQ[p.pos]?'short':''}"><b>${p.pos}</b><span>${REQ[p.pos]} healthy required · ${h} healthy · ${n} on roster</span></div>`;}
-    return hd+playerRow(p,{meta:(st.has(p.id)?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')});}).join('');
-  return `<div class="card">${chips(key,true,true)}<div class="list">${rows||'<div class="empty">No players at this position.</div>'}</div></div>`;
+  const pos=UI[key],list=roster(tid).filter(p=>pos==='All'||p.pos===pos).sort((a,b)=>b.ovr-a.ovr);
+  const rows=(players,showStarter=false)=>players.map(p=>playerRow(p,{meta:(showStarter&&st.has(p.id)?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')})).join('');
+  const group=(title,players)=>`<h4 class="roster-group">${title}</h4>${rows(players)||`<div class="empty">No ${title.toLowerCase()}.</div>`}`;
+  const content=pos==='All'?rows(list,true)||'<div class="empty">No players on this roster.</div>':
+    group('Starters',list.filter(p=>st.has(p.id)))+group('Reserves',list.filter(p=>!st.has(p.id)));
+  return `<div class="card">${chips(key,true,true)}<div class="list">${content}</div></div>`;
 }
 function renderTeamTab(){
   const tv=['sched','rel'].includes(UI.myTab)?UI.myTab:'team';
@@ -14857,8 +14773,8 @@ function faBrowse(){
     return {p,ask,cap:open&&cap,up:open&&up,mark};
   });
   const all=rows.filter(r=>(!view.cap||r.cap)&&(!view.up||r.up));
-  const toggle=(k,label,n)=>`<button type="button" data-fa-view="${k}" aria-pressed="${view[k]}">${label} <b>${n}</b></button>`;
-  const controls=`${chips('faPos')}<div class="fa-view" role="group" aria-label="Free agent filters">
+  const toggle=(k,label,n)=>`<button type="button" class="chip ${view[k]?'on':''}" data-fa-view="${k}" aria-pressed="${view[k]}">${label} <b>${n}</b></button>`;
+  const controls=`${chips('faPos')}<div class="chips fa-view" role="group" aria-label="Free agent filters">
     ${toggle('cap','Fits cap',rows.filter(r=>r.cap&&(!view.up||r.up)).length)}
     ${toggle('up','Upgrades',rows.filter(r=>r.up&&(!view.cap||r.cap)).length)}</div>
     ${view.cap||view.up?`<div class="fa-note" role="status">${view.cap?`Asking price within ${money(room)}${bids.size?' plus any bid you’ve made on that player':''}. `:''}${view.up?'Compared with your lowest-rated healthy starter at each position.':''}</div>`:''}`;
@@ -14919,8 +14835,8 @@ document.addEventListener('keydown',e=>{
   if(!UI.sheet||sheet.hidden||sheet.classList.contains('closing')||$('welc'))return;
   if(e.key==='Escape'){e.preventDefault();if(!e.repeat)act('close');return;}
   if(e.key!=='Tab')return;
-  const items=[...sheet.querySelectorAll('#sheetExit,#sheetPanel :is(button,input,select,textarea,a[href],[tabindex])')].filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length);
-  if(!items.length)return;
+  const items=[...sheet.querySelectorAll('#sheetExit,#sheetPanel :is(button,input,select,textarea,a[href],summary,[tabindex])')].filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length);
+  if(!items.length){e.preventDefault();return;}
   const i=items.indexOf(target);
   if(i<0||(e.shiftKey?i===0:i===items.length-1)){e.preventDefault();items[e.shiftKey?items.length-1:0].focus();}
 });
@@ -14932,13 +14848,13 @@ function renderSheet(){
     clearTimeout(sheetCloseT);sheetCloseT=setTimeout(()=>{el.classList.remove('closing');if(!UI.sheet){el.hidden=true;if(el.opener?.isConnected&&(el.contains(document.activeElement)||document.activeElement===document.body))el.opener.focus({preventScroll:true});el.opener=null;}bodyLockSync();},160);return;}
   clearTimeout(sheetCloseT);const wasOpen=!el.hidden&&!el.classList.contains('closing');el.classList.remove('closing');
   if(!wasOpen&&!el.contains(document.activeElement))el.opener=document.activeElement;
-  $('sheetExit').textContent=(UI.sheetStack||[]).length?'‹ Back':'Close ×';
+  const exit=$('sheetExit');exit.hidden=!(UI.sheetStack||[]).length;
   const h=sheetHTML(s);
   if(!h){UI.sheet=null;el.hidden=true;bodyLockSync();return;}
   const ps=panel._s,same=ps===s||(ps&&!UI.sheetBack&&ps.type===s.type&&ps.id===s.id&&ps.pid===s.pid&&!(UI.sheetStack||[]).includes(ps)),back=UI.sheetBack;UI.sheetBack=false;
   const paint=anim=>{const k=svgKey(h);if(anim||panel._s!==s||panel.__k!==k||!panel.firstChild){panel.innerHTML=`<div class="wrap">${h}</div>`;panel.__k=k;}panel._s=s;   /* an unchanged sheet is left alone */
     panel.classList.toggle('bkp',s.type==='book');el.classList.toggle('stay',!anim);el.classList.toggle('keepbg',wasOpen);
-    if(anim){panel.classList.remove('out');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';}el.hidden=false;document.body.style.overflow='hidden';if(!el.contains(document.activeElement))$('sheetExit').focus({preventScroll:true});};
+    if(anim){panel.classList.remove('out');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';}el.hidden=false;document.body.style.overflow='hidden';if(!el.contains(document.activeElement)||(exit.hidden&&document.activeElement===exit))(exit.hidden?panel:exit).focus({preventScroll:true});};
   if(!wasOpen){try{const tp=$('top'),hb=tp&&!tp.hidden?Math.round(tp.getBoundingClientRect().bottom):0;el.style.setProperty('--sheetTop',hb+'px');}catch(e){softErr('sheet position',e);}   /* pages open just under the header, measured as they open */
     clearTimeout(sheetSwapT);sheetSwapT=null;panel.classList.remove('out','over');paint(true);panel.scrollTop=0;paintUnder();fitOver();return;}
   if(same){if(!sheetSwapT)paint(false);return;}
@@ -15115,13 +15031,40 @@ function gxScoringPath(g,sides){
     opening>=14?`${W} scored the first ${opening} points`:
     `${W} took the lead for good · ${key.q} ${key.time}`;
   const safe=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  return `<details class="gx-path"><summary><span><small>Scoring plays · ${events.length}</small>${hook}</span></summary>${events.map(row=>{
+  return `<details class="gx-path"><summary><span><small>Scoring plays · ${events.length}</small>${hook}</span></summary><div class="gx-path-body">${events.map(row=>{
     const {e,side,q,time}=row;
     const label=row===key?' · Go-ahead':e.sc[0]===e.sc[1]?' · Tied':'';
     const score=e.sc.map((n,i)=>i===side?`${sides[i].abbr} ${n}`:`<span>${sides[i].abbr} ${n}</span>`).join('');
     return `<div class="gx-play${row===key?' key':''}" style="--tc:${sides[side].color}"><header><b>${q} ${time}${label}</b><strong>${score}</strong></header>${safe(e.txt)}</div>`;
-  }).join('')}</details>`;
+  }).join('')}</div></details>`;
 }
+
+// Keep the native disclosure and focus semantics; delay its closed state
+// until the content has slid out. A rapid click reverses from the current height.
+document.addEventListener('click',e=>{
+  const summary=e.target.closest?.('.gx-path > summary');
+  if(!summary||e.defaultPrevented)return;
+  const details=summary.parentElement,body=summary.nextElementSibling;
+  if(!body||!body.animate)return;
+  const prev=details._gxSlide;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!prev)return;
+  e.preventDefault();
+  const opening=prev?!prev.opening:!details.open;
+  const start=details.open?body.getBoundingClientRect().height:0;
+  if(prev)prev.animation.cancel();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    body.removeAttribute('data-sliding');details._gxSlide=null;details.open=opening;return;
+  }
+  if(opening)details.open=true;
+  const end=opening?body.scrollHeight:0;
+  body.setAttribute('data-sliding','');
+  const animation=body.animate([{height:start+'px'},{height:end+'px'}],{duration:opening?240:200,easing:opening?'cubic-bezier(.2,.75,.25,1)':'ease-in-out'});
+  details._gxSlide={animation,opening};
+  animation.onfinish=()=>{
+    if(details._gxSlide?.animation!==animation)return;
+    details.open=opening;body.removeAttribute('data-sliding');details._gxSlide=null;
+  };
+});
 function gameSheet(s){
   const g=gameById(s.id);if(!g||!g.played)return '';
   const A=T(g.a),H=T(g.h),gt=['stats','team'].includes(s.gt)?s.gt:'box',wS=g.hs>g.as?1:0,W=wS?H:A,sides=[A,H],sc=[g.as,g.hs];
@@ -23184,7 +23127,7 @@ function act(a,v,k,el){
     case 'awayPass':{const A=G.away;if(!A)break;awayRelease(id);if(A.cur&&A.cur.tid===id){A.cur=null;A.stage='beach';}UI.sheet=null;UI.sheetStack=[];break;}
     case 'awayTake':{const A=G.away;if(!A||!A.hold.includes(id)||!armed('tk'+id))break;if(awayTake(id)){UI.welcome=!G.back;try{ensureMock();}catch(e){console.error(e);}afterResign();window.scrollTo(0,0);}break;}
     case 'awayWait':{const A=G.away;if(!A||A.stage!=='beach')break;if((A.offers.length||A.i<A.calls.length)&&!armed('wait'))break;A.stage='sim';A.prog=0;A.cur=null;saveSoon();UI.sheet=null;UI.sheetStack=[];window.scrollTo(0,0);render();awayT=setTimeout(awayRun,60);return;}
-    case 'chip':UI[k]=v;if(k==='draftPos')UI.dtab='pros';if(k==='rosterPos')requestAnimationFrame(rd9Focus);break;
+    case 'chip':UI[k]=v;if(k==='draftPos')UI.dtab='pros';if(k==='rosterPos')requestAnimationFrame(rosterPositionFocus);break;
     case 'seg':UI.league=v;break;
     case 'player':openSheet({type:'player',id});break;
     case 'game':openSheet({type:'game',id});break;
