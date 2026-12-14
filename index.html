@@ -3227,13 +3227,13 @@ button,.row,.btn{touch-action:manipulation}
 .cb-tr{position:absolute;left:68%;top:6cqh;height:72cqh;width:40cqh;margin-left:-20cqh;z-index:2;filter:drop-shadow(0 0 16px rgba(255,255,255,.45));animation:chxtr 1s .4s cubic-bezier(.2,.9,.3,1.2) both}
 .cb-tr svg{width:100%;height:100%}
 @keyframes chxtr{from{transform:translateY(30%) scale(.7);opacity:0}to{transform:none;opacity:1}}
-.cb-hero{position:absolute;left:69%;margin-left:max(-47cqh,-24cqw);bottom:0;width:min(94cqh,48cqw);aspect-ratio:1;z-index:2;animation:chxtr .6s ease-out both}
+.cb-hero{position:absolute;left:69%;margin-left:max(-41cqh,-24cqw);bottom:0;width:min(82cqh,48cqw);aspect-ratio:1;z-index:2;animation:chxtr .6s ease-out both}
 .cb-hero>svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1cqh 2cqh #02050a55)}
 .cb-hero>svg>rect:first-child{fill:transparent}
-.cb-nm{position:absolute;left:69%;transform:translateX(-50%);bottom:5%;max-width:48%;display:flex;align-items:center;z-index:4;background:#0b111df5;box-shadow:0 1cqh 3cqh #0006;border-radius:1.3cqh;overflow:hidden;white-space:nowrap;text-transform:uppercase}
+.cb-nm{position:absolute;left:69%;transform:translateX(-50%);top:4%;max-width:48%;display:flex;align-items:center;z-index:4;background:#0b111df5;box-shadow:0 1cqh 3cqh #0006;border-radius:1.3cqh;overflow:hidden;white-space:nowrap;text-transform:uppercase}
 .cb-nm small{background:#f6d583;color:#181711;font:900 max(8px,4.7cqh)/1 var(--display);letter-spacing:.085em;padding:2.2cqh 2.6cqh;flex:none}
 .cb-nm b{font:900 max(9px,5.7cqh)/1 var(--display);letter-spacing:.05em;overflow:hidden;text-overflow:ellipsis;padding:0 3cqh}
-.pcv-champ .pcv-cf{-webkit-mask-image:radial-gradient(ellipse 17% 39% at 69% 43%,transparent 52%,#000 100%);mask-image:radial-gradient(ellipse 17% 39% at 69% 43%,transparent 52%,#000 100%)}
+.pcv-champ .pcv-cf{-webkit-mask-image:radial-gradient(ellipse 18% 60% at 69% 30%,transparent 52%,#000 100%);mask-image:radial-gradient(ellipse 18% 60% at 69% 30%,transparent 52%,#000 100%)}
 .pcv-champ .pcv-gl{display:none}
 .po-cv.seen .cb-cl{animation:chxsway 5s ease-in-out infinite alternate}.po-cv.seen .cb-tr,.po-cv.seen .cb-hero,.po-cv.seen .cb-nm{animation:none}
 
@@ -11030,34 +11030,42 @@ function renderWelcome(){let el=$('welc');
 const champCeleb=()=>G.phase==='done'&&G.user>=0&&G.champ===G.user&&!UI.live&&!(typeof sbRun!=='undefined'&&sbRun&&!sbRun.closing)&&   /* wait for the quick-sim board to finish */!(G.celeb||{})[G.year]&&!!(G.po&&G.po.rounds[3]&&G.po.rounds[3][0]);
 /* the bracket's small Gridiron Bowl trophy: the same statuette, still (no shine), cropped to the trophy itself */
 const gbCup=(c='')=>bzTrophy().replace('class="bzb-tro"',`class="gbcup ${c}"`);
-const bzTrophy=()=>uniqSVG(champTrophy().replace('viewBox="0 0 160 222" class="ch-tro"','viewBox="40 8 80 210" class="bzb-tro"').replace(/<g clip-path="url\(#chcl\)">.*?<\/g><\/svg>$/s,'</svg>'));
-/* the Gridiron Bowl trophy: a sterling football on a kicking tee, the league shield engraved on the base. No team logo */
+const bzTrophy=()=>uniqSVG(`<svg viewBox="40 5 80 214" class="bzb-tro" aria-hidden="true">${bowlSilver(false,false)}</svg>`);
 function champTrophy(){
-  const shield='M8 2.5H56V31C56 47.4 45.2 57 32 62.2C18.8 57 8 47.4 8 31Z',inner='M12.4 7.4H51.6V31C51.6 44 43 51.8 32 56.4C21 51.8 12.4 44 12.4 31Z';
-  const eng=(c,o)=>`<path d="${shield}" fill="none" stroke="${c}" stroke-width="2.6" opacity="${o}"/><path d="${inner}" fill="none" stroke="${c}" stroke-width="1.4" opacity="${o}"/>
-    <path d="M12.4 26.3H51.6" stroke="${c}" stroke-width="1.4" opacity="${o}"/><path d="M20.5 16.4C24.5 10.2 39.5 10.2 43.5 16.4C39.5 22.6 24.5 22.6 20.5 16.4Z" fill="none" stroke="${c}" stroke-width="1.5" opacity="${o}"/>
-    <path d="M27.4 16.4H36.6M29.2 14.7V18.1M31.1 14.7V18.1M32.9 14.7V18.1M34.8 14.7V18.1" stroke="${c}" stroke-width="1.1" opacity="${o}"/>
-    <text x="32" y="45" text-anchor="middle" style="font-family:'Saira Condensed','Arial Narrow',Impact,sans-serif;font-weight:800;font-size:15.5px;letter-spacing:.6px" fill="${c}" opacity="${o}">GFL</text>`;
-  return `<svg viewBox="0 0 160 222" class="ch-tro" aria-hidden="true"><defs>
-    <linearGradient id="chs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E6877"/><stop offset=".2" stop-color="#B7C0CB"/><stop offset=".4" stop-color="#FFFFFF"/><stop offset=".56" stop-color="#E1E6EC"/><stop offset=".82" stop-color="#8D97A5"/><stop offset="1" stop-color="#565F6D"/></linearGradient>
-    <linearGradient id="chsb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6A7482"/><stop offset=".3" stop-color="#D8DEE5"/><stop offset=".5" stop-color="#F4F6F9"/><stop offset=".75" stop-color="#A3ACB8"/><stop offset="1" stop-color="#5C6573"/></linearGradient>
-    <radialGradient id="chsr" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#DCE2E9"/><stop offset=".75" stop-color="#97A1AE"/><stop offset="1" stop-color="#5F6876"/></radialGradient>
-    <clipPath id="chcl"><g transform="translate(16 -8) rotate(-28 64 58)"><ellipse cx="64" cy="58" rx="23" ry="38"/></g><path d="M76 74H84C85 112 90 144 102 166H58C70 144 75 112 76 74Z"/><path d="M54 165H106V172H54ZM58 172H102L108 207H52Z"/></clipPath></defs>
-  <ellipse cx="80" cy="216" rx="52" ry="5.5" fill="#000" opacity=".38"/>
-  <path d="M76 74H84C85 112 90 144 102 166H58C70 144 75 112 76 74Z" fill="url(#chs)"/>
-  <path d="M81 86C81.6 120 85.5 146 94 164" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".55"/>
-  <g transform="translate(16 -8) rotate(-28 64 58)">
-    <ellipse cx="64" cy="58" rx="23" ry="38" fill="url(#chsr)" stroke="#59626F" stroke-width=".9"/>
-    <path d="M47 30Q64 24 81 30M47 86Q64 92 81 86" fill="none" stroke="#6E7886" stroke-width="1.1"/>
-    <path d="M64 38V72" stroke="#F7F9FB" stroke-width="2.6" stroke-linecap="round"/><path d="M64 38V72" stroke="#7A8492" stroke-width="1" stroke-linecap="round"/>
-    <path d="M59.5 42H68.5M59.5 47.5H68.5M59.5 53H68.5M59.5 58.5H68.5M59.5 64H68.5M59.5 69H68.5" stroke="#6E7886" stroke-width="1.5" stroke-linecap="round"/>
-    <path d="M52 34Q48 52 52 76" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".6" stroke-linecap="round"/></g>
-  <rect x="54" y="165" width="52" height="7" rx="1.5" fill="url(#chsb)"/>
-  <path d="M58 172H102L108 207H52Z" fill="url(#chsb)"/>
-  <path d="M58 172H102L102.6 175H57.4Z" fill="#FFFFFF" opacity=".5"/>
-  <g transform="translate(80 190) scale(.44) translate(-32 -32)"><g transform="translate(.9 .9)">${eng('#FFFFFF',.75)}</g>${eng('#4A5361',.9)}</g>
-  <rect x="46" y="207" width="68" height="8" rx="2" fill="#2A2F38"/><rect x="46" y="207" width="68" height="1.6" fill="#8D97A5"/>
-  <g clip-path="url(#chcl)"><rect class="ch-shine" x="-40" y="0" width="22" height="222" fill="#FFFFFF" opacity=".6" transform="skewX(-20)"/></g></svg>`;}
+ return uniqSVG(`<svg viewBox="0 0 160 222" class="ch-tro" role="img" aria-label="Gridiron Bowl trophy"><ellipse cx="80" cy="215" rx="51" ry="5" fill="#030714" opacity=".43"/>${bowlSilver(true,false)}</svg>`);
+}
+// A three-sided silver tower. The small mark uses the same silhouette without the inset.
+function bowlSilver(shine,mark){
+ const ball='M-46 0C-28 -33 24 -35 46 0C26 35 -26 34 -46 0Z',tower='M74 68H86L114 201L80 210L46 201Z',tilt='translate(80 46) rotate(-49)';
+ const grad=(id,v,stops)=>'<linearGradient id="'+id+'" x2="'+(v?0:1)+'" y2="'+(v?1:0)+'">'+stops.split(' ').map(s=>{const [off,col]=s.split(':');return '<stop offset="'+off+'%" stop-color="#'+col+'"/>';}).join('')+'</linearGradient>';
+ return `<defs>
+ ${grad('slBall',true,'0:7893b0 8:c7dcf3 24:ffffff 45:e3effc 55:95afcf 61:435a78 65:233449 75:68839e 92:ecf8ff 100:798ea9')}
+ ${grad('slLeft',false,'0:60809e 9:e6f1fa 23:ffffff 52:b4c7de 86:7189a4 100:ecf8ff')}
+ ${grad('slRight',false,'0:1a2c42 28:3f536e 70:92aec9 93:f1faff 100:8098b7')}
+ ${grad('slFoot',false,'0:1e3348 12:c4d5e5 31:ffffff 50:70829c 51:253548 88:98b1cb 100:2e4057')}
+ ${shine?`<clipPath id="slClip"><path d="${ball}" transform="${tilt}"/><path d="${tower}"/></clipPath>`:''}</defs>
+ <path fill="#0b1524" stroke="#d0dfef" stroke-width="1.2" d="M44 199H116L118 211L80 217L42 211Z"/>
+ <path fill="url(#slFoot)" d="M44 199H116L117 208L80 215L43 208Z"/>
+ <path d="M44 203L80 211L116 203" stroke="#192e47" stroke-width="3" fill="none"/>
+ <path d="${tower}" fill="url(#slLeft)" stroke="#edf7ff" stroke-width="1.5"/>
+ <path d="M80 69H86L114 201L80 210Z" fill="url(#slRight)"/>
+ <path d="M80 75V208L78 207Z M55 199L76 87L65 173Z" fill="white" opacity=".88"/>
+ <path d="M88 92L110 198L100 180Z" fill="#e2f6ff" opacity=".52"/>
+ <path d="M47 199L80 207L113 199" fill="none" stroke="#f9fcff" stroke-width="2"/>
+ <path d="M70 84L87 73L90 90L80 86L69 96Z" fill="#102139" opacity=".44"/>
+ ${mark?'':`<image href="${teamLogoURL('_GFL')}" x="67" y="164" width="26" height="26"/><path d="M70 194L80 196L90 194" fill="none" stroke="#fff" opacity=".8"/>`}
+ <g transform="${tilt}">
+ <path d="${ball}" fill="url(#slBall)" stroke="#182b42" stroke-width="3" stroke-linejoin="round"/>
+ <path d="${ball}" fill="none" stroke="#e7f4ff" stroke-width="1.5"/>
+ <path d="M-44 0Q-18 -9 15 -10L41 -3Q17 -17 -2 -18Q-31 -17 -44 0" fill="#fff" opacity=".8"/>
+ <path d="M-44 0Q0 26 44 0Q8 37 -29 15Z" fill="#c7e3f8" opacity=".55"/>
+ <path d="M-45 0Q0 -6 45 0" fill="none" stroke="#405774" stroke-width="1.6"/>
+ <path d="M-41 1Q-10 -3 41 1" fill="none" stroke="white" stroke-width="1"/>
+ <path d="M-19 -2H19" stroke="#23374f" stroke-width="3.2" stroke-linecap="round"/>
+ ${[-15,-9,-3,3,9,15].map(x=>`<path d="M${x} -7v10" stroke="#334b65" stroke-linecap="round" stroke-width="3.6"/><path d="M${x-.4} -7v9" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>`).join('')}
+ </g>
+ ${shine?'<g clip-path="url(#slClip)"><rect class="ch-shine" x="-40" y="0" width="17" height="222" fill="#fff" opacity=".54"/></g>':''}`;
+}
 /* the lottery show: odds board, picks 18 to 5 landing one by one, then the top four drawn from face-down cards, the last two head to head */
 function renderLottery(){let el=$('lot');const L=G.lot,show=UI.lotShow;
   if(!show||!L||L.y!==show.y||G.phase!=='resign'){if(el)lotStop(el),el.remove();return;}
@@ -11523,7 +11531,7 @@ function wheelSVG(t){
     <circle cx="${C}" cy="${C}" r="${R+14}" fill="#0B0F15" stroke="url(#wgld)" stroke-width="6"/>${studs}
     <g class="sp-rot">${segs}<circle cx="${C}" cy="${C}" r="${R}" fill="url(#wsh)"/></g>
     <circle cx="${C}" cy="${C}" r="38" fill="#0B0F15" stroke="url(#wgld)" stroke-width="4"/>
-    <svg x="${C-17}" y="${C-30}" width="34" height="60" viewBox="40 8 80 210">${champTrophy().replace(/^<svg[^>]*>/,'').replace(/<g clip-path="url\(#chcl\)">.*?<\/g><\/svg>$/s,'')}</svg></svg>`;}
+    <svg x="${C-17}" y="${C-30}" width="34" height="60" viewBox="40 8 80 210">${uniqSVG(bowlSilver(false,false))}</svg></svg>`;}
 function renderSpin(){let el=$('spin');
   if(!spinOpen()){if(el)el.remove();return;}
   if(el)return;
@@ -12623,19 +12631,41 @@ function roundRecap(rd){
 function bowlFeature(){try{const R0=(G.recaps||[])[(G.recaps||[]).length-1];if(!R0||!G.po||G.po.round!==3)return;
   if((R0.stories||[]).some(x=>x.k==='gbpreview'&&x.y===G.year))return;const st=bowlPreview();if(st)R0.stories=[st,...(R0.stories||[])];UI.homeTab='news';}catch(e){console.error(e);}}
 const roman=n=>{const M=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';M.forEach(([v,c])=>{while(n>=v){o+=c;n-=v;}});return o;};
-/* Every Gridiron Bowl has its own logo, built from its number: tall block numerals with depth, and a scene painted inside
-   them (a skyline, mountains, palms, desert buttes, surf or pines) in one of eight color schemes, under the wordmark. The same
-   number always draws the same logo wherever it appears (the Bowls list, the preview story and its cover).
-   No filters: Safari drops filtered art inside story sheets. */
-const GBL_GLY={I:[16,'M0 0H16V80H0Z'],V:[52,'M0 0H17L26 52L35 0H52L34 80H18Z'],X:[54,'M0 0H17L27 28L37 0H54L36 40L54 80H37L27 52L17 80H0L18 40Z'],L:[40,'M0 0H16V64H40V80H0Z'],C:[46,'M0 0H46V16H16V64H46V80H0Z'],D:[48,'M0 0H34L48 14V66L34 80H0ZM16 16V64H30L32 62V18L30 16Z'],M:[66,'M0 0H17L33 34L49 0H66V80H50V30L33 62L16 30V80H0Z']};
-/* sky top, sky bottom, front silhouette, back silhouette, depth, sun */
-const GBL_PAL=[['#E8452C','#FBC66A','#7A1430','#C23A48','#4E0D1E','#FFE9A8'],['#17968C','#9BE6AE','#B3206A','#E5523F','#0A4F56','#F4FBD0'],['#E0457A','#8B5FD0','#2B1764','#6A3FB8','#1A0D40','#FFD0E4'],['#2A5BD0','#8ED8F5','#0E2A6B','#2C55B5','#081A47','#FFFFFF'],['#1C8F58','#DDEB72','#0B4A2E','#1C7A4B','#073220','#FFFBD0'],['#F07B1E','#FBE08A','#7A2A0A','#BF5216','#4F1905','#FFF6D0'],['#55779C','#DCEBF7','#1F3550','#46668C','#132235','#FFFFFF'],['#1B1B5E','#C43A8E','#0A0A30','#43197C','#060620','#FFD9F0']];
-function bowlLogo(no,mini,tight){   /* tight: crop the empty sides, for spots where the logo should fill the height */
-  no=Math.max(1,no|0);const R=roman(no),P=GBL_PAL[(no*3)%8],scene=(no-1)%6,deco=(no+Math.floor((no-1)/6))%4;
-  let sd=no*9301+49297;const rnd=()=>{sd=(sd*233280+12345)%2147483647;return (sd%10007)/10007;},f=n=>(+n).toFixed(1);
-  /* the numerals, laid out on a row 80 tall */
-  let W=0,d='';[...R].forEach((ch,k)=>{const g=GBL_GLY[ch]||GBL_GLY.I;if(k)W+=5;d+=g[1].replace(/([MLHV])([-\d.]+)(?: ([-\d.]+))?/g,(m,c,a,b)=>c==='V'?c+a:c==='H'?c+f(+a+W):c+f(+a+W)+' '+b);W+=g[0];});
-  const sc=Math.min(1,212/W),x0=120-W*sc/2,y0=76-40*sc;
+// Lettering is drawn as paths so the lockup stays identical at field and poster sizes.
+function bowlType(){
+ const strokes={G:'M9 3V1H1V11H9V7H6',R:'M1 12V1H9V6H1M5 6L10 12',I:'M5 0V12',D:'M1 1H7L9 3V9L7 11H1Z',O:'M1 1H9V11H1Z',N:'M1 12V1L9 11V0',B:'M1 1H7L9 3V4L7 6H1ZM1 6H7L9 8V10L8 11H1Z',W:'M0 0L2 11L5 6L8 11L10 0',L:'M1 0V11H10'};
+ return '<g fill="none" stroke="#101c32" stroke-width="2.55" stroke-linejoin="bevel">'+[...'GRIDIRONBOWL'].map((ch,i)=>'<path transform="translate('+(25+i*15.9+(i>=8?5:0))+ ' 123)" d="'+strokes[ch]+'"/>').join('')+'</g>';
+}
+const GBL_GLY={I:[43,'M0 0H43V13H33V67H43V80H0V67H10V13H0Z'],V:[76,'M0 0H25L38 53L51 0H76L53 80H23Z'],X:[76,'M0 0H26L38 25L50 0H76L54 40L76 80H50L38 55L26 80H0L22 40Z'],L:[57,'M0 0H24V60H57V80H0Z'],C:[64,'M0 0H64V21H23V59H64V80H0Z'],D:[67,'M0 0H51L67 16V64L51 80H0ZM23 19V61H40L44 57V23L40 19Z'],M:[88,'M0 0H22L44 33L66 0H88V80H65V38L44 67L23 38V80H0Z']};
+const GBL_PAL=[
+ ['#fc2644','#ffba26','#551432','#ae1650','#230d32','#fff18b'],
+ ['#23e0fb','#966fff','#102061','#323da1','#171047','#fffaf3'],
+ ['#ff398b','#ffbb50','#24134f','#983184','#2a073e','#fff4c1'],
+ ['#f62426','#ffed43','#751539','#e54922','#471437','#fff897'],
+ ['#13dddd','#4d72ff','#162a74','#c62892','#181347','#ffff9a'],
+ ['#80eb5c','#0cbbae','#063f52','#067e71','#071844','#fcff92'],
+ ['#ff934a','#ff527f','#391655','#aa137e','#250c47','#ffe392'],
+ ['#6444e8','#fa60bf','#261258','#572eac','#181638','#75fcff']];
+function bowlLogo(no,mini,tight){
+ no=Math.max(1,no|0);
+ const R=roman(no),P=GBL_PAL[(no-1+Math.floor(no/9)*3)%8],scene=(no-1)%8,deco=(no+Math.floor(no/8))%4;
+ const rnd=seeded(3481+no*3271),f=n=>(+n).toFixed(1);
+ const single=R.length===1,gap=mini||single?0:49;
+ const letters=[...R].map(ch=>GBL_GLY[ch]),span=list=>list.reduce((a,g)=>a+g[0]+6,-6);
+ // Choose the break by ink width so an extra I does not tip the entire mark.
+ let split=Math.ceil(R.length/2),best=Infinity;
+ for(let i=1;i<R.length;i++){
+   const diff=Math.abs(span(letters.slice(0,i))-span(letters.slice(i)));
+   if(diff<best){best=diff;split=i;}
+ }
+ const lw=span(letters.slice(0,split)),rw=single?0:span(letters.slice(split));
+ const scale=mini?1:single?1.42:Math.min(1.48,(216-gap)/(lw+rw));
+ const W=span(letters)+(gap?gap/scale-6:0),tx=120-W*scale/2,cx=single?120:tx+lw*scale+gap/2;
+ let d='',off=0;
+ for(let i=0;i<letters.length;i++){
+  const [w,v]=letters[i];if(gap&&i===split)off+=gap/scale-6;
+  d+=v.replace(/([MLHV])([-\d.]+)(?: ([-\d.]+))?/g,(m,c,a,b)=>c==='V'?c+a:c==='H'?c+f(+a+off):c+f(+a+off)+' '+b);off+=w+6;
+ }
   /* the scene behind them, W wide and 80 tall, clipped to the numerals */
   const [st,sb,s1,s2,dp,sun]=P,sx=W*(.25+.5*rnd()),L=[];
   if(deco===1)L.push(`<g stroke="${sun}" stroke-width="2.4" opacity=".3">${[...Array(11)].map((_,q)=>{const a=Math.PI*(q+.5)/11;return `<path d="M${f(sx)} 58L${f(sx-200*Math.cos(a))} ${f(58-200*Math.sin(a))}"/>`;}).join('')}</g>`);
@@ -12643,7 +12673,12 @@ function bowlLogo(no,mini,tight){   /* tight: crop the empty sides, for spots wh
   if(deco===3)L.push(`<g fill="${sun}">${[...Array(Math.ceil(W/9))].map(()=>`<circle cx="${f(W*rnd())}" cy="${f(4+34*rnd())}" r="${f(.5+.6*rnd())}"/>`).join('')}</g>`);
   L.push(`<circle cx="${f(sx)}" cy="${scene===4?52:46}" r="${deco===3?9:15}" fill="${sun}" opacity="${deco===3?1:.92}"/>`);
   const strip=(fn,step)=>{let o='',x=-4;while(x<W+4){const w=step*(.7+.6*rnd());o+=fn(x,w);x+=w;}return o;};
-  if(scene===0){   /* skyline */
+  if(scene===6||scene===7){
+    for(let j=0;j<W+45;j+=35){
+      L.push(`<path d="M${j-32} 84l36 -90h18l-36 90Z" fill="${s2}"/><path d="M${j-25} 84l36 -90" stroke="${sun}" stroke-width="3"/>`);
+    }
+    if(scene===7)for(let i=0;i<5;i++)L.push(`<path d="M0 ${38+i*9}H${W}" stroke="${s1}" stroke-width="${2+i}"/>`);
+  }else if(scene===0){   /* skyline */
     L.push(`<g fill="${s2}">${strip((x,w)=>`<path d="M${f(x)} 80V${f(34+20*rnd())}H${f(x+w)}V80Z"/>`,9)}</g>`);
     L.push(`<g fill="${s1}">${strip((x,w)=>{const h=22+34*rnd(),sp=rnd()<.25;return `<path d="M${f(x)} 80V${f(80-h)}H${f(x+w-1.2)}V80Z"/>${sp?`<path d="M${f(x+w/2-.9)} ${f(80-h)}V${f(70-h)}H${f(x+w/2+.3)}V${f(80-h)}Z"/>`:''}`;},8)}</g>`);
     L.push(`<g fill="${sun}" opacity=".75">${[...Array(Math.ceil(W/5))].map(()=>`<path d="M${f(W*rnd())} ${f(60+16*rnd())}h1.4v1.8h-1.4z"/>`).join('')}</g>`);}
@@ -12663,13 +12698,21 @@ function bowlLogo(no,mini,tight){   /* tight: crop the empty sides, for spots wh
   else{   /* pines */
     const row=(col,lo,hi,step,base)=>`<g fill="${col}">${strip((x,w)=>{const h=lo+(hi-lo)*rnd(),c=x+w/2,t=base-h;return `<path d="M${f(c)} ${f(t)}L${f(c+w*.34)} ${f(t+h*.38)}H${f(c+w*.16)}L${f(c+w*.46)} ${f(t+h*.7)}H${f(c+w*.2)}L${f(c+w*.56)} ${f(base)}H${f(c-w*.56)}L${f(c-w*.2)} ${f(t+h*.7)}H${f(c-w*.46)}L${f(c-w*.16)} ${f(t+h*.38)}H${f(c-w*.34)}Z"/>`;},step)}<path d="M-4 ${base}H${f(W+4)}V80H-4Z"/></g>`;
     L.push(row(s2,30,52,13,74),row(s1,18,36,11,80));}
-  /* mini: the numerals alone, cropped tight, for small spots like the preview's last-five table */
-  const vb=mini?`${f(x0-3)} ${f(y0-3)} ${f(W*sc+12)} ${f(80*sc+12)}`:tight?'40 2 160 122':'0 0 240 128';
-  return uniqSVG(`<svg class="gblogo${mini?' mini':''}" viewBox="${vb}" role="img" aria-label="${CUP} ${R}"><defs><linearGradient id="gbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#E4E8EE"/><stop offset=".72" stop-color="#9AA3AF"/><stop offset="1" stop-color="#F4F6F9"/></linearGradient><linearGradient id="gbs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st}"/><stop offset="1" stop-color="${sb}"/></linearGradient><linearGradient id="gbh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".5"/><stop offset=".4" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><clipPath id="gbc"><path d="${d}"/></clipPath></defs>
-${mini?'':`<text x="120" y="19" text-anchor="middle" textLength="150" lengthAdjust="spacingAndGlyphs" style="font:800 15px var(--display)" fill="#F4F6F9">GRIDIRON BOWL</text>
-`}<g transform="translate(${f(x0)} ${f(y0)}) scale(${sc.toFixed(3)})">${[6,5,4,3,2,1].map(q=>`<path d="${d}" transform="translate(${f(q*.9)} ${f(q*.9)})" fill="${q===6?'#05070A':dp}" stroke="${q===6?'#05070A':dp}" stroke-width="${q===6?2.4:1}" stroke-linejoin="round"/>`).join('')}
-<path d="${d}" fill="url(#gbs)"/><g clip-path="url(#gbc)">${L.join('')}<path d="M-4 0H${f(W+4)}V80H-4Z" fill="url(#gbh)"/></g><path d="${d}" fill="none" stroke="url(#gbg)" stroke-width="2.2" stroke-linejoin="round"/></g>
-</svg>`);}
+ const chrome='<linearGradient id="gbMetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#c4d6e7"/><stop offset=".5" stop-color="#91a6bf"/><stop offset="1" stop-color="#f4fbff"/></linearGradient>';
+ const wings=single?`<g transform="translate(120 0)">${[1,-1].map(dir=>`<g transform="scale(${dir} 1)"><path d="M14 70L106 46L98 64L29 82ZM22 88L92 74L83 89L22 99ZM23 104L75 98L66 111H23Z" stroke="url(#gbMetal)" stroke-width="2.3" fill="url(#gbs)"/></g>`).join('')}</g>`:'';
+ const trophy=mini?'':`<g transform="translate(${f(cx)} 0) scale(.535) translate(-80 0)">${bowlSilver(false,true)}</g>`;
+ const numerals=`<g transform="translate(${f(tx)} 45) scale(${scale} .85)" stroke-linejoin="round">
+ <path d="${d}" transform="translate(0 3)" fill="${dp}" stroke="#071226" stroke-width="7"/>
+ <path d="${d}" transform="translate(0 2)" fill="${dp}" stroke="#52647d" stroke-width="4"/>
+ <path d="${d}" fill="url(#gbs)" fill-rule="evenodd"/>
+ <g clip-path="url(#gbc)">${L.join('')}<path d="M0 3H${f(W)}M0 77H${f(W)}" stroke="white" opacity=".35" stroke-width="2"/><path d="M0 0H${W}L0 32Z" fill="white" opacity=".13"/></g>
+ <path d="${d}" fill="none" stroke="url(#gbMetal)" stroke-width="2.6"/></g>`;
+ const plate=mini?'':`<path d="M7 116H233L228 141H12Z" stroke="#091224" stroke-width="2" fill="#425571"/>
+ <path d="M7 116H233L228 138H12Z" stroke="#f8fcff" stroke-width="1.6" fill="url(#gbMetal)"/>
+ ${bowlType()}`;
+ const vb=mini?`${tx-5} 41 ${W+10} 80`:'0 0 240 144';
+ return uniqSVG(`<svg class="gblogo${mini?' mini':''}" viewBox="${vb}" role="img" aria-label="${CUP} ${R}"><defs>${chrome}<linearGradient id="gbs" x2="0" y2="1"><stop stop-color="${st}"/><stop offset="1" stop-color="${sb}"/></linearGradient><clipPath id="gbc"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>${mini?'':wings}${trophy}${numerals}${plate}</svg>`);
+}
 /* History > Awards > Bowls: every Gridiron Bowl, newest first. AGC team on the left, NGC on the right, the numeral lockup between
    them, the loser's logo grayed out. Panels carry their own dark colors so the gold numeral reads the same in both themes. */
 function bowlList(){
@@ -13803,7 +13846,7 @@ function bracketView(){
   return `<div class="card po-card bz"><div class="card-h bz-h"><div><h3>${G.year} playoffs</h3><span class="bz-rd">${rdName}</span></div>${acts}</div>
     <div class="bz-g">
       <div class="bz-cl c0">${CONF_S[0]}</div>${wc(0)}${dv(0)}${cf(0)}
-      <div class="bz-mid c4"><${cg&&cg.played?'button':'div'} class="bz-bowl ${cur===3?'now':''}" ${cg&&cg.played?`data-act="game" data-v="${cg.id}"`:''}>${side(afcT)}<div class="bzb-c bzb-lg">${bowlLogo(Math.max(1,(G.history||[]).filter(h=>h.year<G.year).length+1)).replace('viewBox="0 0 240 128"','viewBox="42 2 156 124"')}</div>${side(nfcT)}</${cg&&cg.played?'button':'div'}></div>
+      <div class="bz-mid c4"><${cg&&cg.played?'button':'div'} class="bz-bowl ${cur===3?'now':''}" ${cg&&cg.played?`data-act="game" data-v="${cg.id}"`:''}>${side(afcT)}<div class="bzb-c bzb-lg">${bowlLogo(Math.max(1,(G.history||[]).filter(h=>h.year<G.year).length+1))}</div>${side(nfcT)}</${cg&&cg.played?'button':'div'}></div>
       <div class="bz-cl c1">${CONF_S[1]}</div>${wc(1)}${dv(1)}${cf(1)}
       ${(()=>{/* the All-Star Game, in the open space between the two conference finals */
         const show=G.phase==='playoffs'||(G.asg&&G.asg.y===G.year&&G.asg.g&&G.asg.g.played);if(!show)return '';
