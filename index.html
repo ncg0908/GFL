@@ -6124,10 +6124,11 @@ const playbook=[
   trigger:'3rd & 4th down',when:(d,y,f)=>d>=3,tip:'Pressure the QB when the offense needs a conversion.',c:'#ff889a',b:'#bf1246',
   path:'M56 1H90L60 38H88L20 99L39 56H12ZM5 10H36L14 33ZM95 90H65L93 65Z'}
 ];
-packs.push(...playbook.map((q,k)=>({...q,cost:200,kind:'plan',side:k<3?'Offense':'Defense',num:k+1})));
+packs.push(...playbook.map((q,k)=>({...q,cost:300,kind:'plan',side:k<3?'Offense':'Defense',num:k+1})));
 // Indices are part of the save format. Each row contains four common, three rare,
 // two epic and one legendary reward. Odds are per card, also shown before buying.
-const spinTiers=[
+const spinTiers=[["Common","#c1d4e9",10],["Rare","#61d9ff",12],["Epic","#dd91ff",9],["Legendary","#ffcf54",6]];
+const legacyTiers=[
  ['Common','#c1d4e9',14],['Rare','#61d9ff',10],['Epic','#dd91ff',6],['Legendary','#ffcf54',2]
 ];
 const spinRules={
@@ -6183,7 +6184,7 @@ for(const id of activePackIds){
  const q=packs[id];
  q.archive=spinPools[q.num-1].map(([name,rule,amount,extra={}],slot)=>{
   const rank=slot<4?0:slot<7?1:slot<9?2:3;
-  const [tier,color,odds]=spinTiers[rank],[trigger,when]=spinRules[rule];
+  const [tier,color,odds]=legacyTiers[rank],[trigger,when]=spinRules[rule];
   const mods=Object.entries(extra).map(([k,n])=>(n>0?'+':'−')+Math.abs(n)+({pick:'% INT chance',pressure:'% pressure chance',fum:'% fumble chance',catchY:' yd/catch',rushY:' yd/run'})[k]);
   const summary='+'+amount+' '+q.unit.toLowerCase()+' rating · '+trigger;
   return {id,slot,name,rank,tier,color,odds,amount,extra,rule,when,trigger,summary,mods:mods.join(' · ')};
@@ -6229,17 +6230,23 @@ function boostAttr(ref){
  const [pos,k]=ref.split('.'),full=POS_ATTR[pos].find(a=>a[0]===k)?.[1];
  return pos+' '+(TRAIT_S[k]||(full.length<=11&&!(POS_ATTR[pos].length===5&&ATTR_S[k]&&full.startsWith(ATTR_S[k]))?full:ATTR_S[k]||full));
 }
+// One tier table drives the odds and the reel. Keep historical cards for saved receipts.
+const premiumPairs=[[[14, 'QB.mac', 'WR.cth'], [14, 'QB.sac', 'QB.awr'], [13, 'WR.cth', 'WR.rte'], [19, 'QB.awr', 'WR.cth'], [19, 'QB.dac', 'WR.cth'], [26, 'QB.awr', 'WR.cth']], [[12, 'OL.rbk', 'RB.bcv'], [12, 'RB.bcv', 'RB.elu'], [12, 'RB.btk', 'OL.rbk'], [17, 'RB.btk', 'RB.bcv'], [17, 'RB.spd', 'RB.bcv'], [23, 'RB.bcv', 'RB.btk']], [[13, 'OL.pbk', 'OL.awr'], [15, 'QB.pkt', 'OL.agi'], [13, 'OL.str', 'OL.pbk'], [21, 'OL.pbk', 'QB.pkt'], [19, 'QB.pkt', 'QB.awr'], [26, 'OL.pbk', 'QB.awr']], [[16, 'CB.cth', 'CB.zcv'], [15, 'CB.mcv', 'S.awr'], [15, 'CB.zcv', 'S.awr'], [20, 'S.awr', 'CB.mcv'], [20, 'S.awr', 'CB.cth'], [27, 'S.awr', 'CB.cth']], [[16, 'DL.bsh', 'LB.awr'], [16, 'LB.pur', 'LB.awr'], [16, 'LB.bsh', 'DL.bsh'], [22, 'LB.bsh', 'DL.bsh'], [22, 'DL.bsh', 'LB.awr'], [31, 'LB.awr', 'LB.bsh']], [[15, 'DL.pmv', 'DL.acc'], [15, 'DL.fmv', 'DL.acc'], [15, 'LB.pur', 'DL.pmv'], [21, 'DL.fmv', 'DL.pmv'], [22, 'DL.pmv', 'LB.pur'], [31, 'DL.pmv', 'DL.fmv']]];
 for(const id of activePackIds){
  const q=packs[id];
- q.cards=snapDecks[q.num-1].map(([name,rule,amount,...refs],slot)=>{
+ const buildDeck=(tiers,pairs)=>snapDecks[q.num-1].map(([name,rule,...base],slot)=>{
+  const [amount,...refs]=slot<4||!pairs?base:pairs[slot-4];
   const rank=slot<4?0:slot<7?1:slot<9?2:3;
-  const [tier,color,odds]=spinTiers[rank],[trigger,when]=spinRules[rule];
+  const [tier,color,odds]=tiers[rank],[trigger,when]=spinRules[rule];
   const keys=refs.map(ref=>ref.split('.'));
   return {id,slot,name,rank,tier,color,odds,amount,rule,when,trigger,keys,
    get label(){return boostAttr(refs[0])},
    get mods(){return refs[1]?'+'+amount+' '+boostAttr(refs[1]):''},
    get summary(){return '+'+amount+' '+this.label+(this.mods?' · '+this.mods:'')+' · '+trigger}};
  });
+ q.previous=buildDeck(legacyTiers);
+ q.cards=buildDeck(spinTiers,premiumPairs[q.num-1]);
+ q.premiumOdds=q.cards.reduce((p,c)=>p+(c.rank?c.odds:0),0);
 }
 function spinDraw(pack,u=Math.random()){
  let ticket=Math.floor(u*100);
@@ -6248,7 +6255,7 @@ function spinDraw(pack,u=Math.random()){
 }
 function wonBoost(g){
  const q=planFor(g),slot=g?.gamePlan?.slot;
- return q&&Number.isInteger(slot)?(g.played&&!g.gamePlan.attributes?q.archive:q.cards)[slot]:null;
+ return q&&Number.isInteger(slot)?(g.gamePlan.series===2?q.cards:g.gamePlan.attributes||!g.played?q.previous:q.archive)[slot]:null;
 }
 function boostLabel(g){
  const card=wonBoost(g),q=planFor(g);
@@ -6295,7 +6302,7 @@ function equipPlan(t,id,price,gid){
     !Number.isSafeInteger(t.coins)||!Number.isSafeInteger(price)||price!==marketPrice(G,packs[id])||t.coins<price)return false;
  const card=spinDraw(packs[id]);
  t.coins-=price;
- g.gamePlan={id,attributes:true,tid:t.id,paid:price,slot:card.slot,pending:true,snaps:0,special:0};
+ g.gamePlan={id,series:2,attributes:true,tid:t.id,paid:price,slot:card.slot,pending:true,snaps:0,special:0};
  return true;
 }
 function planSnap(g,plan,offense,pass,down,togo,yl,quarter=0,clock=900,lead=0){
@@ -6362,7 +6369,7 @@ function mktMood(year,stage){
 function mktPrice(q,year,stage){
  if(!q||stage==null||!Number.isSafeInteger(year))return q?.cost??0;
  const m=mktMood(year,stage),rng=seeded(mktKey(year,stage)*31+packs.indexOf(q)*7+11);rng();
- if(q.kind==='plan')return 5*Math.round(40*(1+(m.lo+rng()*(m.hi-m.lo)-1)*.24));
+ if(q.kind==='plan')return 5*Math.round(q.cost/5*(1+(m.lo+rng()*(m.hi-m.lo)-1)*.24));
  const step=q.cost>=400?25:10;
  return Math.max(step,Math.round(q.cost*(m.lo+rng()*(m.hi-m.lo))/step)*step);
 }
@@ -6980,7 +6987,7 @@ function shopHTML(){
  <div class="cxGrid">${activePackIds.map((i,k)=>{
   const q=packs[i],price=marketPrice(G,q),mrow=mkt?.rows.find(r=>r.i===i),move=mrow?mktPct(price,mrow.prev):0;
   const badge=on===q?'Active':!on&&g&&mkt?.best.i===i&&mrow.vsList<0?'Best buy':'';
-  return `<article style="${hues(q)};--delay:${k*45}ms" class="${on===q?'equipped':''}"><button class="cxShow" data-act="viewPack" data-v="${i}" aria-label="${q.name}, ${q.unit}, one of ten random boosts, ${on===q?'active':price+' coins'}">${badge?`<span class="cxTag">${badge}</span>`:''}<span class="displayCase"><svg class="packMark" aria-hidden="true" viewBox="0 0 100 100"><path d="${q.path}" fill-rule="evenodd"/></svg>${foil(q)}</span><span class="packLabel">${q.name}</span><span class="packRating">${q.unit}<small>10 boosts · 4 tiers</small></span><span class="cxPrice">${on===q?'<b>✓ EQUIPPED</b>':gold(price)+(move?mktMove(move):'')}</span></button></article>`;
+  return `<article style="${hues(q)};--delay:${k*45}ms" class="${on===q?'equipped':''}"><button class="cxShow" data-act="viewPack" data-v="${i}" aria-label="${q.name}, ${q.unit}, one of ten random boosts, ${on===q?'active':price+' coins'}">${badge?`<span class="cxTag">${badge}</span>`:''}<span class="displayCase"><svg class="packMark" aria-hidden="true" viewBox="0 0 100 100"><path d="${q.path}" fill-rule="evenodd"/></svg>${foil(q)}</span><span class="packLabel">${q.name}</span><span class="packRating">${q.unit}<small>${q.premiumOdds}% Rare+</small></span><span class="cxPrice">${on===q?'<b>✓ EQUIPPED</b>':gold(price)+(move?mktMove(move):'')}</span></button></article>`;
  }).join('')}</div>
  <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template></section>`;
 }
@@ -7047,7 +7054,7 @@ function showPack(i){
  <div class="bpHead">${foil(q)}<div><small>${q.unit} · Boost pack</small><h2>${q.name}</h2><span>${match?T(G.user).abbr+' '+match.ours+' vs '+match.opp.abbr+' '+match.theirs+' · '+q.against:'10 possible boosts'}</span></div></div>
  <div class="bpCaption">Boost &amp; odds <span>Effect &amp; timing</span></div>
  ${spinOdds(q)}
- <div class="bpFine">${g?'Week '+(G.week+1)+' only · One spin per game · Auto-equipped':'Preview only · Opens in the regular season'}<br>${on?'Active · '+boostLabel(g):'Applies on '+(q.stat==='runO'||q.stat==='runD'?'run':'pass')+' plays only · Temporary ratings'}</div>
+ <div class="bpFine">${g?'Week '+(G.week+1)+' only · One spin per game · Auto-equipped':'Preview only · Opens in the regular season'}<br>${on?'Active · '+boostLabel(g):'On '+(q.stat==='runO'||q.stat==='runD'?'run':'pass')+' plays · '+q.premiumOdds+'% chance of Rare or better'}</div>
  <button class="cxBuy" data-act="rip" data-v="${i}" ${!g||on||balance<0?'disabled':''}>${!g?'Regular season only':on?'Already equipped':balance<0?coinInline(-balance)+' more needed':'Open & spin '+gold(price)}</button>
  <button class="gpBack btn" data-act="planBack">Back to shop</button></div>`;
  d.setAttribute('aria-label',q.name+' boost pack');d.showModal();packFlight(d);
@@ -8935,7 +8942,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
       if(!equipped||!planSnap(g,gp,O.tid,isPass,down,togo,yl,q,clk,sc[pos]-sc[1-pos]))play();
       else {
         const team=O.tid===g.gamePlan.tid?O:D,original=team.r,prior=snapBoost;
-        snapBoost={card:equipped,tid:team.tid,used:false};
+        snapBoost={card:equipped,tid:team.tid,used:false,original,unit:g.gamePlan.series===2?gp.stat:null};
         try{
           // Recompute protection, pressure and defensive grades from this snap's starters.
           if(equipped.keys.some(([role,key])=>!['QB','WR','CB','RB'].includes(role)))
@@ -8984,7 +8991,15 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         const cvS=c=>{if(!c||c.id<0)return 0;const mn=PB_CV[pd.cv].man;return mn>=1?(rel(c,'mcv')-c.ovr)*.0009+(dp!=='d'?(rel(c,'prs')-c.ovr)*.0007+(rel(c,'agi')-c.ovr)*.0009:0):mn>0?(rel(c,'mcv')+rel(c,'zcv')-2*c.ovr)*.00045:(rel(c,'zcv')-c.ovr)*.0009+(rel(c,'prc')-c.ovr)*.0004;};
         const scrn=pcn==='scr'||pcn==='bub'||pcn==='swg',pcC=pfit*.032+paK*.035+(scrn?.07:0)+clamp(mmW,-2,2)*.012-PBC_C,pcI=-pfit*.0045-paK*.002-PBC_I+(pd.cv==='c2'||pd.cv==='c4'||pd.cv==='mt'?.001:0),pcY=pfit*.9+(BZ.n?.9*BZ.n:0)+((pcn==='scr'||pcn==='bub')&&BZ.n?2.4:0)+(scrn?1.1:0)-PBC_Y;
         const bzW=pd.bz==='lb'?[1,2.6,4,6]:pd.bz==='nb'?[1,.8,.6,6]:pd.bz==='sf'?[1,.8,6,.6]:pd.bz==='zr'?[.9,2.2,4,2]:pd.bz==='sim'?[.88,1.7,1,1]:[1.04,.72,.55,.55],rushers=[...DS.DL,...DS.LB,...DS.S,...DS.CB],rwW=rushers.map((x,i)=>(i<3?2.2:i<6?1.45:i<8?.33:.16)*bzW[i<3?0:i<6?1:i<8?2:3]*Math.pow(rushV(x)/72,4)),FR0={v:null},rushPick=()=>FR0.v?rushers[FR0.v.i]:wpick(rushers,rwW);
-        const pPr=clamp(clamp(PZ0+pr*SIM_PR/190-qd*SIM_QB*.0011-(av(qb,'pkt')-qb.ovr)*.0015,.025,.19)*(boot?.5:1)*pcPr,.012,.34);
+        let pressure=clamp(PZ0+pr*SIM_PR/190-qd*SIM_QB*.0011-(av(qb,'pkt')-qb.ovr)*.0015,.025,.19);
+        // The regular pressure ceiling dampens elite line play. Let the actual change in
+        // rush or protection technique win more one-on-ones on boosted dropbacks.
+        if(snapBoost?.unit==='rush'||snapBoost?.unit==='pblk'){
+          const old=snapBoost.original,dr=snapBoost.unit==='rush',now=dr?D.r:O.r;
+          const technique=dr?r=>1.6*r.rushD+.4*(r.dlPow+r.dlFin):r=>1.6*r.pblkD+.4*(r.olStr+r.olAgi)+.22*r.olAwr;
+          pressure+=(technique(now)-technique(old))*(dr?.0021:-.002);
+        }
+        const pPr=clamp(pressure*(boot?.5:1)*pcPr,.012,snapBoost?.unit==='rush'?.46:.34);
         if(FE){const T=FE_T[dp]+(boot?.3:0),fr=feRush(rwW,pPr,T);FR0.v=fr;
           FE.o.r={T,w:fr.press?fr.i:-1,wt:feR2(fr.tau),p:fr.t.slice(0,6).map(x=>Math.round(Math.min(9,x)*10)/10)};}
         if(FE?FR0.v.press:R()<pPr){SQ=FE?{u:1-FR0.v.uq}:null;   /* (the field) the earlier he won, the worse for the quarterback */
@@ -9123,6 +9138,8 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           +(RCn.at==='out'?(O.r.olAth+O.r.olAgi-O.r.olStr)*.12-D.r.purD*.12+(pcn==='tos'||pcn==='swp'?O.r.wrBlk*.18:0):RCn.at==='in'?(O.r.olStr*1.3+O.r.olIbk*.5-O.r.olAgi*.6)*.12:0)+(RCn.pull?O.r.olAgi*.08:0)-(D.r.lbShd||0)*.11*(RCn.at==='out'?.6:1.2)-PBC_R;
         const ground=equipped?0:planSnap(g,gp,O.tid,false,down,togo,yl,q,clk,sc[pos]-sc[1-pos])*(gp?.stat==='runD'?-1:1);
         
+        // A boosted front shortens ordinary carries by the actual gain in the run-stop grade.
+        const shedEdge=snapBoost?.unit==='runD'?D.r.stopD-snapBoost.original.stopD:0;
         const bl=O.r.rblkD-D.r.stopD,dR=clamp((O.r.runO-D.r.runD+ground+bl*.6)*SIM_K+home+fz+gb*.6+rcR,-10,10);
         if(R()<clamp((.016-(av(ru,isQ?'awr':'car')-60)/3000+D.r.hitD/4000)*WX.fum,.005,.034)){
           add(ru,'car',1);add(ru,'fum',1);const at=yl+ri(0,4);const hx=wpick(defs,defs.map(x=>Math.pow(av(x,'hpw')/72,3)+.2));add(hx,'ff',1);add(hx,'tk',1);inv.push([hx,.55]);meta={ff:hx.id};
@@ -9150,7 +9167,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           const rk=RCn.at==='out'?1.12:pcn==='div'||pcn==='snk'?.7:1,pT=clamp((.075-vis*.0015-elu*.0015-bl*.003+D.r.lbAwr*.0012+(D.r.lbShd||0)*.0012-rcR*.004)*rk*(BZr.n?1.15:1)-PBC_RT,.02,.16),pB=clamp((.012+brk/750-pur/1400-D.r.lbAwr/2000+(O.r.wrBlk*.4+O.r.olAth)/1500+O.r.olIbk/3000)*(RCn.at==='out'?1.2:pcn==='div'||pcn==='snk'?.45:RCn.at==='mis'?1.1:.9)*(BZr.n?1.25:1)-PBC_RB,.003,.045),pM=clamp(.125+(vis+elu)/600+O.r.olAth/900-(pur+1.6)/700,.07,.2);
           let tl=null;
           /* the run's yards: with the field, the line's fights decide where in the play's range it lands */
-          const rS=()=>{const x=R();let gn,k=0;if(x<pT){gn=-ri(1,4);k=1;}else if(x<pT+pB){gn=ri(20,60);k=2;}else if(x<pT+pB+pM)gn=ri(7,16);else gn=ri(0,7)+Math.round(dR/7+pow/14+vis/28+elu/40);   /* finding the lane and making the first man miss both earn the extra yards */
+          const rS=()=>{const x=R();let gn,k=0;if(x<pT){gn=-ri(1,4);k=1;}else if(x<pT+pB){gn=ri(20,60);k=2;}else if(x<pT+pB+pM)gn=ri(7,16);else gn=ri(0,7)+Math.round(dR/7+pow/14+vis/28+elu/40-shedEdge*.12);   /* finding the lane and making the first man miss both earn the extra yards */
             if(gn>=0&&gn<togo&&togo<=2&&R()<clamp(.12+pow*.012+bl*.01+(pcn==='div'||pcn==='snk'||pcn==='pow'?.09:RCn.at==='out'?-.05:0)+(advB+.72)*.03,.02,.4))gn=togo;return {g:gn,k};};
           let feO=null;if(FE){const e=[0,1,2,3,4].map(()=>feN());feO=fePhi(e.reduce((a,b)=>a+b,0)/Math.sqrt(5));FE.o.o=e.map(x=>Math.round(x*10)/10);}
           const rv=feO!=null?feQ(rS,feO,'g'):rS();gain=rv.g;
