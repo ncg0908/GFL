@@ -5422,9 +5422,6 @@ body .fa-pool .row>.ovr{padding-inline-end:12px;margin-left:8px}
 .shopScreen .waltSay small{margin:0 14px 2px;font-size:clamp(10px,3vw,13px);line-height:1.1}
 .shopScreen .waltSay p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:0 0 2px;font-size:clamp(11px,3.15vw,15px);line-height:1.19}
 .shopScreen .waltSay p:last-of-type{margin:0}
-.shopScreen .waltSummary{position:absolute;inset:0;z-index:2;padding:0;border:0;border-radius:inherit;background:none;color:#5c4450}
-.shopScreen .waltSummary svg{position:absolute;top:3px;right:4px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.shopScreen .waltSummary:focus-visible{outline:2px solid #166d9c;outline-offset:-3px}
 .shopScreen .cxGrid article.ltdHero{min-height:var(--shop-hero-h);border:1px solid #ffe58a;border-radius:clamp(12px,3vw,19px);box-shadow:0 0 0 1px #f7c86043,0 5px 18px #ffbe2a26,inset 0 1px #ffffff24;background:radial-gradient(ellipse at 0 10%,#dfae472b,transparent 47%),linear-gradient(160deg,#142134,#0b1120 66%,#221c21)}
 .shopScreen .ltdHero .cxShow{grid-template-columns:clamp(35px,12vw,66px) minmax(0,1fr) clamp(63px,24%,131px);gap:clamp(5px,2vw,13px);padding:5px clamp(6px,2vw,13px);min-height:var(--shop-hero-h)}
 .shopScreen .ltdArt .cxFoil{width:clamp(31px,12vw,63px);max-width:100%;transform:perspective(500px) rotateY(-8deg) rotateZ(5deg)}
@@ -5816,14 +5813,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .shopScreen .cxShop{display:flex;flex-direction:column;min-height:0;--shop-gap:clamp(5px,1.28cqh,11px);--shop-walt-h:min(15.7cqh,117px);--shop-hero-h:min(15.4cqh,122px)}
 .shopScreen .cxShop>*{flex:none}
 .shopScreen .cxShop .walt{border:1px solid #40516a;background:linear-gradient(103deg,#24384c,#142337 30%,#101a29);border-radius:14px;grid-template-columns:24% 1fr;overflow:hidden}
-.shopScreen .walt .waltSay{background:none;box-shadow:none;border:0;padding:0 16px 0 9px;margin:0 5px 0 0;text-align:left;color:white;align-self:center}
+.shopScreen .walt .waltSay{background:none;box-shadow:none;border:0;padding:0 6px 0 9px;margin:0 5px 0 0;text-align:left;color:white;align-self:center}
 .shopScreen .walt .waltSay:before{display:none}
 .shopScreen .walt .waltSay small{color:#ffd781;margin:0 0 3px;letter-spacing:.12em;text-align:left}
 .shopScreen .walt .waltSay small span{color:#a1b6cb}
 .shopScreen .walt .waltSay p{color:#dce7f4;font-size:clamp(11px,min(3.35vw,2cqh),15px);line-height:1.2}
 .shopScreen .walt .waltSay p:first-of-type{color:white}
-.shopScreen .waltSummary{color:#b1c5db}
-.shopScreen .waltSummary svg{right:0;top:0}
 .shopScreen .cxShop .ltdTop{height:var(--shop-hero-h)}
 .shopScreen .cxShop article.ltdHero{min-height:0;height:100%;border-radius:14px;border:1px solid #efc474;background:radial-gradient(ellipse 36% 160% at 7% 38%,color-mix(in srgb,var(--b) 70%,#ffc35f),transparent 78%),linear-gradient(113deg,#372d24,#17171c 55%,#42311d);box-shadow:inset 0 1px #fff4,0 3px 12px #0005}
 .shopScreen .ltdHero:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 5px,#ffe2a21c 5px 6px);mask-image:linear-gradient(90deg,black,transparent 35% 64%,black)}
@@ -6035,9 +6030,21 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .bpResult .bpFine{margin:2.4dvh auto}
 @media(prefers-reduced-motion:no-preference){.bpResult .bpTicket{animation:bpPop .4s ease-out}.bpResult .bpTicket:after{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 35%,#fff6 50%,transparent 65%);animation:bpGleam 1s .18s both}@keyframes bpPop{from{transform:scale(.8);filter:brightness(2.4)}}@keyframes bpGleam{from{transform:translateX(-120%)}to{transform:translateX(120%)}}}
 .bpLine>div{flex:1;display:grid;gap:3px}
-.bpLine>div>span:last-child{margin-left:0;text-align:left;text-transform:none;letter-spacing:0;font-size:13px}
-.bpLine>strong{display:grid;text-align:center;font-size:18px}
-.bpLine>strong small{font-size:10px}
+.bpLine>div>span{margin-left:0;text-align:left;text-transform:none;letter-spacing:0;font-size:13px}
+.bpLine>div>em{font:600 13px/1.2 var(--body);color:#f3f8ff;text-transform:none;letter-spacing:0}
+.gpLine.bpLine{padding:9px 12px;gap:10px}
+.bpLine>div{gap:4px}
+.bpLine>div>span{line-height:1.2}
+.bpOdds .bpExtra{color:var(--tier)}
+.bpOdds>div>div:last-child>strong{text-transform:none}
+.bpEmblem strong{display:grid;justify-items:center;gap:3cqw;font-size:37cqw}
+.bpEmblem strong span{font:800 8.6cqw/1 var(--display);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;color:#fff;text-shadow:0 2px 4px #020915;background:#081321dc;padding:3cqw 4cqw;border-radius:3cqw}
+#ripShow .bpPreview .bpOdds>div{min-height:min(5.25dvh,50px);padding-block:3px}
+#ripShow .bpPreview .bpOdds>div>div:last-child{gap:1px;line-height:1}
+@media(max-height:700px){
+ #ripShow .bpPreview .bpOdds>div{padding-block:1px}
+ #ripShow .bpPreview .bpOdds>div>div:last-child{gap:0}
+}
 @media(max-height:645px){#ripShow .bpPreview .bpHead>.cxFoil{width:5.8dvh}.bpCaption{margin-top:6px}.bpFine{margin:5px auto}.bpOdds>div{padding-block:1px}}
 .bpTicket small{font-size:7.2cqw;letter-spacing:.015em}
 #ripShow[data-step="preview"] .bpPreview .bpHead>.cxFoil{width:min(14vw,7dvh)}
@@ -6168,7 +6175,7 @@ for(const id of activePackIds){
   const rank=slot<4?0:slot<7?1:slot<9?2:3;
   const [tier,color,odds]=spinTiers[rank],[trigger,when]=spinRules[rule];
   const mods=Object.entries(extra).map(([k,n])=>(n>0?'+':'−')+Math.abs(n)+({pick:'% INT chance',pressure:'% pressure chance',fum:'% fumble chance',catchY:' yd/catch',rushY:' yd/run'})[k]);
-  const summary='+'+amount+' '+q.unit.toLowerCase()+' · '+trigger;
+  const summary='+'+amount+' '+q.unit.toLowerCase()+' rating · '+trigger;
   return {id,slot,name,rank,tier,color,odds,amount,extra,rule,when,trigger,summary,mods:mods.join(' · ')};
  });
 }
@@ -6241,8 +6248,9 @@ function planSnap(g,plan,offense,pass,down,togo,yl,quarter=0,clock=900,lead=0){
 function planLine(g){
  const q=planFor(g);if(!q)return '';
  const a=g.gamePlan,card=wonBoost(g);
- if(card)return `<div class="gpLine bpLine" style="--c:${card.color}">${crest(q)}<div><b>${card.tier} · ${card.name}</b><span>${card.summary}${card.mods?' · '+card.mods:''}</span></div>${g.played?`<strong>${a.special}/${a.snaps}<small>Activations</small></strong>`:''}</div>`;
- return `<div class="gpLine" style="${hues(q)}">${crest(q)}<b>${q.name}</b><span>${g.played?a.snaps+' plays · '+a.special+' at +'+q.peak:q.unit+' +'+q.base+' · +'+q.peak+' '+planWhen(q)}</span></div>`;
+ const usage=a.special===0?'Did not activate this game.':a.special===1?'Activated once this game.':`Activated ${a.special} times this game.`;
+ if(card)return `<div class="gpLine bpLine" style="--c:${card.color}">${crest(q)}<div><b>${card.tier} · ${card.name}</b><span>${card.summary}${card.mods?' · '+card.mods:''}</span>${g.played?`<em>${usage}</em>`:''}</div></div>`;
+ return `<div class="gpLine" style="${hues(q)}">${crest(q)}<b>${q.name}</b><span>${g.played?'+'+q.peak+' '+q.unit+' rating · '+usage:'+'+q.base+' '+q.unit+' rating · +'+q.peak+' '+q.unit+' '+planWhen(q)}</span></div>`;
 }
 function planFoil(q){
  return `<div class="cxFoil planFoil" style="${hues(q)}" aria-hidden="true"><div class="pressFoil"><svg class="foilTitle" viewBox="0 0 160 204">
@@ -6320,23 +6328,15 @@ function mktMove(n){
 // Keep optional reading out of the fixed-height storefront. Native dialogs make
 // the controls inert behind the notes, handle Escape and restore the opener.
 function shopNotesOpen(e){
- const b=e.target.closest?.('[data-shop-notes]');
+ const b=e.target.closest?.('[data-shop-notes="earn"]');
  if(!b||document.getElementById('shopNotes'))return;
- const earnings=b.dataset.shopNotes==='earn';
+
  const d=document.createElement('dialog');
  d.id='shopNotes';
  d.setAttribute('aria-labelledby','shopNotesTitle');
  d.innerHTML='<header><h2 id="shopNotesTitle"></h2><form method="dialog"><button class="shopClose" type="submit" aria-label="Close" autofocus>×</button></form></header><div class="shopNotesBody"></div>';
- if(earnings){
-  d.querySelector('h2').textContent='Earn Gridiron coins';
+ d.querySelector('h2').textContent='Earn Gridiron coins';
   d.querySelector('.shopNotesBody').innerHTML=b.nextElementSibling.innerHTML;
- }else{
- d.querySelector('h2').textContent=b.closest('.waltSay').querySelector('small').textContent;
- const copy=d.querySelector('.shopNotesBody');
- b.closest('.waltSay').querySelectorAll('p').forEach(line=>{
-   const p=document.createElement('p');p.textContent=line.textContent;copy.append(p);
- });
- }
  d.addEventListener('close',()=>{d.remove();if(b.isConnected)b.focus({preventScroll:true});},{once:true});
  d.addEventListener('click',event=>{if(event.target===d){const r=d.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)d.close();}});
  document.body.append(d);d.showModal();
@@ -6671,7 +6671,7 @@ function waltCounter(){
  const t=waltTalk(),closed=shopClosed(),m=marketWeek(G),q=m?m.best.q:packs[32];
  const key=G.year+':'+marketStage(G),fresh=UI.waltSeen!==key;
  UI.waltSeen=key;
- return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p style="--i:${i}">${l}</p>`).join('')}<button type="button" class="waltSummary" data-shop-notes="walt" aria-haspopup="dialog" aria-label="Read Walt’s full notes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 5 11"/></svg></button></div></section>`;
+ return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p style="--i:${i}">${l}</p>`).join('')}</div></section>`;
 }
 function initCoins(){
  if(!G.coinEra){
@@ -6964,7 +6964,7 @@ function dismissPack(d){
  setTimeout(end,340);
 }
 function spinOdds(q){
- return `<div class="bpOdds">${q.cards.map(c=>`<div style="--tier:${c.color}"><i></i><div><b>${c.name}</b><span>${c.tier} · ${c.odds}%</span></div><div><strong>+${c.amount} · ${c.trigger}</strong>${c.mods?`<span>${c.mods}</span>`:''}</div></div>`).join('')}</div>`;
+ return `<div class="bpOdds">${q.cards.map(c=>`<div style="--tier:${c.color}"><i></i><div><b>${c.name}</b><span>${c.tier} · ${c.odds}%</span></div><div><strong>+${c.amount} ${q.unit} rating</strong><span>${c.trigger}</span>${c.mods?`<span class="bpExtra">${c.mods}</span>`:''}</div></div>`).join('')}</div>`;
 }
 function showPack(i){
  const t=T(G.user),q=packs[i];
@@ -6975,7 +6975,7 @@ function showPack(i){
  const match=g?planMatch(g,q):null;
  d.firstElementChild.innerHTML=`<div class="cxIntro gpIntro bpPreview">
  <div class="bpHead">${foil(q)}<div><small>${q.unit} · Boost pack</small><h2>${q.name}</h2><span>${match?T(G.user).abbr+' '+match.ours+' vs '+match.opp.abbr+' '+match.theirs:'10 possible boosts'}</span></div></div>
- <div class="bpCaption">One random boost <span>Odds per boost</span></div>
+ <div class="bpCaption">Boost &amp; odds <span>Effect &amp; timing</span></div>
  ${spinOdds(q)}
  <div class="bpFine">${g?'Week '+(G.week+1)+' only · One spin per game · Auto-equipped':'Preview only · Opens in the regular season'}<br>${on?'Active · '+boostLabel(g):'Situational boosts may never trigger.'}</div>
  <button class="cxBuy" data-act="rip" data-v="${i}" ${!g||on||balance<0?'disabled':''}>${!g?'Regular season only':on?'Already equipped':balance<0?coinInline(-balance)+' more needed':'Open & spin '+gold(price)}</button>
@@ -6983,7 +6983,7 @@ function showPack(i){
  d.setAttribute('aria-label',q.name+' boost pack');d.showModal();packFlight(d);
 }
 function spinTile(q,c){
- return `<div class="bpTicket" style="--tier:${c.color}"><div class="bpRibbon">${c.tier}</div><div class="bpEmblem">${crest(q)}<strong>+${c.amount}</strong></div><b>${c.name}</b><small>${c.trigger}</small><div class="bpStars">${'★'.repeat(c.rank+1)}</div></div>`;
+ return `<div class="bpTicket" style="--tier:${c.color}"><div class="bpRibbon">${c.tier}</div><div class="bpEmblem">${crest(q)}<strong>+${c.amount} <span>${q.unit} rating</span></strong></div><b>${c.name}</b><small>${c.trigger}</small><div class="bpStars">${'★'.repeat(c.rank+1)}</div></div>`;
 }
 function spinReveal(d,g){
  const q=planFor(g),c=wonBoost(g),opp=T(g.h===G.user?g.a:g.h);
@@ -6992,8 +6992,8 @@ function spinReveal(d,g){
  d.setAttribute('aria-label',c.tier+' boost · '+c.name);
  d.firstElementChild.innerHTML=`<div class="bpResult" role="status" style="--tier:${c.color}">
  <div class="bpKicker">${q.name} · ${c.odds}% pull</div>${spinTile(q,c)}
- <div class="bpEffect"><b>+${c.amount} ${q.unit}</b><span>${c.trigger}${c.mods?'<br>'+c.mods:''}</span></div>
- <div class="bpFine">Equipped for Week ${G.week+1} vs ${opp.abbr}<br>Check the box score for activations.</div>
+ <div class="bpEffect"><b>+${c.amount} ${q.unit} rating</b><span>${c.trigger}${c.mods?'<br>'+c.mods:''}</span></div>
+ <div class="bpFine">Equipped for Week ${G.week+1} vs ${opp.abbr}<br>See how often it activated in the game summary.</div>
  <button class="cxBuy" data-act="boostDone">Done</button></div>`;
  d.querySelector('.cxBuy').focus({preventScroll:true});
 }
@@ -20922,7 +20922,7 @@ function weekGames(){
 function lastResultCard(){
   if(!G.lastGame)return '';const g=allGames().find(x=>x.id===G.lastGame);if(!g||!g.played)return '';
   const home=g.h===G.user,us=home?g.hs:g.as,them=home?g.as:g.hs,o=T(home?g.a:g.h),w=us>them;
-  return `<div class="card"><button class="result" data-act="game" data-v="${g.id}"><span class="wl ${w?'win':'loss'}">${w?'W':'L'}</span>${badge(o,'sm')}<div style="flex:1;min-width:0"><div class="eyebrow">Last game${g.ot?' · OT':''}</div><div>${home?'vs':'at'} ${o.city} ${o.name}</div></div><span class="sc">${us}–${them}</span></button>${planLine(g)}</div>`;
+  return `<div class="card"><button class="result" data-act="game" data-v="${g.id}"><span class="wl ${w?'win':'loss'}">${w?'W':'L'}</span>${badge(o,'sm')}<div style="flex:1;min-width:0"><div class="eyebrow">Last game${g.ot?' · OT':''}</div><div>${home?'vs':'at'} ${o.city} ${o.name}</div></div><span class="sc">${us}–${them}</span></button></div>`;
 }
 
 /* a bubble in the user's team color (the second color when the main one is too dark to read) */
