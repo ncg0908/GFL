@@ -6052,6 +6052,16 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 #ripShow .bpPreview .bpOdds>div{animation:none}
 #ripShow .bpPreview .bpHead span{display:block}
 @media(max-height:645px){#ripShow[data-step="preview"] .bpPreview .bpHead>.cxFoil{width:5.8dvh}}
+
+.gpLine.bpLine>div>span:last-child{margin-left:0;text-align:left}
+#ripShow .bpTicket>b{font-size:11.2cqw}
+#ripShow .bpPreview button.gpBack{display:flex;flex:none;justify-content:center;align-items:center;width:94%;min-height:40px;margin:6px auto 0;padding:5px;border:1px solid #425566;border-radius:12px;background:linear-gradient(#253644,#1b2935);color:#e4ecf2;font:800 17px/1 var(--display);letter-spacing:.045em;text-transform:uppercase;box-shadow:inset 0 1px #ffffff0a,0 2px 4px #0004}
+#ripShow .bpPreview button.gpBack:active{background:#344858;transform:translateY(1px)}
+#ripShow .bpEmblem strong span{font-size:7.6cqw;line-height:1.12;letter-spacing:.01em}
+#ripShow .bpPreview .bpOdds>div{padding-block:1px;min-height:min(5.1dvh,48px)}
+#ripShow .bpPreview .bpOdds>div>div:last-child{gap:0}
+#ripShow .bpPreview .bpOdds .bpExtra{font-weight:700;color:#f3f7ff;font-size:inherit}
+@media(max-height:720px){#ripShow .bpPreview button.gpBack{min-height:34px;margin-top:4px}#ripShow .bpPreview .bpOdds>div{min-height:4.8dvh}}
 </style>
 <script>
 (()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
@@ -6114,7 +6124,7 @@ const playbook=[
   trigger:'3rd & 4th down',when:(d,y,f)=>d>=3,tip:'Pressure the QB when the offense needs a conversion.',c:'#ff889a',b:'#bf1246',
   path:'M56 1H90L60 38H88L20 99L39 56H12ZM5 10H36L14 33ZM95 90H65L93 65Z'}
 ];
-packs.push(...playbook.map((q,k)=>({...q,kind:'plan',side:k<3?'Offense':'Defense',num:k+1})));
+packs.push(...playbook.map((q,k)=>({...q,cost:200,kind:'plan',side:k<3?'Offense':'Defense',num:k+1})));
 // Indices are part of the save format. Each row contains four common, three rare,
 // two epic and one legendary reward. Odds are per card, also shown before buying.
 const spinTiers=[
@@ -6134,7 +6144,7 @@ const spinRules={
  behind:['Playing from behind',(d,y,f,q,c,m)=>m<0],close:['Score within 7',(d,y,f,q,c,m)=>Math.abs(m)<=7],
  all:['All game',()=>true]
 };
-// Optional extra effects apply only to eligible snaps, before the sim resolves the outcome.
+// Preserve the original receipts for games already played on an older save.
 // Pressure, interception and fumble changes are relative multipliers. Yardage is applied before the goal-line cap.
 const spinPools=[
  [
@@ -6171,12 +6181,64 @@ const spinPools=[
 ];
 for(const id of activePackIds){
  const q=packs[id];
- q.cards=spinPools[q.num-1].map(([name,rule,amount,extra={}],slot)=>{
+ q.archive=spinPools[q.num-1].map(([name,rule,amount,extra={}],slot)=>{
   const rank=slot<4?0:slot<7?1:slot<9?2:3;
   const [tier,color,odds]=spinTiers[rank],[trigger,when]=spinRules[rule];
   const mods=Object.entries(extra).map(([k,n])=>(n>0?'+':'−')+Math.abs(n)+({pick:'% INT chance',pressure:'% pressure chance',fum:'% fumble chance',catchY:' yd/catch',rushY:' yd/run'})[k]);
   const summary='+'+amount+' '+q.unit.toLowerCase()+' rating · '+trigger;
   return {id,slot,name,rank,tier,color,odds,amount,extra,rule,when,trigger,summary,mods:mods.join(' · ')};
+ });
+}
+// Each row is [card, timing, temporary points per listed attribute, position.key ...].
+// Tune for usage and leverage: e.g. the OL grade applies to every dropback,
+// but a quarterback's short accuracy matters primarily on short throws.
+const snapDecks=[
+ [
+ ['Quick Slant','early',5,'QB.sac'],['First Read','half',4,'QB.awr'],['Sideline Tap','late',5,'QB.mac'],['Checkdown','second',4,'WR.cth'],
+ ['Seam Finder','all',7,'QB.mac'],['Stay Alive','all',7,'QB.sac'],['Safe Hands','all',6,'WR.cth'],
+ ['Rally Drive','all',8,'QB.sac','WR.cth'],['Laser Arm','all',9,'QB.dac','QB.awr'],
+ ['Field General','all',12,'QB.awr','WR.cth']
+ ],[
+ ['Opening Push','half',4,'RB.bcv'],['Cutback','early',4,'RB.elu'],['Reset','second',5,'RB.btk'],['Escape Lane','late',4,'RB.spd'],
+ ['Lead Block','all',6,'OL.rbk'],['Daylight','all',6,'RB.elu'],['Pile Driver','all',6,'RB.btk'],
+ ['Clock Killer','all',7,'RB.btk','OL.rbk'],['Fresh Legs','all',7,'RB.bcv','RB.elu'],
+ ['Freight Train','all',10,'RB.bcv','RB.btk']
+ ],[
+ ['Chip Block','half',4,'OL.pbk'],['Extra Time','long',5,'QB.pkt'],['Blitz Pickup','late',5,'OL.awr'],['Wide Base','early',5,'OL.str'],
+ ['Max Protect','all',6,'OL.pbk'],['Pocket Step','all',7,'QB.pkt'],['Anchor','all',7,'OL.str'],
+ ['Silent Count','all',8,'OL.pbk','OL.awr'],['Last Stand','all',8,'OL.str','QB.pkt'],
+ ['Untouchable','all',11,'OL.pbk','QB.pkt']
+ ],[
+ ['Soft Zone','early',6,'CB.zcv'],['Film Study','half',5,'S.awr'],['Jam Route','second',6,'CB.mcv'],['Deep Safety','late',6,'S.zcv'],
+ ['Ball Hawk','all',8,'CB.cth'],['Shadow','all',9,'CB.mcv'],['Double Team','all',9,'CB.zcv'],
+ ['Closing Speed','all',10,'CB.mcv','S.awr'],['Trap Coverage','all',10,'S.awr','CB.cth'],
+ ['Blackout','all',14,'S.awr','CB.cth']
+ ],[
+ ['Gap Plug','early',7,'DL.bsh'],['Backfield Raid','half',7,'LB.bsh'],['Early Hit','early',8,'LB.tak'],['Finish Strong','late',7,'LB.awr'],
+ ['First Contact','all',10,'DL.bsh'],['Read & React','all',9,'LB.awr'],['Heavy Box','all',10,'LB.bsh'],
+ ['Stuff the Run','all',12,'DL.bsh','LB.bsh'],['Gang Tackle','all',12,'LB.pur','LB.awr'],
+ ['Immovable','all',16,'LB.awr','LB.bsh']
+ ],[
+ ['Speed Rush','half',9,'DL.fmv'],['Delayed Blitz','late',10,'LB.pur'],['Blind Side','long',9,'DL.pmv'],['Bull Rush','early',8,'DL.pmv'],
+ ['Collapse','all',13,'DL.pmv'],['Edge Bender','all',13,'DL.fmv'],['Hot Pursuit','all',12,'LB.pur','DL.acc'],
+ ['Hunt Mode','all',15,'DL.fmv','DL.acc'],['Blitz Package','all',15,'DL.pmv','LB.pur'],
+ ['Wrecking Crew','all',19,'DL.pmv','DL.fmv']
+ ]
+];
+function boostAttr(ref){
+ const [pos,k]=ref.split('.'),full=POS_ATTR[pos].find(a=>a[0]===k)?.[1];
+ return pos+' '+(TRAIT_S[k]||(full.length<=11&&!(POS_ATTR[pos].length===5&&ATTR_S[k]&&full.startsWith(ATTR_S[k]))?full:ATTR_S[k]||full));
+}
+for(const id of activePackIds){
+ const q=packs[id];
+ q.cards=snapDecks[q.num-1].map(([name,rule,amount,...refs],slot)=>{
+  const rank=slot<4?0:slot<7?1:slot<9?2:3;
+  const [tier,color,odds]=spinTiers[rank],[trigger,when]=spinRules[rule];
+  const keys=refs.map(ref=>ref.split('.'));
+  return {id,slot,name,rank,tier,color,odds,amount,rule,when,trigger,keys,
+   get label(){return boostAttr(refs[0])},
+   get mods(){return refs[1]?'+'+amount+' '+boostAttr(refs[1]):''},
+   get summary(){return '+'+amount+' '+this.label+(this.mods?' · '+this.mods:'')+' · '+trigger}};
  });
 }
 function spinDraw(pack,u=Math.random()){
@@ -6186,15 +6248,15 @@ function spinDraw(pack,u=Math.random()){
 }
 function wonBoost(g){
  const q=planFor(g),slot=g?.gamePlan?.slot;
- return q&&Number.isInteger(slot)?q.cards[slot]:null;
+ return q&&Number.isInteger(slot)?(g.played&&!g.gamePlan.attributes?q.archive:q.cards)[slot]:null;
 }
 function boostLabel(g){
  const card=wonBoost(g),q=planFor(g);
- return card?card.name+' · '+card.summary+(card.mods?' · '+card.mods:''):q?.name||'';
+ return card?card.name+' · '+card.summary+((!card.keys&&card.mods)?' · '+card.mods:''):q?.name||'';
 }
 
 function planGame(){
- if(G.phase!=='regular'||G.user<0)return null;
+ if(G.phase!=='regular'||G.user<0||G.week<0||G.week>=15)return null;
  const g=thisWeekGame(G.user);
  return g&&!g.played&&!g.asg?g:null;
 }
@@ -6204,7 +6266,14 @@ function planFor(g){
 }
 function planMatch(g,q){
  const opp=T(g.h===G.user?g.a:g.h);
- const ours=unitRatings(G.user)[q.stat],theirs=unitRatings(opp.id)[q.vs];
+ const grade=(tid,stat)=>{
+  const s=unitRatings(tid).st1;
+  const fields={passO:['QB.sac','QB.mac','QB.dac','QB.awr','WR.cth'],passD:['CB.mcv','CB.zcv','S.zcv','S.awr'],
+   runO:['RB.bcv','RB.btk','RB.elu','OL.rbk'],runD:['DL.bsh','LB.bsh','LB.tak','LB.pur'],
+   pblk:['OL.pbk','OL.pbk','OL.awr','QB.pkt'],rush:['DL.pmv','DL.fmv','LB.pur']};
+  return avg(fields[stat].map(ref=>{const [pos,key]=ref.split('.');return avg(s[pos].map(p=>av(p,key)));}));
+ };
+ const ours=grade(G.user,q.stat),theirs=grade(opp.id,q.vs);
  return {opp,ours:Math.round(ours),theirs:Math.round(theirs),gap:theirs-ours};
 }
 function planWhen(q){
@@ -6226,7 +6295,7 @@ function equipPlan(t,id,price,gid){
     !Number.isSafeInteger(t.coins)||!Number.isSafeInteger(price)||price!==marketPrice(G,packs[id])||t.coins<price)return false;
  const card=spinDraw(packs[id]);
  t.coins-=price;
- g.gamePlan={id,tid:t.id,paid:price,slot:card.slot,pending:true,snaps:0,special:0};
+ g.gamePlan={id,attributes:true,tid:t.id,paid:price,slot:card.slot,pending:true,snaps:0,special:0};
  return true;
 }
 function planSnap(g,plan,offense,pass,down,togo,yl,quarter=0,clock=900,lead=0){
@@ -6249,7 +6318,7 @@ function planLine(g){
  const q=planFor(g);if(!q)return '';
  const a=g.gamePlan,card=wonBoost(g);
  const usage=a.special===0?'Did not activate this game.':a.special===1?'Activated once this game.':`Activated ${a.special} times this game.`;
- if(card)return `<div class="gpLine bpLine" style="--c:${card.color}">${crest(q)}<div><b>${card.tier} · ${card.name}</b><span>${card.summary}${card.mods?' · '+card.mods:''}</span>${g.played?`<em>${usage}</em>`:''}</div></div>`;
+ if(card)return `<div class="gpLine bpLine" style="--c:${card.color}">${crest(q)}<div><b>${card.tier} · ${card.name}</b><span>${card.summary}${(!card.keys&&card.mods)?' · '+card.mods:''}</span>${g.played?`<em>${usage}</em>`:''}</div></div>`;
  return `<div class="gpLine" style="${hues(q)}">${crest(q)}<b>${q.name}</b><span>${g.played?'+'+q.peak+' '+q.unit+' rating · '+usage:'+'+q.base+' '+q.unit+' rating · +'+q.peak+' '+q.unit+' '+planWhen(q)}</span></div>`;
 }
 function planFoil(q){
@@ -6293,6 +6362,7 @@ function mktMood(year,stage){
 function mktPrice(q,year,stage){
  if(!q||stage==null||!Number.isSafeInteger(year))return q?.cost??0;
  const m=mktMood(year,stage),rng=seeded(mktKey(year,stage)*31+packs.indexOf(q)*7+11);rng();
+ if(q.kind==='plan')return 5*Math.round(40*(1+(m.lo+rng()*(m.hi-m.lo)-1)*.24));
  const step=q.cost>=400?25:10;
  return Math.max(step,Math.round(q.cost*(m.lo+rng()*(m.hi-m.lo))/step)*step);
 }
@@ -6719,7 +6789,7 @@ function initCoins(){
   });
  }
  for(const t of G.teams){
-  if(t.coins===undefined)t.coins=600;
+  if(t.coins===undefined)t.coins=210;
   else if(!Number.isSafeInteger(t.coins)||t.coins<0)t.coins=0;
   t.vault=(Array.isArray(t.vault)?t.vault:[]).filter(p=>{
    if(!Number.isSafeInteger(p?.id)||used.has(p.id)||!Number.isInteger(p.org?.pack)||!packs[p.org.pack]||activePackIds.includes(p.org.pack)||
@@ -6747,8 +6817,8 @@ function coinCopy(text){
  return String(text??'').replace(/(?:\u25c9\s*)?\b(\d[\d,\u202f\u00a0]*)\s+(?:Gridiron\s+)?coins?\b/gi,(_,n)=>coinInline(n));
 }
 // Game pay goes to the user's club only. One table drives the payouts and the shop's How to earn list.
-const PAY={game:50,win:50,playoff:50,bowl:200,points:20,hold:20,milestone:20};
-const COIN_PAY=[[PAY.game,'per regular-season or playoff game'],[PAY.win,'more for a win'],[PAY.playoff,'more for a playoff win, on top of that'],
+const PAY={game:40,win:22,post:10,playoff:8,bowl:20,points:4,hold:4,milestone:3};
+const COIN_PAY=[[PAY.game,'per regular-season game'],[PAY.post,'per playoff game'],[PAY.win,'more for a win'],[PAY.playoff,'more for a playoff win, on top of that'],
  [PAY.bowl,'for winning the Gridiron Bowl, in place of the playoff-win '+PAY.playoff],[PAY.points,'for scoring 35 or more points'],[PAY.hold,'for holding your opponent to 10 or fewer'],
  [PAY.milestone,'per player, per milestone: 300 passing yards, 3 passing TDs, 100 rushing yards, 100 receiving yards, 2 rushing and receiving TDs, 2 sacks, 2 interceptions, 12 tackles or 4 field goals']];
 function rewardTeams(g,by,post){
@@ -6758,7 +6828,7 @@ function rewardTeams(g,by,post){
   const t=T(i?g.h:g.a);
   if(t.id!==G.user)return;
   const won=t.id===g.w,opp=T(i?g.a:g.h),score=i?g.hs:g.as,allowed=i?g.as:g.hs;
-  const log=[['Game',PAY.game]];
+  const log=[['Game',post?PAY.post:PAY.game]];
   if(won)log.push(['Win',PAY.win]);
   if(post&&won)log.push(G.po?.round===3?['Gridiron Bowl',PAY.bowl]:['Playoff win',PAY.playoff]);
   if(score>=35)log.push(['35+ points',PAY.points]);
@@ -6912,7 +6982,7 @@ function shopHTML(){
   const badge=on===q?'Active':!on&&g&&mkt?.best.i===i&&mrow.vsList<0?'Best buy':'';
   return `<article style="${hues(q)};--delay:${k*45}ms" class="${on===q?'equipped':''}"><button class="cxShow" data-act="viewPack" data-v="${i}" aria-label="${q.name}, ${q.unit}, one of ten random boosts, ${on===q?'active':price+' coins'}">${badge?`<span class="cxTag">${badge}</span>`:''}<span class="displayCase"><svg class="packMark" aria-hidden="true" viewBox="0 0 100 100"><path d="${q.path}" fill-rule="evenodd"/></svg>${foil(q)}</span><span class="packLabel">${q.name}</span><span class="packRating">${q.unit}<small>10 boosts · 4 tiers</small></span><span class="cxPrice">${on===q?'<b>✓ EQUIPPED</b>':gold(price)+(move?mktMove(move):'')}</span></button></article>`;
  }).join('')}</div>
- <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Only your club earns Gridiron coins from games.</p></template></section>`;
+ <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template></section>`;
 }
 function packDialog(i){
  const q=packs[i],d=document.createElement('dialog');d.id='ripShow';d.style.cssText=hues(q);d.dataset.pack=i;
@@ -6964,7 +7034,7 @@ function dismissPack(d){
  setTimeout(end,340);
 }
 function spinOdds(q){
- return `<div class="bpOdds">${q.cards.map(c=>`<div style="--tier:${c.color}"><i></i><div><b>${c.name}</b><span>${c.tier} · ${c.odds}%</span></div><div><strong>+${c.amount} ${q.unit} rating</strong><span>${c.trigger}</span>${c.mods?`<span class="bpExtra">${c.mods}</span>`:''}</div></div>`).join('')}</div>`;
+ return `<div class="bpOdds">${q.cards.map(c=>`<div style="--tier:${c.color}"><i></i><div><b>${c.name}</b><span>${c.tier} · ${c.odds}%</span></div><div><strong>+${c.amount} ${c.label}</strong>${c.mods?`<span class="bpExtra">${c.mods}</span>`:''}<span>${c.trigger}</span></div></div>`).join('')}</div>`;
 }
 function showPack(i){
  const t=T(G.user),q=packs[i];
@@ -6974,16 +7044,16 @@ function showPack(i){
  d.dataset.price=price;d.planFixture=g?.id;
  const match=g?planMatch(g,q):null;
  d.firstElementChild.innerHTML=`<div class="cxIntro gpIntro bpPreview">
- <div class="bpHead">${foil(q)}<div><small>${q.unit} · Boost pack</small><h2>${q.name}</h2><span>${match?T(G.user).abbr+' '+match.ours+' vs '+match.opp.abbr+' '+match.theirs:'10 possible boosts'}</span></div></div>
+ <div class="bpHead">${foil(q)}<div><small>${q.unit} · Boost pack</small><h2>${q.name}</h2><span>${match?T(G.user).abbr+' '+match.ours+' vs '+match.opp.abbr+' '+match.theirs+' · '+q.against:'10 possible boosts'}</span></div></div>
  <div class="bpCaption">Boost &amp; odds <span>Effect &amp; timing</span></div>
  ${spinOdds(q)}
- <div class="bpFine">${g?'Week '+(G.week+1)+' only · One spin per game · Auto-equipped':'Preview only · Opens in the regular season'}<br>${on?'Active · '+boostLabel(g):'Situational boosts may never trigger.'}</div>
+ <div class="bpFine">${g?'Week '+(G.week+1)+' only · One spin per game · Auto-equipped':'Preview only · Opens in the regular season'}<br>${on?'Active · '+boostLabel(g):'Applies on '+(q.stat==='runO'||q.stat==='runD'?'run':'pass')+' plays only · Temporary ratings'}</div>
  <button class="cxBuy" data-act="rip" data-v="${i}" ${!g||on||balance<0?'disabled':''}>${!g?'Regular season only':on?'Already equipped':balance<0?coinInline(-balance)+' more needed':'Open & spin '+gold(price)}</button>
- <button class="gpBack" data-act="planBack">Back to shop</button></div>`;
+ <button class="gpBack btn" data-act="planBack">Back to shop</button></div>`;
  d.setAttribute('aria-label',q.name+' boost pack');d.showModal();packFlight(d);
 }
 function spinTile(q,c){
- return `<div class="bpTicket" style="--tier:${c.color}"><div class="bpRibbon">${c.tier}</div><div class="bpEmblem">${crest(q)}<strong>+${c.amount} <span>${q.unit} rating</span></strong></div><b>${c.name}</b><small>${c.trigger}</small><div class="bpStars">${'★'.repeat(c.rank+1)}</div></div>`;
+ return `<div class="bpTicket" style="--tier:${c.color}"><div class="bpRibbon">${c.tier}</div><div class="bpEmblem">${crest(q)}<strong>+${c.amount} <span>${c.label}${c.mods?`<br>${c.mods}`:''}</span></strong></div><b>${c.name}</b><small>${c.trigger}</small><div class="bpStars">${'★'.repeat(c.rank+1)}</div></div>`;
 }
 function spinReveal(d,g){
  const q=planFor(g),c=wonBoost(g),opp=T(g.h===G.user?g.a:g.h);
@@ -6992,7 +7062,7 @@ function spinReveal(d,g){
  d.setAttribute('aria-label',c.tier+' boost · '+c.name);
  d.firstElementChild.innerHTML=`<div class="bpResult" role="status" style="--tier:${c.color}">
  <div class="bpKicker">${q.name} · ${c.odds}% pull</div>${spinTile(q,c)}
- <div class="bpEffect"><b>+${c.amount} ${q.unit} rating</b><span>${c.trigger}${c.mods?'<br>'+c.mods:''}</span></div>
+ <div class="bpEffect"><b>+${c.amount} ${c.label}${c.mods?'<br>'+c.mods:''}</b><span>${c.trigger}</span></div>
  <div class="bpFine">Equipped for Week ${G.week+1} vs ${opp.abbr}<br>See how often it activated in the game summary.</div>
  <button class="cxBuy" data-act="boostDone">Done</button></div>`;
  d.querySelector('.cxBuy').focus({preventScroll:true});
@@ -7898,7 +7968,7 @@ function shiftOvr(p,d){
 }
 /* an attribute on the same scale as the player's overall: listed position skills and core physical tools already are;
    position-bounded traits are measured against what is normal for the position, so the sim can weigh a fast lineman or a strong corner without shifting league averages */
-function rel(p,k){if(!p||p.id<0)return av(p,k);const raw=AT(p)[k];if(raw==null)return p.ovr;const v=raw,pos=p.pos,core=CORE_TRAIT[pos];
+function rel(p,k){if(!p||p.id<0)return av(p,k);const raw=snapValue(p,k,AT(p)[k]);if(raw==null)return p.ovr;const v=raw,pos=p.pos,core=CORE_TRAIT[pos];
   if((POS_ATTR[pos]||[]).some(x=>x[0]===k)&&!(pos==='RB'&&k==='pbk'))return v;
   if(core&&core.has(k))return v;
   if(k==='tgh'||k==='dsc'||k==='ret'||(pos==='RB'&&k==='pbk'))return p.ovr+(v-traitExp(pos,k,p.bOvr??p.ovr,p.age));
@@ -7941,7 +8011,17 @@ function AT(p){if(!p||p.id<0||p.age==null)return {};const bo=p.bOvr??p.ovr,w=ATW
   const k=p.id+'|'+bo+'|'+p.age;let o=ATC.get(k);
   if(!o){if(ATC.size>6000)ATC.clear();const a=attrs(p,bo);o={};a.list.forEach(x=>o[x.k]=x.v);a.phys.forEach(x=>o[x.k]=x.v);(a.ext||[]).forEach(x=>o[x.k]=x.v);ATC.set(k,o);}
   ATW.set(p,{o:bo,a:p.age,v:o});return o;}
-const av=(p,k)=>{const v=AT(p)[k];return v==null?(p?p.ovr:50):v;};
+// A temporary overlay. Never write to the player's attributes, OVR or shared ratings cache.
+let snapBoost=null;
+function snapValue(p,k,v){
+ if(!snapBoost||v==null||p.tid!==snapBoost.tid)return v;
+ for(const [pos,key] of snapBoost.card.keys)if(pos===p.pos&&key===k){
+   snapBoost.used=true;
+   return v+snapBoost.card.amount;
+ }
+ return v;
+}
+const av=(p,k)=>{const v=snapValue(p,k,AT(p)[k]);return v==null?(p?p.ovr:50):v;};
 /* pass rush: a lineman wins with his best move, helped by his second move and his get-off (speed, burst); a linebacker with pursuit, speed and pop */
 const rushV=p=>p.pos==='DL'?Math.max(av(p,'pmv'),av(p,'fmv'))*.45+Math.min(av(p,'pmv'),av(p,'fmv'))*.25+rel(p,'spd')*.1+rel(p,'acc')*.2-1.5:p.pos==='LB'?av(p,'pur')*.4+rel(p,'spd')*.25+rel(p,'acc')*.15+av(p,'hpw')*.2:rel(p,'spd')*.5+rel(p,'hpw')*.5;
 const NEXT_POSITION={CB:['S','LB','WR'],S:['CB','LB'],LB:['S','DL','CB'],DL:['LB','OL'],OL:['DL','TE'],WR:['TE','RB','CB'],TE:['OL','WR','LB'],RB:['WR','TE'],QB:['WR','RB'],K:['P'],P:['K']};
@@ -7962,8 +8042,8 @@ function gameUnit(tid){
  });
  return r;
 }
-function unitRatings(tid){
-  const r=teamRatings(tid),S=r.st1,o=pos=>avg(S[pos].map(p=>p.ovr)),m=(pos,f)=>avg(S[pos].map(f));
+function unitRatings(tid,source){
+  const r=source?{...source}:teamRatings(tid),S=r.st1,o=pos=>avg(S[pos].map(p=>p.ovr)),m=(pos,f)=>avg(S[pos].map(f));
   /* every composite is built from attributes on the overall's scale (rel), so a unit's style shows up without moving league averages */
   r.pblkA=m('OL',p=>av(p,'pbk')*.68+rel(p,'str')*.14+rel(p,'agi')*.1+rel(p,'awr')*.08)*.88+m('TE',p=>rel(p,'pbk'))*.12;   /* the tight end stays in to help */
   r.rblkA=m('OL',p=>av(p,'rbk')*.55+rel(p,'str')*.2+rel(p,'ibk')*.15+rel(p,'agi')*.1)*.82+m('TE',p=>rel(p,'rbk')*.7+rel(p,'str')*.3)*.18;
@@ -8336,7 +8416,8 @@ function simGameDay(g,playoff,st){
 }
 function simGameCore(g,playoff,st){
   const gp=playoff||g.asg?null:planFor(g);
-  if(gp){g.gamePlan.snaps=0;g.gamePlan.special=0;}
+  const equipped=gp&&wonBoost(g);
+  if(gp){if(equipped)g.gamePlan.attributes=true;g.gamePlan.snaps=0;g.gamePlan.special=0;}
   // Per-match state never escapes except through the existing game record.
   // Side 0 is away. Field positions are measured from the offense's goal.
   const RUN=[[0,0],[0,0]];
@@ -8850,8 +8931,21 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         else if(xr<fsR+ofR+dgR+hlR+dhR){PF={side:1-pos,pl:fpick([...DS.CB,...DS.S],(x,i)=>(i<3?1:.4)*Math.pow(Math.max(5,100-av(x,'mcv')),1.2)),yds:5,what:'defensive holding',auto:1,k:'dhold'};}
         if(fl)return preSnapFlag(fl);}
 
-      if(isPass)passPlay();
-      else runPlay();
+      const play=isPass?passPlay:runPlay;
+      if(!equipped||!planSnap(g,gp,O.tid,isPass,down,togo,yl,q,clk,sc[pos]-sc[1-pos]))play();
+      else {
+        const team=O.tid===g.gamePlan.tid?O:D,original=team.r,prior=snapBoost;
+        snapBoost={card:equipped,tid:team.tid,used:false};
+        try{
+          // Recompute protection, pressure and defensive grades from this snap's starters.
+          if(equipped.keys.some(([role,key])=>!['QB','WR','CB','RB'].includes(role)))
+            team.r=unitRatings(team.tid,original);
+          play();
+        }finally{
+          if(!snapBoost.used)g.gamePlan.special--;
+          team.r=original;snapBoost=prior;
+        }
+      }
       if(!to&&type!=='fum'){
         yl+=gain;
         if(yl>=100){
@@ -8862,8 +8956,8 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         else{down++;togo-=gain;if(down>4){txt+=' — turnover on downs';turnover(100-yl);}}
       }
       function passPlay() {
-        const bonus=planSnap(g,gp,O.tid,true,down,togo,yl,q,clk,sc[pos]-sc[1-pos]);
-        const bpMods=bonus?wonBoost(g)?.extra:null;
+        const bonus=equipped?0:planSnap(g,gp,O.tid,true,down,togo,yl,q,clk,sc[pos]-sc[1-pos]);
+        
         const air=gp?.stat==='passO'?bonus:gp?.stat==='passD'?-bonus:0;
         const heat=gp?.stat==='rush'?bonus:gp?.stat==='pblk'?-bonus:0;
         const dP=clamp((O.r.passO-D.r.passD+air)*SIM_K+home+fz+gb-(hurry?2.5:0),-10,10),qd=qb.ovr-72,pr=D.r.rush-O.r.pblk+heat+(D.r.rushD-O.r.pblkD)+(D.r.rushD-O.r.pblkD+1)*.6+((D.r.dlPow-O.r.olStr)+(D.r.dlFin-O.r.olAgi))*.4-O.r.olAwr*.22-O.r.rbPro*.25,sv=avg(DS.S.map(x=>x.ovr))-72+D.r.covD*.6,toGoal=100-yl;
@@ -8890,7 +8984,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         const cvS=c=>{if(!c||c.id<0)return 0;const mn=PB_CV[pd.cv].man;return mn>=1?(rel(c,'mcv')-c.ovr)*.0009+(dp!=='d'?(rel(c,'prs')-c.ovr)*.0007+(rel(c,'agi')-c.ovr)*.0009:0):mn>0?(rel(c,'mcv')+rel(c,'zcv')-2*c.ovr)*.00045:(rel(c,'zcv')-c.ovr)*.0009+(rel(c,'prc')-c.ovr)*.0004;};
         const scrn=pcn==='scr'||pcn==='bub'||pcn==='swg',pcC=pfit*.032+paK*.035+(scrn?.07:0)+clamp(mmW,-2,2)*.012-PBC_C,pcI=-pfit*.0045-paK*.002-PBC_I+(pd.cv==='c2'||pd.cv==='c4'||pd.cv==='mt'?.001:0),pcY=pfit*.9+(BZ.n?.9*BZ.n:0)+((pcn==='scr'||pcn==='bub')&&BZ.n?2.4:0)+(scrn?1.1:0)-PBC_Y;
         const bzW=pd.bz==='lb'?[1,2.6,4,6]:pd.bz==='nb'?[1,.8,.6,6]:pd.bz==='sf'?[1,.8,6,.6]:pd.bz==='zr'?[.9,2.2,4,2]:pd.bz==='sim'?[.88,1.7,1,1]:[1.04,.72,.55,.55],rushers=[...DS.DL,...DS.LB,...DS.S,...DS.CB],rwW=rushers.map((x,i)=>(i<3?2.2:i<6?1.45:i<8?.33:.16)*bzW[i<3?0:i<6?1:i<8?2:3]*Math.pow(rushV(x)/72,4)),FR0={v:null},rushPick=()=>FR0.v?rushers[FR0.v.i]:wpick(rushers,rwW);
-        const pPr=(1+(bpMods?.pressure||0)/100)*clamp(clamp(PZ0+pr*SIM_PR/190-qd*SIM_QB*.0011-(av(qb,'pkt')-qb.ovr)*.0015,.025,.19)*(boot?.5:1)*pcPr,.012,.34);
+        const pPr=clamp(clamp(PZ0+pr*SIM_PR/190-qd*SIM_QB*.0011-(av(qb,'pkt')-qb.ovr)*.0015,.025,.19)*(boot?.5:1)*pcPr,.012,.34);
         if(FE){const T=FE_T[dp]+(boot?.3:0),fr=feRush(rwW,pPr,T);FR0.v=fr;
           FE.o.r={T,w:fr.press?fr.i:-1,wt:feR2(fr.tau),p:fr.t.slice(0,6).map(x=>Math.round(Math.min(9,x)*10)/10)};}
         if(FE?FR0.v.press:R()<pPr){SQ=FE?{u:1-FR0.v.uq}:null;   /* (the field) the earlier he won, the worse for the quarterback */
@@ -8945,7 +9039,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           const Cv0=x=>x.pos==='LB'?(dp==='d'?rel(x,'spd')*.5+rel(x,'zcv')*.35+rel(x,'acc')*.15:dp==='s'?rel(x,'zcv')*.3+rel(x,'prc')*.2+rel(x,'awr')*.3+rel(x,'spd')*.1+rel(x,'agi')*.1:rel(x,'zcv')*.4+rel(x,'prc')*.2+rel(x,'awr')*.25+rel(x,'spd')*.15)
             :dp==='d'?rel(x,'spd')*.32+rel(x,'acc')*.1+rel(x,'mcv')*.33+rel(x,'zcv')*.25:dp==='s'?rel(x,'mcv')*.3+rel(x,'prs')*.2+rel(x,'zcv')*.25+rel(x,'agi')*.15+rel(x,'acc')*.1:rel(x,'mcv')*.33+rel(x,'zcv')*.33+rel(x,'prc')*.24+rel(x,'awr')*.1;
           /* at the line: a receiver's release against a corner's jam (press skill and strength) */
-          const Rv=x=>{const k=x.id+dp;let v=RVM.get(k);if(v==null){v=Rv0(x);RVM.set(k,v);}return v;},Cv=x=>{const k=x.id+dp;let v=CVM.get(k);if(v==null){v=Cv0(x);CVM.set(k,v);}return v;};
+          const Rv=x=>{if(snapBoost)return Rv0(x);const k=x.id+dp;let v=RVM.get(k);if(v==null){v=Rv0(x);RVM.set(k,v);}return v;},Cv=x=>{if(snapBoost)return Cv0(x);const k=x.id+dp;let v=CVM.get(k);if(v==null){v=Cv0(x);CVM.set(k,v);}return v;};
           const jamF=(x,c)=>c.pos==='CB'?(rel(x,'rls')-(rel(c,'prs')*.8+rel(c,'str')*.2))*.35:0;
           /* the read: an aware quarterback works to the receiver who has beaten his man; a poor reader locks onto his first look.
              A back who catches the ball well is a real option, more so as the outlet under pressure */
@@ -8963,7 +9057,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           if(!g.asg&&cv&&cv.id>=0&&R()<DPI0*(dp==='d'?.028:dp==='m'?.011:.004)*DF(cv)*Math.exp(clamp(mu*.025,-.5,.5))){
             if(!PF)PF={side:1-pos,pl:cv,yds:0,dpi:dp==='d'?ri(16,38):dp==='m'?ri(9,17):ri(4,8),what:`pass interference (intended for ${pname(t)})`,auto:1,k:'dpi'};}
           add(t,'tgt',1);
-          const feI=(1+(bpMods?.pick||0)/100)*clamp((dp==='d'?.033:dp==='s'?.015:.023)-dP/1000-qa*SIM_QB*.0003-(qv('awr')-72)*SIM_QB*.00025+(cvq*.00032+sv*.00012-mu*.00014)*SIM_MU+D.r.sAwr*(dp==='s'?0:.0003)+(hurry?.008:0)+(esc?(boot?.003:.006):0)+(cv.pos!=='LB'?(av(cv,'cth')-75)*.00035:0)+D.r.lbCov*(dp==='m'?.00012:dp==='s'?.00006:0)+D.r.covX*(dp==='d'?.0003:0)+(hur?.012:0)-(dp!=='d'?(qv('sac')-qo)*.0001:0)+pcI,.005,.08);let feU=null;if(FE){const zr=feN(),ze=feN();feU=fePhi(zr*.8+ze*.6);FE.o.c=[Math.round(zr*10)/10,Math.round(ze*10)/10];}   /* (the field) the defender's break on the ball and where it's thrown */
+          const feI=clamp((dp==='d'?.033:dp==='s'?.015:.023)-dP/1000-qa*SIM_QB*.0003-(qv('awr')-72)*SIM_QB*.00025+(cvq*.00032+sv*.00012-mu*.00014)*SIM_MU+D.r.sAwr*(dp==='s'?0:.0003)+(hurry?.008:0)+(esc?(boot?.003:.006):0)+(cv.pos!=='LB'?(av(cv,'cth')-75)*.00035:0)+D.r.lbCov*(dp==='m'?.00012:dp==='s'?.00006:0)+D.r.covX*(dp==='d'?.0003:0)+(hur?.012:0)-(dp!=='d'?(qv('sac')-qo)*.0001:0)+pcI,.005,.08);let feU=null;if(FE){const zr=feN(),ze=feN();feU=fePhi(zr*.8+ze*.6);FE.o.c=[Math.round(zr*10)/10,Math.round(ze*10)/10];}   /* (the field) the defender's break on the ball and where it's thrown */
           if(FE?feU<feI:R()<feI){
             const cov=[...DS.CB,...DS.S,...DS.LB],d=wpick(cov,cov.map((x,i)=>(x===cv?7:[2,2,2,1.6,1.6,.7,.7,.7][i])*sw(x)*Math.pow(av(x,'cth')/72,3)));add(qb,'att',1);add(qb,'pI',1);add(d,'dI',1);add(d,'pd',1);meta.int=d.id;
             const at=yl+(dp==='d'?ri(18,40):dp==='m'?ri(8,20):ri(2,9));type='int';to=true;dur=ri(6,12);
@@ -8988,7 +9082,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
               else if(dp==='m'){gain=ri(9,18)+Math.round(dP/8+yac/10+pY*.7);if(R()<clamp(.04+(av(t,'spd')-t.ovr-D.r.purD)*.002-D.r.covX*.0015,.01,.09))gain+=ri(8,30);}
               else gain=ri(22,42)+Math.round(dP/4+(rel(t,'spd')-rel(cv,'spd'))/4+(rel(t,'acc')-rel(cv,'acc'))/8);
               return gain;};gain=FE?feQ(yacS,feW):yacS();   /* (the field) the cleaner the catch, the more room after it */
-              gain=Math.max(-yl,-3,gain+(bpMods?.catchY||0));
+              gain=Math.max(-yl,-3,gain);
               if(yl+gain>=100)gain=100-yl;
               add(qb,'cmp',1);add(qb,'pY',gain);mx(qb,'pL',gain);add(t,'c',1);add(t,'cY',gain);mx(t,'cL',gain);type='pass';inv.push([t,1],[qb,.3]);
               txt=`${ro}${hur?'Under pressure, ':''}${pname(qb)} ${dp==='d'?'deep ':''}pass complete to ${pname(t)} for ${gain===0?'no gain':gain<0?'a loss of '+(-gain):gain+' yd'+(gain===1?'':'s')}`;dur=hurry?ri(4,6):ri(5,8);
@@ -9027,10 +9121,10 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         pcn=pbRun(pf,ctx,OI,ru,isQ,O.r);const RCn=PB_RUN[pcn],BZr=PB_BZ[pd.bz],boxN=PB_FR[pd.fr].box+PB_CV[pd.cv].box+BZr.n*.8,advB=PB_BLK[PFp]-boxN;
         const rcR=(advB+.72)*RCn.box*1.05+(RCn.at==='mis'?(BZr.n?1.4:0)+(pd.fr==='nik'||pd.fr==='dim'?.7:0)-(pd.fr==='bear'||pd.fr==='gl'?.6:0)-D.r.lbAwr*.3-.5:0)
           +(RCn.at==='out'?(O.r.olAth+O.r.olAgi-O.r.olStr)*.12-D.r.purD*.12+(pcn==='tos'||pcn==='swp'?O.r.wrBlk*.18:0):RCn.at==='in'?(O.r.olStr*1.3+O.r.olIbk*.5-O.r.olAgi*.6)*.12:0)+(RCn.pull?O.r.olAgi*.08:0)-(D.r.lbShd||0)*.11*(RCn.at==='out'?.6:1.2)-PBC_R;
-        const ground=planSnap(g,gp,O.tid,false,down,togo,yl,q,clk,sc[pos]-sc[1-pos])*(gp?.stat==='runD'?-1:1);
-        const bpRun=ground?wonBoost(g)?.extra:null;
+        const ground=equipped?0:planSnap(g,gp,O.tid,false,down,togo,yl,q,clk,sc[pos]-sc[1-pos])*(gp?.stat==='runD'?-1:1);
+        
         const bl=O.r.rblkD-D.r.stopD,dR=clamp((O.r.runO-D.r.runD+ground+bl*.6)*SIM_K+home+fz+gb*.6+rcR,-10,10);
-        if(R()<(1+(bpRun?.fum||0)/100)*clamp((.016-(av(ru,isQ?'awr':'car')-60)/3000+D.r.hitD/4000)*WX.fum,.005,.034)){
+        if(R()<clamp((.016-(av(ru,isQ?'awr':'car')-60)/3000+D.r.hitD/4000)*WX.fum,.005,.034)){
           add(ru,'car',1);add(ru,'fum',1);const at=yl+ri(0,4);const hx=wpick(defs,defs.map(x=>Math.pow(av(x,'hpw')/72,3)+.2));add(hx,'ff',1);add(hx,'tk',1);inv.push([hx,.55]);meta={ff:hx.id};
           // The ball can roll through the end zone; the runner fumbled
           // short of it. Credit rushing yards up to the fumble, not the
@@ -9059,7 +9153,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           const rS=()=>{const x=R();let gn,k=0;if(x<pT){gn=-ri(1,4);k=1;}else if(x<pT+pB){gn=ri(20,60);k=2;}else if(x<pT+pB+pM)gn=ri(7,16);else gn=ri(0,7)+Math.round(dR/7+pow/14+vis/28+elu/40);   /* finding the lane and making the first man miss both earn the extra yards */
             if(gn>=0&&gn<togo&&togo<=2&&R()<clamp(.12+pow*.012+bl*.01+(pcn==='div'||pcn==='snk'||pcn==='pow'?.09:RCn.at==='out'?-.05:0)+(advB+.72)*.03,.02,.4))gn=togo;return {g:gn,k};};
           let feO=null;if(FE){const e=[0,1,2,3,4].map(()=>feN());feO=fePhi(e.reduce((a,b)=>a+b,0)/Math.sqrt(5));FE.o.o=e.map(x=>Math.round(x*10)/10);}
-          const rv=feO!=null?feQ(rS,feO,'g'):rS();gain=rv.g+(bpRun?.rushY||0);
+          const rv=feO!=null?feQ(rS,feO,'g'):rS();gain=rv.g;
           if(rv.k===1){const fr=[...DS.DL,...DS.LB];tl=wpick(fr,fr.map(z=>Math.pow((rel(z,'bsh')*.5+rel(z,'pur')*.3+rel(z,'acc')*.2)/72,4)));meta={tfl:tl.id};}
           else if(rv.k===2)meta={brk:1};
           if(yl+gain>=100)gain=100-yl;
