@@ -71,7 +71,7 @@
 .gc-cols span:last-child{color:#5E92FF;border-bottom-color:rgba(94,146,255,.45)}
 .tb-go .btn{white-space:nowrap}
 #live #lvBar .lvb.hot{background:var(--lv-tm,var(--lv-acc,#E2B44F));color:var(--lv-tmi,#fff);border-color:transparent;box-shadow:none}
-#live #lvBar .lv-sp button.on{color:#fff;background:color-mix(in srgb,var(--lv-tm,#E2B44F) 35%,var(--lv-s2));box-shadow:inset 0 -2px color-mix(in srgb,var(--lv-tm,#E2B44F) 45%,#fff)}
+#live #lvBar .lv-sp button.on{color:#fff;background:color-mix(in srgb,var(--lv-tm,#E2B44F) 35%,var(--lv-s2));box-shadow:none}
 #main .slx .slm-top::after{content:"";position:absolute;inset:0;border-radius:16px;padding:1.5px;background:linear-gradient(90deg,#B3242E,#6C2A60 50%,#1E4FA3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #main .slx .slm-top b .cr{color:#FFF1EE;text-shadow:0 0 4px #FF6B6B,0 0 12px #FF3030,0 0 26px #D4141C,0 0 40px #8E0A10}
 #main .slx .slm-top b .cb{color:#EEF4FF;text-shadow:0 0 4px #7FA8FF,0 0 12px #3C78FF,0 0 26px #1E4FD6,0 0 40px #0D2A80}
@@ -2855,8 +2855,8 @@ button,.row,.btn{touch-action:manipulation}
 }
 #lvMo .lv-pen .mo-t span.mo-r{opacity:1;font-weight:700}
 .mo-v{flex:none;align-self:center;font:800 13px/1 var(--display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px 5px;border-radius:7px}
-.mo-v.acc{background:#FFD83A;color:#1A1A1A;box-shadow:0 2px 0 rgba(0,0,0,.3)}
-.mo-v.dec{background:rgba(255,255,255,.16);color:var(--badge-ink,#FFFFFF);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.mo-v.acc,.mo-v.dec{background:#FFD83A;color:#1A1A1A;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+
 /* ---- round 10 ---- */
 .pw{display:flex;flex-direction:column;gap:7px;border-bottom:0}
 .pw-hero{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:158px;text-align:left;border:0;border-radius:20px;padding:16px 18px 15px;color:var(--ti,#fff);font:inherit;cursor:pointer;overflow:hidden;
@@ -6090,6 +6090,56 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .shopCounter span,.bankNote>span:last-child{font:600 clamp(11px,min(3.6vw,2.5cqh),15px)/1.2 var(--body);color:#c8d6e5;text-transform:none}
 .bankNote{display:flex;align-items:center;justify-content:center;gap:12px;background:#152332;border:1px solid #324458;padding:clamp(6px,1.7cqh,14px) 10px;border-radius:11px}
 .bankNote .cxGold{font-size:clamp(17px,3.6cqh,25px)}
+.dn-seg.seg,.dn-pros .chips{display:flex;flex-wrap:wrap;/* draft-night control console */gap:5px;padding:4px;border-radius:12px;background:linear-gradient(#0B1222,#060A14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 18px -10px #000}
+.dn-seg.seg button[data-act=dtab],.dn-pros .chips .chip{flex:1 1 0;padding:0 6px!important;white-space:nowrap;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:var(--display);font-weight:800;letter-spacing:.02em;text-transform:uppercase;font-size:12px;border-radius:9px!important;text-overflow:ellipsis;background:linear-gradient(180deg,#1E2A40,#121A2B 55%,#0C1220)!important;color:#DCE6F2!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)!important;min-height:34px;height:34px}
+.dn-seg.seg button[data-act=dtab]:active,.dn-pros .chips .chip:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)!important}
+.dn-seg.seg button[data-act=dtab].on,.dn-pros .chips .chip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 100%,#FFFFFF 18%),var(--accent) 55%,color-mix(in srgb,var(--accent) 75%,#000))!important;color:var(--accent-ink)!important;border-color:color-mix(in srgb,var(--accent) 60%,#FFFFFF)!important;box-shadow:0 0 18px -4px var(--accent),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.dn-seg.seg,.dn-pros .chips{flex-wrap:nowrap;border:none}
+.dn-pros .chips{overflow-x:auto;scroll-padding-inline:4px}
+.dn-pros .chips .chip{flex:1 0 44px;min-width:44px}
+.dn-pin.justPinned svg{animation:pinStar .48s ease-out}
+.dn-pin.justPinned:before,.dn-pin.justPinned:after{position:absolute;pointer-events:none;content:"";animation:pinRing .48s both}
+.dn-pin.justPinned:before{inset:11px;border:2px solid #ffe58f;border-radius:100%}
+.dn-pin.justPinned:after{content:"Pinned";right:90%;top:10px;padding:5px 9px;border-radius:6px;background:#ffdc75;color:#171320;box-shadow:0 3px 10px #0008;font:800 12px/1.15 var(--display);letter-spacing:.06em;text-transform:uppercase;animation:pinNote .86s both}
+@keyframes pinStar{0%{transform:scale(.72) rotate(-38deg)}42%{transform:scale(1.5) rotate(12deg);filter:drop-shadow(0 0 6px gold)}72%{transform:scale(.92) rotate(-5deg)}}
+@keyframes pinRing{from{transform:scale(.65)}to{transform:scale(1.95);opacity:0}}
+@keyframes pinNote{0%,100%{opacity:0;transform:translateY(4px)}18%,78%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dn-pin.justPinned svg,.dn-pin.justPinned:before{animation:none;border:0}.dn-pin.justPinned:after{transform:none!important}}
+/* Gridiron Exchange display cabinet */
+.openExchange .shopFascia{flex:none;height:clamp(34px,9cqh,64px);font-size:clamp(14px,min(4.5vw,3.4cqh),24px);gap:2.5%;text-shadow:0 2px 3px #0007}
+.openExchange .shopFascia em{display:flex;align-items:center;gap:5px;font:800 clamp(10px,2cqh,14px)/1 var(--display);color:#89ffbe;letter-spacing:.09em;background:#0a191e;border:1px solid #3e6867;padding:4px 7px;border-radius:5px}
+.openExchange .shopFascia em:before{content:"";width:6px;height:6px;border-radius:100%;background:#74ffad;box-shadow:0 0 7px #4dff97}
+.stockRack{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));border-inline:clamp(5px,1.9vw,10px) solid #29394b;background:radial-gradient(#50647955 .8px,transparent 1px) center/8px 8px,linear-gradient(90deg,#060d16,#1d2d3f 50%,#060d16)}
+.stockShelf{container:shelf / size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);box-shadow:inset 0 12px 22px #030710}
+.stockShelf .stockSlot{display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) clamp(45px,32cqh,70px);min-width:0;min-height:0;gap:0;padding:0;align-items:stretch;isolation:isolate;font-family:var(--display);text-transform:uppercase}
+.stockArt{display:grid;place-items:end center;min-height:0;container:merch / size;position:relative;background:radial-gradient(ellipse at center bottom,color-mix(in srgb,var(--b) 60%,transparent),transparent 72%),radial-gradient(ellipse at center top,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%)}
+.stockArt:before{content:"";position:absolute;top:1px;left:20%;width:60%;height:2px;border-radius:4px;background:color-mix(in srgb,var(--c) 60%,white);box-shadow:0 1px 6px var(--c),0 4px 18px var(--b)}
+.stockArt:after{content:"";position:absolute;inset:auto 0 0;height:16%;background:radial-gradient(ellipse 48% 37% at 50% 62%,#030918 10%,#03091899 58%,transparent),radial-gradient(ellipse at center,color-mix(in srgb,var(--c) 65%,transparent),transparent 70%),linear-gradient(#142133,#62788e);z-index:-1}
+.stockSlot:first-child .stockArt:after{clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
+.stockSlot:last-child .stockArt:after{clip-path:polygon(0 0,85% 0,100% 100%,0 100%)}
+.stockArt .cxFoil{display:block;position:relative;padding:0;width:min(75cqw,59cqh);height:auto;align-self:end;margin:0 0 7cqh;transform:perspective(440px) rotateY(-9deg) rotateZ(4deg);box-shadow:0 3px 6px #0009,1px 0 #fff7,-3px 2px 3px #0008}
+.stockSlot:nth-child(odd) .cxFoil{transform:perspective(440px) rotateY(9deg) rotateZ(-4deg)}
+.stockSlot:active .cxFoil,.stockSlot:focus-visible .cxFoil{transform:translateY(-3%) scale(1.04);filter:brightness(1.15)}
+.stockArt>small{position:absolute;left:3%;bottom:5%;padding:2px 5px;border-radius:3px;font:italic 900 clamp(9px,10cqw,13px)/1.1 var(--display);background:#ffe38a;color:#131320;box-shadow:0 2px 5px #0009}
+.stockLabel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;line-height:1;background:linear-gradient(#647b94 0,#394c63 3px,#1d2b3b 4px,#0b1522 90%,#050b13);box-shadow:inset 0 1px #adc0d5,inset 0 -2px #020610;padding-top:3px}
+.stockSlot+.stockSlot .stockLabel{border-left:1px solid #435064}
+.stockLabel>b{font:italic 800 clamp(12px,min(4.1vw,9.2cqh),19px)/1 var(--display);color:var(--c);letter-spacing:.025em}
+.stockLabel>span{color:#d2deeb;font-size:clamp(10px,min(3.2vw,7cqh),14px);letter-spacing:.05em;font-weight:700}
+.stockLabel strong{display:flex;align-items:center;gap:4px;color:#ffe18b;font-size:clamp(11px,7cqh,15px)}
+.stockLabel .cxGold{display:flex;align-items:center;gap:3px;font:800 clamp(14px,min(4.5vw,9.6cqh),20px)/1 var(--display)}
+.stockLabel .mktMove{font-size:clamp(9px,2.7vw,13px)}
+.shopMatch{display:flex;align-items:center;gap:6px;padding:0 4%;height:clamp(24px,5.8cqh,42px);flex:none;background:linear-gradient(#2a4057,#182739);border-block:1px solid #52667d;font:800 clamp(11px,2.5cqh,16px)/1 var(--display);letter-spacing:.04em}
+.shopMatch .badge{height:72%;width:auto;aspect-ratio:1}
+.shopMatch>span{margin-left:auto;color:#ffda85}
+.shopScreen .openExchange.cxShop .walt{flex:none;text-transform:none;font-family:var(--body);border-radius:0;border:none}
+@container shelf (height < 149px){
+ .stockShelf .stockSlot{grid-template-rows:minmax(0,1fr) 36px}
+ .stockLabel>b{display:none}
+}
+@container store (height < 420px){
+ .openExchange .shopFascia{height:29px}
+ .openExchange .shopMatch{height:21px}
+}
 </style>
 <script>
 (()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
@@ -7044,16 +7094,25 @@ function shutteredShop(){
  ${coinHelp()}</section>`;
 }
 function shopHTML(){
- if(!planGame())return shutteredShop();
- const g=planGame(),on=planFor(g),mkt=marketWeek(G),opp=g?T(g.a===G.user?g.h:g.a):null;
- return `<section class="cxShop gpShop" aria-label="Boost packs">
- ${waltCounter()}
- <div class="gpBar" ${on?'style="'+hues(on)+'"':''}>${opp?badge(opp):''}<b>${on?(wonBoost(g)?.name||on.name):'Boost packs'}</b><span>${opp?(on?'Active vs '+opp.abbr:'1 spin vs '+opp.abbr):'Preview · Regular season only'}</span></div>
- <div class="cxGrid">${activePackIds.map((i,k)=>{
-  const q=packs[i],price=marketPrice(G,q),mrow=mkt?.rows.find(r=>r.i===i),move=mrow?mktPct(price,mrow.prev):0;
-  const badge=on===q?'Active':!on&&g&&mkt?.best.i===i&&mrow.vsList<0?'Best buy':'';
-  return `<article style="${hues(q)};--delay:${k*45}ms" class="${on===q?'equipped':''}"><button class="cxShow" data-act="viewPack" data-v="${i}" aria-label="${q.name}, ${q.unit}, one of ten random boosts, ${on===q?'active':price+' coins'}">${badge?`<span class="cxTag">${badge}</span>`:''}<span class="displayCase"><svg class="packMark" aria-hidden="true" viewBox="0 0 100 100"><path d="${q.path}" fill-rule="evenodd"/></svg>${foil(q)}</span><span class="packLabel">${q.name}</span><span class="packRating">${q.unit}<small>${q.premiumOdds}% Rare+</small></span><span class="cxPrice">${on===q?'<b>✓ EQUIPPED</b>':gold(price)+(move?mktMove(move):'')}</span></button></article>`;
- }).join('')}</div>
+ const g=planGame();
+ if(!g)return shutteredShop();
+ const on=planFor(g),mkt=marketWeek(G),opp=T(g.a===G.user?g.h:g.a);
+ function stock(i){
+  const q=packs[i],price=marketPrice(G,q),row=mkt?.rows.find(r=>r.i===i),move=row?mktPct(price,row.prev):0;
+  const active=on===q,best=!on&&mkt?.best.i===i&&row?.vsList<0;
+  return `<button class="cxShow stockSlot" data-act="viewPack" data-v="${i}" style="${hues(q)}" aria-label="${q.name}, ${q.unit}, ${q.premiumOdds}% rare or better, ${active?'equipped':price+' coins'}">
+   <span class="stockArt">${foil(q)}${best?'<small>Best buy</small>':''}</span>
+   <span class="stockLabel"><b>${q.name}</b><span>${q.unit}</span><strong>${active?'✓ EQUIPPED':gold(price)+(move?mktMove(move):'')}</strong></span>
+  </button>`;
+ }
+ const shelf=ids=>`<div class="stockShelf">${ids.map(stock).join('')}</div>`;
+ return `<section class="cxShop gpShop afterHours openExchange" aria-label="Boost packs">
+ <div class="shutWindow">
+  <div class="shopFascia">${gflLogo()}<span>Gridiron <b>Exchange</b></span><em>Open</em></div>
+  <div class="stockRack">${shelf(activePackIds.slice(0,3))}${shelf(activePackIds.slice(3))}</div>
+  <div class="shopMatch">${badge(opp)}<b>${on?(wonBoost(g)?.name||on.name):'1 spin'} vs ${opp.abbr}</b><span>${on?'Equipped':packs[activePackIds[0]].premiumOdds+'% Rare+'}</span></div>
+  ${waltCounter()}
+ </div>
  ${coinHelp()}</section>`;
 }
 function packDialog(i){
@@ -18819,24 +18878,14 @@ function renderDraft(){
   const actions=p=>{const pinned=!!pins?.has(p.id);return `<button type="button" class="dn-pin" data-act="dtab" data-k="pin" data-v="${p.id}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin':'Pin'} ${fname(p)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.1 6.3L12 17.2l-5.65 2.95 1.1-6.3L2.9 9.4l6.3-.9z"/></svg></button>
     <button class="sc-dr ${me?'on':''}" data-act="draft" data-v="${p.id}" ${me?'':'disabled'}>Draft</button>`;};
   h+=`<div class="seg dn-seg">${[['pros','Prospects'],['targets','Pinned '+targets.length],['board','Big board']].map(([k,l])=>`<button class="${dt===k?'on':''}" data-act="dtab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  if(dt==='targets'){
-    const needs=winNeeds(G.user),taken=D.log.filter(l=>pins.has(l.pid)&&pm.has(l.pid)).reverse();
-    h+=`<div class="dn-compare"><p class="dn-help">${targets.length?'Starter = your lowest-rated healthy starter at that position. Pins clear on reload.':'Pin prospects to compare them with your starters. Pins last until you reload or finish the draft.'}</p>
-      ${targets.map(p=>{const n=needs.find(x=>x.pos===p.pos);
-        return `<div class="dn-target"><button class="dn-info" data-act="player" data-v="${p.id}">
-          <span><small>#${p.brk||'—'} · ${p.pos} · Age ${p.age}</small><span class="sc-n">${fname(p)}</span><span class="sc-l">${potChip(p)}</span></span>
-          <span class="dn-est"><small>Est. OVR</small><b>${p.lo}–${p.hi}</b><small>${n?.low==null?'Open spot':'Starter '+n.low}</small></span></button>${actions(p)}</div>`;}).join('')}
-      ${taken.length?`<div class="dn-taken"><b>Off the board</b>${taken.map(l=>{const p=pm.get(l.pid);return `<button data-act="player" data-v="${p.id}">#${l.n} · ${p.pos} ${fname(p)} → ${T(l.tid).abbr}</button>`;}).join('')}</div>`:''}</div>`;
-    return h;
-  }
-  if(dt==='pros'){const notes=reportsForDraft(D,pm),rng=(lo,hi)=>{const a=clamp((lo-40)/55*100,0,100),b=clamp((hi-40)/55*100,0,100);return `<span class="dn-rng"><i class="qb${tierP((lo+hi)/2)}" style="left:${a}%;width:${Math.max(4,b-a)}%"></i></span>`;};
-    h+=`<div class="dn-pros">${chips('draftPos')}
-    ${(UI.prosAll?pros:pros.slice(0,25)).map(p=>{const tk=notes.get(p.id),top=(p.brk||99)<=10;
+  if(dt==='pros'||dt==='targets'){const pinnedView=dt==='targets',notes=reportsForDraft(D,pm),rng=(lo,hi)=>{const a=clamp((lo-40)/55*100,0,100),b=clamp((hi-40)/55*100,0,100);return `<span class="dn-rng"><i class="qb${tierP((lo+hi)/2)}" style="left:${a}%;width:${Math.max(4,b-a)}%"></i></span>`;};
+    h+=`<div class="dn-pros">${pinnedView?'':chips('draftPos')}
+    ${(pinnedView?targets:UI.prosAll?pros:pros.slice(0,25)).map(p=>{const tk=notes.get(p.id),top=(p.brk||99)<=10;
       return `<div class="sc-card ${top?'t10':''}" data-act="player" data-v="${p.id}" role="button"><div class="sc-rk"><small>Rank</small><b>${p.brk||'—'}</b></div><button class="sc-face" data-act="player" data-v="${p.id}" aria-label="View ${fname(p)}">${faceSVG(p)}<span class="sc-pos">${p.pos}</span></button>
         <div class="sc-b"><div class="sc-n">${fname(p)}</div><div class="sc-m">${p.col||'—'} · Age ${p.age}</div><div class="sc-l">${potChip(p)}<span class="sc-tk">“${tk}”</span></div>
           <div class="sc-r">${rng(p.lo,p.hi)}<b>${p.lo}–${p.hi}</b><small>OVR</small></div></div>
-        ${actions(p)}</div>`;}).join('')||'<div class="empty">No prospects left at this position.</div>'}
-    ${pros.length>25?`<button class="link dn-more" data-act="prosAll">${UI.prosAll?'Show top 25':'Show all prospects'}</button>`:''}</div>`;return h;}
+        ${actions(p)}</div>`;}).join('')||(pinnedView?'<div class="empty">Tap a prospect’s star to pin their card here.</div>':'<div class="empty">No prospects left at this position.</div>')}
+    ${!pinnedView&&pros.length>25?`<button class="link dn-more" data-act="prosAll">${UI.prosAll?'Show top 25':'Show all prospects'}</button>`:''}</div>`;return h;}
   const rd2=UI.boardRd||rd;
   h+=`<div class="bb"><div class="bb-h"><span>THE BIG BOARD</span><small>${D.log.length} of ${D.order.length} picks in</small></div>
     <div class="bb-rds">${Array.from({length:ROUNDS},(_,i)=>i+1).map(n=>`<button class="${rd2===n?'on':''}" data-act="boardRd" data-v="${n}">Round ${n}</button>`).join('')}</div>
@@ -27661,12 +27710,17 @@ function fvShift(S,dx){const o=Object.assign(Object.create(Object.getPrototypeOf
 /* a flag that was thrown during a snap: the play is acted out first, then the penalty card, then the ball is re-spotted */
 function penInPlay(g,i){const P=g.plays,p=P[i],v=P[i-1];return !!(p&&v&&p.type==='note'&&(p.pen||p.decl)&&p.pos!=null&&!p.kor&&!p.inj&&!isKickFoul(p)&&(v.nul||(v.m&&v.m.fl)||(v.type==='punt'&&(p.retF||p.kF!=null))));}
 /* the penalty card: who fouled, what it was, how far, and the call: accepted (or enforced before the snap) or declined */
+function penaltyPalette(g,side){
+  const c=sideCols(g)[side],t=T(side?g.h:g.a);
+  const base=liveBadgeInk(c)==='#000000'?'color-mix(in srgb,'+c+' 42%,#101829)':c;
+  return `--tc:${base};--tc2:color-mix(in srgb,${t.c2||'#fff'} 55%,white);--badge-ink:#fff;--badge-opacity:1;--badge-shade:color-mix(in srgb,${base} 55%,#000)`;
+}
 function penCard(g,p){
   const m=(p.txt||'').match(/^Flag: (.+?) on (\S+) (\S+) (.+?) — (?:accepted: )?(.*)$/);if(!m)return '';
   const what=m[1].replace(/\s*\(.*?\)\s*/g,' ').trim(),who=m[4].replace(/ on the return$/i,'').trim(),side=p.pt===1?1:0,t=T(side?g.h:g.a),pl=p.pid!=null?G.players.find(x=>x.id===p.pid):null,dec=!!p.decl;
   const yd=dec?'':(m[5].match(/^(\d+) yards?/)||[])[1],res=dec?(m[5].replace(/^declined,\s*/i,'').trim()||'The play stands'):m[5].replace(/^\d+ yards?(?: from the spot of the foul)?,\s*/,'');
   const flag=`<i class="mo-pf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 1.6v13" stroke="#2A2A2A" stroke-width="1.5" stroke-linecap="round"/><path d="M4 2.2h9.2l-2.3 3.1 2.3 3.1H4z" fill="#FFD83A" stroke="#2A2A2A" stroke-width=".8" stroke-linejoin="round"/></svg></i>`;
-  return `<div class="lv-card lv-pen" style="${liveCardPalette(g,side)}"><span class="mo-f">${pl?faceSVG(pl):logoSVG(t)}${flag}</span><div class="mo-t"><b>${what}</b><span>${who} · ${m[3]}${yd?` · ${yd} yard${yd==='1'?'':'s'}`:''}</span><span class="mo-r">${res.charAt(0).toUpperCase()+res.slice(1)}</span></div><em class="mo-v ${dec?'dec':'acc'}">${dec?'Declined':'Accepted'}</em></div>`;}
+  return `<div class="lv-card lv-pen" style="${penaltyPalette(g,side)}"><span class="mo-f">${pl?faceSVG(pl):logoSVG(t)}${flag}</span><div class="mo-t"><b>${what}</b><span>${who} · ${m[3]}${yd?` · ${yd} yard${yd==='1'?'':'s'}`:''}</span><span class="mo-r">${res.charAt(0).toUpperCase()+res.slice(1)}</span></div><em class="mo-v ${dec?'dec':'acc'}">${dec?'Declined':'Accepted'}</em></div>`;}
 function liveCard(txt,p){const mo=$('lvMo');if(!mo)return;
   if(p&&p.type==='note'&&(p.pen||p.decl)&&!p.inj){const g0=liveGame(),h=g0?penCard(g0,p):'';if(h){mo.innerHTML=h;return;}}
   if(p&&p.type==='note'&&!onsideOf(p)){const g0=liveGame();
@@ -33674,7 +33728,15 @@ function fvDraw(now){
     wxGeo={px,py,sc2,ws:FV.wxS,prog:wxProg,playIdx:L.idx||0};
   }
   {const on=!!wxGeo;[FV.wctx,FV.fctx].forEach(c=>{if(c&&(on||FV.wOn)){c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);}});FV.wOn=on;
-    if(on&&FV.wctx)fvWeather(FV.wctx,W,H,now,wxk,0,wxGeo);}
+    if(on&&FV.wctx){
+    const c=FV.wctx;
+    c.save();
+    try{
+      // Accumulation stops at the field edge, below the sideline objects.
+      if(wxk==='snow'){c.beginPath();c.rect(px(-10),py(0),120*sc2,FV_FW*sc2);c.clip();}
+      fvWeather(c,W,H,now,wxk,0,wxGeo);
+    }finally{c.restore();}
+  }}
   const r=clamp(sc2*.68,2.8,4.9);   /* a man is about a yard and a half across, whatever the zoom */
   const dot=(x,y,tm,al)=>{const c=FV.col[tm];ctx.globalAlpha=al*.26;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x+.5,y+1.3,r*.92,0,6.283);ctx.fill();   /* a round shadow: nothing about a player is ever drawn out of round */
     ctx.globalAlpha=al;ctx.fillStyle=c.fill;ctx.beginPath();ctx.arc(x,y,r-c.lw/2,0,6.283);ctx.fill();ctx.lineWidth=c.lw;ctx.strokeStyle=c.ring;ctx.stroke();
@@ -34883,7 +34945,7 @@ function paintLiveTabs(frame,isNew){
         if(p.type==='note'){rows.push(`<div class="pl2 nt${p.inj?' inj':''}${p.pen?' pen':''}${p.ret?' rtd':''}${cls}">${pend?.i===i?patStrip(p.txt):fvLiveNote(p,pendingKick>=0&&i>=kickBase)}</div>`);return;}
         const gn=playGain(p),ty=p.type,hidePat=(pend&&pend.i===i)||(isDTD&&i===n-1);
         {const pa=patOf(g,i);if(pa&&!hidePat)rows.push(`<div class="pl2"><span class="pt ${pa.ok?'pt-fg':'pt-miss'}" style="${liveBadgeCss(SC[pa.s])}">${pa.two?'2PT':'XP'}</span><div class="pl2-b"><div class="pl2-t">${patLine(pa)}</div></div></div>`);}
-        rows.push(`<div class="pl2${p.big?' big':''}${!p.nul&&(ty==='int'||ty==='fum')?' to':''}${cls}" ${p.big?`style="--tc:${SC[p.sc[0]>(g.plays[i-1]?g.plays[i-1].sc[0]:0)?0:1]}"`:''}>${(()=>{if(p.nul)return '<span class="pt pt-void">No play</span>';const f=featPid(p),fp=f?fvPl(f[0]):null;if(!fp)return `<span class="pt pt-${ty}">${PT_LBL[ty]||ty}</span>`;const side=f[1]??sides.findIndex(t=>t.id===fp.tid),col=SC[side];return `<span class="pt-f pt-${ty}"${col?` style="--fc:${col}"`:''}>${faceSVG(fp)}</span>`;})()}<div class="pl2-b"><div class="pl2-w">${p.q<4?'Q'+(p.q+1):'OT'} ${fmtClk(p.clk)} · ${ORD[p.down]} & ${p.togo>=100-p.yl?'Goal':p.togo}</div><div class="pl2-t">${p.nul?patStrip(p.txt).replace(/TOUCHDOWN|SAFETY/g,t=>'<em class="pl2-np">'+(t==='TOUCHDOWN'?'Touchdown':'Safety')+' nullified</em>').replace(/turnover on downs/i,'turnover nullified'):patStrip(p.txt)}</div>${(()=>{const lb=pbLabel(p);return lb?`<div class="pl2-c">${lb.o}${lb.ck?' (audible)':''}<i>vs</i>${lb.d}</div>`:'';})()}${p.big&&!(isDTD&&i===n-1)?`<div class="pl2-s">${A.abbr} ${(pend&&pend.i===i?scD:p.sc)[0]} – ${H.abbr} ${(pend&&pend.i===i?scD:p.sc)[1]}</div>`:''}</div>${gn!=null&&ty!=='td'&&!p.nul?`<span class="pg ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</span>`:''}</div>`);});});
+        rows.push(`<div class="pl2${p.big?' big':''}${!p.nul&&(ty==='int'||ty==='fum')?' to':''}${cls}" ${p.big?`style="--tc:${SC[p.sc[0]>(g.plays[i-1]?g.plays[i-1].sc[0]:0)?0:1]}"`:''}>${(()=>{if(p.nul)return '<span class="pt pt-void">No play</span>';const f=featPid(p),fp=f?fvPl(f[0]):null;if(!fp)return `<span class="pt pt-${ty}">${PT_LBL[ty]||ty}</span>`;const side=f[1]??sides.findIndex(t=>t.id===fp.tid),col=SC[side];return `<span class="pt-f"${col?` style="--fc:${col}"`:''}>${faceSVG(fp)}</span>`;})()}<div class="pl2-b"><div class="pl2-w">${p.q<4?'Q'+(p.q+1):'OT'} ${fmtClk(p.clk)} · ${ORD[p.down]} & ${p.togo>=100-p.yl?'Goal':p.togo}</div><div class="pl2-t">${p.nul?patStrip(p.txt).replace(/TOUCHDOWN|SAFETY/g,t=>'<em class="pl2-np">'+(t==='TOUCHDOWN'?'Touchdown':'Safety')+' nullified</em>').replace(/turnover on downs/i,'turnover nullified'):patStrip(p.txt)}</div>${(()=>{const lb=pbLabel(p);return lb?`<div class="pl2-c">${lb.o}${lb.ck?' (audible)':''}<i>vs</i>${lb.d}</div>`:'';})()}${p.big&&!(isDTD&&i===n-1)?`<div class="pl2-s">${A.abbr} ${(pend&&pend.i===i?scD:p.sc)[0]} – ${H.abbr} ${(pend&&pend.i===i?scD:p.sc)[1]}</div>`:''}</div>${gn!=null&&ty!=='td'&&!p.nul?`<span class="pg ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</span>`:''}</div>`);});});
     b+=rows.join('')||'<div class="empty">Waiting for kickoff…</div>';
   }else if(L.tab==='teams'){
     const tt=liveTT(g,boardEnd),ts=lb.querySelector('.gx-ts');
@@ -35465,7 +35527,15 @@ function handlePersonnelAction(a,v,k,el,id){
         if(!D||G.phase!=='draft')return;
         if(!draftPins.has(D))draftPins.set(D,new Set());
         if(k==='pin'){const pins=draftPins.get(D);if(!D.pros.some(p=>p.id===id))return;
-          if(pins.has(id))pins.delete(id);else pins.add(id);break;}
+          if(pins.has(id))pins.delete(id);
+          else{
+            pins.add(id);
+            if(el)requestAnimationFrame(()=>{
+              const star=document.querySelector('.dn-pin[data-v="'+id+'"][aria-pressed="true"]');
+              if(star)star.classList.add('justPinned');
+            });
+          }
+          break;}
       }
       UI.dtab=v;break;}
     case 'fixRoster':UI.sheet=null;UI.sheetStack=[];if(v){UI.tab='market';UI.market='fa';UI.faPos=v;}else{UI.tab='team';UI.myTab='team';UI.rosterPos='All';}window.scrollTo(0,0);break;
