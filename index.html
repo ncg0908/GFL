@@ -1720,9 +1720,9 @@ body.dnight main>*{position:relative;z-index:1}
 .dn-lt em{font-style:normal;align-self:flex-start;margin-top:4px}
 @keyframes tmr{to{width:100%}}
 .dnw .needs .eyebrow{color:#9FB0C6}
-.dnw .need{background:rgba(10,15,28,.7);border-color:rgba(255,255,255,.12);color:#F2EEE6}
+.dnw .need{background:linear-gradient(155deg,#202e46,#101827);border-color:#31405a;color:#F2EEE6}
 .dnw .need span{color:#AFC0D6}
-.dn-btns{display:flex;flex-wrap:wrap;/* draft-night control console */gap:5px;padding:4px;border-radius:12px;background:linear-gradient(#0B1222,#060A14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 18px -10px #000}
+.dn-btns{display:flex;flex-wrap:wrap;gap:5px}
 .dn-btns .btn{flex:1 1 0;padding:0 6px!important;white-space:nowrap;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:var(--display);font-weight:800;letter-spacing:.02em;text-transform:uppercase;font-size:12px;border-radius:9px!important;text-overflow:ellipsis;background:linear-gradient(180deg,#1E2A40,#121A2B 55%,#0C1220)!important;color:#DCE6F2!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)!important;min-height:34px;height:34px}
 .dnw .btn{background:rgba(10,15,28,.8);color:#F2EEE6;border-color:rgba(255,255,255,.15)}
 .dnw .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 0 24px -6px var(--accent)}
@@ -6130,23 +6130,25 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .dnw .dn-rd span:last-child{padding-right:0}
 .dn-rd b{font-size:clamp(17px,5.6cqw,23px);color:white;font-variant-numeric:tabular-nums}
 .dn-rd span:last-child b{color:var(--draftLight)}
-.dr-tabs{display:flex;align-items:stretch;gap:4px;background:#0a0f1c;box-shadow:0 0 0 1px #304058,0 9px 20px -14px #000}
+.dr-tabs{display:flex;align-items:stretch;gap:5px}
 .dr-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;border:1px solid #31405a;border-radius:8px;background:linear-gradient(155deg,#202e46,#101827);color:#dbe6f5;text-transform:uppercase;font:800 clamp(11px,3.7cqw,15px)/1.1 var(--display);letter-spacing:.02em;box-shadow:inset 0 1px #ffffff0d}
 .dr-tabs svg{width:17px;height:17px;color:var(--draftLight);flex:none}
 .dr-tabs button:active,.dr-ticket.taken:active{filter:brightness(1.24)}
 .dnw .needs{margin-top:1px}
 .dr-caption{display:flex;justify-content:space-between;font:800 12px/1.2 var(--display);letter-spacing:.1em;color:#9fb0c6;text-transform:uppercase;margin-bottom:6px}
 .dr-caption span+span{color:var(--draftLight);letter-spacing:.04em}
-.dr-strip{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:clamp(50px,15.8cqw,58px);gap:5px}
-.dr-ticket{box-sizing:border-box;position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;border:1px solid #34445c;border-radius:8px;background:linear-gradient(155deg,#1b2940,#101929);color:#edf3ff;text-transform:uppercase;font:800 11px/1 var(--display);font-variant-numeric:tabular-nums}
+.dr-strip{display:grid;grid-template-rows:clamp(50px,15.8cqw,58px);grid-auto-flow:column;grid-auto-columns:minmax(34px,1fr);gap:clamp(3px,1cqw,5px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.dr-strip::-webkit-scrollbar{display:none}
+.dr-strip:empty{display:none}
+.dr-ticket{container-type:inline-size;box-sizing:border-box;position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px;border:1px solid #34445c;border-radius:8px;background:linear-gradient(155deg,#1b2940,#101929);color:#edf3ff;text-transform:uppercase;font:800 11px/1 var(--display);font-variant-numeric:tabular-nums}
 .dr-ticket span{color:#a9bad2;letter-spacing:.1em}
-.dr-ticket b{font-size:clamp(17px,5.6cqw,23px)}
-.dr-ticket small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,3.2cqw,12px)}
+.dr-ticket b{font-size:clamp(12px,42cqw,21px);white-space:nowrap}
+.dr-ticket small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,23cqw,11px)}
 .dr-ticket.taken{background:color-mix(in srgb,var(--accent) 16%,#101929);border-color:color-mix(in srgb,var(--accent) 53%,#34445c)}
 .dr-ticket.taken span:after{content:" ✓";color:var(--draftLight)}
-.dr-ticket.taken b{font-size:clamp(15px,5cqw,20px)}
+.dr-ticket.taken b{font-size:clamp(12px,40cqw,18px)}
 .dr-ticket.taken small{color:var(--draftLight)}
-.dr-tabs{padding:5px;border-radius:13px}
+
 .dr-tabs button{flex:1;gap:4px;padding:0 1px;min-height:39px;font-size:clamp(11px,3.45vw,15px);white-space:nowrap}
 .dr-tabs svg{width:15px;height:15px;color:inherit}
 .dr-tabs i{font-style:normal;color:inherit}
@@ -6839,6 +6841,28 @@ function waltTalk(){
  return {mood,lines,first:w.first};
 }
 // Walt shares the roster portrait renderer. The counter and merchandise are drawn at the same scale.
+function picklesAtCounter(){
+ // Pickles shares the shop's 64-unit coordinate system.
+ const eye=x=>`<g transform="translate(${x} 43.5)"><path fill="#422323" d="M-3 0Q-.6-3.9 2.9-.2Q.4 3.6-3 0"/><ellipse rx="1.9" ry="1.42" fill="#a4da97"/><ellipse rx=".93" ry="1.57" fill="#17242a"/><circle cx="-.54" cy="-.62" r=".43" fill="white"/></g>`;
+ const paw=x=>`<g transform="translate(${x} 55)"><path d="M-3 .6Q-3-3 0-3T3 .6Q3 2 0 2T-3 .6" fill="#fff1d6" stroke="#793d28" stroke-width=".5"/><path d="M-1 1.8V.1M1 1.8V.1" stroke="#c58d64" stroke-width=".43"/></g>`;
+ return `<g class="pickles" transform="translate(1 0)">
+ <ellipse cx="11" cy="56.3" rx="10" ry="1.7" fill="#060f1c" opacity=".7"/>
+ <path d="M3 54Q3 44 11 44Q19 44 19 54Z" fill="#dc6e23"/>
+ <path d="M6 49L11 55 16 49" fill="#fff0ce"/>
+ <path fill="#36b8ad" d="M4 48L11 50 18 48 17 51 11 52 5 51Z"/>
+ <circle cx="11" cy="52.3" r="1.45" fill="#ffda76" stroke="#754124" stroke-width=".4"/>
+ <path fill="#ff9c37" stroke="#482823" stroke-width=".65" stroke-linejoin="round" d="M2.4 41L1 32.6 8 37Q11 36 14 37L21 32.6 19.6 41 21 45 17 49 11 51 5 49 1 45Z"/>
+ <path fill="#a74620" d="M3.4 40L2.4 34.7 7 38ZM18.6 40L19.6 34.7 15 38Z"/>
+ <path fill="#ffbb99" d="M4 39.8L3.4 36.2 6.5 38.2ZM18 39.8L18.6 36.2 15.5 38.2Z"/>
+ <path fill="#bd4d1d" d="M7 37L9 36.8 9.2 40ZM9.7 36.7H12.3L11 41ZM13 36.8L15 37 12.8 40ZM2.6 41L5 42 2 42.6ZM1.6 43.7L5 45 1.4 45ZM19.4 41L17 42 20 42.6ZM20.4 43.7L17 45 20.6 45Z"/>
+ <path fill="#ffd483" d="M4 41.7L6 39.8 9 41.2ZM18 41.7L16 39.8 13 41.2Z"/>
+ ${eye(6.8)}${eye(15.2)}
+ <path d="M2 45.6L7 46 11 43.7 15 46 20 45.6 16 49 11 50.7 6 49Z" fill="#fff1d8"/>
+ <path d="M9.4 45.4H12.6L11 47Z" fill="#8a3932"/>
+ <path d="M8.6 47.6Q10 48.4 11 46.8Q12 48.4 13.4 47.6" stroke="#562c20" stroke-width=".49" fill="none"/>
+ <path d="M7 46.5L0 45M7 47.3L.2 48.5M15 46.5L22 45M15 47.3L22 48.5" stroke="#fff5db" stroke-width=".43"/>
+ ${paw(5.5)}${paw(16.5)}</g>`;
+}
 function waltScene(mood,closed){
  const look={faceSeed:173,si:1,hair:16,hc:10,shape:1,beard:4,glasses:2,mood:({happy:0,wow:3,sad:4,calm:2})[mood]??2,shopkeeper:true};
  const head=faceSVG({id:437709,tid:null,pos:'GM',age:69,look},true).replace('<svg ','<svg x="0" y="-6" width="64" height="64" ');
@@ -6866,7 +6890,7 @@ function waltScene(mood,closed){
  <path fill="#18283e" d="M27 44L32 46L37 44V49L32 47L27 49Z"/><path fill="#efc66c" d="M31 45H33V48H31Z"/>
  <rect x="42" y="49" width="9" height="4" rx=".6" fill="url(#wGold)"/><path fill="#492a24" d="M43 50H50V51H43ZM43 51.5H47V52H43Z"/>
  <path fill="url(#wDesk)" d="M0 54H64V64H0Z"/><path stroke="url(#wGold)" stroke-width="1" d="M0 55H64M0 63H64"/>
- ${closed?'<rect x="15" y="53" width="34" height="10" rx="1" fill="#862539"/><text x="32" y="60.5" text-anchor="middle" font-size="7" font-weight="bold" fill="white">CLOSED</text>':box(3,47,stock[0],-8)+box(10,48,stock[2],7)+box(52,47,stock[4],-5)+ '<path fill="url(#wGold)" d="M32 55.6L33 58L36 58L33.7 59.7L34.5 62.3L32 60.7L29.5 62.3L30.3 59.7L28 58H31ZM18 57H27L28 58H19ZM46 57H37L36 58H45ZM21 59H28L29 60H22ZM43 59H36L35 60H42Z"/>'}
+ ${closed?'<rect x="15" y="53" width="34" height="10" rx="1" fill="#862539"/><text x="32" y="60.5" text-anchor="middle" font-size="7" font-weight="bold" fill="white">CLOSED</text>':picklesAtCounter()+box(52,47,stock[4],-5)+ '<path fill="url(#wGold)" d="M32 55.6L33 58L36 58L33.7 59.7L34.5 62.3L32 60.7L29.5 62.3L30.3 59.7L28 58H31ZM18 57H27L28 58H19ZM46 57H37L36 58H45ZM21 59H28L29 60H22ZM43 59H36L35 60H42Z"/>'}
  </svg>`;
 }
 function waltCounter(){
@@ -6874,7 +6898,7 @@ function waltCounter(){
  const t=waltTalk(),closed=shopClosed(),m=marketWeek(G),q=m?m.best.q:packs[32];
  const key=G.year+':'+marketStage(G),fresh=UI.waltSeen!==key;
  UI.waltSeen=key;
- return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p style="--i:${i}">${l}</p>`).join('')}</div></section>`;
+ return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p style="--i:${i}">${l}</p>`).join('')}</div></section>`;
 }
 function initCoins(){
  if(!G.coinEra){
@@ -18881,7 +18905,7 @@ function draftTickets(D,slots,pm,nt){
  const next=slots.find(i=>i>=D.idx),wait=next-D.idx;
  const status=next==null?(slots.length?'All picks made':'No picks this year'):wait===0?'On the clock':wait===1?'Up next':wait+' picks away';
  return `<section class="dr-picks"><div class="dr-caption"><span>Your picks</span><span>${status}</span></div>
- <div class="dr-strip" style="--cols:${Math.min(5,slots.length||1)}">${slots.map(i=>{
+ <div class="dr-strip" data-count="${slots.length}">${slots.map(i=>{
   const rec=D.log.find(x=>x.n===i+1),p=rec&&pm.get(rec.pid),rd=Math.floor(i/nt)+1;
   const summary=`<span>R${rd}</span><b>#${i+1}</b>`;
   if(p)return `<button class="dr-ticket taken" title="${fname(p)}" data-act="player" data-v="${p.id}" aria-label="Round ${rd}, pick ${i+1}, ${fname(p)}">${summary}<small>${p.l}</small></button>`;
@@ -20427,6 +20451,7 @@ const ICONS={
 
 function render(){
   /* a new phase opens behind a title card: it fades in over the old screen, the new one is drawn underneath, then it lifts */
+  const oldPicks=document.querySelector('.dr-strip'),pickOffset=oldPicks?.scrollLeft;
   const priorDraftPos=document.querySelector('.dn-pros .chip.on')?.dataset.v;
   const keepX={};document.querySelectorAll('.chips[data-key]').forEach(el=>{keepX[el.dataset.key]=el.scrollLeft;});
   const sgw=document.querySelector('.sg-wrap'),sgp=sgw?[sgw.scrollTop,sgw.scrollLeft]:null;
@@ -20441,6 +20466,15 @@ function render(){
         if(a.left<r.left||a.right>r.right)el.scrollLeft+=(a.left+a.right-r.left-r.right)/2;}
     }
   });
+  const pickRow=document.querySelector('.dr-strip');
+  if(pickRow&&pickRow.scrollWidth>pickRow.clientWidth){
+    if(pickOffset!=null)pickRow.scrollLeft=pickOffset;
+    const active=pickRow.querySelector('.up');
+    if(active&&(!oldPicks||oldPicks.querySelector('.up')?.textContent!==active.textContent)){
+      const box=active.getBoundingClientRect(),rail=pickRow.getBoundingClientRect();
+      pickRow.scrollLeft+=(box.left+box.right-rail.left-rail.right)/2;
+    }
+  }
   if(document.body.classList.contains('fitpg')&&!document.querySelector('#main>.wrap.slx'))document.body.classList.remove('fitpg');
   bodyLockSync();
   try{moAfter(mo0);}catch(e){softErr('moAfter',e);}
@@ -26184,7 +26218,7 @@ function faEventHTML(){
     return `${tabs}<div class="card hero" style="--rd:-${spinNow?Math.max(0,Math.round(spinEl)):0}ms">${steps(1)}<h2>Free agency results</h2>
       <p class="muted ${spinNow&&my.length?'reel-after':''}" style="margin:6px 0 12px">${my.length?`You landed ${won} of your ${my.length} target${my.length===1?'':'s'}.`:'You did not make any offers.'}</p>
       ${my.length?`<div class="list">${my.map(r=>faResRow(r,pm,spinNow)).join('')}</div>`:''}
-      <div class="btns"><button class="btn primary" data-act="faDone">Continue to final roster</button></div></div>
+      <div class="btns"><button class="btn primary" data-act="faDone">Continue to draft</button></div></div>
       <div class="card"><div class="card-h"><h3>Around the league</h3><span class="eyebrow">${plz(others.length,'signing')}</span></div>
       <div class="list">${others.map(r=>faResRow(r,pm)).join('')||'<div class="empty">No other signings.</div>'}</div></div>`;
   }
