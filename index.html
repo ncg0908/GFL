@@ -6071,25 +6071,19 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
  #aw .aw-ovr.boost{gap:3px}
 }
 .bpLine>div>em{line-height:1.32}
-.shopScreen .afterHours .shutWindow{flex:1 1 0;min-height:0;position:relative;isolation:isolate;display:flex;flex-direction:column;border:1px solid #405063;border-radius:16px;overflow:hidden;color:#f5f7fd;font-family:var(--display);text-transform:uppercase;text-align:center;background:#101b28;box-shadow:0 8px 18px #0003}
+.shopScreen .exchange .shutWindow{flex:1 1 0;min-height:0;position:relative;isolation:isolate;display:flex;flex-direction:column;border:1px solid #405063;border-radius:16px;overflow:hidden;color:#f5f7fd;font-family:var(--display);text-transform:uppercase;text-align:center;background:#101b28;box-shadow:0 8px 18px #0003}
 .shopFascia,.shopCounter{display:flex;align-items:center;justify-content:center;background:linear-gradient(115deg,#27394c,#172331 65%,#213145);position:relative}
-.shopFascia{height:15%;gap:9px;letter-spacing:.09em;font-size:clamp(14px,min(4.9vw,3.8cqh),24px);font-weight:800;border-bottom:3px solid #0b1119;box-shadow:inset 0 -2px #465a70}
+.shopFascia{gap:9px;letter-spacing:.09em;font-size:clamp(14px,min(4.9vw,3.8cqh),24px);font-weight:800;border-top:3px solid #0b1119;box-shadow:inset 0 2px #465a70}
 .shopFascia b{color:#f2cc75}
 .shopFascia svg{height:65%;width:auto;aspect-ratio:1;filter:drop-shadow(0 2px 3px #0008)}
-.emptyBays{position:relative;display:grid;grid-template-rows:repeat(3,1fr);flex:1;min-height:0;border-inline:8px solid #263446;box-shadow:inset 0 12px 22px #030710;background:radial-gradient(#50647955 .8px,transparent 1px) 50% 50%/8px 8px,linear-gradient(90deg,#060d16,#1d2d3f 50%,#060d16)}
-.emptyBays i{position:relative;border-bottom:clamp(5px,1.4cqh,12px) solid #334459;box-shadow:inset 0 -2px #637990,inset 0 12px 18px #000b}
-.emptyBays i:before{content:"";position:absolute;inset:auto 0 2px;height:15%;background:linear-gradient(#101b28,#43556c);clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
-.emptyBays:after{content:"";position:absolute;inset:0;background:linear-gradient(116deg,transparent 12%,#a7d9ff0a 12% 23%,transparent 23% 25%,#a7d9ff0a 25% 27%,transparent 27% 67%,#a7d9ff08 67% 81%,transparent 81%)}
-.shopSign{position:absolute;top:47%;left:50%;width:min(66%,50cqh,320px);transform:translate(-50%,-50%) rotate(-5deg);padding:clamp(7px,2.1cqh,20px) 3px;border:3px solid #ffdf9f;border-radius:11px;box-shadow:0 0 0 3px #3b1819,0 10px 20px #000b,inset 0 0 0 4px #811f29,inset 0 0 0 5px #ffc578a1;background:linear-gradient(135deg,#c83e40,#89202a);text-shadow:0 2px 0 #661c21}
+.shopSign{position:absolute;top:51%;z-index:4;pointer-events:none;left:50%;width:min(66%,50cqh,320px);transform:translate(-50%,-50%) rotate(-5deg);padding:clamp(7px,2.1cqh,20px) 3px;border:3px solid #ffdf9f;border-radius:11px;box-shadow:0 0 0 3px #3b1819,0 10px 20px #000b,inset 0 0 0 4px #811f29,inset 0 0 0 5px #ffc578a1;background:linear-gradient(135deg,#c83e40,#89202a);text-shadow:0 2px 0 #661c21}
 .shopSign:before{content:"";position:absolute;bottom:99%;left:11%;width:78%;height:min(13cqh,25vw);background:#92a5b8;clip-path:polygon(0 100%,49% 0,51% 0,100% 100%,98% 100%,50% 4%,2% 100%)}
 .shopSign:after{content:"";position:absolute;left:50%;bottom:calc(99% + min(13cqh,25vw) - 5px);width:8px;height:8px;border-radius:50%;transform:translateX(-50%);background:#aebfcd;box-shadow:0 2px 3px #000, inset -2px -2px 2px #455460}
 .shopSign span{font-size:clamp(10px,min(3.5vw,2.4cqh),16px);letter-spacing:.23em;font-weight:800;color:#ffe3ac}
 .shopSign strong{display:block;font-size:clamp(25px,min(13vw,9.5cqh),68px);font-weight:900;letter-spacing:.045em;line-height:1.05;color:#fff7e6}
-.shopCounter{height:22%;flex-direction:column;gap:3px;border-top:2px solid #0a121c}
+.shopCounter{flex:none;height:var(--shop-walt-h);flex-direction:column;gap:3px}
 .shopCounter b{font-size:clamp(16px,min(6.5vw,4.7cqh),32px);letter-spacing:.05em;color:#ffda81;line-height:1.05}
-.shopCounter span,.bankNote>span:last-child{font:600 clamp(11px,min(3.6vw,2.5cqh),15px)/1.2 var(--body);color:#c8d6e5;text-transform:none}
-.bankNote{display:flex;align-items:center;justify-content:center;gap:12px;background:#152332;border:1px solid #324458;padding:clamp(6px,1.7cqh,14px) 10px;border-radius:11px}
-.bankNote .cxGold{font-size:clamp(17px,3.6cqh,25px)}
+.shopCounter span{font:600 clamp(11px,min(3.6vw,2.5cqh),15px)/1.2 var(--body);color:#c8d6e5;text-transform:none}
 .dn-seg.seg,.dn-pros .chips{display:flex;flex-wrap:wrap;/* draft-night control console */gap:5px;padding:4px;border-radius:12px;background:linear-gradient(#0B1222,#060A14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 18px -10px #000}
 .dn-seg.seg button[data-act=dtab],.dn-pros .chips .chip{flex:1 1 0;padding:0 6px!important;white-space:nowrap;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:var(--display);font-weight:800;letter-spacing:.02em;text-transform:uppercase;font-size:12px;border-radius:9px!important;text-overflow:ellipsis;background:linear-gradient(180deg,#1E2A40,#121A2B 55%,#0C1220)!important;color:#DCE6F2!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)!important;min-height:34px;height:34px}
 .dn-seg.seg button[data-act=dtab]:active,.dn-pros .chips .chip:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)!important}
@@ -6106,21 +6100,24 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 @keyframes pinNote{0%,100%{opacity:0;transform:translateY(4px)}18%,78%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dn-pin.justPinned svg,.dn-pin.justPinned:before{animation:none;border:0}.dn-pin.justPinned:after{transform:none!important}}
 /* Gridiron Exchange display cabinet */
-.openExchange .shopFascia{flex:none;height:clamp(34px,9cqh,64px);font-size:clamp(14px,min(4.5vw,3.4cqh),24px);gap:2.5%;text-shadow:0 2px 3px #0007}
-.openExchange .shopFascia em{display:flex;align-items:center;gap:5px;font:800 clamp(10px,2cqh,14px)/1 var(--display);color:#89ffbe;letter-spacing:.09em;background:#0a191e;border:1px solid #3e6867;padding:4px 7px;border-radius:5px}
-.openExchange .shopFascia em:before{content:"";width:6px;height:6px;border-radius:100%;background:#74ffad;box-shadow:0 0 7px #4dff97}
-.stockRack{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));border-inline:clamp(5px,1.9vw,10px) solid #29394b;background:radial-gradient(#50647955 .8px,transparent 1px) center/8px 8px,linear-gradient(90deg,#060d16,#1d2d3f 50%,#060d16)}
+.exchange .shopFascia{flex:none;height:clamp(34px,10cqh,64px);font-size:clamp(14px,min(4.5vw,3.4cqh),24px);gap:2.5%;text-shadow:0 2px 3px #0007}
+.stockRack{position:relative;box-shadow:0 -3px #0b1119,0 -4px #43566c;flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));border-inline:clamp(5px,1.9vw,10px) solid #29394b;background:radial-gradient(#50647955 .8px,transparent 1px) center/8px 8px,linear-gradient(90deg,#060d16,#1d2d3f 50%,#060d16)}
 .stockShelf{container:shelf / size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);box-shadow:inset 0 12px 22px #030710}
 .stockShelf .stockSlot{display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) clamp(45px,32cqh,70px);min-width:0;min-height:0;gap:0;padding:0;align-items:stretch;isolation:isolate;font-family:var(--display);text-transform:uppercase}
-.stockArt{display:grid;place-items:end center;min-height:0;container:merch / size;position:relative;background:radial-gradient(ellipse at center bottom,color-mix(in srgb,var(--b) 60%,transparent),transparent 72%),radial-gradient(ellipse at center top,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%)}
+.stockArt{display:grid;grid-template:100% / 100%;place-items:end center;min-height:0;container:merch / size;position:relative;background:radial-gradient(ellipse at center bottom,color-mix(in srgb,var(--b) 60%,transparent),transparent 72%),radial-gradient(ellipse at center top,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%)}
 .stockArt:before{content:"";position:absolute;top:1px;left:20%;width:60%;height:2px;border-radius:4px;background:color-mix(in srgb,var(--c) 60%,white);box-shadow:0 1px 6px var(--c),0 4px 18px var(--b)}
 .stockArt:after{content:"";position:absolute;inset:auto 0 0;height:16%;background:radial-gradient(ellipse 48% 37% at 50% 62%,#030918 10%,#03091899 58%,transparent),radial-gradient(ellipse at center,color-mix(in srgb,var(--c) 65%,transparent),transparent 70%),linear-gradient(#142133,#62788e);z-index:-1}
 .stockSlot:first-child .stockArt:after{clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
 .stockSlot:last-child .stockArt:after{clip-path:polygon(0 0,85% 0,100% 100%,0 100%)}
-.stockArt .cxFoil{display:block;position:relative;padding:0;width:min(75cqw,59cqh);height:auto;align-self:end;margin:0 0 7cqh;transform:perspective(440px) rotateY(-9deg) rotateZ(4deg);box-shadow:0 3px 6px #0009,1px 0 #fff7,-3px 2px 3px #0008}
-.stockSlot:nth-child(odd) .cxFoil{transform:perspective(440px) rotateY(9deg) rotateZ(-4deg)}
-.stockSlot:active .cxFoil,.stockSlot:focus-visible .cxFoil{transform:translateY(-3%) scale(1.04);filter:brightness(1.15)}
-.stockArt>small{position:absolute;left:3%;bottom:5%;padding:2px 5px;border-radius:3px;font:italic 900 clamp(9px,10cqw,13px)/1.1 var(--display);background:#ffe38a;color:#131320;box-shadow:0 2px 5px #0009}
+.stockArt .cxFoil{display:block;grid-area:1/1;position:relative;pointer-events:none;padding:0;width:min(70cqw,54cqh);height:auto;align-self:end;margin:0 0 6cqh;box-shadow:0 2px 4px #000c,0 0 0 1px #07111e88;transform:translateX(-10%);z-index:3}
+.stockArt .cxFoil:nth-child(2){transform:translateY(-5%);z-index:2;filter:brightness(.82)}
+.stockArt .cxFoil:nth-child(3){transform:translate(10%,-10%);z-index:1;filter:brightness(.65)}
+.stockArt .cxFoil:not(:first-child) .pressFoil:after{animation:none;opacity:0}
+.stockSlot:is(:active,:focus-visible) .cxFoil:first-child{transform:translate(-10%,-4%) scale(1.04);filter:brightness(1.14)}
+.vacant .stockArt{background:none}
+.vacant .stockArt:before{background:#35475a;box-shadow:none}
+.vacant .stockArt:after{background:linear-gradient(#142133,#46586e)}
+.stockArt>small{position:absolute;z-index:4;left:3%;bottom:5%;padding:2px 5px;border-radius:3px;font:italic 900 clamp(9px,10cqw,13px)/1.1 var(--display);background:#ffe38a;color:#131320;box-shadow:0 2px 5px #0009}
 .stockLabel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;line-height:1;background:linear-gradient(#647b94 0,#394c63 3px,#1d2b3b 4px,#0b1522 90%,#050b13);box-shadow:inset 0 1px #adc0d5,inset 0 -2px #020610;padding-top:3px}
 .stockSlot+.stockSlot .stockLabel{border-left:1px solid #435064}
 .stockLabel>b{font:italic 800 clamp(12px,min(4.1vw,9.2cqh),19px)/1 var(--display);color:var(--c);letter-spacing:.025em}
@@ -6128,17 +6125,13 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .stockLabel strong{display:flex;align-items:center;gap:4px;color:#ffe18b;font-size:clamp(11px,7cqh,15px)}
 .stockLabel .cxGold{display:flex;align-items:center;gap:3px;font:800 clamp(14px,min(4.5vw,9.6cqh),20px)/1 var(--display)}
 .stockLabel .mktMove{font-size:clamp(9px,2.7vw,13px)}
-.shopMatch{display:flex;align-items:center;gap:6px;padding:0 4%;height:clamp(24px,5.8cqh,42px);flex:none;background:linear-gradient(#2a4057,#182739);border-block:1px solid #52667d;font:800 clamp(11px,2.5cqh,16px)/1 var(--display);letter-spacing:.04em}
-.shopMatch .badge{height:72%;width:auto;aspect-ratio:1}
-.shopMatch>span{margin-left:auto;color:#ffda85}
-.shopScreen .openExchange.cxShop .walt{flex:none;text-transform:none;font-family:var(--body);border-radius:0;border:none}
+.shopScreen .exchange.cxShop .walt{flex:none;text-transform:none;font-family:var(--body);border-radius:0;border:none}
 @container shelf (height < 149px){
  .stockShelf .stockSlot{grid-template-rows:minmax(0,1fr) 36px}
  .stockLabel>b{display:none}
 }
 @container store (height < 420px){
- .openExchange .shopFascia{height:29px}
- .openExchange .shopMatch{height:21px}
+ .exchange .shopFascia{height:29px}
 }
 </style>
 <script>
@@ -7082,36 +7075,26 @@ function signBlock(p){
  return `<p>Age ${p.age} · ${money(p.salary)}/yr · ${signedPackTerm(p)}${G.phase==='done'?' from next season':''}</p>${fix.length?`<p class="cxFix">Before your next game, ${fix.join(' and ')}.</p>`:''}<button class="btn primary" data-act="inkCard" data-v="${p.id}">Sign to team</button>`;
 }
 function coinHelp(){return ` <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template>`;}
-function shutteredShop(){
- return `<section class="cxShop gpShop afterHours" aria-label="Boost shop closed">
- <div class="shutWindow">
-  <div class="shopFascia">${gflLogo()}<span>Gridiron <b>Exchange</b></span></div>
-  <div class="emptyBays" aria-hidden="true">${[1,2,3].map(()=>'<i></i>').join('')}</div>
-  <div class="shopSign"><span>Boost shop</span><strong>Closed</strong></div>
-  <div class="shopCounter"><b>Back in Week 1</b><span>Open during regular season weeks 1–15</span></div>
- </div>
- <div class="bankNote">${gold(wallet(G.user))}<span>Your coins carry over to next season.</span></div>
- ${coinHelp()}</section>`;
-}
 function shopHTML(){
  const g=planGame();
- if(!g)return shutteredShop();
- const on=planFor(g),mkt=marketWeek(G),opp=T(g.a===G.user?g.h:g.a);
+ const on=g&&planFor(g),mkt=g&&marketWeek(G);
  function stock(i){
+  if(!g)return '<div class="stockSlot vacant" aria-hidden="true"><span class="stockArt"></span><span class="stockLabel"></span></div>';
   const q=packs[i],price=marketPrice(G,q),row=mkt?.rows.find(r=>r.i===i),move=row?mktPct(price,row.prev):0;
   const active=on===q,best=!on&&mkt?.best.i===i&&row?.vsList<0;
   return `<button class="cxShow stockSlot" data-act="viewPack" data-v="${i}" style="${hues(q)}" aria-label="${q.name}, ${q.unit}, ${q.premiumOdds}% rare or better, ${active?'equipped':price+' coins'}">
-   <span class="stockArt">${foil(q)}${best?'<small>Best buy</small>':''}</span>
+   <span class="stockArt">${foil(q).repeat(3)}${best?'<small>Best buy</small>':''}</span>
    <span class="stockLabel"><b>${q.name}</b><span>${q.unit}</span><strong>${active?'✓ EQUIPPED':gold(price)+(move?mktMove(move):'')}</strong></span>
   </button>`;
  }
  const shelf=ids=>`<div class="stockShelf">${ids.map(stock).join('')}</div>`;
- return `<section class="cxShop gpShop afterHours openExchange" aria-label="Boost packs">
+ return `<section class="cxShop gpShop exchange" aria-label="${g?'Boost packs':'Boost shop closed'}">
  <div class="shutWindow">
-  <div class="shopFascia">${gflLogo()}<span>Gridiron <b>Exchange</b></span><em>Open</em></div>
-  <div class="stockRack">${shelf(activePackIds.slice(0,3))}${shelf(activePackIds.slice(3))}</div>
-  <div class="shopMatch">${badge(opp)}<b>${on?(wonBoost(g)?.name||on.name):'1 spin'} vs ${opp.abbr}</b><span>${on?'Equipped':packs[activePackIds[0]].premiumOdds+'% Rare+'}</span></div>
-  ${waltCounter()}
+  ${g?waltCounter():'<div class="shopCounter"><b>Back in Week 1</b><span>Regular season only · Weeks 1–15</span></div>'}
+  <div class="stockRack">${shelf(activePackIds.slice(0,3))}${shelf(activePackIds.slice(3))}
+   ${g?'':'<div class="shopSign"><span>Boost shop</span><strong>Closed</strong></div>'}
+  </div>
+  <div class="shopFascia">${gflLogo()}<span>Gridiron <b>Exchange</b></span></div>
  </div>
  ${coinHelp()}</section>`;
 }
