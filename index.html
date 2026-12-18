@@ -1743,12 +1743,6 @@ body.dnight main>*{position:relative;z-index:1}
 .dn-gfl svg{width:100%;height:100%;display:block}
 @media (prefers-reduced-motion: reduce){.dn-btns .btn.primary::after{animation:none}}
 .dn-you{flex:1.6 1 0;align-self:center;font-size:12px;text-align:center;font-family:var(--display);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dnt);padding:6px;text-shadow:0 0 14px color-mix(in srgb,var(--accent) 60%,transparent)}
-body.dnight .dn-seg{background:rgba(10,15,28,.8);border-color:rgba(255,255,255,.12)}
-body.dnight .dn-seg button{color:#9FB0C6}
-body.dnight .dn-seg button.on{background:var(--accent);color:var(--accent-ink)}
-body.dnight .chips{background:rgba(10,15,28,.8);border-color:rgba(255,255,255,.14)}
-body.dnight .chips .chip{background:none;color:#C9D4E2}
-body.dnight .chips .chip.on{background:var(--accent);color:var(--accent-ink)}
 body.dnight .top{z-index:5}
 body.dnight .tabs{z-index:6}
 @media(max-width:375px){.dnw .need{padding:7px 4px}.dnw .need span{white-space:normal;font-size:10.5px}}
@@ -6062,6 +6056,40 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 #ripShow .bpPreview .bpOdds>div>div:last-child{gap:0}
 #ripShow .bpPreview .bpOdds .bpExtra{font-weight:700;color:#f3f7ff;font-size:inherit}
 @media(max-height:720px){#ripShow .bpPreview button.gpBack{min-height:34px;margin-top:4px}#ripShow .bpPreview .bpOdds>div{min-height:4.8dvh}}
+
+/* Keep both the name and the animated rating on the same line. */
+#aw .aw-cn,#aw .aw-fit{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;min-width:0}
+#aw .aw-cn .aw-nm,#aw .aw-fit .aw-nm{display:block;min-width:0;flex:1 1 0;order:0;white-space:nowrap;overflow:hidden;overflow-wrap:normal;line-height:1.16}
+#aw .aw-nm>span{display:inline-block;transform-origin:left center}
+#aw .aw-fit .aw-ovr{flex:none}
+@media(max-width:410px){
+ #aw .aw-c{padding-inline:8px;gap:8px}
+ #aw .aw-c .aw-tux{width:clamp(40px,13vw,52px);height:clamp(40px,13vw,52px)}
+ #aw .aw-c .badge{width:clamp(28px,9vw,36px);height:clamp(28px,9vw,36px)}
+ #aw .aw-cn{font-size:16px}
+ #aw .aw-cn .aw-pos{padding-inline:4px}
+ #aw .aw-ovr.boost{gap:3px}
+}
+.bpLine>div>em{line-height:1.32}
+.shopScreen .afterHours .shutWindow{flex:1 1 0;min-height:0;position:relative;isolation:isolate;display:flex;flex-direction:column;border:1px solid #405063;border-radius:16px;overflow:hidden;color:#f5f7fd;font-family:var(--display);text-transform:uppercase;text-align:center;background:#101b28;box-shadow:0 8px 18px #0003}
+.shopFascia,.shopCounter{display:flex;align-items:center;justify-content:center;background:linear-gradient(115deg,#27394c,#172331 65%,#213145);position:relative}
+.shopFascia{height:15%;gap:9px;letter-spacing:.09em;font-size:clamp(14px,min(4.9vw,3.8cqh),24px);font-weight:800;border-bottom:3px solid #0b1119;box-shadow:inset 0 -2px #465a70}
+.shopFascia b{color:#f2cc75}
+.shopFascia svg{height:65%;width:auto;aspect-ratio:1;filter:drop-shadow(0 2px 3px #0008)}
+.emptyBays{position:relative;display:grid;grid-template-rows:repeat(3,1fr);flex:1;min-height:0;border-inline:8px solid #263446;box-shadow:inset 0 12px 22px #030710;background:radial-gradient(#50647955 .8px,transparent 1px) 50% 50%/8px 8px,linear-gradient(90deg,#060d16,#1d2d3f 50%,#060d16)}
+.emptyBays i{position:relative;border-bottom:clamp(5px,1.4cqh,12px) solid #334459;box-shadow:inset 0 -2px #637990,inset 0 12px 18px #000b}
+.emptyBays i:before{content:"";position:absolute;inset:auto 0 2px;height:15%;background:linear-gradient(#101b28,#43556c);clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
+.emptyBays:after{content:"";position:absolute;inset:0;background:linear-gradient(116deg,transparent 12%,#a7d9ff0a 12% 23%,transparent 23% 25%,#a7d9ff0a 25% 27%,transparent 27% 67%,#a7d9ff08 67% 81%,transparent 81%)}
+.shopSign{position:absolute;top:47%;left:50%;width:min(66%,50cqh,320px);transform:translate(-50%,-50%) rotate(-5deg);padding:clamp(7px,2.1cqh,20px) 3px;border:3px solid #ffdf9f;border-radius:11px;box-shadow:0 0 0 3px #3b1819,0 10px 20px #000b,inset 0 0 0 4px #811f29,inset 0 0 0 5px #ffc578a1;background:linear-gradient(135deg,#c83e40,#89202a);text-shadow:0 2px 0 #661c21}
+.shopSign:before{content:"";position:absolute;bottom:99%;left:11%;width:78%;height:min(13cqh,25vw);background:#92a5b8;clip-path:polygon(0 100%,49% 0,51% 0,100% 100%,98% 100%,50% 4%,2% 100%)}
+.shopSign:after{content:"";position:absolute;left:50%;bottom:calc(99% + min(13cqh,25vw) - 5px);width:8px;height:8px;border-radius:50%;transform:translateX(-50%);background:#aebfcd;box-shadow:0 2px 3px #000, inset -2px -2px 2px #455460}
+.shopSign span{font-size:clamp(10px,min(3.5vw,2.4cqh),16px);letter-spacing:.23em;font-weight:800;color:#ffe3ac}
+.shopSign strong{display:block;font-size:clamp(25px,min(13vw,9.5cqh),68px);font-weight:900;letter-spacing:.045em;line-height:1.05;color:#fff7e6}
+.shopCounter{height:22%;flex-direction:column;gap:3px;border-top:2px solid #0a121c}
+.shopCounter b{font-size:clamp(16px,min(6.5vw,4.7cqh),32px);letter-spacing:.05em;color:#ffda81;line-height:1.05}
+.shopCounter span,.bankNote>span:last-child{font:600 clamp(11px,min(3.6vw,2.5cqh),15px)/1.2 var(--body);color:#c8d6e5;text-transform:none}
+.bankNote{display:flex;align-items:center;justify-content:center;gap:12px;background:#152332;border:1px solid #324458;padding:clamp(6px,1.7cqh,14px) 10px;border-radius:11px}
+.bankNote .cxGold{font-size:clamp(17px,3.6cqh,25px)}
 </style>
 <script>
 (()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
@@ -6241,8 +6269,8 @@ for(const id of activePackIds){
   const keys=refs.map(ref=>ref.split('.'));
   return {id,slot,name,rank,tier,color,odds,amount,rule,when,trigger,keys,
    get label(){return boostAttr(refs[0])},
-   get mods(){return refs[1]?'+'+amount+' '+boostAttr(refs[1]):''},
-   get summary(){return '+'+amount+' '+this.label+(this.mods?' · '+this.mods:'')+' · '+trigger}};
+   get mods(){return refs[1]?boostAttr(refs[1]):''},
+   get summary(){return '+'+amount+' '+this.label+(this.mods?' & '+this.mods:'')+' · '+trigger}};
  });
  q.previous=buildDeck(legacyTiers);
  q.cards=buildDeck(spinTiers,premiumPairs[q.num-1]);
@@ -6321,10 +6349,34 @@ function planSnap(g,plan,offense,pass,down,togo,yl,quarter=0,clock=900,lead=0){
  log.snaps++;if(big)log.special++;
  return big?plan.peak:plan.base;
 }
+// Old saves counted nullified plays. Only reconstruct an all-game pass boost
+// when the recorded play calls account for the exact original total.
+function boostReport(a,q,g,card){
+ if(!a.usage&&g.played&&card.rule==='all'&&Array.isArray(g.plays)&&!['runO','runD'].includes(q.stat)){
+  const side=(a.tid===g.a?0:1)^(q.side==='Defense'?1:0);
+  const calls=g.plays.filter(p=>p.pos===side&&PB_PASS[pbOf(p)?.c]);
+  if(calls.length===a.special){
+   const usage={attempt:0,sack:0,scramble:0,voided:0};
+   for(const p of calls)usage[p.nul?'voided':p.m.scr?'scramble':p.m.sk!=null?'sack':'attempt']++;
+   a={...a,special:calls.length-usage.voided,usage};
+  }
+ }
+ const run=q.stat==='runD'||q.stat==='runO',u=a.usage;
+ const count=(n,label)=>n+' '+label+(n===1?'':'s');
+ if(!u)return 'Activated on '+count(a.special,run?'run play':'pass play')+'.';
+ const parts=[];
+ if(!run)for(const [n,label] of [[u.attempt,'pass attempt'],[u.scramble,'scramble'],[u.sack,'sack']]){
+   if(n)parts.push(count(n,label));
+ }
+ const who=q.side==='Defense'?'opponent ':'';
+ const total=a.special?'Boosted '+count(a.special,who+(run?'run play':'dropback'))+'.':'No qualifying plays.';
+ const flags=u.voided?'<br>'+count(u.voided,'play')+' erased by penalty and excluded.':'';
+ return total+(parts.length?'<br>'+parts.join(' · '):'')+flags;
+}
 function planLine(g){
  const q=planFor(g);if(!q)return '';
  const a=g.gamePlan,card=wonBoost(g);
- const usage=a.special===0?'Did not activate this game.':a.special===1?'Activated once this game.':`Activated ${a.special} times this game.`;
+ const usage=card?boostReport(a,q,g,card):a.special===0?'Did not activate this game.':a.special===1?'Activated once this game.':`Activated ${a.special} times this game.`;
  if(card)return `<div class="gpLine bpLine" style="--c:${card.color}">${crest(q)}<div><b>${card.tier} · ${card.name}</b><span>${card.summary}${(!card.keys&&card.mods)?' · '+card.mods:''}</span>${g.played?`<em>${usage}</em>`:''}</div></div>`;
  return `<div class="gpLine" style="${hues(q)}">${crest(q)}<b>${q.name}</b><span>${g.played?'+'+q.peak+' '+q.unit+' rating · '+usage:'+'+q.base+' '+q.unit+' rating · +'+q.peak+' '+q.unit+' '+planWhen(q)}</span></div>`;
 }
@@ -6979,7 +7031,20 @@ function signBlock(p){
  const fix=[over>0?'clear '+money(over)+' in cap space':'',full?'trim your roster to '+RMAX:''].filter(Boolean);
  return `<p>Age ${p.age} · ${money(p.salary)}/yr · ${signedPackTerm(p)}${G.phase==='done'?' from next season':''}</p>${fix.length?`<p class="cxFix">Before your next game, ${fix.join(' and ')}.</p>`:''}<button class="btn primary" data-act="inkCard" data-v="${p.id}">Sign to team</button>`;
 }
+function coinHelp(){return ` <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template>`;}
+function shutteredShop(){
+ return `<section class="cxShop gpShop afterHours" aria-label="Boost shop closed">
+ <div class="shutWindow">
+  <div class="shopFascia">${gflLogo()}<span>Gridiron <b>Exchange</b></span></div>
+  <div class="emptyBays" aria-hidden="true">${[1,2,3].map(()=>'<i></i>').join('')}</div>
+  <div class="shopSign"><span>Boost shop</span><strong>Closed</strong></div>
+  <div class="shopCounter"><b>Back in Week 1</b><span>Open during regular season weeks 1–15</span></div>
+ </div>
+ <div class="bankNote">${gold(wallet(G.user))}<span>Your coins carry over to next season.</span></div>
+ ${coinHelp()}</section>`;
+}
 function shopHTML(){
+ if(!planGame())return shutteredShop();
  const g=planGame(),on=planFor(g),mkt=marketWeek(G),opp=g?T(g.a===G.user?g.h:g.a):null;
  return `<section class="cxShop gpShop" aria-label="Boost packs">
  ${waltCounter()}
@@ -6989,7 +7054,7 @@ function shopHTML(){
   const badge=on===q?'Active':!on&&g&&mkt?.best.i===i&&mrow.vsList<0?'Best buy':'';
   return `<article style="${hues(q)};--delay:${k*45}ms" class="${on===q?'equipped':''}"><button class="cxShow" data-act="viewPack" data-v="${i}" aria-label="${q.name}, ${q.unit}, one of ten random boosts, ${on===q?'active':price+' coins'}">${badge?`<span class="cxTag">${badge}</span>`:''}<span class="displayCase"><svg class="packMark" aria-hidden="true" viewBox="0 0 100 100"><path d="${q.path}" fill-rule="evenodd"/></svg>${foil(q)}</span><span class="packLabel">${q.name}</span><span class="packRating">${q.unit}<small>${q.premiumOdds}% Rare+</small></span><span class="cxPrice">${on===q?'<b>✓ EQUIPPED</b>':gold(price)+(move?mktMove(move):'')}</span></button></article>`;
  }).join('')}</div>
- <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template></section>`;
+ ${coinHelp()}</section>`;
 }
 function packDialog(i){
  const q=packs[i],d=document.createElement('dialog');d.id='ripShow';d.style.cssText=hues(q);d.dataset.pack=i;
@@ -7041,11 +7106,11 @@ function dismissPack(d){
  setTimeout(end,340);
 }
 function spinOdds(q){
- return `<div class="bpOdds">${q.cards.map(c=>`<div style="--tier:${c.color}"><i></i><div><b>${c.name}</b><span>${c.tier} · ${c.odds}%</span></div><div><strong>+${c.amount} ${c.label}</strong>${c.mods?`<span class="bpExtra">${c.mods}</span>`:''}<span>${c.trigger}</span></div></div>`).join('')}</div>`;
+ return `<div class="bpOdds">${q.cards.map(c=>`<div style="--tier:${c.color}"><i></i><div><b>${c.name}</b><span>${c.tier} · ${c.odds}%</span></div><div><strong>+${c.amount} ${c.label}</strong>${c.mods?`<span class="bpExtra">&amp; ${c.mods}</span>`:''}<span>${c.trigger}</span></div></div>`).join('')}</div>`;
 }
 function showPack(i){
  const t=T(G.user),q=packs[i];
- if(!activePackIds.includes(i)||$('ripShow'))return;
+ if(!activePackIds.includes(i)||$('ripShow')||!planGame())return;
  if(t.vault.length)return resumePull(t);
  const g=planGame(),on=planFor(g),d=packDialog(i),price=marketPrice(G,q),balance=wallet(G.user)-price;
  d.dataset.price=price;d.planFixture=g?.id;
@@ -7069,7 +7134,7 @@ function spinReveal(d,g){
  d.setAttribute('aria-label',c.tier+' boost · '+c.name);
  d.firstElementChild.innerHTML=`<div class="bpResult" role="status" style="--tier:${c.color}">
  <div class="bpKicker">${q.name} · ${c.odds}% pull</div>${spinTile(q,c)}
- <div class="bpEffect"><b>+${c.amount} ${c.label}${c.mods?'<br>'+c.mods:''}</b><span>${c.trigger}</span></div>
+ <div class="bpEffect"><b>${q.stat==='runO'||q.stat==='runD'?'Run plays':'Pass plays'}</b><span>${c.trigger}</span></div>
  <div class="bpFine">Equipped for Week ${G.week+1} vs ${opp.abbr}<br>See how often it activated in the game summary.</div>
  <button class="cxBuy" data-act="boostDone">Done</button></div>`;
  d.querySelector('.cxBuy').focus({preventScroll:true});
@@ -8424,7 +8489,8 @@ function simGameDay(g,playoff,st){
 function simGameCore(g,playoff,st){
   const gp=playoff||g.asg?null:planFor(g);
   const equipped=gp&&wonBoost(g);
-  if(gp){if(equipped)g.gamePlan.attributes=true;g.gamePlan.snaps=0;g.gamePlan.special=0;}
+  if(gp){if(equipped)g.gamePlan.attributes=true;g.gamePlan.snaps=0;g.gamePlan.special=0;
+    if(equipped)g.gamePlan.usage={attempt:0,scramble:0,sack:0,run:0,voided:0};}
   // Per-match state never escapes except through the existing game record.
   // Side 0 is away. Field positions are measured from the offense's goal.
   const RUN=[[0,0],[0,0]];
@@ -8750,7 +8816,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
     deltas=[]; scoring=false; inPlay=true; MXU.length=0;
     const kj=koJust;
     koJust=false;
-    let PF=null,extra='';
+    let PF=null,extra='',boostPlay=null;
     // One undo boundary per snap. An accepted live-ball foul erases the
     // tentative score, setup for the next kick and timeout decisions.
     const SN={sc:sc.slice(),kb:koBuf.length,tmo:tmo.slice(),spk:spikeNext};
@@ -8950,6 +9016,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           play();
         }finally{
           if(!snapBoost.used)g.gamePlan.special--;
+          else boostPlay=!isPass?'run':meta?.scr?'scramble':meta?.sk!=null?'sack':'attempt';
           team.r=original;snapBoost=prior;
         }
       }
@@ -9228,6 +9295,11 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           deltas=[];const n=flag(PF.side,PF.pl,PF.yds,PF.what,{auto:PF.auto,spot:PF.dpi});
           clk=Math.max(0,pre.clk-Math.max(3,dur));if(n){n.clk=clk;n.txt=n.txt.replace(' — ',' — accepted: ');n.acc=1;n.pw=PF.what;plays.push(n);}
         }else{meta.fl=fl;PFn={q,clk:Math.max(0,clk),type:'note',decl:1,pid:PF.pl.id,pt:PF.side,pw:PF.what,txt:`Flag: ${PF.what} on ${ab(PF.side)} ${PF.pl.pos} ${pname(PF.pl)} — declined, the play stands`,d:[]};}
+      }
+      if(boostPlay){
+        const log=g.gamePlan;
+        if(PFacc){log.special--;log.usage.voided++;}
+        else log.usage[boostPlay]++;
       }
       if(!PFacc){inPlay=false;plays.push({...pre,clk:pre.clk,type,txt:txt+extra,sc:sc.slice(),post:[pos,yl,down,togo],d:deltas,big:scoring?1:0,...(meta?{m:meta}:{}),...(FE&&Object.keys(FE.o).length?{fe:FE.o}:{})});
         if(PFn)plays.push({...PFn,pos,down,togo,yl,sc:sc.slice(),post:[pos,yl,down,togo]});}
@@ -34864,32 +34936,54 @@ const AWFIG=`<svg viewBox="0 0 40 64" class="aw-fig" aria-hidden="true"><defs><l
 const LEAGUE_LOGO_SRC=teamLogoURL('_GFL')?`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Gridiron Football League"><image href="${teamLogoURL('_GFL')}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></svg>`:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Gridiron Football League"><defs></defs><path d="M8 2.5H56V31C56 47.4 45.2 57 32 62.2C18.8 57 8 47.4 8 31Z" fill="#0B1F45"/><path d="M10.4 5H53.6V31C53.6 45.8 44 54.4 32 59.2C20 54.4 10.4 45.8 10.4 31Z" fill="#FFFFFF"/><path d="M12.4 7.4H51.6V31C51.6 44 43 51.8 32 56.4C21 51.8 12.4 44 12.4 31Z" fill="#0B1F45"/><rect x="12.4" y="7.4" width="39.2" height="18.1" fill="#C1272D"/><rect x="12.4" y="25.5" width="39.2" height="1.6" fill="#FFFFFF"/><g transform="translate(32 16.4)"><path d="M-11.5 0C-7.5-6.2 7.5-6.2 11.5 0C7.5 6.2-7.5 6.2-11.5 0Z" fill="#FFFFFF"/><path d="M-4.6 0H4.6M-2.8-1.7V1.7M-.9-1.7V1.7M.9-1.7V1.7M2.8-1.7V1.7" stroke="#C1272D" stroke-width="1.15" stroke-linecap="round"/><path d="M-8.6-1.6V1.6M8.6-1.6V1.6" stroke="#C1272D" stroke-width="1.1"/></g><text x="32" y="44.6" text-anchor="middle" style="font-family:'Saira Condensed','Arial Narrow',Impact,sans-serif;font-weight:800;font-size:15.5px;letter-spacing:.4px" fill="#FFFFFF">GFL</text></svg>`;
 const TROPHY='<svg viewBox="0 0 24 24" class="aw-tr" aria-hidden="true"><path d="M7 3h10v6a5 5 0 01-10 0z" fill="url(#awg)"/><path d="M7 5H4a3 3 0 003 4.5M17 5h3a3 3 0 01-3 4.5" fill="none" stroke="#E2B44F" stroke-width="1.4"/><path d="M10.5 13.5h3v3.5h-3z" fill="#C9962E"/><path d="M8 17h8l1 3.5H7z" fill="url(#awg)"/><defs><linearGradient id="awg" x1="0" x2="1"><stop offset="0" stop-color="#F7DE8E"/><stop offset=".5" stop-color="#E2B44F"/><stop offset="1" stop-color="#A9781E"/></linearGradient></defs></svg>';
 const awMarquee=()=>`<div class="aw-mq"><span class="aw-bulbs"></span><div class="aw-mqt">GRIDIRON <b>HONORS</b></div><div class="aw-mqy">${G.year} · Black-tie gala</div><span class="aw-bulbs"></span></div>`;
+let honorObserver;
+function fitHonors(root){
+ const fit=node=>{
+  const text=node.firstElementChild;
+  if(!node.clientWidth||!text)return;
+  text.style.fontSize='';
+  text.style.transform='';
+  const space=node.clientWidth,base=parseFloat(getComputedStyle(text).fontSize);
+  if(text.offsetWidth>space){
+   text.style.fontSize=Math.max(13,Math.floor(base*space/text.offsetWidth*10)/10)+'px';
+   if(text.offsetWidth>space)text.style.transform='scaleX('+space/text.offsetWidth+')';
+  }
+ };
+ const names=root.querySelectorAll('.aw-nm');
+ if(typeof ResizeObserver!=='undefined'){
+  honorObserver??=new ResizeObserver(entries=>entries.forEach(e=>fit(e.target)));
+  names.forEach(n=>honorObserver.observe(n));
+ }
+ names.forEach(fit);
+ document.fonts?.ready.then(()=>names.forEach(fit));
+}
 function renderAwards(){
   const el=$('aw'),A=G&&G.awards&&G.awards[G.year];
-  if(!UI.awOpen||!A||UI.live){if(!el.hidden){el.hidden=true;el.innerHTML='';el.dataset.k='';}return;}
+  if(!UI.awOpen||!A||UI.live){if(!el.hidden){honorObserver?.disconnect();el.hidden=true;el.innerHTML='';el.dataset.k='';}return;}
   const i=UI.awI||0,done=i>=A.list.length,key=`${G.year}-${i}-${UI.awRev?1:0}`;
   document.body.style.overflow='hidden';
   if(UI.hofI!=null&&hofStage(el,A))return;
   if(!el.hidden&&el.dataset.k===key)return;
-  el.dataset.k=key;el.hidden=false;
+  honorObserver?.disconnect();el.dataset.k=key;el.hidden=false;
   const pm=new Map(G.players.map(p=>[p.id,p]));
   const face=c=>`<span class="aw-tux">${tuxSVG(pm.get(c.pid)||{id:c.pid,tid:c.tid,pos:c.pos,age:28})}</span>`;
   if(done){
     el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-stage">${awMarquee()}<div class="aw-title">Your winners</div><div class="aw-sub">The ${G.year} class of honorees</div>
-      <div class="aw-sum">${A.list.map(a=>{const c=a.c.find(x=>x.pid===a.win);return c?`<div class="aw-sr" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0"><div class="aw-sk">${uniqSVG(TROPHY)}${AWARD_DEFS.find(d=>d[0]===a.k)[1]}</div><div class="aw-sn">${c.n} ${(()=>{const o=c.ovr??(pm.get(c.pid)||{}).ovr;return o!=null?`<span class="aw-ovr ${ovrCls(pm.get(c.pid)?pm.get(c.pid).ovr:o)}">${ovrS(pm.get(c.pid),pm.get(c.pid)?pm.get(c.pid).ovr:o)}</span>`:'';})()}</div><div class="aw-sl">${c.pos} · ${T(c.tid).city} ${T(c.tid).name}${(()=>{const q=pm.get(c.pid);return q&&q.hb&&q.hb[0]===G.year&&q.hb[1]>0?`</div><div class="aw-sl"><b class="aw-hb">+${q.hb[1]} from honors</b>`:'';})()}</div></div>${badge(T(c.tid),'sm')}</div>`:'';}).join('')}</div>
+      <div class="aw-sum">${A.list.map(a=>{const c=a.c.find(x=>x.pid===a.win);return c?`<div class="aw-sr" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0"><div class="aw-sk">${uniqSVG(TROPHY)}${AWARD_DEFS.find(d=>d[0]===a.k)[1]}</div><div class="aw-sn aw-fit"><span class="aw-nm"><span>${c.n}</span></span> ${(()=>{const o=c.ovr??(pm.get(c.pid)||{}).ovr;return o!=null?`<span class="aw-ovr ${ovrCls(pm.get(c.pid)?pm.get(c.pid).ovr:o)}">${ovrS(pm.get(c.pid),pm.get(c.pid)?pm.get(c.pid).ovr:o)}</span>`:'';})()}</div><div class="aw-sl">${c.pos} · ${T(c.tid).city} ${T(c.tid).name}${(()=>{const q=pm.get(c.pid);return q&&q.hb&&q.hb[0]===G.year&&q.hb[1]>0?`</div><div class="aw-sl"><b class="aw-hb">+${q.hb[1]} from honors</b>`:'';})()}</div></div>${badge(T(c.tid),'sm')}</div>`:'';}).join('')}</div>
       ${hofClass(G.year).length?`<button class="btn aw-btn" data-act="hofOpen">Hall of Fame class of ${G.year}</button>`:`<button class="btn aw-btn" data-act="awFinish">On to the ${CUP}</button>`}</div>`;
-    return;
+    fitHonors(el);return;
   }
   const a=A.list[i],title=AWARD_DEFS.find(d=>d[0]===a.k)[1],hitN=awBonus(a,'nom'),hitW=UI.awRev?awBonus(a,'win'):[];
   const pop=pid=>{const h=hitW.find(x=>x.pid===pid)||hitN.find(x=>x.pid===pid);return h?`<span class="aw-pop${hitW.length&&hitW[0].pid===pid?' w':''}">+${h.v}</span>`:'';};
   el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-beam"></div><div class="aw-stage">${awMarquee()}<div class="aw-top"><span class="aw-eb">Award ${i+1} of ${A.list.length}</span><button class="link aw-skip" data-act="awSkip">Skip to winners</button></div>
     <div class="aw-tw">${uniqSVG(TROPHY)}<div class="aw-title">${title}</div></div><div class="aw-sub">${UI.awRev?'Winner: '+(a.c.find(c=>c.pid===a.win)?.n||'not awarded'):'Meet the finalists'}</div>
     <div class="aw-cands" id="awCands"><div class="aw-spot" id="awSpot"></div>
-    ${a.c.map((c,j)=>`<div class="aw-c ${UI.awRev?(c.pid===a.win?'won':'lost'):''}" data-j="${j}" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0;flex:1"><div class="aw-cn"><span class="aw-pos">${c.pos}</span><span class="aw-nm">${c.n}</span>${(()=>{const pl=pm.get(c.pid),o=pl?pl.ovr:c.ovr;if(o==null)return '';const h=hitW.find(x=>x.pid===c.pid)||hitN.find(x=>x.pid===c.pid);
+    ${a.c.map((c,j)=>`<div class="aw-c ${UI.awRev?(c.pid===a.win?'won':'lost'):''}" data-j="${j}" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0;flex:1"><div class="aw-cn"><span class="aw-pos">${c.pos}</span><span class="aw-nm"><span>${c.n}</span></span>${(()=>{const pl=pm.get(c.pid),o=pl?pl.ovr:c.ovr;if(o==null)return '';const h=hitW.find(x=>x.pid===c.pid)||hitN.find(x=>x.pid===c.pid);
       if(!h||!pl)return `<span class="aw-ovr ${ovrCls(o)}">${ovrS(pl,o)}</span>`;
       /* show the pre-boost number and badge first; swapped to the boosted values as the pop lands */
       const pre={...pl,ovr:o-h.v,sd:(pl.sd||0)-h.v};return `<span class="aw-ovr ${ovrCls(o-h.v)} boost" data-to="${encodeURIComponent(ovrS(pl,o))}" data-cls="${ovrCls(o)}" data-at="${hitW.some(x=>x.pid===c.pid)?1100:700}"><span class="aw-ov">${ovrS(pre,o-h.v)}</span>${pop(c.pid)}</span>`;})()}</div><div class="aw-cl">${c.line}</div><div class="aw-cw">${c.why}</div></div>${badge(T(c.tid),'sm')}${c.pid===a.win&&UI.awRev?'<span class="aw-rib">Winner</span>':''}</div>`).join('')||'<div class="aw-cl">No eligible players this season.</div>'}</div>
     ${UI.awRev?`<button class="btn aw-btn" data-act="awNext">${i+1<A.list.length?'Next award':'See all winners'}</button>`:`<div class="aw-env"><span class="aw-envb"></span><span class="aw-envc"><i class="aw-envl">${gflLogo()}</i></span><span class="aw-envp"></span><span class="aw-envf"></span><span class="aw-seal"></span></div><button class="btn aw-btn" data-act="awReveal" id="awRevealBtn">Open the envelope</button>`}</div>`;
+  fitHonors(el);
   el.querySelectorAll('.aw-ovr[data-to]').forEach(x=>setTimeout(()=>{const v=x.querySelector('.aw-ov');if(!v)return;v.innerHTML=decodeURIComponent(x.dataset.to);x.className=x.className.replace(/\bq\d\b/,x.dataset.cls);x.classList.add('landed');},+x.dataset.at));
   if(UI.awRev){const j=a.c.findIndex(c=>c.pid===a.win);requestAnimationFrame(()=>placeSpot(j,false));}
 }
