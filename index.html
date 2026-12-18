@@ -1722,22 +1722,8 @@ body.dnight main>*{position:relative;z-index:1}
 .dnw .needs .eyebrow{color:#9FB0C6}
 .dnw .need{background:rgba(10,15,28,.7);border-color:rgba(255,255,255,.12);color:#F2EEE6}
 .dnw .need span{color:#AFC0D6}
-.dn-mine{display:flex;flex-wrap:wrap;gap:6px}
-.dn-mp{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.04em;padding:4px 9px;border-radius:999px;background:rgba(10,15,28,.75);color:#C9D4E2;box-shadow:0 0 0 1px rgba(255,255,255,.1) inset}
-.dn-mp.now{background:var(--accent);color:var(--accent-ink)}
-.dn-mp.done{background:color-mix(in srgb,var(--accent) 35%,#0A0F1C);color:#FFFFFF}
-.dn-mp b{font-weight:800}
-.dn-btns{display:flex;flex-wrap:wrap;/* draft-night control console */gap:5px;padding:4px;border-radius:12px;background:linear-gradient(#0B1222,#060A14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 18px -10px #000}
-.dn-btns .btn{flex:1 1 0;padding:0 6px!important;white-space:nowrap;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:var(--display);font-weight:800;letter-spacing:.02em;text-transform:uppercase;font-size:12px;border-radius:9px!important;text-overflow:ellipsis;background:linear-gradient(180deg,#1E2A40,#121A2B 55%,#0C1220)!important;color:#DCE6F2!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)!important;min-height:34px;height:34px}
 .dnw .btn{background:rgba(10,15,28,.8);color:#F2EEE6;border-color:rgba(255,255,255,.15)}
 .dnw .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 0 24px -6px var(--accent)}
-.dn-live{flex:1.3 1 0!important}
-.dn-btns .btn:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)!important}
-.dn-btns .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 100%,#FFFFFF 18%),var(--accent) 55%,color-mix(in srgb,var(--accent) 75%,#000))!important;color:var(--accent-ink)!important;border-color:color-mix(in srgb,var(--accent) 60%,#FFFFFF)!important;box-shadow:0 0 18px -4px var(--accent),inset 0 1px 0 rgba(255,255,255,.35)!important}
-.dn-btns .btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 62%);transform:translateX(-120%);animation:dnshine 2.8s ease-in-out infinite}
-@keyframes dnshine{60%,100%{transform:translateX(120%)}}
-.dn-btns .btn.primary::before{display:none}
-.dn-ic{font-style:normal;font-size:10px;letter-spacing:-.08em;opacity:.9}
 .dnw .needs{margin-top:-4px}
 .dn-gfl{display:inline-block;width:.92em;height:.92em;margin:0 .22em 0 .26em;vertical-align:-.08em;filter:drop-shadow(0 0 10px rgba(120,170,255,.35))}
 .dn-gfl svg{width:100%;height:100%;display:block}
@@ -4068,7 +4054,7 @@ main:has(>.wb){padding-bottom:0}
 /* headline cards keep their border ring inside their own layer, so it never paints over the tab bar */
 .nw-lead{isolation:isolate}
 /* draft controls: buttons wrap onto a second row rather than clipping their labels */
-.dn-btns .btn{flex:1 1 auto!important;min-width:max-content}
+
 /* live field wear: dirt patches under the yard lines, plus a general scuffing between the hashes that deepens through the game */
 .fl-wear{position:absolute;inset:0;pointer-events:none;z-index:0}
 .fl-wear::before{content:"";position:absolute;left:18%;right:18%;top:36%;bottom:36%;border-radius:40%;background:radial-gradient(ellipse at center,rgba(110,84,48,.32),transparent 72%);opacity:calc(var(--wp,0)*.35)}
@@ -6084,13 +6070,6 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .shopCounter{flex:none;height:var(--shop-walt-h);flex-direction:column;gap:3px}
 .shopCounter b{font-size:clamp(16px,min(6.5vw,4.7cqh),32px);letter-spacing:.05em;color:#ffda81;line-height:1.05}
 .shopCounter span{font:600 clamp(11px,min(3.6vw,2.5cqh),15px)/1.2 var(--body);color:#c8d6e5;text-transform:none}
-.dn-seg.seg,.dn-pros .chips{display:flex;flex-wrap:wrap;/* draft-night control console */gap:5px;padding:4px;border-radius:12px;background:linear-gradient(#0B1222,#060A14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 18px -10px #000}
-.dn-seg.seg button[data-act=dtab],.dn-pros .chips .chip{flex:1 1 0;padding:0 6px!important;white-space:nowrap;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:var(--display);font-weight:800;letter-spacing:.02em;text-transform:uppercase;font-size:12px;border-radius:9px!important;text-overflow:ellipsis;background:linear-gradient(180deg,#1E2A40,#121A2B 55%,#0C1220)!important;color:#DCE6F2!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.35)!important;min-height:34px;height:34px}
-.dn-seg.seg button[data-act=dtab]:active,.dn-pros .chips .chip:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)!important}
-.dn-seg.seg button[data-act=dtab].on,.dn-pros .chips .chip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 100%,#FFFFFF 18%),var(--accent) 55%,color-mix(in srgb,var(--accent) 75%,#000))!important;color:var(--accent-ink)!important;border-color:color-mix(in srgb,var(--accent) 60%,#FFFFFF)!important;box-shadow:0 0 18px -4px var(--accent),inset 0 1px 0 rgba(255,255,255,.35)!important}
-.dn-seg.seg,.dn-pros .chips{flex-wrap:nowrap;border:none}
-.dn-pros .chips{overflow-x:auto;scroll-padding-inline:4px}
-.dn-pros .chips .chip{flex:1 0 44px;min-width:44px}
 .dn-pin.justPinned svg{animation:pinStar .48s ease-out}
 .dn-pin.justPinned:before,.dn-pin.justPinned:after{position:absolute;pointer-events:none;content:"";animation:pinRing .48s both}
 .dn-pin.justPinned:before{inset:11px;border:2px solid #ffe58f;border-radius:100%}
@@ -6133,6 +6112,69 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 @container store (height < 420px){
  .exchange .shopFascia{height:29px}
 }
+/* Draft night */
+.dnw,.dr-tabs,.dn-pros{--draftLight:color-mix(in srgb,var(--accent) 40%,#e5f4ff);--draftEdge:#35445c}
+.dnw{container-type:inline-size;gap:11px;padding-bottom:0}
+.dnw .dn-top{align-items:center}
+.dnw .dn-yr{font-size:clamp(19px,6.7cqw,28px)}
+.dnw .dn-rd{display:flex;flex-direction:row;gap:0;text-align:center;letter-spacing:.08em;font-size:clamp(9px,3cqw,11px);color:#aebfd5}
+.dnw .dn-rd span{display:grid;gap:3px;padding:0 clamp(6px,2.5cqw,16px);text-box:none}
+.dnw .dn-rd span+span{border-left:1px solid #344259}
+.dnw .dn-rd span:last-child{padding-right:0}
+.dn-rd b{font-size:clamp(17px,5.6cqw,23px);color:white;font-variant-numeric:tabular-nums}
+.dn-rd span:last-child b{color:var(--draftLight)}
+.dnw .dn-stage{padding:0;border:1px solid #40516b;border-bottom:0;border-radius:15px 15px 0 0;background:#101829;box-shadow:0 7px 20px #03061655}
+.dnw .dn-led{height:auto;display:block;border:0;border-radius:0;padding:0;box-shadow:none;animation:none}
+.dnw .dn-ledi{isolation:isolate;border-radius:0;padding:12px 4%;gap:6%;min-height:clamp(104px,31cqw,132px);height:auto;background:linear-gradient(108deg,transparent 28%,#ffffff7d 28.1%,transparent 28.6%,transparent 30%,#060d1ac7 30.1%,#0a1222e8 78%),radial-gradient(ellipse at 12% 24%,#ffffff28,transparent 46%),linear-gradient(130deg,var(--tc),#152035)}
+.dnw .dn-ledi:after{z-index:-1;background:radial-gradient(#ffffff35 .7px,transparent 1px) 0 0/4px 4px;mask-image:linear-gradient(95deg,#000,transparent 49%,#000)}
+.dnw .dn-ll{width:25%;height:auto;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 4px 4px #0009)}
+.dnw .dn-lt{flex:1;align-items:flex-start;gap:4px}
+.dnw .dn-lt>span{font-size:clamp(10px,3.3cqw,14px);color:#d9e7fb;letter-spacing:.12em}
+.dnw .oc .dn-lt>span:before{content:"";display:inline-block;width:.65em;height:.65em;background:#75f2bb;box-shadow:0 0 8px #44ffae88;border-radius:50%;margin-right:7px}
+.dnw .dn-lt b{line-height:1.02;letter-spacing:.012em;font-size:clamp(20px,7.8cqw,34px);overflow:visible}
+.dnw .dn-lt small{font:600 clamp(11px,3.65cqw,15px)/1.15 var(--body);color:#c0cfe1;margin:0;opacity:1}
+.dnw .rv .dn-lt b,.dnw .tr .dn-lt b{font-size:clamp(17px,5.9cqw,25px)}
+.dnw .dn-pf2{width:23%;height:auto;aspect-ratio:1}
+.dnw .dn-lt em{margin:0}
+.dnw .dn-trl{gap:1px}.dnw .dn-trl svg{width:11cqw;height:11cqw}
+.dnw .dn-tm{bottom:0;left:0;right:0;height:3px;border-radius:0;background:#ffffff20}
+.dnw .dn-stage.me{border-color:#ffd474}
+.dnw .me .dn-lt>span{color:#ffe193}
+.dnw .me .dn-tm,.dnw .me .dn-lt>span:before{background:#ffda80;box-shadow:0 0 10px #ffbc4077}
+.dr-controls{display:flex;align-items:stretch;margin-top:-11px;border:1px solid #40516b;border-top:0;border-radius:0 0 15px 15px;overflow:hidden;background:linear-gradient(#1c2a41,#111b2d);box-shadow:0 5px 13px #02071066}
+.dr-key,.dr-controls strong,.dr-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;border:none;border-radius:0;background:none;color:#dbe6f5;text-transform:uppercase;font:800 clamp(11px,3.7cqw,15px)/1.1 var(--display);letter-spacing:.025em}
+.dr-key{flex:1;flex-direction:column;padding:6px 1px;min-height:51px;white-space:nowrap}
+.dr-key+.dr-key,.dr-controls strong+.dr-key{border-left:1px solid #35445b}
+.dr-key svg,.dr-tabs svg{width:17px;height:17px;color:var(--draftLight);flex:none}
+.dr-key.go{flex:1.12;color:var(--accent-ink);background:linear-gradient(#ffffff18,transparent),var(--accent)}
+.dr-key.go svg,.dr-key.confirm svg{color:currentColor}
+.dr-key.confirm{background:#ffda85;color:#141823}
+.dr-controls strong{flex:2;color:#ffdd93;letter-spacing:.08em}
+.dr-key:active,.dr-tabs button:active,.dr-ticket.taken:active{filter:brightness(1.35);background-color:#32435a;color:white}
+.dnw .needs{margin-top:1px}
+.dr-caption{display:flex;justify-content:space-between;font:800 12px/1.2 var(--display);letter-spacing:.1em;color:#9fb0c6;text-transform:uppercase;margin-bottom:6px}
+.dr-caption span+span{color:var(--draftLight);letter-spacing:.04em}
+.dr-strip{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.dr-ticket{box-sizing:border-box;position:relative;min-width:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 1px;min-height:49px;background:linear-gradient(#1c2b43,#101a2b);border:1px solid #35445d;color:#ecf3ff;text-transform:uppercase;font:800 11px/1 var(--display);font-variant-numeric:tabular-nums}
+.dr-ticket span{color:#a9bad2;letter-spacing:.1em}
+.dr-ticket b{font-size:clamp(16px,5.5cqw,23px)}
+.dr-ticket small{max-width:100%;overflow-wrap:anywhere;font-size:clamp(10px,3.3cqw,13px)}
+.dr-ticket.taken{background:#102533;color:#bcf6e0;border-color:#2e555d}
+.dr-ticket.taken span:after{content:" ✓";color:#75f2bb}
+.dr-ticket.up{background:linear-gradient(135deg,#ffeab0,#f4bc55);border-color:#fff1ca;color:#241b10;box-shadow:0 2px 11px #ffc35622}
+.dr-ticket.up span{color:#674311}
+.dr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0e1727;border:1px solid #35445d;border-radius:12px;overflow:hidden}
+.dr-tabs button{gap:5px;padding:0 1px;min-height:43px;font-size:clamp(11px,3.45vw,15px);color:#aebfd5;white-space:nowrap}
+.dr-tabs button+button{border-left:1px solid #293951}
+.dr-tabs svg{width:15px;height:15px;color:inherit}
+.dr-tabs i{font-style:normal;color:#ffdb87}
+.dr-tabs button[aria-pressed=true]{color:white;background:linear-gradient(transparent,color-mix(in srgb,var(--accent) 40%,#152033));box-shadow:inset 0 -3px var(--draftLight)}
+.dr-tabs button[aria-pressed=true] svg{color:var(--draftLight)}
+.dn-pros .chips{gap:5px;padding:0;scroll-padding-inline:3px;border:none;background:none;margin:0 0 2px;border-radius:8px}
+.dn-pros .chips .chip{min-width:40px;flex:1 0 40px;min-height:36px;padding:0 5px;border:1px solid #34445e;border-radius:8px;background:#131e31;color:#b8c9df;font:800 14px/1 var(--display)}
+.dn-pros .chips .chip.on{background:var(--draftLight);color:#08101f;border-color:#ffffff65;box-shadow:none}
+@media(max-width:350px){.dr-tabs button{gap:3px}.dr-tabs svg{width:12px;height:12px}.dr-key{letter-spacing:0}.dnw .dn-rd span{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){.dnw .dn-led .dn-ledi,.dnw .dn-led.tr .dn-ledi:before{animation:none}}
 </style>
 <script>
 (()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
@@ -18835,6 +18877,37 @@ function reportsForDraft(D,pm){
 }
 /* UI-only, scoped to this draft; no player snapshots, save fields or pick logic. */
 const draftPins=new WeakMap();
+function draftGlyph(key){
+ const paths={
+  start:'M6 4L19 12 6 20Z',pause:'M7 5V19M17 5V19',next:'M5 5L15 12 5 19ZM19 5V19',skip:'M3 6L11 12 3 18ZM12 6L20 12 12 18Z',
+  auto:'M3 7H17L14 4M17 7L14 10M21 17H7L10 14M7 17L10 20',
+  ok:'M4 12L10 18 21 6',pros:'M4 20V18Q4 14 10 14T16 18V20M14 7A4 4 0 1 1 6 7A4 4 0 1 1 14 7M18 5Q23 9 18 11M19 14Q22 15 22 19',
+  targets:'M12 2L15 8.5 22 9.5 17 14.5 18 22 12 18 6 22 7 14.5 2 9.5 9 8.5Z',
+  board:'M3 4H21V20H3ZM3 10H21M3 15H21M9 4V20'
+ };
+ return `<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${key==='pause'?4:2}" stroke-linejoin="round" stroke-linecap="round" fill="${['start','next','skip'].includes(key)?'currentColor':'none'}"><path d="${paths[key]}"/></svg>`;
+}
+function draftControls(me,live,left,started){
+ const control=(a,icon,title,style='')=>`<button class="dr-key ${style}" type="button" data-act="${a}">${draftGlyph(icon)}${title}</button>`;
+ const confirm=UI.cfm==='ad';
+ return `<div class="dr-controls" role="group" aria-label="Draft controls">
+  ${me?'<strong>Pick a prospect below ↓</strong>':
+    control('draftLive',live?'pause':'start',live?'Pause':started?'Resume':'Start draft','go')+
+    control('nextPick','next','Next pick')+(left?control('simToPick','skip','To my pick'):'')}
+  ${control('autoDraft',confirm?'ok':'auto',cfmL('ad',left?'Auto-draft':'Finish'),confirm?'confirm':'')}
+ </div>`;
+}
+function draftTickets(D,slots,pm,nt){
+ const next=slots.find(i=>i>=D.idx),wait=next-D.idx;
+ const status=next==null?(slots.length?'All picks made':'No picks this year'):wait===0?'On the clock':wait===1?'Up next':wait+' picks away';
+ return `<section class="dr-picks"><div class="dr-caption"><span>Your picks</span><span>${status}</span></div>
+ <div class="dr-strip" style="--cols:${Math.min(5,slots.length||1)}">${slots.map(i=>{
+  const rec=D.log.find(x=>x.n===i+1),p=rec&&pm.get(rec.pid),rd=Math.floor(i/nt)+1;
+  const summary=`<span>R${rd}</span><b>#${i+1}</b>`;
+  if(p)return `<button class="dr-ticket taken" data-act="player" data-v="${p.id}" aria-label="Round ${rd}, pick ${i+1}, ${fname(p)}">${summary}<small>${p.l}</small></button>`;
+  return `<div class="dr-ticket ${i===next?'up':''}">${summary}${i===next?'<small>'+(wait?'Next':'Now')+'</small>':''}</div>`;
+ }).join('')}</div></section>`;
+}
 function renderDraft(){
   const D=G.draft,onClock=D.order[D.idx],me=onClock===G.user,NT=G.teams.length,ot=T(onClock),pm=new Map(G.players.map(p=>[p.id,p]));
   const myPicks=D.order.map((t,i)=>t===G.user?i:-1).filter(i=>i>=0),left=myPicks.filter(i=>i>=D.idx).length;
@@ -18847,20 +18920,20 @@ function renderDraft(){
   const tmS=UI.dTm&&live&&!me?`animation-duration:${UI.dTm.dur}ms;animation-delay:-${Math.min(UI.dTm.dur,Date.now()-UI.dTm.at)}ms`:'';
 
   let h=`<div class="dnw">${steps(2)}
-    <div class="dn-top"><span class="dn-yr">${G.year}<i class="dn-gfl">${gflLogo()}</i><b>DRAFT</b></span><span class="dn-rd"><span>Rd ${rd} · Pick ${inRd}</span><small>${pick} overall</small></span></div>
+    <div class="dn-top"><span class="dn-yr">${G.year}<i class="dn-gfl">${gflLogo()}</i><b>DRAFT</b></span><span class="dn-rd"><span>Round <b>${rd}</b></span><span>Pick <b>${inRd}</b></span><span>Overall <b>${pick}</b></span></span></div>
     ${rev?(()=>{const pt=T(last.tid);return `<div class="dn-stage" style="--tc:${pt.color};--tc2:${pt.c2||'#FFFFFF'}"><button class="dn-led rv${ledNew?'':' nofl'}" data-act="player" data-v="${lp.id}"><div class="dn-ledi"><span class="dn-pf2">${faceSVG(lp)}<span class="dn-pfl">${logoSVG(pt)}</span></span><div class="dn-lt"><span>The pick is in · #${last.n}${last.tr!=null?` · Trade with ${T(last.tr).abbr}`:''}</span><b>${fname(lp)}</b><small>${lp.pos} · ${lp.col||'—'} · ${cn(pt)}</small><em class="plab ${potLabel(lp).toLowerCase()}">${potLabel(lp)}</em></div></div></button></div>`;})()
     :trB?(()=>{const U=T(trB.up),Dn=T(trB.dn);return `<div class="dn-stage" style="--tc:${U.color};--tc2:${U.c2||'#FFFFFF'}"><div class="dn-led tr${ledNew?'':' nofl'}"><div class="dn-ledi"><span class="dn-trl">${logoSVG(Dn)}<i>⇄</i>${logoSVG(U)}</span><div class="dn-lt"><span>Trade · Pick ${trB.n}</span><b>${U.abbr} trade up</b><small>${U.city} ${U.name} get it from ${Dn.abbr}</small></div></div></div></div>`;})()
     :`<div class="dn-stage ${me?'me':''}" style="--tc:${ot.color};--tc2:${ot.c2||'#FFFFFF'}">
       <div class="dn-led oc${ledNew?'':' nofl'}" style="${me?`animation-delay:-${Date.now()%1400}ms`:''}"><div class="dn-ledi"><span class="dn-ll">${logoSVG(ot)}</span><div class="dn-lt"><span>${me?"You're on the clock":'On the clock'}</span><b>${cn(ot)}</b><small>${D.orig[D.idx]!==onClock?`Pick via ${T(D.orig[D.idx]).abbr}`:`${ot.w}–${ot.l} last season`}</small></div></div>
         <div class="dn-tm"><i class="${live&&!me?'run':''}" style="${tmS}"></i></div></div></div>`}
-    <div class="dn-btns">${me?`<div class="dn-you">Pick a prospect below</div>`:`<button class="btn ${live?'':'primary'} dn-live" data-act="draftLive"><i class="dn-ic">${live?'❚❚':'▶'}</i>${live?'Pause':D.log.length?'Resume':'Start draft'}</button><button class="btn" data-act="nextPick">Next pick</button>${left?'<button class="btn" data-act="simToPick">To my pick</button>':''}`}<button class="btn${UI.cfm==='ad'?' cfm':''}" data-act="autoDraft">${cfmL('ad',left?'Auto-draft':'Finish')}</button></div>
+    ${draftControls(me,live,left,D.log.length)}
     ${needsHTML('draftPos')}
-    <div class="dn-mine">${myPicks.map(i=>{const l=D.log.find(x=>x.n===i+1),p2=l&&pm.get(l.pid);return `<span class="dn-mp ${i===D.idx?'now':l?'done':''}">R${Math.floor(i/NT)+1} · #${i+1}${p2?` <b>${p2.l}</b>`:''}</span>`;}).join('')||'<span class="muted">You have no picks this year.</span>'}</div></div>`;
+    ${draftTickets(D,myPicks,pm,NT)}</div>`;
   const pins=draftPins.get(D),targets=pins?D.pros.filter(p=>pins.has(p.id)).sort((a,b)=>(a.brk||999)-(b.brk||999)):[];
   const dt=UI.dtab==='board'?'board':UI.dtab==='targets'&&pins?'targets':'pros';
   const actions=p=>{const pinned=!!pins?.has(p.id);return `<button type="button" class="dn-pin" data-act="dtab" data-k="pin" data-v="${p.id}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin':'Pin'} ${fname(p)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.1 6.3L12 17.2l-5.65 2.95 1.1-6.3L2.9 9.4l6.3-.9z"/></svg></button>
     <button class="sc-dr ${me?'on':''}" data-act="draft" data-v="${p.id}" ${me?'':'disabled'}>Draft</button>`;};
-  h+=`<div class="seg dn-seg">${[['pros','Prospects'],['targets','Pinned '+targets.length],['board','Big board']].map(([k,l])=>`<button class="${dt===k?'on':''}" data-act="dtab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  h+=`<div class="dr-tabs" role="group" aria-label="Draft views">${[['pros','Prospects'],['targets','Pinned'],['board','Big board']].map(([k,l])=>`<button aria-pressed="${dt===k}" data-act="dtab" data-v="${k}">${draftGlyph(k)}${l}${k==='targets'?'<i>'+targets.length+'</i>':''}</button>`).join('')}</div>`;
   if(dt==='pros'||dt==='targets'){const pinnedView=dt==='targets',notes=reportsForDraft(D,pm),rng=(lo,hi)=>{const a=clamp((lo-40)/55*100,0,100),b=clamp((hi-40)/55*100,0,100);return `<span class="dn-rng"><i class="qb${tierP((lo+hi)/2)}" style="left:${a}%;width:${Math.max(4,b-a)}%"></i></span>`;};
     h+=`<div class="dn-pros">${pinnedView?'':chips('draftPos')}
     ${(pinnedView?targets:UI.prosAll?pros:pros.slice(0,25)).map(p=>{const tk=notes.get(p.id),top=(p.brk||99)<=10;
@@ -20374,12 +20447,20 @@ const ICONS={
 
 function render(){
   /* a new phase opens behind a title card: it fades in over the old screen, the new one is drawn underneath, then it lifts */
+  const priorDraftPos=document.querySelector('.dn-pros .chip.on')?.dataset.v;
   const keepX={};document.querySelectorAll('.chips[data-key]').forEach(el=>{keepX[el.dataset.key]=el.scrollLeft;});
   const sgw=document.querySelector('.sg-wrap'),sgp=sgw?[sgw.scrollTop,sgw.scrollLeft]:null;
   MAIN_NEW=false;
   const mo0=moBefore();
   renderInner();if(MAIN_NEW&&document.querySelector('.nw-tk')){fitTickerSoon();tkSetup();}if(sgp){const w2=document.querySelector('.sg-wrap');if(w2){w2.scrollTop=sgp[0];w2.scrollLeft=sgp[1];}}if(UI.toBracket){UI.toBracket=0;const bx=document.querySelector('.bz');if(bx)window.scrollTo(0,bx.getBoundingClientRect().top+document.body.scrollTop-56);else window.scrollTo(0,0);}document.body.classList.toggle('dnight',!!(G&&G.user!=null&&G.user>=0&&G.phase==='draft'&&UI.tab==='home'&&!UI.live));
-  document.querySelectorAll('.chips[data-key]').forEach(el=>{if(keepX[el.dataset.key]!=null)el.scrollLeft=keepX[el.dataset.key];});
+  document.querySelectorAll('.chips[data-key]').forEach(el=>{
+    if(keepX[el.dataset.key]!=null)el.scrollLeft=keepX[el.dataset.key];
+    if(el.dataset.key==='draftPos'&&priorDraftPos!==UI.draftPos){
+      const on=el.querySelector('.on');
+      if(on){const a=on.getBoundingClientRect(),r=el.getBoundingClientRect();
+        if(a.left<r.left||a.right>r.right)el.scrollLeft+=(a.left+a.right-r.left-r.right)/2;}
+    }
+  });
   if(document.body.classList.contains('fitpg')&&!document.querySelector('#main>.wrap.slx'))document.body.classList.remove('fitpg');
   bodyLockSync();
   try{moAfter(mo0);}catch(e){softErr('moAfter',e);}
