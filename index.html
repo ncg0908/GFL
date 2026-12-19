@@ -1241,51 +1241,24 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .tseg button.on{background:var(--tc);color:#FFFFFF}
 /* live broadcast */
 
-/* Live sideline call sheet */
-#live .cc-sheet{--cc-signal:#80d4bd;--cc-ink:#eef4f7;color:var(--cc-ink);padding:4px 0 6px}
-#live .cc-sheet[data-side=defense]{--cc-signal:#a9baf8}
-#live .cc-head,#live .cc-read{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#live .cc-kicker,#live .cc-unit{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.14em;font:800 10px/1.25 var(--display);color:var(--cc-signal)}
-#live .cc-kicker:before{content:"";width:14px;height:2px;background:currentColor;box-shadow:4px -3px 0 -0.4px currentColor}
-#live .cc-head h3{font:800 clamp(19px,3vw,24px)/1.12 var(--display);letter-spacing:.015em;margin:2px 0 0}
-#live .cc-toggle{flex:none;display:inline-flex;gap:9px;align-items:center;padding:6px 10px;min-height:44px;border:1px solid var(--lv-line);border-radius:10px;color:var(--lv-ink);background:var(--lv-s);font:700 13px/1 var(--body);touch-action:manipulation}
-#live .cc-track{position:relative;width:34px;height:20px;background:#344452;border-radius:20px;transition:background .16s}
-#live .cc-track:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#f5faf9;transition:transform .17s}
-#live .cc-toggle[aria-checked=true] .cc-track{background:#3c8372}
-#live .cc-toggle[aria-checked=true] .cc-track:after{transform:translateX(14px)}
-#live .cc-read{flex-wrap:wrap;align-items:baseline;justify-content:flex-start;row-gap:2px;border-top:1px solid var(--lv-line);padding-top:9px;margin:9px 0 7px}
-#live .cc-sit{font:700 12px/1.25 var(--body);color:var(--lv-ink)}
-#live .cc-status{color:#afbdc9;font:500 12px/1.4 var(--body);margin:0 0 8px}
-#live .cc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#live .cc-tile{min-width:0;display:flex;gap:7px;align-items:center;text-align:left;min-height:51px;padding:7px 9px;border-radius:9px;color:var(--lv-ink);background:linear-gradient(125deg,#202f3c,var(--lv-s));border:1px solid #354957;cursor:pointer;transition:transform .13s ease,border-color .13s,background-color .13s;touch-action:manipulation}
-#live .cc-tile:enabled:active,#live .cc-toggle:enabled:active{transform:scale(.965)}
-#live :is(.cc-toggle,.cc-tile):focus-visible{outline:2px solid #f5f8fa;outline-offset:-3px}
-#live .cc-tile[disabled]{color:#a9b7c2;cursor:default;background:var(--lv-s);border-color:var(--lv-line)}
-#live .cc-tile svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--cc-signal);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-#live .cc-tile[disabled] svg{stroke:#879aa7}
-#live .cc-tile[data-special] svg{stroke:#e1bb7c}
-#live .cc-name{min-width:0;font:750 13px/1.15 var(--body)}
-#live .cc-name small{display:block;color:#afbdc9;font:500 10px/1.3 var(--body);margin-top:3px}
-#live .cc-last{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#a8b8c4;margin:9px 0 0;font:600 11px/1.3 var(--body)}
-#live .cc-last b{color:var(--lv-ink);font-weight:700;background:var(--lv-s2);padding:3px 7px;border-radius:4px}
-#live .cc-sheet[data-side] .cc-last b{animation:cc-confirm .24s ease-out both}
-@keyframes cc-confirm{from{background:#35584c;transform:translateY(2px)}to{background:var(--lv-s2);transform:none}}
-@media(prefers-reduced-motion:reduce){#live .cc-sheet[data-side] .cc-last b{animation:none}}
-@media(hover:hover){#live .cc-tile:enabled:hover{border-color:var(--cc-signal);transform:translateY(-1px)}}
-@media(max-width:600px){#live .cc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#live .cc-tile{min-height:44px;gap:5px;padding:6px}#live .cc-name{font-size:12px}#live .cc-name small{display:none}#live .cc-tile svg{width:19px;height:19px}}
-/* Give the decision sheet priority on short phones; restore the full field for playback. */
-@media(max-width:600px) and (max-height:740px) and (orientation:portrait){
- #live:has(.cc-sheet[data-ready="yes"]) .fld{max-height:clamp(58px,calc(100dvh - 532px),160px)}
- #live:has(.cc-sheet[data-ready="yes"]) #lvBody .wrap{padding-block:0 4px}
- #live .cc-sheet[data-ready="yes"]{padding-top:0}
- #live .cc-sheet[data-ready="yes"] .cc-kicker{display:none}
- #live .cc-sheet[data-ready="yes"] .cc-read{padding-top:3px;margin:1px 0 4px}
- #live .cc-sheet[data-ready="yes"] .cc-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #live .cc-sheet[data-ready="yes"] .cc-last{margin-top:3px}
+/* Coach play-call bars */
+#live .cc-sheet{padding:0 0 max(5px,env(safe-area-inset-bottom))}
+#live .cc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+#live :is(.cc-toggle,.cc-tile){
+ display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:48px;padding:5px 10px;
+ color:var(--lv-ink);background:var(--lv-s2);border:1px solid #3a4b5d;border-radius:8px;
+ font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.08em;text-transform:uppercase;
+ cursor:pointer;touch-action:manipulation;transition:transform .12s,border-color .14s,background-color .14s
 }
-@media(max-width:360px){#live .cc-tile svg{width:16px;height:16px}#live .cc-toggle{padding-inline:7px;gap:5px}}
-@media(prefers-reduced-motion:reduce){#live :is(.cc-toggle,.cc-track,.cc-track:after,.cc-tile){transition:none}#live .cc-tile:enabled:hover,#live :is(.cc-toggle,.cc-tile):enabled:active{transform:none}}
-
+#live .cc-toggle{margin-bottom:6px;color:#fff}
+#live .cc-toggle[aria-checked=true]{background:#16643d;border-color:#329866}
+#live .cc-toggle[aria-checked=false]{background:#8c272c;border-color:#bb4b53}
+#live .cc-tile:disabled{background:var(--lv-s);color:#a6b4c3;border-color:var(--lv-line);cursor:default}
+#live :is(.cc-toggle,.cc-tile):focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#live :is(.cc-toggle,.cc-tile):enabled:active{transform:scale(.985);border-color:#eff8ff}
+@media(hover:hover){#live :is(.cc-toggle,.cc-tile):enabled:hover{border-color:#9aaec3}}
+@media(max-height:740px){#live :is(.cc-toggle,.cc-tile){min-height:44px;font-size:16px}#live .cc-grid{gap:4px}}
+@media(prefers-reduced-motion:reduce){#live :is(.cc-toggle,.cc-tile){transition:none}#live :is(.cc-toggle,.cc-tile):enabled:active{transform:none}}
 #live{--lv-bg:#0A1017;--lv-s:#121B25;--lv-s2:#1A2531;--lv-ink:#EEF2F6;--lv-mut:#8C9AA8;--lv-line:#25313E;background:var(--lv-bg);color:var(--lv-ink)}
 #live .lv-body,#live .lv-tabs{background:var(--lv-bg);color:var(--lv-ink)}
 .live .lv-bar{background:var(--lv-bg);border-bottom:1px solid var(--lv-line)}
@@ -9394,14 +9367,17 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         const PC=PB_PASS[pcn],pfit=PB_FIT[pcn][pd.cv],BZ=PB_BZ[pd.bz];
         /* the pressure package against the protection: the back's blitz pickup and the line's awareness decide how much of the
            extra rush gets home; a disguised pressure fools a quarterback who doesn't read it; a quick concept beats it */
-        const pkUp=clamp(1-O.r.rbPro*.018-O.r.olAwr*.035,.55,1.45),bzM=1+(BZ.pr-1)*pkUp*(pd.bz==='sim'?clamp(1.6-(qv('awr')-60)/25,.3,1.6):1),pcPr=PC.pr*bzM/PBC_P;
+        // A called quick concept is a genuine pressure answer, but still gets
+        // its short depth, press coverage and normal receiver/defender checks.
+        const quickCall=cbOff?.family==='quick_pass';
+        const pkUp=clamp(1-O.r.rbPro*.018-O.r.olAwr*.035,.55,1.45),bzM=1+(BZ.pr-1)*pkUp*(pd.bz==='sim'?clamp(1.6-(qv('awr')-60)/25,.3,1.6):1),pcPr=PC.pr*bzM/PBC_P*(quickCall?.86:1);
         /* what an unpressured quarterback gets: the matchup of pattern and coverage, a hole behind a blitz, a linebacker
            frozen by play-action (more when the run game is working and the linebackers don't read it), a receiver on a linebacker */
         const paK=PC.pa?clamp(.45+((RUN[pos][1]?RUN[pos][0]/RUN[pos][1]:4.2)-4.2)*.22,0,1)-D.r.lbAwr*.02-(D.r.lbCov||0)*.01:0,mmW=PB_WRN[PFp]+1-(PB_FR[pd.fr].db-2);
         /* the coverage call decides which of the cover man's skills count most: man skill, press and quick feet in man,
            zone skill and recognition in zone (match coverage asks for both) */
         const cvS=c=>{if(!c||c.id<0)return 0;const mn=PB_CV[pd.cv].man;return mn>=1?(rel(c,'mcv')-c.ovr)*.0009+(dp!=='d'?(rel(c,'prs')-c.ovr)*.0007+(rel(c,'agi')-c.ovr)*.0009:0):mn>0?(rel(c,'mcv')+rel(c,'zcv')-2*c.ovr)*.00045:(rel(c,'zcv')-c.ovr)*.0009+(rel(c,'prc')-c.ovr)*.0004;};
-        const scrn=pcn==='scr'||pcn==='bub'||pcn==='swg',pcC=edgeValue*.04+pfit*.032+paK*.035+(scrn?.07:0)+clamp(mmW,-2,2)*.012-PBC_C,pcI=-pfit*.0045-paK*.002-PBC_I+(pd.cv==='c2'||pd.cv==='c4'||pd.cv==='mt'?.001:0),pcY=pfit*.9+(BZ.n?.9*BZ.n:0)+((pcn==='scr'||pcn==='bub')&&BZ.n?2.4:0)+(scrn?1.1:0)-PBC_Y;
+        const scrn=pcn==='scr'||pcn==='bub'||pcn==='swg',pcC=(quickCall?.045:0)+edgeValue*.04+pfit*.032+paK*.035+(scrn?.07:0)+clamp(mmW,-2,2)*.012-PBC_C,pcI=-pfit*.0045-paK*.002-PBC_I+(pd.cv==='c2'||pd.cv==='c4'||pd.cv==='mt'?.001:0),pcY=(quickCall?1:0)+pfit*.9+(BZ.n?.9*BZ.n:0)+((pcn==='scr'||pcn==='bub')&&BZ.n?2.4:0)+(scrn?1.1:0)-PBC_Y;
         const bzW=pd.bz==='lb'?[1,2.6,4,6]:pd.bz==='nb'?[1,.8,.6,6]:pd.bz==='sf'?[1,.8,6,.6]:pd.bz==='zr'?[.9,2.2,4,2]:pd.bz==='sim'?[.88,1.7,1,1]:[1.04,.72,.55,.55],rushers=[...DS.DL,...DS.LB,...DS.S,...DS.CB],rwW=rushers.map((x,i)=>(i<3?2.2:i<6?1.45:i<8?.33:.16)*bzW[i<3?0:i<6?1:i<8?2:3]*Math.pow(rushV(x)/72,4)),FR0={v:null},rushPick=()=>FR0.v?rushers[FR0.v.i]:wpick(rushers,rwW);
         let pressure=clamp(PZ0+pr*SIM_PR/190-qd*SIM_QB*.0011-(av(qb,'pkt')-qb.ovr)*.0015,.025,.19);
         // The regular pressure ceiling dampens elite line play. Let the actual change in
@@ -27331,7 +27307,7 @@ function coachSnapState(){
   const x=s.driver.peek(),side=(x.pos?g.h:g.a)===G.user?'offense':'defense',shown=!!p?.coachPending;
   const displayed=shown?x:p&&p.pos!=null?p:null;
   const displayedSide=displayed?((displayed.pos?g.h:g.a)===G.user?'offense':'defense'):null;
-  const available=shown&&!L.ph&&!halfPend(g,L)&&!patPend(g,L);
+  const available=shown&&!L.ph&&!halfPend(g,L)&&!patPend(g,L)&&(!livePlan(g,L)[L.idx]?.ko||L.koDone===L.idx);
   const token=s.serial+':'+s.seq+':'+L.idx, spot=x.yl===50?'Midfield':(x.yl<50?'Own '+x.yl:'Opp '+(100-x.yl));
   return {available:true,eligible:true,auto:s.auto,ready:!!(!s.auto&&available&&!s.busy),side:displayedSide,token,snapKey:token,lastCall:s.lastCall,
     situation:shown?(ORD[x.down]+' & '+(x.togo>=100-x.yl?'Goal':x.togo)+' · '+spot):'',kickDistance:displayed?.yl!=null?117-displayed.yl:null,status:s.auto?'Auto Coach is calling plays':available?'Your call':L.playing?'Play in progress':'Broadcast paused'};
@@ -27350,7 +27326,7 @@ function coachIssue(id,token){
   try{
     s.lastCall=id;s.driver.step(id);coachFinishSession(s);L.plan=null;
   }finally{s.busy=false;}
-  if(!L.playing)liveResume(L);else schedLive(80);
+  if(!L.playing)liveResume(L);schedLive(liveCalm()?80:L.speed===2?350:820);
   renderLive(false);return true;
 }
 window.LiveCoachFlow=Object.freeze({snapshot:coachSnapState,setAuto:coachSetAuto,call:coachIssue});
@@ -27542,14 +27518,14 @@ function flyPath(p){const os=onsideOf(p);if(os)return {a:physAbs(os.kicker,35),b
 const onsideOf=p=>{if(!p||p.type!=='note'||!/^onside kick/i.test(p.txt))return null;const own=/^ONSIDE KICK — recovered/.test(p.txt);return {kicker:own?p.pos:1-p.pos,rec:p.pos,own};};
 /* the kickoff return flag note belonging to the kickoff before play i, if any */
 const isKoNote=q=>!!(q&&q.type==='note'&&(q.ret||/kickoff|Halftime|Overtime — both teams/i.test(q.txt||'')));
-function koPenOf(g,i){const P=g.plays,p=P[i];if(!p||p.type==='note'||i===0)return null;
+function koPenOf(g,i){const P=g.plays,p=P[i];if(!p||(p.type==='note'&&!p.coachPending)||i===0)return null;
   let j=i-1;while(j>=0&&P[j].type==='note'&&!isKoNote(P[j])){if(onsideOf(P[j])||P[j].nko)return null;if(P[j].kor&&(P[j].pen||P[j].decl))return {p:P[j],idx:j};j--;}
   return null;}
 /* a declined in-play flag right after a touchdown: the flag card is shown first, then the TD call, then the extra point */
 function declTD(g,i){const P=g.plays,p=P[i];return !!(p&&p.type==='note'&&p.decl&&penInPlay(g,i)&&liveMoment(g,i-1)?.k==='TOUCHDOWN');}
 const tdIdxBefore=(g,n)=>n>=2&&declTD(g,n-1)?n-2:n-1;
 /* the kickoff before play i, if there is one: from the kicking team's 35 to where the receivers take over */
-function koPath(g,i){const P=g.plays,p=P[i];if(!p||p.type==='note'||i===0)return null;
+function koPath(g,i){const P=g.plays,p=P[i];if(!p||(p.type==='note'&&!p.coachPending)||i===0)return null;
   let j=i-1;while(j>=0&&P[j].type==='note'&&!isKoNote(P[j])){if(onsideOf(P[j])||P[j].nko)return null;j--;}
   if(j<0)return null;const q=P[j];
   if(q.nul||!(q.type==='td'||q.type==='fg'||q.type==='safety'||isKoNote(q)||liveMoment(g,j)?.k==='TOUCHDOWN'))return null;
@@ -27841,6 +27817,7 @@ function livePlan(g,L){
      out by the players and always runs at its real length (its script's); the tensest snaps get a longer beat before the snap */
   const k=sp===3?1:1.15,slow=sp===1?2:1;
   P.forEach((p,i)=>{const s=a[i];
+    if(p.coachPending){const k=koPath(g,i);s.ko=k?fvScript(g,i,1).rdur||fvDur(g,i,1):0;s.koPen=k?(koPenOf(g,i)?.idx??null):null;s.pre=1;s.hold=0;return;}
     if(onsideOf(p)){s.card='Attempting an onside kick';s.pre=1400*(sp===3?.8:1.15*slow);s.fly=fd(i,0);s.hold=(sp===3?1500:2200*slow);return;}
     if(fvKickLoss(p)){s.ko=fvScript(g,i,1,true).rdur;s.pre=0;s.hold=950;return;}
     if(p.ret&&patOf(g,i))s.pat=fd(i,2);
@@ -28118,10 +28095,11 @@ function tickLive(){
   if(halfPend(g,L))return liveHalftimeStep(g,L,plan);
   if(liveTryStep(g,L,plan))return;
   if(g.plays[L.idx]?.coachPending && coachHasLive(g)){
+    if(liveKickStep(g,L,s))return;
     const session=coachSession;
     if(!session.auto){clearTimeout(liveTimer);renderLive(false);return;}
     session.seq++;session.driver.step(null);coachFinishSession(session);
-    L.plan=null;renderLive(false);schedLive(50);return;
+    L.plan=null;renderLive(false);schedLive(liveCalm()?50:L.speed===2?350:820);return;
   }
   if(s.jump!=null&&(!L.ph||L.ph==='jmp'))return liveHighlightStep(g,L,s);
   if(liveKickStep(g,L,s))return;
@@ -29698,7 +29676,34 @@ function fvKeepScene(ck,S){
   FV.sc.set(ck,S);
   if(FV.sc.size>12)FV.sc.delete(FV.sc.keys().next().value);
 }
+// A pre-snap marker is not an executed play. Build only a visual shell
+// using the public spot and game-time lineup. Neither sim nor film sees it.
+function fvCoachShell(g,i,ko,rt){
+  const p=g.plays[i],P=g.plays.slice(),ck=(ko?':kick':':set')+(rt?':rt':'');
+  if(FV.coachShell?.p!==p)FV.coachShell={p,scenes:new Map()};
+  const scenes=FV.coachShell.scenes;
+  if(scenes.has(ck))return scenes.get(ck);
+  P[i]={...p,type:'run',txt:'',m:{},post:[p.pos,p.yl,p.down,p.togo]};
+  const S=fvCast({...g,plays:P},i,ko,rt);
+  if(!ko){
+    S.coachShell=true;S.coachHuddle=true;S.zw=null;S.z0=FV_Z;S.lead=0;
+    // Keep each person and jersey, move only the pose. Two huddles are
+    // centered on opposite sides of the ball, even inside the red zone.
+    for(const side of [p.pos,1-p.pos]){
+      const players=S.act.filter(a=>a.tm===side).sort((a,b)=>a.k[0].y-b.k[0].y||a.k[0].x-b.k[0].x);
+      const c=clamp(S.P0+(side===p.pos?-1:1)*S.dir*7,-6,106);
+      const y=26.67+(side===p.pos?-5:5);
+      players.forEach((a,j)=>{
+        const t=2*Math.PI*j/players.length;
+        a.k=[{t:0,x:c+2.65*Math.cos(t),y:y+3.85*Math.sin(t),s:1}];
+      });
+    }
+    S.ball=[{k:'a',A:[S.P0,S.by],B:[S.P0,S.by],t0:0,t1:1}];
+  }
+  scenes.set(ck,S);return S;
+}
 function fvScript(g,i,ko,rt=fvRT()){
+  if(g.plays[i]?.coachPending)return fvCoachShell(g,i,ko,rt);
   if(FV.gid!==g.id){FV.sc.clear();FV.gid=g.id;}
   const ck=i+':'+(ko===2?2:ko?1:0)+(rt?':rt':'');let S=FV.sc.get(ck);
   if(!S){
@@ -33837,7 +33842,14 @@ const liveCardPalette=(g,side)=>{
 function fvStart(S,ms,set,blend,delay,cut){
   const now=performance.now(),from=new Map();
   FV.ghost=[];
-  FV.drawn.forEach((v,k)=>{if(!cut&&S.act.some(a=>a.key===k&&(!set||v.pid==null||fvActPl(S,a)?.id===v.pid)))from.set(k,v);else FV.ghost.push({...v,t0:now});});
+  if(set&&!cut&&(S.coachHuddle||FV.scene?.S?.coachHuddle)){
+    const keyed=new Map(S.act.map(a=>[fvActPl(S,a)?.id,a.key]));
+    FV.drawn.forEach((v,k)=>{
+      const dest=v.pid==null?(S.act.some(a=>a.key===k)?k:null):keyed.get(v.pid);
+      if(dest&&!from.has(dest))from.set(dest,{x:v.x,y:v.y,pid:v.pid});
+      else FV.ghost.push({...v,t0:now});
+    });
+  }else FV.drawn.forEach((v,k)=>{if(!cut&&S.act.some(a=>a.key===k&&(!set||v.pid==null||fvActPl(S,a)?.id===v.pid)))from.set(k,v);else FV.ghost.push({...v,t0:now});});
   FV.scene={S,ms:Math.max(1,ms),t0:now,set:!!set,from,blend:blend||0,delay:delay||0,ballFrom:cut?null:FV.ballD,cut:!!cut,tag:0,keep:!!(set&&FV.spot)};FV.spot=null;
   FV.trail=[];fvKick();
 }
@@ -34080,7 +34092,7 @@ function fvDraw(now){
       lead+=(S.leadEnd[1]-lead)*fvEase(age/490);
     }
     tx=S.focusKick?fvAt(S.focusKick.k,t)[0]:(ball?ball.x:S.P0)+lead;
-    tz=S.zw&&t>=S.zw[0]&&t<=S.zw[1]?FV_ZW:S.z0;
+    tz=sc.coachClose&&sc.set?FV_Z:S.zw&&t>=S.zw[0]&&t<=S.zw[1]?FV_ZW:S.z0;
     if(S.matchCall&&S.flag){
       const dt=(t-S.flag.at)*FV_RTK,wide=clamp((Math.abs(S.flag.y-26.67)-10)/9,0,1);
       const h=clamp((dt-420)/860,0,1);
@@ -34874,10 +34886,10 @@ function fvSync(g,L,done,half){
     else if(pend){key=g.id+':'+pend.i+':setp';S=fvScript(g,pend.i,2);}
     else if(penInPlay(g,n)&&FV.key!=='off'&&!liveCalm())key=FV.key;   /* (a flag on the play: everyone stays where the play ended until the card has been read) */
     else{
-      let j=n;while(j<P.length&&P[j].type==='note'&&!onsideOf(P[j])&&!isKickFoul(P[j])&&!fvBeforeSnap(P[j])&&!fvKickEvent(P[j]))j++;
+      let j=n;while(j<P.length&&P[j].type==='note'&&!P[j].coachPending&&!onsideOf(P[j])&&!isKickFoul(P[j])&&!fvBeforeSnap(P[j])&&!fvKickEvent(P[j]))j++;
       if(j<P.length){
         const pl=livePlan(g,L),ko=!onsideOf(P[j])&&pl[j].ko>0&&L.koDone!==j&&!liveCalm();
-        key=g.id+':'+j+':set'+(ko?'k':'');S=fvScript(g,j,ko?1:0);
+        key=g.id+':'+j+':set'+(ko?'k':'')+(P[j].coachPending?':coach':'');S=fvScript(g,j,ko?1:0);
         {const dx=!ko&&j===n+1&&!liveCalm()?penPre(g,n):0;if(dx){key+=':pre';S=fvShift(S,dx);}}   /* (a foul before the snap: they line up where they were, the flag flies, then the ball is moved) */
       }
     }
@@ -34888,8 +34900,11 @@ function fvSync(g,L,done,half){
     else{
       const nb=FV.nb||0,old=FV.scene&&FV.scene.S,far=liveCalm()||!old||old.kick||S.kick||old.pat||S.pat||old.ot!==S.ot||Math.abs(old.P0-S.P0)>24||!FV.drawn.size;
       let far2=far;if(!far2){const dl0=Math.min(300,nb*.3),bl0=clamp(nb-dl0-70,260,1200);let mx=0;S.act.forEach(a=>{const v=FV.drawn.get(a.key);if(v)mx=Math.max(mx,Math.hypot(a.k[0].x-v.x,a.k[0].y-v.y));});if(!nb||mx>6.4*(bl0/1000)*(L.speed===2?3:1))far2=true;}   /* (Fast: they jog back at its 3x pace, like everything else) */
-      const delay=far2?0:Math.min(300,nb*.3),blend=far2?0:clamp(nb-delay-70,260,1200);
-      fvStart(S,1,true,blend,delay,far2);
+      const coaching=!!(S.coachShell||old?.coachShell)&&!liveCalm()&&old&&!old.pat&&!old.kick&&!S.pat&&(!S.kick||old.coachHuddle)&&FV.drawn.size;
+      const cut=coaching?false:far2, delay=coaching?0:cut?0:Math.min(300,nb*.3);
+      const blend=coaching?(L.speed===2?260:690):cut?0:clamp(nb-delay-70,260,1200);
+      fvStart(S,1,true,blend,delay,cut);
+      if(coaching)FV.scene.coachClose=true;
     }
     FV.nb=0;
   }
@@ -35383,12 +35398,10 @@ function ccState(frame){
  return {auto:s.auto!==false,available,side:available?(s.side||frame.L.ccShownSide):null,ready:!!s.ready,key:String(s.snapKey??s.token??''),status:s.status||'',situation:s.situation||'',last:s.lastCall||'',kick:s.kickDistance||0};
 }
 function ccPanel(s){
- const side=s.side==='offense'?'offense':s.side==='defense'?'defense':'', keys=side==='offense'?['inside_run','outside_run','quick_pass','deep_pass','play_action','kick','punt']:side==='defense'?['run_stuff','edge_contain','blitz','man_press','zone_shell']:[];
+ const side=s.side==='offense'?'offense':s.side==='defense'?'defense':'';
+ const ids=side==='offense'?['inside_run','outside_run','quick_pass','deep_pass','play_action','kick','punt']:side==='defense'?['run_stuff','edge_contain','blitz','man_press','zone_shell']:[];
  const disabled=!s.available||s.auto||!s.ready;
- const stat=s.status==='Your call'?'Choose one call to run this snap.':s.status||(s.auto?'Auto Coach is calling plays. Turn it off to take over.':s.ready?'Choose one call to run this snap.':'Waiting for the next scrimmage snap.');
- const label=side==='offense'?'Offense':side==='defense'?'Defense':'Broadcast';
- const last=typeof s.last==='string'?(CC_CARDS[s.last]?.[0]||s.last):'';
- return `<section class="cc-sheet" data-side="${side}" data-ready="${!disabled?'yes':'no'}" aria-label="Coach call sheet"><header class="cc-head"><div><span class="cc-kicker">Sideline</span><h3>Coach headset</h3></div><button type="button" role="switch" data-act="liveCoachAuto" class="cc-toggle" aria-label="Auto Coach" aria-checked="${s.auto}" ${s.available?'':'disabled'}>Auto Coach<span class="cc-track" aria-hidden="true"></span></button></header><div class="cc-read"><span class="cc-unit">${label}</span>${s.situation?`<span class="cc-sit">${ccEscape(s.situation)}</span>`:''}</div><p class="cc-status" role="status">${ccEscape(stat)}</p><div class="cc-grid">${keys.map(id=>{const [name,sub,path]=CC_CARDS[id],hint=id==='kick'&&s.kick?`${s.kick}-yd field goal`:sub;return `<button type="button" class="cc-tile" data-act="liveCoachCall" data-v="${id}" data-k="${ccEscape(s.key)}" ${id==='kick'||id==='punt'?'data-special':''} ${disabled?'disabled':''} title="${ccEscape(hint)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg><span class="cc-name">${name}<small>${ccEscape(hint)}</small></span></button>`;}).join('')}</div>${last?`<p class="cc-last">Last call <b>${ccEscape(last)}</b></p>`:''}</section>`;
+ return `<section class="cc-sheet" data-side="${side}" aria-label="Coach controls"><button type="button" role="switch" data-act="liveCoachAuto" class="cc-toggle" aria-label="Auto Coach" aria-checked="${s.auto}" ${s.available?'':'disabled'}>Auto Coach ${s.auto?'On':'Off'}</button><div class="cc-grid">${ids.map(id=>`<button type="button" class="cc-tile" data-act="liveCoachCall" data-v="${id}" data-k="${ccEscape(s.key)}" ${disabled?'disabled':''}>${CC_CARDS[id][0]}</button>`).join('')}</div></section>`;
 }
 
 function paintLiveTabs(frame,isNew){
