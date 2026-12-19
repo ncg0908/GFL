@@ -1263,7 +1263,7 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 /* Let the call sheet use the actual remaining broadcast space, without scrolling. */
 #live:has(.cc-sheet){--cc-rows:6}
 #live:has(.cc-sheet[data-side=offense]){--cc-rows:8}
-#live:has(.cc-sheet) .fld{
+#live .fld{
  max-height:clamp(62px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 238px - 8*44px),206px);
  transition:none
 }
@@ -1283,10 +1283,10 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 #live .cc-recommended{grid-column:1;grid-row:1;justify-self:start;padding:3px 4px;background:#fde4a0;color:#252007;border-radius:4px;white-space:nowrap;font:800 9px/1 var(--display);letter-spacing:.025em}
 #live .cc-tile[data-recommended]:enabled{border-color:#d2ad54;background:linear-gradient(100deg,#342e22,var(--lv-s2) 48%)}
 @media(max-height:720px){
- #live:has(.cc-sheet) .wpb{display:none}
- #live:has(.cc-sheet) #lvBoard .wrap,#live:has(.cc-sheet) #lvTabs .wrap{padding-block:3px}
- #live:has(.cc-sheet) .fld{margin-top:4px}
- #live:has(.cc-sheet) .bug-dd{margin-top:4px}
+ #live .wpb{display:none}
+ #live #lvBoard .wrap,#live #lvTabs .wrap{padding-block:3px}
+ #live .fld{margin-top:4px}
+ #live .bug-dd{margin-top:4px}
  #live .cc-sheet{--cc-gap:3px}
 }
 @media(max-width:400px){
@@ -1323,14 +1323,14 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
   #lvBar .lv-sp button:last-child{font-size:11px}
 }
 @media(min-width:455px){
-  #live #lvBar .lvb:first-child{width:125px}
+  #live #lvBar .lvb:last-child{width:125px}
   #lvBar .lv-sp button:last-child{font-size:13px}
   #live #lvBar .lvb[data-act="liveSkip"]{font-size:13px}
   #lvBar .lv-break{display:inline}
 }
 @media(min-width:555px) and (pointer:fine){
   #lvBar kbd{display:inline-block;font:700 11px/16px var(--body);letter-spacing:0;min-width:17px;border-radius:4px;border:1px solid currentColor;opacity:.78}
-  #live #lvBar .lvb:last-child{width:92px}
+  #live #lvBar .lvb:first-child{width:92px}
 }
 .lv-top{position:relative}
 .live .board{background:linear-gradient(180deg,#0E1720,var(--lv-bg));color:var(--lv-ink)}
@@ -1442,7 +1442,7 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 /* in place of the play's label, the face of the player it was about, ringed in the matchup color of their team */
 .pt-f{display:block;justify-self:center;width:44px;height:44px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--fc,var(--lv-s2)) 55%,#0B0F15);box-shadow:0 0 0 2px var(--fc,var(--lv-line))}
 .pt-f svg{display:block;width:100%;height:100%}.pt-f svg>rect:first-child{fill:transparent}
-.pt-f.pt-int,.pt-f.pt-fum{box-shadow:0 0 0 2px var(--fc,#C2413A)}.pt-f.pt-td{box-shadow:0 0 0 2px var(--fc,var(--lv-acc,#E2B44F))}
+.pt-penalty{position:relative;display:inline-grid;justify-self:center}.pt-flagmark{position:absolute;bottom:-2px;right:-4px;width:15px;height:15px;border-radius:50%;background:#FFD83A;box-shadow:0 0 0 2px var(--lv-bg);display:grid;place-items:center}.pt-flagmark svg{width:13px;height:13px}.pt-f.pt-int,.pt-f.pt-fum{box-shadow:0 0 0 2px var(--fc,#C2413A)}.pt-f.pt-td{box-shadow:0 0 0 2px var(--fc,var(--lv-acc,#E2B44F))}
 .pt-pass{color:#8EC5FF}
 .pt-run{color:#9BE7A6}
 .pt-sack{color:#FFB37A}
@@ -4913,6 +4913,35 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
 <style id="cover-type">@font-face{font-family:'Gridiron Cover Type';src:url(data:font/woff2;base64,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) format('woff2');font-weight:800;font-style:normal;font-display:swap}</style>
+
+<style id="shop-frame-earn-sheet">
+.exchange .shopPackFrame{box-sizing:border-box;flex:1 1 0;min-height:0;display:flex;flex-direction:column;
+ padding:clamp(17px,5cqh,32px) clamp(7px,2.1vw,13px);background:linear-gradient(115deg,#414141,#272727 60%,#373737);
+ box-shadow:inset 0 1px #595959,inset 1px 0 #4c4c4c,inset -1px 0 #444,inset 0 -1px #4c4c4c}
+.exchange .shopPackFrame>.stockRack{border:0;outline:1px solid #17191b;box-shadow:0 -1px 1px #171717,0 2px 1px #525252}
+@container store (height < 420px){.exchange .shopPackFrame{padding-block:14.5px}}
+#shopNotes{--earn-pad:clamp(14px,4.4vw,23px);padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:auto auto max(12px,env(safe-area-inset-bottom,0px));overflow:hidden;border-color:#435365;border-radius:18px;background:#142130;box-shadow:0 18px 64px #000b}
+#shopNotes[open]{display:flex;flex-direction:column;animation:shopEarnRise .30s cubic-bezier(.22,.8,.26,1) both}
+#shopNotes[open]::backdrop{animation:shopEarnDim .22s ease both}
+#shopNotes header{flex:none;margin:0;padding:var(--earn-pad) var(--earn-pad) 10px;background:transparent}
+#shopNotes h2{margin:0;font:800 clamp(21px,5.7vw,28px)/1.05 var(--display);outline:none}
+#shopNotes .shopNotesBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--earn-pad) 12px;text-align:left}
+#shopNotes .earnGroup{margin:0;padding:0;background:transparent;border:none;box-shadow:none}
+#shopNotes .earnGroup+.earnGroup{margin-top:13px}
+#shopNotes .earnGroup h3{margin:4px 0;color:#e9cb7f;font:700 12px/1.2 var(--display);letter-spacing:.11em;text-transform:uppercase}
+#shopNotes .cxEarnList{margin:0;padding:0}
+#shopNotes .cxEarnList li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:start;padding:5px 0;border:0;font:500 14px/1.34 var(--body)}
+#shopNotes .cxEarnList .coinFigure{justify-self:start;padding-top:1px;color:#ffe095}
+#shopNotes .cxEarnList .cxGold{gap:6px;font-size:16px}
+#shopNotes .shopNotesBody p{margin:14px 0 0;padding-top:11px;border-top:1px solid #344456;color:#b7c6d5;font:500 13px/1.35 var(--body)}
+#shopNotes form{flex:none;margin:0;padding:4px var(--earn-pad) max(12px,env(safe-area-inset-bottom,0px))}
+#shopNotes .earnDone{width:100%;min-height:44px;border-radius:9px;border:1px solid #495e71;background:#243649;color:#f7fafc;font:800 17px/1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+#shopNotes .earnDone:focus-visible,#shopNotes .shopNotesBody:focus-visible{outline:2px solid #ffe095;outline-offset:-2px}
+@keyframes shopEarnRise{from{transform:translateY(52px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shopEarnDim{from{opacity:0}to{opacity:1}}
+@media(min-width:650px){#shopNotes{margin:auto}}
+@media(prefers-reduced-motion:reduce){#shopNotes[open],#shopNotes[open]::backdrop{animation:none}}
+</style>
 </head>
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
@@ -6600,7 +6629,7 @@ function shopNotesOpen(e){
  const d=document.createElement('dialog');
  d.id='shopNotes';
  d.setAttribute('aria-labelledby','shopNotesTitle');
- d.innerHTML='<header><h2 id="shopNotesTitle"></h2><form method="dialog"><button class="shopClose" type="submit" aria-label="Close" autofocus>×</button></form></header><div class="shopNotesBody"></div>';
+ d.innerHTML='<header><h2 id="shopNotesTitle" tabindex="-1" autofocus></h2></header><div class="shopNotesBody" tabindex="0" role="region" aria-label="Coin rewards"></div><form method="dialog"><button class="earnDone" type="submit">Done</button></form>';
  d.querySelector('h2').textContent='Earn Gridiron coins';
   d.querySelector('.shopNotesBody').innerHTML=b.nextElementSibling.innerHTML;
  d.addEventListener('close',()=>{d.remove();if(b.isConnected)b.focus({preventScroll:true});},{once:true});
@@ -7190,7 +7219,7 @@ function signBlock(p){
  const fix=[over>0?'clear '+money(over)+' in cap space':'',full?'trim your roster to '+RMAX:''].filter(Boolean);
  return `<p>Age ${p.age} · ${money(p.salary)}/yr · ${signedPackTerm(p)}${G.phase==='done'?' from next season':''}</p>${fix.length?`<p class="cxFix">Before your next game, ${fix.join(' and ')}.</p>`:''}<button class="btn primary" data-act="inkCard" data-v="${p.id}">Sign to team</button>`;
 }
-function coinHelp(){return ` <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template><ul class="cxEarnList">${COIN_PAY.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul><p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template>`;}
+function coinHelp(){return ` <button class="cxEarnings" data-shop-notes="earn" aria-haspopup="dialog"><span>How to earn Gridiron coins</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><template>${[['Games &amp; wins',COIN_PAY.slice(0,5)],['Performance bonuses',COIN_PAY.slice(5)]].map(([label,rows])=>`<section class="earnGroup"><h3>${label}</h3><ul class="cxEarnList">${rows.map(([n,text])=>`<li>${coinInline(n)}<span>${text}</span></li>`).join('')}</ul></section>`).join('')}<p>Packs are available in Weeks 1–15. Unspent coins and postseason earnings carry over to next season.</p></template>`;}
 function shopHTML(){
  const g=planGame();
  const on=g&&planFor(g),mkt=g&&marketWeek(G);
@@ -7207,11 +7236,10 @@ function shopHTML(){
  return `<section class="cxShop gpShop exchange" aria-label="${g?'Boost packs':'Boost shop closed'}">
  <div class="shutWindow">
   ${g?waltCounter():'<div class="shopCounter"><b>Back in Week 1</b><span>Regular season only · Weeks 1–15</span></div>'}
-  <div class="shelfRail" aria-hidden="true"></div>
-  <div class="stockRack">${shelf(activePackIds.slice(0,3))}${shelf(activePackIds.slice(3))}
+  <div class="shopPackFrame"><div class="stockRack">${shelf(activePackIds.slice(0,3))}${shelf(activePackIds.slice(3))}
    ${g?'':'<div class="shopSign"><span>Boost shop</span><strong>Closed</strong></div>'}
   </div>
-  <div class="shelfRail" aria-hidden="true"></div>
+  </div>
  </div>
  ${coinHelp()}</section>`;
 }
@@ -9474,16 +9502,18 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
               else txt+=`, fumbles but ${ab(pos)} falls on it`;}
           }
         }
+        function qbScramble(covered){
+          if(covered&&FR0.v&&FE?.o.r)FE.o.r.o='scr';
+          /* he escapes and takes off: speed decides how far */
+          const sp=av(qb,'spd')*.6+av(qb,'acc')*.4,qa2=av(qb,'agi'),scS=()=>R()<clamp(.05+(sp-75)*.008,.01,.25)?ri(10,28)+Math.round((sp-75)/3):ri(-1,7)+Math.round((sp-72)/8+(qa2-72)/12);gain=!covered&&FE&&FR0.v?feQ(scS,FR0.v.us):scS();gain=Math.max(-yl,-3,gain);   /* (the field) the longer until the next rusher gets to him, the more room */if(yl+gain>=100)gain=100-yl;
+          add(qb,'car',1);add(qb,'rY',gain);mx(qb,'rL',gain);type='run';inv.push([qb,1]);dur=ri(5,8);meta={scr:1};oob=R()<.35;
+          txt=`${pname(qb)} ${covered?'finds no one open':shedN?'shakes off the sack':'escapes the rush'} and scrambles for ${gain===0?'no gain':gain<0?'a loss of '+(-gain):gain+' yd'+(gain===1?'':'s')}`;
+          if(yl+gain>=100)add(qb,'rT',1);else{tkl();if(oob&&((q===1&&clk<=120)||(endG&&clk<=300)))txt+=', out of bounds';}
+        }
         SQ=null;if(FE&&FR0.v&&FR0.v.press)FE.o.r.o=type==='sack'||type==='fum'?'sack':type==='inc'?'away':hur?'hur':esc==='scr'?'scr':esc==='run'?'roll':'';
         if(type==='sack'||type==='fum'||type==='inc'){}
-        else if(esc==='scr'){
-          /* he escapes and takes off: speed decides how far */
-          const sp=av(qb,'spd')*.6+av(qb,'acc')*.4,qa2=av(qb,'agi'),scS=()=>R()<clamp(.05+(sp-75)*.008,.01,.25)?ri(10,28)+Math.round((sp-75)/3):ri(-1,7)+Math.round((sp-72)/8+(qa2-72)/12);gain=FE&&FR0.v?feQ(scS,FR0.v.us):scS();gain=Math.max(-yl,-3,gain);   /* (the field) the longer until the next rusher gets to him, the more room */if(yl+gain>=100)gain=100-yl;
-          add(qb,'car',1);add(qb,'rY',gain);mx(qb,'rL',gain);type='run';inv.push([qb,1]);dur=ri(5,8);meta={scr:1};oob=R()<.35;
-          txt=`${pname(qb)} ${shedN?'shakes off the sack':'escapes the rush'} and scrambles for ${gain===0?'no gain':gain<0?'a loss of '+(-gain):gain+' yd'+(gain===1?'':'s')}`;
-          if(yl+gain>=100)add(qb,'rT',1);else{tkl();if(oob&&((q===1&&clk<=120)||(endG&&clk<=300)))txt+=', out of bounds';}
-
-        }else{
+        else if(esc==='scr')qbScramble(false);
+        else{
           const {tg,tw}=receivingGroup(O,PFp);
           if(esc==='run'&&dp==='d')dp='m';
           /* a hurried throw: no time to wait on the deep route unless he has a cannon, and often the quick outlet */
@@ -9507,6 +9537,20 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           /* the read: an aware quarterback works to the receiver who has beaten his man; a poor reader locks onto his first look.
              A back who catches the ball well is a real option, more so as the outlet under pressure */
           const mus=tg.map((x,i)=>{const c=cvOf(i);return Rv(x)-Cv(c)+jamF(x,c);}),edge=mus.map((v,i)=>v-(tg[i].ovr-cvOf(i).ovr)),mm=edge.reduce((a,b)=>a+b,0)/edge.length,rk=clamp((qv('awr')-58)*.0025,0,.1)*(hur?.5:1);
+          // A passer who still has a pocket can run if the routes stay covered.
+          // Check all eligible reads, not a future throw result. The same rule
+          // applies to manual and automatic pass calls; designed runs never enter it.
+          const mobility=av(qb,'spd')*.45+av(qb,'acc')*.35+av(qb,'agi')*.20;
+          if(!hur&&!FR0.v?.press&&mobility>75){
+            let best=-Infinity,reads=0;
+            for(let i=0;i<tg.length;i++)if(tg[i]?.id>=0&&tw[i]>0&&PC.w[i]>0){
+              best=Math.max(best,mus[i]);reads++;
+            }
+            const leadScr=dp==='s'?.57:dp==='d'?1:.8;
+            if(reads&&best<6&&R()<clamp((mobility-75)*.0035+(6-best)*.0025,0,.135)*leadScr){
+              qbScramble(true);return;
+            }
+          }
           const rbW=tg[4]&&tg[4].id>=0?Math.exp(clamp((av(tg[4],'cth')-tg[4].ovr)*.04,-.6,.6))*(hur?1.6:1):1;
           const fs=tg.map(fit),fm=fs.reduce((a,b)=>a+b,0)/fs.length,TWv=capW(tw.map((x,i)=>x*roleW[i]*PC.w[i]*Math.exp(clamp((fs[i]-fm)*.45,-.45,.45))*Math.exp(clamp((edge[i]-mm)*rk,-.6,.6))*(i===4?rbW:1)),.29),FG=FE?feGum(TWv):null,t=FG?tg[FG.i]:wpick(tg,TWv),ti=tg.indexOf(t),cv=cvOf(ti);
           if(FG){FE.o.g=FG.g.map(x=>Math.round(x*10)/10);FE.o.ti=FG.i;}
@@ -28221,12 +28265,27 @@ function penaltyPalette(g,side){
   const base=liveBadgeInk(c)==='#000000'?'color-mix(in srgb,'+c+' 42%,#101829)':c;
   return `--tc:${base};--tc2:color-mix(in srgb,${t.c2||'#fff'} 55%,white);--badge-ink:#fff;--badge-opacity:1;--badge-shade:color-mix(in srgb,${base} 55%,#000)`;
 }
+// Foul side is the side at the time of the penalty, not current possession or a later roster.
+function foulSubject(g,p){
+ const sides=[T(g.a),T(g.h)],ab=(p.txt||'').match(/ on (\S+) /i)?.[1];
+ const side=p.pt===0||p.pt===1?p.pt:sides.findIndex(t=>ab&&t.abbr.toLowerCase()===ab.toLowerCase());
+ const team=sides[side],player=Number.isSafeInteger(p.pid)&&p.pid>=0?fvPl(p.pid):null;
+ // A historical player may have changed clubs. Use his identity but the event's jersey.
+ const face=player&&team&&player.tid!==team.id?{...wireUniform(player,team.id),coverInk:team.color}:player;
+ return {side,team,face};
+}
+function foulThumb(g,p,cols){
+ const {side,team,face}=foulSubject(g,p);
+ if(!face&&!team)return '<span class="pt pt-flag">Flag</span>';
+ const title=ccEscape('Penalty: '+(face?pname(face)+(team?' · '+team.abbr:''):team.abbr));
+ return `<span class="pt-penalty" aria-label="${title}" role="img" title="${title}"><span aria-hidden="true" class="pt-f"${cols[side]?` style="--fc:${cols[side]}"`:''}>${face?faceSVG(face):logoSVG(team)}</span><i class="pt-flagmark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 2v12m1-11h9l-2 3 2 3H4" fill="#FFD83A" stroke="#352B0C" stroke-width="1.5" stroke-linejoin="round"/></svg></i></span>`;
+}
 function penCard(g,p){
   const m=(p.txt||'').match(/^Flag: (.+?) on (\S+) (\S+) (.+?) — (?:accepted: )?(.*)$/);if(!m)return '';
-  const what=m[1].replace(/\s*\(.*?\)\s*/g,' ').trim(),who=m[4].replace(/ on the return$/i,'').trim(),side=p.pt===1?1:0,t=T(side?g.h:g.a),pl=p.pid!=null?G.players.find(x=>x.id===p.pid):null,dec=!!p.decl;
+  const what=m[1].replace(/\s*\(.*?\)\s*/g,' ').trim(),who=m[4].replace(/ on the return$/i,'').trim(),{side,team:t,face:pl}=foulSubject(g,p),dec=!!p.decl;
   const yd=dec?'':(m[5].match(/^(\d+) yards?/)||[])[1],res=dec?(m[5].replace(/^declined,\s*/i,'').trim()||'The play stands'):m[5].replace(/^\d+ yards?(?: from the spot of the foul)?,\s*/,'');
   const flag=`<i class="mo-pf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 1.6v13" stroke="#2A2A2A" stroke-width="1.5" stroke-linecap="round"/><path d="M4 2.2h9.2l-2.3 3.1 2.3 3.1H4z" fill="#FFD83A" stroke="#2A2A2A" stroke-width=".8" stroke-linejoin="round"/></svg></i>`;
-  return `<div class="lv-card lv-pen" style="${penaltyPalette(g,side)}"><span class="mo-f">${pl?faceSVG(pl):logoSVG(t)}${flag}</span><div class="mo-t"><b>${what}</b><span>${who} · ${m[3]}${yd?` · ${yd} yard${yd==='1'?'':'s'}`:''}</span><span class="mo-r">${res.charAt(0).toUpperCase()+res.slice(1)}</span></div><em class="mo-v ${dec?'dec':'acc'}">${dec?'Declined':'Accepted'}</em></div>`;}
+  return `<div class="lv-card lv-pen" style="${side>=0?penaltyPalette(g,side):'--tc:#273340;--tc2:#FFD83A'}"><span class="mo-f">${pl?faceSVG(pl):t?logoSVG(t):gflLogo()}${flag}</span><div class="mo-t"><b>${what}</b><span>${who} · ${m[3]}${yd?` · ${yd} yard${yd==='1'?'':'s'}`:''}</span><span class="mo-r">${res.charAt(0).toUpperCase()+res.slice(1)}</span></div><em class="mo-v ${dec?'dec':'acc'}">${dec?'Declined':'Accepted'}</em></div>`;}
 function liveCard(txt,p){const mo=$('lvMo');if(!mo)return;
   if(p&&p.type==='note'&&(p.pen||p.decl)&&!p.inj){const g0=liveGame(),h=g0?penCard(g0,p):'';if(h){mo.innerHTML=h;return;}}
   if(p&&p.type==='note'&&!onsideOf(p)){const g0=liveGame();
@@ -28651,6 +28710,18 @@ function fvPassUnit(S,p){
        const ball=fvBall(S,Math.max(T,t-.14)*U),x=(ball.x-S.P0)*sgn,y=ball.y-S.by;
        const wait=t<T+.32,done=p.type==='inc'&&t>T+.53;
        const dx=x-r.x+(def?-.45:pull.has(a)?2.25:-3.65),dy=y-r.y+sg*(1.1+Math.abs(a.v)*.97);
+       // Once the passer tucks it there is no longer an outside rush
+       // lane to protect. Read his current velocity and work to the hip.
+       if(scr&&def&&!wait){
+         const recent=fvBall(S,Math.max(T,t-.30)*U),front=(r.x-x)>0;
+         const lead=clamp(hyp(x-r.x,y-r.y)/(7.5+(front?4:1)),.04,.55);
+         const cx=Math.max(-2,Math.min(8.5,(x-(recent.x-S.P0)*sgn)/.16));
+         const cy=clamp((y-(recent.y-S.by))/.16,-7.5,7.5);
+         const u=x+(front?Math.min((r.x-x)*.8,cx*lead):cx*lead)-r.x;
+         const v=y+cy*lead+clamp((r.y-y)*.05,-.35,.35)-r.y;
+         const k=Math.min(3.5,7.25/Math.max(.01,hyp(u,v)));
+         move(r,k*u,k*v,7.4,14,.06);write(r,t);continue;
+       }
        const k=wait||done?0:Math.min(1.8,(def?7.25:5.7)/Math.max(.01,hyp(dx,dy)));
        move(r,k*dx,k*dy,7.4,14,.06);
      }
@@ -29027,7 +29098,7 @@ function fvStage(S,g,i){
        adjust(key,deep?a.u+.75:run?Math.max(2.3,a.u-1.2):a.u+2.4,mix(a.v,run?open:0,deep?.14:.25));start=key;
      }
    }
-   if(drop||fieldRun){
+   if(drop||run){
      // Separate the first force defender, cutback help, and the deep cap.
      const rank=order.indexOf(a),flank=flanks[0].includes(a)?-1:1;
      const lane=flanks[flank>0?1:0].indexOf(a);
@@ -29041,6 +29112,11 @@ function fvStage(S,g,i){
      const near=arriving&&flight&&dist([x,y],ep)>7*(end-turn),d0=dist([x,y],ep)||1;
      const stopX=ep[0]+(force?.46:near?.87*(x-ep[0])/d0:x<ep[0]-3?-.12:.48),stopY=ep[1]+(force?-Math.sign(ep[1])*1.02:near?.87*(y-ep[1])/d0:edge*.71);
      const count=Math.max(1,Math.ceil((finish-active)/step)),dt=(finish-active)/count;
+     // Run defense: read the exchange before filling; on a scramble the
+     // coverage can react only after the quarterback commits to running.
+     const carryRead=run||escape;
+     let bite=false,skidUntil=-1,skidX=0,skidY=0;
+
      for(let k=1;k<=count;k++){
        const t=active+k*dt,left=finish-t,air=flight&&t<catchT;
        // Estimate an intercept from the runner's observed heading. Turn
@@ -29065,6 +29141,26 @@ function fvStage(S,g,i){
        }
        if(run&&t<read+.48){u=Math.max(u,trail?-.35:2.5);v=open+(arriving?edge*1.6:shade);}
        if(out&&left<1.4&&!(force&&arriving)){u=now[0]+(trail?-3.6:rank%2?3.15:-2.25);v=now[1]-Math.sign(ep[1])*(1.25+rank*1.05);}
+       if(carryRead&&t>catchT+.12){
+         const gap=Math.hypot(now[0]-x,now[1]-y),before=x-now[0],forward=Math.max(0,rx);
+         // A runner approaching a safety shortens his reaction horizon.
+         // Do not leave a deep landmark or a sideline offset between the
+         // tackler and the runner after the exchange has been diagnosed.
+         const horizon=clamp(gap/(speed+(before>0?forward:1)),.04,.82);
+         const travel=forward*horizon;
+         u=now[0]+(before>0?Math.min(travel,before*.79):travel);
+         v=now[1]+horizon*ry+clamp((y-now[1])*.06,-.52,.52);
+         // A missed wrap has an approach, one committed step, a recovery
+         // and a renewed chase. It is never an instruction to back away.
+         if(!arriving&&!bite&&gap<1.65&&left>.48&&t>catchT+.26){
+           bite=true;skidUntil=t+.46;
+           const near=Math.max(.01,gap);
+           skidX=x+(now[0]-x)/near*1.55;skidY=y+(now[1]-y)/near*1.55;
+           if(!S.mv.some(m=>m.kind==='down'&&Math.abs(m.t0/sc-t-.10)<.73))
+             S.mv.push({kind:'down',a,t0:(t+.10)*sc,t1:(t+.54)*sc});
+         }
+         if(t<skidUntil){u=skidX;v=skidY;}
+       }
        if(arriving){
          const reach=dist([x,y],[stopX,stopY])/speed;
          const commit=clamp((reach+.29-left)/.49,0,1);
@@ -29131,7 +29227,7 @@ function fvStage(S,g,i){
  }
  // Give a near miss an approach and an exit. Pick one side of the track
  // for the whole crossing, easing back before the actual contact cue.
- if(!inc&&!sack&&end-catchT>.44)for(const a of coverD){
+ if(!run&&!escape&&!inc&&!sack&&end-catchT>.44)for(const a of coverD){
    let near=null;
    for(let t=catchT;t<end-.34;t+=.065){
      const r=at(car,t),d=at(a,t),gap=dist(d,r);
@@ -29502,7 +29598,7 @@ function fvScoopRun(S,p,b){
    }
  }
 }
-function fvTransition(S,p){
+function fvTransition(S,p,plays,index){
  // On a nullified sack the box score entries are cleared; the original
  // rusher is still recorded by the play and should make the visible hit.
  if(S.rt&&!S.bad&&p.nul&&p.type==='sack'&&p.m?.sk!=null&&!p.m.sf){
@@ -29621,7 +29717,24 @@ function fvTransition(S,p){
    d.side=sign(d.y-line(Math.max(0,d.x)));d.wait=.11+.035*(d.i%4);
  }
  const put=(d,t)=>tracks.get(d).push({t:t0+t*unit,x:X+dir*d.x,y:Y+d.y});
- const active=state.filter(d=>d!==C&&d!==lead?.d&&!d.dead);
+ // A strip ends the runner's carry, not his participation in a live return.
+ // Let the runner absorb the hit, get his feet under him and read the scoop.
+ // A recorded injury and a return ending before he can stand stay untouched.
+ const fallen=state.find(d=>d.dead);
+ const plant=loose&&!pick?Math.max(.38,1.34-(t0-loose.t0)/unit):Infinity;
+ let hurt=false;
+ if(fallen&&plays){
+   const uid=fvActPl(S,fallen.a)?.id;
+   for(let ni=index+1;ni<plays.length&&plays[ni].type==='note'&&!plays[ni].coachPending;ni++){
+     if(plays[ni].inj&&plays[ni].ip===uid){hurt=true;break;}
+   }
+ }
+ const rises=fallen&&T>plant+.65&&!hurt;
+ if(rises){
+   fallen.rise=plant;fallen.vx=fallen.vy=0;
+   fallen.top=Math.min(fallen.top,fvTop(fvActPl(S,fallen.a)));
+ }
+ const active=state.filter(d=>d!==C&&d!==lead?.d&&(!d.dead||rises&&d===fallen));
  const marked=new Set();
  for(const h of crew.slice().sort((a,b)=>b.x-a.x)){
    let best=10;
@@ -29632,7 +29745,30 @@ function fvTransition(S,p){
    }
    if(h.mark){marked.add(h.mark);h.mark.block=h}
  }
+ const missed=[];
  const start=lead&&{x:lead.d.x,y:lead.d.y};
+ // An eventual tackler in front cannot race directly to the dead-ball
+ // spot. Work outside-in toward an early hip, staying within sprinting
+ // distance of the credited wrap. Pick the first reachable aiming point.
+ let bendAt=null;
+ if(lead&&start.x>1&&L>4&&T>.65){
+   const {tx,ty,d,lag}=lead,vm=Math.max(d.top*.99,lead.dist/(T-lag*.5));
+   let best=Infinity;
+   for(let t=.22;t<T-.24;t+=.055){
+     let s=t<ramp?v0*t+acc*t*t*.5:base+(t-ramp)*vmax,ix=1;
+     while(ix<100&&path[ix]<s)ix++;
+     const x=L*(ix-1+clamp((s-path[ix-1])/(path[ix]-path[ix-1]||1),0,1))*.01;
+     // Cut across the outside shoulder, not through the returner.
+     const y=edge(line(x)+sign(start.y-line(x))*1.48),dx=x-start.x,dy=y-start.y;
+     const maxA=vm*Math.max(.001,t-lag*.5),maxB=vm*(T-t),r=hyp(dx,dy);
+     const f=Math.min(1,maxA/(r||1));let ax=start.x+f*dx,ay=start.y+f*dy;
+     const b=hyp(tx-ax,ty-ay);
+     if(b>maxB){ax=tx+(ax-tx)*maxB/b;ay=ty+(ay-ty)*maxB/b;}
+     if(hyp(ax-start.x,ay-start.y)>maxA+.02)continue;
+     const loss=hyp(ax-x,ay-y)+t*.17;
+     if(loss<best){best=loss;bendAt={t,x:ax,y:ay};}
+   }
+ }
  for(const d of state)put(d,0);
  const n=Math.ceil(T/step),dt=T/n;
  for(let j=1;j<=n;j++){
@@ -29642,18 +29778,34 @@ function fvTransition(S,p){
    if(lead){
      const {d,tx,ty,lag}=lead,f=(t<lag?t*t/(2*lag):t-lag/2)/(T-lag/2);
      d.x=start.x+(tx-start.x)*f;d.y=start.y+(ty-start.y)*f;
+     if(bendAt){
+       const b=bendAt;
+       if(t<b.t){const ft=(t<lag?t*t/(2*lag):t-lag/2)/(b.t<lag?b.t*b.t/(2*lag):b.t-lag/2);
+         d.x=start.x+(b.x-start.x)*ft;d.y=start.y+(b.y-start.y)*ft;
+       }else{const ft=(t-b.t)/(T-b.t);d.x=b.x+(tx-b.x)*ft;d.y=b.y+(ty-b.y)*ft;}
+     }
      // Chase from the side, outside the runner's track until the wrap.
      const reach=Math.min(1,(T-t)*2.1,t*1.9);
      d.y=edge(d.y+sign(ty-ey)*reach*clamp(1.9-Math.abs(d.y-C.y),0,1.9)*clamp(1-Math.abs(d.x-C.x)/4,0,1));
    }
    for(const d of active){
+     if(d.rise!=null&&t<=d.rise)continue;
      const dx=d.x-C.x,dy=d.y-C.y;
      let u,w;
      if(d.opp){
-       const look=clamp(.3+dx*.075+Math.abs(dy)*.04,.12,1.35);
-       u=C.x+look*vmax;w=line(u)+d.side*(1.65+.55*(d.i%3));
-       if(dx<1)u=C.x-1.8;
-       if(d.block&&hyp(d.x-d.block.x,d.y-d.block.y)<2.2&&t<1.65){
+       // Read the live returner's hips. A defender in front should close the
+       // downhill gap, not run goalward toward a parallel track.
+       const cv=Math.min(vmax,v0+acc*t),dist=hyp(dx,dy);
+       const look=dx>0?Math.min(.90,.47*dx/cv,dist/(cv+d.top)) :
+          Math.min(.62,Math.abs(dy)/(d.top+1));
+       u=Math.min(L,C.x+cv*look);
+       w=line(u)+clamp(dy,-1,1)*.38;
+       if(!d.missed&&t>d.wait&&T-t>.28&&dist<1.22){
+         d.missed=t;d.plantX=d.x+.13*d.vx;d.plantY=edge(d.y+.13*d.vy);
+         missed.push({kind:'down',a:d.a,t0:t0+(t+.10)*unit,t1:t0+Math.min(T,t+.64)*unit});
+       }
+       if(d.missed&&t<d.missed+.67){u=d.plantX;w=d.plantY;}
+       if(!d.missed&&dist>2.3&&d.block&&hyp(d.x-d.block.x,d.y-d.block.y)<1.55&&t<1.65){
          u=d.block.x+1;w=d.block.y+d.side*.75;
        }
      }else if(d.mark&&t<2.1&&d.mark.x>C.x-4){
@@ -29665,7 +29817,7 @@ function fvTransition(S,p){
      if(t<d.wait){ax=d.vx;ay=d.vy}
      for(const h of state){
        if(h===d)continue;
-       const x=d.x-h.x,y=d.y-h.y,rr=x*x+y*y,rad=h===C?2.2:1.42;
+       const x=d.x-h.x,y=d.y-h.y,rr=x*x+y*y,rad=h===C?(d.opp?.48:2.2):1.42;
        if(rr<rad*rad){
          const z=Math.sqrt(rr)||.01,push=(rad-z)*6/z;
          ax+=x*push;ay+=y*push;
@@ -29675,12 +29827,12 @@ function fvTransition(S,p){
      // outside shoulder instead of cutting straight through him.
      const ahead=.29,rx=dx+ahead*(d.vx-Math.min(vmax,v0+acc*t)),
            ry=dy+ahead*d.vy-(line(C.x+ahead*vmax)-C.y);
-     if(Math.abs(rx)<2.5&&Math.abs(ry)<2.1&&t>d.wait){
+     if(!d.opp&&Math.abs(rx)<2.5&&Math.abs(ry)<2.1&&t>d.wait){
        const side=Math.abs(dy)>.3?sign(dy):d.side;
        ay+=side*(2.1-side*ry)*(2.5-Math.abs(rx))*2.4;
      }
      const cap=Math.min(1,d.top/(hyp(ax,ay)||1));ax*=cap;ay*=cap;
-     const k=Math.min(1,dt*16/(hyp(ax-d.vx,ay-d.vy)||1));
+     const k=Math.min(1,dt*(d.rise!=null?9.4:16)/(hyp(ax-d.vx,ay-d.vy)||1));
      d.vx+=(ax-d.vx)*k;d.vy+=(ay-d.vy)*k;
    }
    for(const d of active){d.x+=d.vx*dt;d.y=edge(d.y+d.vy*dt)}
@@ -29688,7 +29840,7 @@ function fvTransition(S,p){
  }
  for(const d of state){
    const k=tracks.get(d),q=k.at(-2),e=k.at(-1);
-   const coast=d.dead?0:d===C&&score?.36:d===C||d===lead?.d?0:.19;
+   const coast=d.dead&&!rises?0:d===C&&score?.36:d===C||d===lead?.d?0:.19;
    for(let j=1;j<=10;j++){
      const t=j*tail/10,f=coast*(1-Math.exp(-t/(coast||1)))/dt;
      k.push({t:finish+t*unit,x:e.x+(e.x-q.x)*f,y:clamp(e.y+(e.y-q.y)*f,.35,FV_FW-.35)});
@@ -29700,6 +29852,11 @@ function fvTransition(S,p){
  for(const q of S.ball)if(q.sp==='thr'&&pick||!pick&&(q===ground||q===loose)){q.B=[X,Y];if(q===ground)q.A=q.B}
  b.yd=[X,dir];b.t1=finish;S.dur=finish+tail*unit;S.rdur=S.dur*FV_RTK;
  S.fx=S.fx.filter(f=>f.t<t0-1);S.mv=(S.mv||[]).filter(h=>h.t0<t0&&(h.kind!=='down'||h.a===prev||h.t1<t0));
+ if(rises){
+   const getUp=t0+plant*unit;
+   for(const m of S.mv)if(m.a===fallen.a&&m.kind==='down'&&m.t1>getUp)m.t1=getUp;
+ }
+ S.mv.push(...missed);S.turnMiss=missed;
  if(lead){
    // Where two receivers can exchange alignments, cast the credited player
    // on the pursuit route from the snap. Keep the passer and ball handlers.
@@ -29766,7 +29923,100 @@ function fvSetLeverage(S){
 }
 // Retain exact timing for progress and speed changes, not a game's worth of paths.
 // The active scene has its own reference; evicted scripts rebuild from the play log.
+
+// Diagnose the *displayed* track, after coverage, stride and contact fitting.
+// A safety can defend depth until a completion, not escort the receiver after it.
+function fvYacFit(S){
+ if(!S?.rt||S.bad||S.turn||S.kick||S.fumT!=null||!S.ball)return;
+ const B=S.ball,j=B.findIndex(b=>b.sp==='thr'),h=B[j+1],U=1000/FV_RTK;
+ if(j<0||!h?.a||h.k!=='h'||h.a.tm!==S.ot||h.down||h.t1-h.t0<.36*U)return;
+ const car=h.a,end=h.t1,D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]), cp=t=>fvAt(car.k,clamp(t,h.t0,end));
+ const mates=S.act.filter(a=>a.tm===car.tm&&a!==car), dt=.055;
+ for(const a of S.act){
+   if(a.tm===car.tm)continue;
+   // Recorded contact, falls, penalty and strip/recovery paths have hard anchors.
+   if(S.fx?.some(f=>f.a===a&&!f.pressure&&f.t>=h.t0-.05*U)||S.anch?.some(([b,t])=>b===a&&t>=h.t0-.05*U)||
+      S.forceOut?.a===a||S.mv?.some(m=>m.a===a&&m.kind==='down'&&m.t1>=h.t0)||[S.flag,S.flag2].some(f=>f&&(f.ak===a.key||f.other===a.key)))continue;
+   let first=null,n=0,start=null;
+   for(let t=h.t0+.085*U;t+.075*U<end;t+=.065*U){
+     const c=cp(t),f=cp(t+.48*U),d=fvAt(a.k,t),e=fvAt(a.k,t+.065*U),gap=D(c,d),dx=e[0]-d[0],dy=e[1]-d[1];
+     // Retreat from BOTH the man and his reachable angle, not merely an increasing separation.
+     const wrong=gap>1.25&&gap<23&&Math.hypot(dx,dy)>.085&&D(c,cp(t+.065*U))>.09&&
+       dx*(d[0]-c[0])+dy*(d[1]-c[1])>0&&dx*(d[0]-f[0])+dy*(d[1]-f[1])>0&&
+       !mates.some(o=>D(fvAt(o.k,t),d)<1.25);
+     if(wrong){if(!n)first=t;if(++n>=3){start=Math.max(h.t0+.08*U,first-.25*U);break;}}else n=0;
+   }
+   if(start==null)continue;
+   const old=a.k,keys=old.filter(k=>k.t<=start);
+   // Keep the original tangent around the catch. Future keys cannot alter even a frame of coverage.
+   const join=old.find(k=>k.t>start);if(!join||join.t>end-.13*U)continue;
+   keys.push(join);start=join.t;
+   const p=fvAt(old,start),prev=fvAt(old,start-dt*U);
+   let x=p[0],y=p[1],vx=(x-prev[0])/dt,vy=(y-prev[1])/dt,miss=null,side=0;
+   const vmax=clamp(fvTop(fvActPl(S,a)),6.5,10.15),other=S.act.filter(b=>b!==a&&b!==car),limit=Math.min(S.dur,end+2.5*U);
+   for(let t=start;t+1e-5<limit;){
+     const sec=Math.min(dt,(limit-t)/U),c=cp(t),live=t<end,gap=D([x,y],c);
+     const future=cp(t+.18*U),cvx=(future[0]-c[0])/.18,cvy=(future[1]-c[1])/.18;
+     const lead=clamp(gap/(vmax+Math.hypot(cvx,cvy)),0,.58);
+     let aim=cp(t+lead*U),tx=aim[0],ty=aim[1];
+     // The near shoulder, not a permanent offset several yards to the side.
+     const norm=Math.hypot(cvx,cvy)||1,rx=-cvy/norm,ry=cvx/norm;
+     if(!side)side=((x-c[0])*rx+(y-c[1])*ry>=0)?1:-1;
+     tx+=rx*side*.52;ty+=ry*side*.52;
+     if(live&&miss===null&&gap<1.25&&end-t>.31*U){
+       miss=t;(S.mv||(S.mv=[])).push({a,kind:'down',t0:t+.065*U,t1:Math.min(end+.16*U,t+.58*U)});
+     }
+     let wx=0,wy=0;
+     if(miss!==null&&t-miss<.64*U){ // lunge, plant and recover before rejoining the chase
+       if(t-miss<.15*U){wx=vx*.78;wy=vy*.78;}
+     }else{
+       const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy)||1,sp=live?Math.min(vmax,2.8*d+1.5):Math.min(2.2,Math.max(0,d-3)*1.75);
+       wx=dx/d*sp;wy=dy/d*sp;
+       for(const b of other){const z=fvAt(b.k,t),ux=x-z[0],uy=y-z[1],sep=Math.hypot(ux,uy);if(sep>.02&&sep<1.12){const push=(1.12-sep)*4.1/sep;wx+=ux*push;wy+=uy*push;}}
+     }
+     const dw=Math.hypot(wx-vx,wy-vy),w=Math.min(1,sec*19/Math.max(.01,dw));vx+=(wx-vx)*w;vy+=(wy-vy)*w;
+     x=clamp(x+vx*sec,-9.3,109.3);y=clamp(y+vy*sec,.4,FV_FW-.4);t+=sec*U;keys.push({t,x,y,s:0});
+   }
+   if(keys.at(-1).t<S.dur)keys.push({t:S.dur,x,y,s:1});a.k=keys;
+ }
+}
+
+// A jarred-loose pass isn't a routine swat. The receiver absorbs the blow
+// and is stopped by it; don't send him back through the hitter on his route.
+function fvJarredLoose(S){
+ const p=S.p;
+ if(!S.rt||S.staged!=='pass'||p?.type!=='inc'||!p.m?.pbu||p.m.bh==null||p.nul)return;
+ const f=S.ball.find(b=>b.sp==='thr');if(!f||!f.B)return;
+ const a=S.act.find(a=>a.tm!==S.ot&&fvActPl(S,a)?.id===p.m.bh),
+       w=S.act.find(a=>a.tm===S.ot&&fvActPl(S,a)?.id===p.m.tg);
+ if(!a||!w)return;
+ const U=1000/FV_RTK,t=f.t1,e=S.dur,v=fvAt(w.k,t),z=fvAt(a.k,t),
+       gap=Math.hypot(v[0]-z[0],v[1]-z[1]);
+ // Only stage actual contact, never teleport a distant defender or pull a
+ // receiver off the path of the ball. The contact and flight stay anchored.
+ if(gap<.1||gap>2.25||Math.hypot(v[0]-f.B[0],v[1]-f.B[1])>2||e<t+.3*U)return;
+ const nx=(v[0]-z[0])/gap,ny=(v[1]-z[1])/gap,
+       prev=fvAt(a.k,t-.17*U),closing=Math.max(0,((z[0]-prev[0])*nx+(z[1]-prev[1])*ny)/.17),
+       dist=clamp(.99+.18*closing,1.06,2),brake=.52,travel=d=>{const h=clamp(d/brake,0,1);return h*(2-h)};
+ // Both run through the same shoulder; the hitter takes a shorter settling
+ // step while the receiver recoils, lands and stays down to the whistle.
+ for(const [actor,origin,step] of [[a,z,dist*.7],[w,v,dist]]){
+   const keys=actor.k.filter(k=>k.t<t-.001);
+   keys.push({t,x:origin[0],y:origin[1]});
+   const after=Math.min(e-t,brake*U),n=Math.max(2,Math.ceil(after/(.045*U)));
+   for(let j=1;j<=n;j++){
+     const dt=j*after/n,l=step*travel(dt/U);
+     keys.push({t:t+dt,x:clamp(origin[0]+nx*l,-9.5,109.5),y:clamp(origin[1]+ny*l,.25,FV_FW-.25),s:j===n?1:0});
+   }
+   if(keys.at(-1).t<e)keys.push({...keys.at(-1),t:e});
+   actor.k=keys;
+ }
+ S.mv.push({kind:'down',a:w,t0:t+.09*U,t1:e+.25*U});
+ S.fx.push({a:w,t});S.jarredHit=true;
+}
 function fvKeepScene(ck,S){
+  fvJarredLoose(S);
+  fvYacFit(S);
   fvSetLeverage(S);
   if(FV.estG!==FV.gid){FV.est=new Map();FV.estG=FV.gid;}
   FV.est.set(ck,S.rt?S.rdur:S.dur*FV_T);
@@ -29833,7 +30083,7 @@ function fvScript(g,i,ko,rt=fvRT()){
 
     try{fvSpeedCap(S);}catch(e){softErr('fvSpeedCap',e);}try{if(rt&&!ko)fvPassScene(S,g.plays[i]);S.deOv=0;fvDeOverlap(S,g,i,ko);}catch(e){softErr('fvPassScene',e);}try{fvHitKeep(S);}catch(e){softErr('fvHitKeep',e);}
     if(rt&&!ko){
-      try{fvTransition(S,g.plays[i]);fvStripSpacing(S);fvRecoverPile(S,g.plays[i]);fvStride(S);}catch(e){softErr('field transition',e);}
+      try{fvTransition(S,g.plays[i],g.plays,i);fvStripSpacing(S);fvRecoverPile(S,g.plays[i]);fvStride(S);}catch(e){softErr('field transition',e);}
     }
     if(rt&&ko!==2)fvCallAction(S,g,i,ko);
     // A flag can reroute the receiver after the original pass was laid out.
@@ -31247,6 +31497,25 @@ function pbZones(S,D,cv,ts,by,maxU){const vC=26.67-by,M=new Map(),U=u=>clamp(u,1
    - breakaway: through the lane, the kicker is the last man; he sets him up and cuts around him, and is run down from behind
    Every coverage man has a job (blocked, the tackler, the pile, the missed tackle, the kicker), every return man blocks one of
    them, and blocks are set away from the returner's lane. Returns true when it built the play. */
+/* Free kick coverage tracks the near hip. Close pursuit commits through a point; only a real
+   near-contact can turn into a missed tackle. No lateral keep-away vector. Times are scene ticks. */
+function fvCoverageStep(S,g,t,ball,vel,land,stop,lead,drive,toward,lateGap){
+  const U=1000/FV_RTK, dx=ball[0]-g.u,dy=ball[1]-g.v,d=Math.hypot(dx,dy);
+  if(t>=stop){toward(g,ball,g.vt*.45,lateGap);return;}
+  if(g.whiff&&t<g.whiff.until){
+    const w=g.whiff,f=clamp(1-(t-w.start)/(.23*U),0,1);
+    drive(g,w.x*f,w.y*f,g.vt);return;
+  }
+  const close=clamp((d-1.3)/4,0,1),l=Math.min(lead,.12+close*.7);
+  const tx=dx+vel[0]*l,ty=dy+vel[1]*l,reach=Math.hypot(tx,ty);
+  if(t>land+.16*U&&d<1.55&&t<stop-.32*U&&(!g.whiff||t>g.whiff.until+.75*U)){
+    const den=reach||d||1,speed=g.vt*.86;
+    g.whiff={start:t,until:t+.48*U,x:(reach?tx:dx)/den*speed,y:(reach?ty:dy)/den*speed};
+    (S.mv=S.mv||[]).push({kind:'down',a:g.a,t0:t+.11*U,t1:t+.46*U});
+    drive(g,g.whiff.x,g.whiff.y,g.vt);return;
+  }
+  toward(g,[g.u+tx,g.v+ty],g.vt*.97,.12);
+}
 function fvKoRet(S,c){const {cov,K,front,mid,up,Rt,uC,vC,uF,tl,R,rr,sg,go,held,hit,rp}=c;
   const ret=uC-uF;if(!(ret>2))return false;
   const clV=v=>clamp(v,-21,21),vt=fvTop(rp)*retMul(rp)*FV_RTK*.9/1000;
@@ -31338,9 +31607,7 @@ function fvKoRet(S,c){const {cov,K,front,mid,up,Rt,uC,vC,uF,tl,R,rr,sg,go,held,h
     const D=[...pairs.keys()].map(d=>{const g=mkA(d,'d'),b=pairs.get(d);let Eu=clamp(Math.max(b.u+9,37)+rr(-1.5,1.5),34,uC-10),E=engAt(d,Eu);for(let q=0;q<8;q++){const p0=P0.get(d),te=c.tk-60+Math.hypot(E[0]-p0[0],E[1]-p0[1])/Math.max(6,fvTop(g.pl)*.97)*1000/FV_RTK+250;if(pathAt(Math.min(te,tc))[0]-E[0]>5||Eu<=p0[0]+3)break;Eu-=2.5;E=engAt(d,Eu);}g.b=b;g.E=E;g.sd=Math.sign(E[1]-vAtU(E[0]))||1;return g;});
     const BL=new Map();D.forEach(g=>{const b=mkA(g.b,'b');b.d=g;b.E=g.E;b.sd=g.sd;BL.set(g.b,b);g.bg=b;});
     const PG=piles.map(a=>{const g=mkA(a,'p');g.P=P0.get(a);return g;});
-    const chase=(g,t,rp0,rv,tight)=>{const dx=rp0[0]-g.u,dy=rp0[1]-g.v,d=hyp(dx,dy),late=t>=te2,lead=Math.min(1.0,d/Math.max(4,g.vt)*.7);let aim=[rp0[0]+rv[0]*lead,rp0[1]+rv[1]*lead];
-      if(!late&&t<(tight?tc-260:1e9)&&d<3.6&&d>1e-3){const rl=hyp(rv[0],rv[1])||1,pu=-rv[1]/rl,pv2=rv[0]/rl;if(!g.ss||t>g.ss.until)g.ss={sg:Math.sign(pu*(g.u-rp0[0])+pv2*(g.v-rp0[1]))||1,until:t+700};aim=[g.u+pu*g.ss.sg*3,g.v+pv2*g.ss.sg*3];}   /* nobody touches him but the man who makes the stop */
-      if(late)toward(g,rp0,g.vt*.45,tight?1.1:3.2);else toward(g,aim,g.vt*.97,.2);};
+    const chase=(g,t,rp0,rv,tight)=>{const d=hyp(rp0[0]-g.u,rp0[1]-g.v);fvCoverageStep(S,g,t,rp0,rv,tl,te2,Math.min(1,d/Math.max(4,g.vt)*.7),drive,toward,tight?1.1:3.2);};
     const SP=spare.map((b,j)=>{const g=mkA(b,'s');g.sd=j%2?1:-1;return g;});
     /* when would the coverage man get to his spot if nobody were in the way? the blocker is paced to be there with him */
     D.forEach(g=>{let u=g.u,v=g.v,t=c.tk-60,gg={u,v,vu:0,vv:0,vt:g.vt,ac:g.ac};while(t<tl+9000){const d=hyp(g.E[0]-gg.u,g.E[1]-gg.v);if(d<.8)break;drive(gg,(g.E[0]-gg.u)/d*g.vt,(g.E[1]-gg.v)/d*g.vt,g.vt);t+=dt;}g.tArr=t;
@@ -31398,7 +31665,7 @@ function fvGuard(S,g,i){const B=S.ball||[],p=g.plays[i]||{};if(S.kret||!(p.type=
 function fvRepel(S){const R0=S.kret;if(!R0||R0.sim)return S;const car=R0.car,LAT=.49,t0=R0.tl,t1=S.dur,step=20,n=Math.round((t1-t0)/step)+1,K2=Math.round(300/step);
   const C=[];for(let k=0;k<n;k++)C.push(fvAt(car.k,t0+k*step));
   const off=new Map(),put=(x,k,o)=>{let L=off.get(x);if(!L){L=new Array(n).fill(0);off.set(x,L);}if(Math.abs(o)>Math.abs(L[k]))L[k]=o;};
-  for(const a of S.act){if(a===car)continue;const w=R0.allow.get(a),need=a.tm===car.tm?1.7:2.15;
+  for(const a of S.act){if(a===car||a.tm!==car.tm)continue;const w=R0.allow.get(a),need=1.7;
     /* each close pass is one episode: he gives ground to one side (the side he was already on) by just enough */
     let k=0;while(k<n){const t=t0+k*step,q=fvAt(a.k,t),dx=q[0]-C[k][0],dy=q[1]-C[k][1],bad=!(w&&t>=w[0]&&t<=w[1])&&Math.hypot(dx,dy*LAT)<need;if(!bad){k++;continue;}
       let k2=k,best=k,bd=1e9;while(k2<n){const t2=t0+k2*step,q2=fvAt(a.k,t2),ex=q2[0]-C[k2][0],ey=q2[1]-C[k2][1],d=Math.hypot(ex,ey*LAT);if(d>=need||(w&&t2>=w[0]&&t2<=w[1]))break;if(d<bd){bd=d;best=k2;}k2++;}
@@ -31650,9 +31917,7 @@ function fvPuntSim(S,c){
   /* each blocking man takes the coverage man nearest him in front of the returner */
   const taken=new Set();B.forEach(b=>{let best=null,bd=1e9;for(const g of C){if(taken.has(g))continue;const d=hyp(g.u-b.u,(g.v-b.v)*1.2);if(d<bd){bd=d;best=g;}}if(best){taken.add(best);b.tg=best;best.bg=b;}});
   let off=0,lockG=null,lockSgn=0;
-  const chase=(g,t,r,rv,tight)=>{const dx=r[0]-g.u,dy=r[1]-g.v,d=hyp(dx,dy),late=t>=te,lead=Math.min(1.0,d/Math.max(4,g.vt)*.7);let aim=[r[0]+rv[0]*lead,r[1]+rv[1]*lead];
-    if(!late&&t<(tight?te-260:1e9)&&d<3.6&&d>1e-3){const rl=hyp(rv[0],rv[1])||1,pu=-rv[1]/rl,pv2=rv[0]/rl;if(!g.ss||t>g.ss.until)g.ss={sg:Math.sign(pu*(g.u-r[0])+pv2*(g.v-r[1]))||1,until:t+700};aim=[g.u+pu*g.ss.sg*3,g.v+pv2*g.ss.sg*3];}
-    if(late)toward(g,r,g.vt*.45,tight?1.1:3.2);else toward(g,aim,g.vt*.97,.2);};
+  const chase=(g,t,r,rv,tight)=>{const d=hyp(r[0]-g.u,r[1]-g.v);fvCoverageStep(S,g,t,r,rv,tl,te,Math.min(1,d/Math.max(4,g.vt)*.7),drive,toward,tight?1.1:3.2);};
   const rOut=[];
   for(let j=0;j<N;j++){const t=t0s+j*dt;
     let base=RU(t),dn=null,dd=9;
@@ -31671,7 +31936,7 @@ function fvPuntSim(S,c){
       if(b.st==='eng'){b.out.push([b.u,b.v]);continue;}
       if(b.st==='go'&&b.tg){
         const g=b.tg,d=hyp(g.u-b.u,g.v-b.v),lead=Math.min(1.2,d/Math.max(4,b.vt)*.8),aim=[g.u+g.vu*lead,g.v+g.vv*lead];
-        if(d<1.25&&g.st==='chase'&&!g.bdone){g.st='eng';g.bdone=1;b.st='eng';g.t0=t;g.C=[(g.u+b.u)/2,(g.v+b.v)/2];g.Cv=[(g.vu+b.vu)/2,(g.vv+b.vv)/2];let nx=b.u-g.u,ny=b.v-g.v,nl=hyp(nx,ny)||1;g.n=[nx/nl,ny/nl];
+        if(d<1.25&&g.st==='chase'&&!g.bdone&&(!g.whiff||t>=g.whiff.until)){g.st='eng';g.bdone=1;b.st='eng';g.t0=t;g.C=[(g.u+b.u)/2,(g.v+b.v)/2];g.Cv=[(g.vu+b.vu)/2,(g.vv+b.vv)/2];let nx=b.u-g.u,ny=b.v-g.v,nl=hyp(nx,ny)||1;g.n=[nx/nl,ny/nl];
           const sd=Math.sign(g.v-rp0[1])||sg();g.DV=[rr(-.3,.4),sd*rr(1.0,1.9)];const pb=b.pl,pg=g.pl,win=((pb?av(pb,'rbk')*.5+av(pb,'str')*.3+av(pb,'awr')*.2:68)-(pg?av(pg,'bsh')*.5+av(pg,'str')*.3+av(pg,'awr')*.2:68));
           g.tRel=Math.min(t+clamp(700+win*14+rr(-150,150),380,1000),te-200);if(g.tRel<t+250)g.tRel=t+250;}
         else toward(b,aim,b.vt,.3);}
@@ -32054,6 +32319,38 @@ function fvBlockedPunt(S,c){
     ex.forEach(([a,off])=>{const qb=cur(a,tB);T=Math.max(T,hyp(end[0]+off[0]-qb[0],end[1]+off[1]-qb[1])/(spd(a)*.8)+200);});
     ex.forEach(([a,off])=>{const qb=cur(a,tB);cut(a,tB);go(S,a,tB+60,qb[0],qb[1]);go(S,a,tB+T,end[0]+off[0],end[1]+off[1],1);});tEnd=Math.max(tEnd,tB+T);}
   if(bk&&bk!==rec){const qb=cur(bk,tB);cut(bk,tB+1);go(S,bk,tB+50,qb[0],qb[1]);const end=tgt(tE);const tb2=tB+Math.max(400,hyp(end[0]+1-qb[0],end[1]-qb[1])/(spd(bk)*.8)+200);tEnd=Math.max(tEnd,tb2);go(S,bk,tb2,end[0]+1,end[1]+(qb[1]>end[1]?1.4:-1.4),1);}
+  if(!pb.k&&(sc||ret>0)){
+    const U=1000/K,hold=S.ball.find(b=>b.a===rec&&b.yd),finish=hold&&hold.t1,dt=.05*U;
+    if(finish>tR+.4*U)for(const a of kick){
+      if(a===rec||a===tackler||a===bk)continue;
+      const old=a.k.slice();let streak=0,at=null;
+      for(let t=tR+.10*U;t<finish-.10*U;t+=dt){
+        const q=fvAt(old,t),n=fvAt(old,t+dt),b=fvAt(rec.k,t),f=fvAt(rec.k,Math.min(t+.7*U,finish));
+        const dx=n[0]-q[0],dy=n[1]-q[1],rx=q[0]-b[0],ry=q[1]-b[1],ahead=-dir*rx;
+        const covered=S.act.some(o=>o.tm===rec.tm&&o!==rec&&Math.hypot(...fvAt(o.k,t).map((v,j)=>v-q[j]))<1.55);
+        if(ahead>0&&ahead<18&&Math.abs(ry)<7&&!covered&&Math.hypot(dx,dy)>.11&&dx*rx+dy*ry>0&&dx*(f[0]-q[0])+dy*(f[1]-q[1])<0){
+          if(++streak>=3){at=t-(streak-1)*dt;break;}
+        }else streak=0;
+      }
+      if(at==null)continue;
+      const q=fvAt(old,at),v=fvAt(old,at-dt),pl=fvActPl(S,a),top=fvTop(pl),acc=fvAcc(pl)*1.8;
+      let x=q[0],y=q[1],vx=(x-v[0])/.05,vy=(y-v[1])/.05,miss=-1;
+      a.k=old.filter(n=>n.t<at);a.k.push({t:at,x,y,s:0});
+      for(let t=at;t<finish+.3*U;t+=dt){
+        const b=fvAt(rec.k,Math.min(t,finish)),d=Math.hypot(b[0]-x,b[1]-y);
+        const aim=fvAt(rec.k,Math.min(t+U*Math.min(.65,d*.075),finish));
+        let dx=aim[0]-x,dy=aim[1]-y,len=Math.hypot(dx,dy)||1,speed=Math.min(top*.97,len*4);
+        if(d<1.45&&miss<0&&t<finish-.38*U){
+          miss=t;(S.mv=S.mv||[]).push({kind:'down',a,t0:t+.10*U,t1:t+.44*U});
+        }
+        if(miss>=0&&t>=miss+.09*U&&t<miss+.44*U)speed=0;
+        const ax=dx/len*speed-vx,ay=dy/len*speed-vy,k=Math.min(1,acc*.05/(Math.hypot(ax,ay)||1));
+        vx+=k*ax;vy+=k*ay;x+=vx*.05;y=clamp(y+vy*.05,.5,FV_FW-.5);
+        a.k.push({t:t+dt,x,y,s:0});
+      }
+      a.k[a.k.length-1].s=1;
+    }
+  }
   S.dur=tEnd+240;
   return S;
 }
@@ -35037,10 +35334,10 @@ function liveTransport(L,done){
   if(bar._final!==done){
     const prev=bar.contains(document.activeElement)?document.activeElement.dataset:null;
     bar._final=done;
-    bar.innerHTML=`<div class="wrap">${done?'<button class="lvb" data-act="liveClose">Close</button>':'<button class="lvb" data-act="liveSkip" aria-label="Skip to final" title="Skip to final"><span>Skip to <span class="lv-break">final</span></span></button>'}
+    bar.innerHTML=`<div class="wrap">${done?'<button class="lvb hot" data-act="liveReplay">Replay</button>':'<button class="lvb" data-act="livePause" aria-keyshortcuts="K" title="Play / pause (K)"><span></span><kbd aria-hidden="true">K</kbd></button>'}
       <div class="lv-sp" role="group" aria-label="Playback speed">${[[1,'1×','1','Normal speed'],[2,'3×','3','Fast, three times normal speed'],[3,'Highlights','H','Highlights: the big moments, about a minute']].map(([x,label,key,desc])=>`<button data-act="liveSpeed" data-v="${x}" aria-keyshortcuts="${key}" aria-label="${x===3?desc:label+' · '+desc}" title="${desc} (${key})">${label}<kbd aria-hidden="true">${key}</kbd></button>`).join('')}</div>
-      ${done?'<button class="lvb hot" data-act="liveReplay">Replay</button>':'<button class="lvb" data-act="livePause" aria-keyshortcuts="K" title="Play / pause (K)"><span></span><kbd aria-hidden="true">K</kbd></button>'}</div>`;
-    if(prev)bar.querySelector(prev.act==='liveSpeed'?`[data-v="${prev.v}"]`:'[data-act="liveReplay"],[data-act="livePause"]').focus({preventScroll:true});
+      ${done?'<button class="lvb" data-act="liveClose">Close</button>':'<button class="lvb" data-act="liveSkip" aria-label="Skip to final" title="Skip to final"><span>Skip to <span class="lv-break">final</span></span></button>'}</div>`;
+    if(prev)bar.querySelector(prev.act==='liveSpeed'?`[data-v="${prev.v}"]`:prev.act==='liveSkip'||prev.act==='liveClose'?'[data-act="liveClose"],[data-act="liveSkip"]':'[data-act="liveReplay"],[data-act="livePause"]').focus({preventScroll:true});
   }
   if(bar._speed!==L.speed||!bar.querySelector('[aria-pressed]')){
     bar._speed=L.speed;
@@ -35542,7 +35839,7 @@ function paintLiveTabs(frame,isNew){
             pv=onSnap?[pq.pos,pq.yl,pq.down,pq.togo]:pq?.post,same=pv&&(onSnap||pv[0]===p.pos),
             dn=same?pv[2]:1,tg=same?pv[3]:10,yl0=same?pv[1]:p.yl,y=(p.pt===p.pos?-1:1)*(p.py||0);
           const sit=p.kor?'Kickoff return':isRet?'Punt return':`${ORD[dn]||'1st'} & ${tg>=100-yl0?'Goal':tg}`;
-          rows.push(`<div class="pl2 flg${cls}"><span class="pt pt-flag">Flag</span><div class="pl2-b"><div class="pl2-w">${(onSnap?pq:p).q<4?'Q'+((onSnap?pq:p).q+1):'OT'} ${fmtClk((onSnap?pq:p).clk)} · ${sit}</div><div class="pl2-t">${p.txt.replace(/^Flag: (.)/,(m,c)=>c.toUpperCase())}</div></div>${y?`<span class="pg pen">${y>0?'+':''}${y}</span>`:''}</div>`);return;}
+          rows.push(`<div class="pl2 flg${cls}">${foulThumb(g,p,SC)}<div class="pl2-b"><div class="pl2-w">${(onSnap?pq:p).q<4?'Q'+((onSnap?pq:p).q+1):'OT'} ${fmtClk((onSnap?pq:p).clk)} · ${sit}</div><div class="pl2-t">${p.txt.replace(/^Flag: (.)/,(m,c)=>c.toUpperCase())}</div></div>${y?`<span class="pg pen">${y>0?'+':''}${y}</span>`:''}</div>`);return;}
         if(p.type==='note'){rows.push(`<div class="pl2 nt${p.inj?' inj':''}${p.pen?' pen':''}${p.ret?' rtd':''}${cls}">${pend?.i===i?patStrip(p.txt):fvLiveNote(p,pendingKick>=0&&i>=kickBase)}</div>`);return;}
         const gn=playGain(p),ty=p.type,hidePat=(pend&&pend.i===i)||(isDTD&&i===n-1);
         {const pa=patOf(g,i);if(pa&&!hidePat)rows.push(`<div class="pl2"><span class="pt ${pa.ok?'pt-fg':'pt-miss'}" style="${liveBadgeCss(SC[pa.s])}">${pa.two?'2PT':'XP'}</span><div class="pl2-b"><div class="pl2-t">${patLine(pa)}</div></div></div>`);}
