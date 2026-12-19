@@ -1259,6 +1259,47 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 @media(hover:hover){#live :is(.cc-toggle,.cc-tile):enabled:hover{border-color:#9aaec3}}
 @media(max-height:740px){#live :is(.cc-toggle,.cc-tile){min-height:44px;font-size:16px}#live .cc-grid{gap:4px}}
 @media(prefers-reduced-motion:reduce){#live :is(.cc-toggle,.cc-tile){transition:none}#live :is(.cc-toggle,.cc-tile):enabled:active{transform:none}}
+
+/* Let the call sheet use the actual remaining broadcast space, without scrolling. */
+#live:has(.cc-sheet){--cc-rows:6}
+#live:has(.cc-sheet[data-side=offense]){--cc-rows:8}
+#live:has(.cc-sheet) .fld{
+ max-height:clamp(62px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 238px - 8*44px),206px);
+ transition:none
+}
+#live #lvBody:has(.cc-sheet){min-height:0;overflow:hidden;container-type:size}
+#live #lvBody:has(.cc-sheet)>.wrap{height:100%;box-sizing:border-box;padding-block:2px 4px}
+#live .cc-sheet{
+ --cc-gap:4px;--cc-h:clamp(1px,calc((100cqh - 6px - (var(--cc-rows) - 1)*var(--cc-gap))/var(--cc-rows)),48px);
+ display:flex;flex-direction:column;gap:var(--cc-gap);min-height:0;padding:0
+}
+#live .cc-grid{gap:var(--cc-gap)}
+#live :is(.cc-toggle,.cc-tile){min-height:0;height:var(--cc-h);padding-block:0}
+#live .cc-toggle{margin:0}
+#live .cc-tile{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}
+#live .cc-title{grid-column:2;white-space:nowrap}
+#live .cc-count{grid-column:3;justify-self:end;white-space:nowrap;color:#c3ced9;font:750 10px/1 var(--display);letter-spacing:.025em;font-variant-numeric:tabular-nums}
+#live .cc-count b{margin-left:3px;font-size:13px;color:#f3f6f9}
+#live .cc-recommended{grid-column:1;grid-row:1;justify-self:start;padding:3px 4px;background:#fde4a0;color:#252007;border-radius:4px;white-space:nowrap;font:800 9px/1 var(--display);letter-spacing:.025em}
+#live .cc-tile[data-recommended]:enabled{border-color:#d2ad54;background:linear-gradient(100deg,#342e22,var(--lv-s2) 48%)}
+@media(max-height:720px){
+ #live:has(.cc-sheet) .wpb{display:none}
+ #live:has(.cc-sheet) #lvBoard .wrap,#live:has(.cc-sheet) #lvTabs .wrap{padding-block:3px}
+ #live:has(.cc-sheet) .fld{margin-top:4px}
+ #live:has(.cc-sheet) .bug-dd{margin-top:4px}
+ #live .cc-sheet{--cc-gap:3px}
+}
+@media(max-width:400px){
+ #live .cc-tile{padding-inline:5px;gap:3px}
+ #live .cc-count{font-size:8px}
+ #live .cc-recommended{font-size:8px;padding-inline:3px}
+}
+@container (max-height:324px){
+ #live :is(.cc-toggle,.cc-tile){font-size:14px}
+}
+@container (max-height:210px){
+ #live :is(.cc-toggle,.cc-tile){font-size:12px}
+}
 #live{--lv-bg:#0A1017;--lv-s:#121B25;--lv-s2:#1A2531;--lv-ink:#EEF2F6;--lv-mut:#8C9AA8;--lv-line:#25313E;background:var(--lv-bg);color:var(--lv-ink)}
 #live .lv-body,#live .lv-tabs{background:var(--lv-bg);color:var(--lv-ink)}
 .live .lv-bar{background:var(--lv-bg);border-bottom:1px solid var(--lv-line)}
@@ -8722,7 +8763,7 @@ function coachRatingDriver(driver,rows,restoreResult){
       if(driver.done&&restoreResult)restoreResult();
     }
   }
-  return {get done(){return driver.done;},peek(){return driver.peek();},
+  return {get done(){return driver.done;},peek(){return driver.peek();},opponentPunt(){return within(driver.opponentPunt,[]);},
     step(...args){return within(driver.step,args);},finish(...args){return within(driver.finish,args);}};
 }
 function simGameDay(g,playoff,st){
@@ -8958,7 +8999,18 @@ function simGameCore(g,playoff,st){
     // Keep football state in this one closure, not in a tentative season result.
     // Only the viewer copy contains the pre-snap marker. It never enters the film.
     if(st.scenario)restoreScenario(st.scenario);
-    let steps=0,ended=false;
+    let steps=0,ended=false,reserved;
+    function opponentPunt(){
+      if(ended||down!==4||sides[1-pos].tid!==G.user||sides[pos].tid===G.user)return false;
+      // This reserves the real decision (including a go-for-it result), not
+      // a throwaway prediction. It is cleared by the one snap it belongs to.
+      if(reserved===undefined){
+        const O=sides[pos],lead=sc[pos]-sc[1-pos],endG=q===3||ot;
+        const fgD=117-yl,fgMax=kickerRange(O.r.st1.K[0]);
+        reserved=chooseSpecial(O,lead,endG,fgD,fgMax,fgD<=fgMax,endG&&!ot&&lead>0&&clk<=330);
+      }
+      return reserved==='punt';
+    }
     const peek=()=>({q,clk:Math.max(0,clk),pos,yl,down,togo,sc:sc.slice()});
     const publish=()=>{const x=peek();g.plays=plays.concat({...x,type:'note',coachPending:1,txt:'Awaiting the snap',post:[pos,yl,down,togo],d:[]});};
     function readyNext(paint){
@@ -8969,10 +9021,14 @@ function simGameCore(g,playoff,st){
       }
       if(!ended){ended=true;finishGame();}
     }
-    function next(call,paint){if(ended)return;steps++;playSnap(call||null);readyNext(paint);}
+    function next(call,paint){
+      if(ended)return;
+      const choice=reserved;reserved=undefined;steps++;
+      playSnap(choice==='punt'?null:call||null,choice);readyNext(paint);
+    }
     g.ovr=sides.map(x=>Math.round(x.r.ovr));if(DC0)g.dc=DC0;
     readyNext(true);
-    return {peek,step:call=>next(call,true),finish(){while(!ended)next(null,false);return g;},get done(){return ended;}};
+    return {peek,opponentPunt,step:call=>next(call,true),finish(){while(!ended)next(null,false);return g;},get done(){return ended;}};
   }
   if(st)restoreScenario(st);
   for(let step=0;step<900&&!over;step++){
@@ -9089,7 +9145,33 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
     
   }
 
-  function playSnap(call=null){
+  function chooseSpecial(O,lead,endG,fgD,fgMax,inRng,protect){
+    let special=null;
+      /* victory formation: the leader can run out the clock */
+      if(q===3&&!ot&&lead>0&&clk<=kneelWindow(down,tmo[1-pos]))special='kneel';
+      if(!special&&q===1&&clk<=25&&yl<=30&&!inRng&&down<=3)special='kneel';   /* on 4th down they punt instead */
+      /* last play of a half or game: kick it if it helps */
+      if(!special&&fgD<=fgMax+(q===1||clk<=7?4:0)&&clk<=(tmo[pos]>0?7:11)&&(q===1||(endG&&lead<=0&&lead>=-3)))special='fg';
+      if(!special&&endG&&!ot&&lead<=-9&&lead>=-11&&inRng&&clk<=24&&clk>=4&&(q===3))special='fg';
+      if(!special&&spikeNext&&down<=3)special='spike';
+      if(!special&&down===4){
+        let d=null;
+        if(endG&&lead<0){
+          /* desperation scales with the clock and the field: deep in his own end a coach still punts until time is really short */
+          const mid=yl>=45||(yl>=35&&togo<=2);
+          if(lead>=-3)d=inRng?'fg':(ot||clk<=150||(clk<=420&&mid&&togo<=5)?'go':null);
+          else if(lead>=-8)d=ot||clk<=180||(clk<=360&&(mid||togo<=1))?'go':(inRng?'fg':null);
+          else d=inRng&&lead>=-11&&clk>150?'fg':clk<=270||(clk<=480&&mid&&togo<=6)?'go':null;
+        }else if(endG&&lead===0&&inRng)d='fg';
+        else if(protect)d=inRng?'fg':'punt';
+        if(!d){const V=fourthVals(yl,togo,fOf(pos)),kickV=Math.max(inRng?V.fg:-99,V.punt),ag=coachAgg(O.tid)+gauss()*.3-.45-(yl<50?.12+.55*(50-yl)/50:0)-(yl>=80?.35:0);   /* coaches are more careful than the arithmetic, most of all in their own end */
+          d=V.go+ag>kickV?'go':inRng&&V.fg>=V.punt?'fg':'punt';}
+        if(d!=='go')special=d;
+      }
+    return special;
+  }
+
+  function playSnap(call=null, reserved=undefined){
     // Only a user-owned side can submit a call. Ordinary simulations do not
     // draw extra random numbers or change their established play selection.
     const cbOffKeys=['inside_run','outside_run','quick_pass','deep_pass','play_action'],
@@ -9129,7 +9211,10 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
     if(call&&userO){
       spikeNext=false;
       special=call==='kick'?'fg':call==='punt'?'punt':null;
-    }else selectSpecial();
+    }else{
+      special=reserved===undefined?chooseSpecial(O,lead,endG,fgD,fgMax,inRng,protect):reserved;
+      spikeNext=false;
+    }
     function coachLog(){
       return {call,offense:cbOff?.family||(special==='fg'?'kick':special),defense:cbDef?.family||null,
         offName:cbOff?.name||null,defName:cbDef?.name||null,edge:edgeValue,special:special||null};
@@ -9149,31 +9234,6 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
       plays.push(fl);
       inPlay=false;
       pend.length=0;
-    }
-
-    function selectSpecial() {
-      /* victory formation: the leader can run out the clock */
-      if(q===3&&!ot&&lead>0&&clk<=kneelWindow(down,tmo[1-pos]))special='kneel';
-      if(!special&&q===1&&clk<=25&&yl<=30&&!inRng&&down<=3)special='kneel';   /* on 4th down they punt instead */
-      /* last play of a half or game: kick it if it helps */
-      if(!special&&fgD<=fgMax+(q===1||clk<=7?4:0)&&clk<=(tmo[pos]>0?7:11)&&(q===1||(endG&&lead<=0&&lead>=-3)))special='fg';
-      if(!special&&endG&&!ot&&lead<=-9&&lead>=-11&&inRng&&clk<=24&&clk>=4&&(q===3))special='fg';
-      if(!special&&spikeNext&&down<=3)special='spike';
-      spikeNext=false;
-      if(!special&&down===4){
-        let d=null;
-        if(endG&&lead<0){
-          /* desperation scales with the clock and the field: deep in his own end a coach still punts until time is really short */
-          const mid=yl>=45||(yl>=35&&togo<=2);
-          if(lead>=-3)d=inRng?'fg':(ot||clk<=150||(clk<=420&&mid&&togo<=5)?'go':null);
-          else if(lead>=-8)d=ot||clk<=180||(clk<=360&&(mid||togo<=1))?'go':(inRng?'fg':null);
-          else d=inRng&&lead>=-11&&clk>150?'fg':clk<=270||(clk<=480&&mid&&togo<=6)?'go':null;
-        }else if(endG&&lead===0&&inRng)d='fg';
-        else if(protect)d=inRng?'fg':'punt';
-        if(!d){const V=fourthVals(yl,togo,fOf(pos)),kickV=Math.max(inRng?V.fg:-99,V.punt),ag=coachAgg(O.tid)+gauss()*.3-.45-(yl<50?.12+.55*(50-yl)/50:0)-(yl>=80?.35:0);   /* coaches are more careful than the arithmetic, most of all in their own end */
-          d=V.go+ag>kickV?'go':inRng&&V.fg>=V.punt?'fg':'punt';}
-        if(d!=='go')special=d;
-      }
     }
 
     function stopOrDrain() {
@@ -18251,7 +18311,7 @@ function coachFixtureSeries(games,watched,playoff,record,finish){
       const game=games[i];
       if(game===watched){
         const raw=cached(()=>simGame(game,playoff,{coachLive:true}),1);
-        const driver={get done(){return raw.done;},peek(){return raw.peek();},
+        const driver={get done(){return raw.done;},peek(){return raw.peek();},opponentPunt(){return cached(()=>raw.opponentPunt(),1);},
           step(call){return cached(()=>raw.step(call),1);},
           finish(){return cached(()=>raw.finish(),1);}};
         i++;
@@ -27289,7 +27349,7 @@ function beginFlyover(L,delay){
 let coachSession=null,coachSerial=0;
 function coachAttach(g,driver,onDone){
   if(coachSession)throw Error('A live fixture is already open');
-  coachSession={g,driver,onDone,auto:true,serial:++coachSerial,seq:0,lastCall:null,busy:false};
+  coachSession={g,driver,onDone,auto:true,serial:++coachSerial,seq:0,lastCall:null,busy:false,counts:Object.create(null)};
 }
 function coachHasLive(g){return !!coachSession&&coachSession.g===g;}
 function coachFinishSession(s){
@@ -27301,6 +27361,35 @@ function coachDrain(){
   s.busy=true;
   try{s.driver.finish();coachFinishSession(s);}finally{s.busy=false;}
 }
+
+// Deliberately not a play evaluator. It reads only the public scorebug:
+// possession's side, down, distance, spot, score, quarter, and clock.
+function coachSuggestion(side,{down,togo,yl,q,clk,sc,pos}){
+  const goal=100-yl, yards=Math.min(togo,goal), lead=sc[pos]-sc[1-pos];
+  const late=q===3&&clk<=240, hurry=q===3&&clk<=120&&lead<0;
+  if(side==='defense'){
+    if((goal<=5&&yards<=3)||(down>=3&&yards<=2))return 'run_stuff';
+    if(yards>=9&&(down>=2||(late&&lead<0)))return 'zone_shell';
+    if((down===3||down===4)&&yards<=6)return 'man_press';
+    if(down===2&&yards>=6&&goal>12&&!late)return 'blitz';
+    if(late&&lead<0)return 'zone_shell';
+    return 'edge_contain';
+  }
+  const kickRange=goal<=32; // Typical range, not the engine's kicker-specific odds.
+  if(down===4){
+    if(kickRange&&!(hurry&&lead<-3)&&!(goal<=2&&yards<=1&&!late))return 'kick';
+    if(!hurry&&(yards>2||yl<48))return 'punt';
+    return yards<=2?'inside_run':yards<=6||goal<=9?'quick_pass':'deep_pass';
+  }
+  if(q===3&&clk<=10&&lead<=0&&lead>=-3&&kickRange)return 'kick';
+  if(yards<=2)return hurry?'quick_pass':'inside_run';
+  if(down===3)return yards<=6||goal<=9?'quick_pass':'deep_pass';
+  if(hurry)return yards>=10&&goal>15?'deep_pass':'quick_pass';
+  if(yl<=15||goal<=5||(late&&lead>0))return 'inside_run';
+  if(down===2)return yards<=6?'quick_pass':goal>14?'play_action':'outside_run';
+  return yl>=44&&goal>=17?'play_action':'outside_run';
+}
+
 function coachSnapState(){
   const s=coachSession,L=UI.live,g=L&&liveGame(),p=g?.plays?.[L.idx];
   if(!s||s.g!==g||s.driver.done)return {available:false,eligible:false,auto:true,ready:false,side:null,token:'',snapKey:'',situation:'',lastCall:null,status:g?.played?'Finished game · replay only':'Spectator broadcast'};
@@ -27308,9 +27397,13 @@ function coachSnapState(){
   const displayed=shown?x:p&&p.pos!=null?p:null;
   const displayedSide=displayed?((displayed.pos?g.h:g.a)===G.user?'offense':'defense'):null;
   const available=shown&&!L.ph&&!halfPend(g,L)&&!patPend(g,L)&&(!livePlan(g,L)[L.idx]?.ko||L.koDone===L.idx);
+  const opponentPunt=!!(!s.auto&&available&&(p.coachPunt||s.driver.opponentPunt()));
+  if(opponentPunt)p.coachPunt=true;
   const token=s.serial+':'+s.seq+':'+L.idx, spot=x.yl===50?'Midfield':(x.yl<50?'Own '+x.yl:'Opp '+(100-x.yl));
-  return {available:true,eligible:true,auto:s.auto,ready:!!(!s.auto&&available&&!s.busy),side:displayedSide,token,snapKey:token,lastCall:s.lastCall,
-    situation:shown?(ORD[x.down]+' & '+(x.togo>=100-x.yl?'Goal':x.togo)+' · '+spot):'',kickDistance:displayed?.yl!=null?117-displayed.yl:null,status:s.auto?'Auto Coach is calling plays':available?'Your call':L.playing?'Play in progress':'Broadcast paused'};
+  const ready=!!(!s.auto&&available&&!opponentPunt&&!s.busy);
+  return {counts:{...s.counts},recommended:ready?coachSuggestion(side,x):null,
+    available:true,eligible:true,auto:s.auto,opponentPunt,ready,side:displayedSide,token,snapKey:token,lastCall:s.lastCall,
+    situation:shown?(ORD[x.down]+' & '+(x.togo>=100-x.yl?'Goal':x.togo)+' · '+spot):'',kickDistance:displayed?.yl!=null?117-displayed.yl:null,status:s.auto?'Auto Coach is calling plays':opponentPunt?'Punt return unit takes the field':available?'Your call':L.playing?'Play in progress':'Broadcast paused'};
 }
 function coachSetAuto(v){
   const s=coachSession,L=UI.live;if(!s||!L||s.busy||s.auto===!!v)return;
@@ -27324,7 +27417,7 @@ function coachIssue(id,token){
   if(!allowed.includes(id))return false;
   clearTimeout(liveTimer);s.busy=true;s.seq++;
   try{
-    s.lastCall=id;s.driver.step(id);coachFinishSession(s);L.plan=null;
+    s.lastCall=id;s.driver.step(id);s.counts[id]=(s.counts[id]||0)+1;coachFinishSession(s);L.plan=null;
   }finally{s.busy=false;}
   if(!L.playing)liveResume(L);schedLive(liveCalm()?80:L.speed===2?350:820);
   renderLive(false);return true;
@@ -28097,9 +28190,13 @@ function tickLive(){
   if(g.plays[L.idx]?.coachPending && coachHasLive(g)){
     if(liveKickStep(g,L,s))return;
     const session=coachSession;
-    if(!session.auto){clearTimeout(liveTimer);renderLive(false);return;}
+    if(!session.auto){
+      const marker=g.plays[L.idx];
+      if(!marker.coachPunt&&!session.driver.opponentPunt()){clearTimeout(liveTimer);renderLive(false);return;}
+      marker.coachPunt=true;
+    }
     session.seq++;session.driver.step(null);coachFinishSession(session);
-    L.plan=null;renderLive(false);schedLive(liveCalm()?50:L.speed===2?350:820);return;
+    L.plan=null;renderLive(false);schedLive(50);return;
   }
   if(s.jump!=null&&(!L.ph||L.ph==='jmp'))return liveHighlightStep(g,L,s);
   if(liveKickStep(g,L,s))return;
@@ -29679,23 +29776,29 @@ function fvKeepScene(ck,S){
 // A pre-snap marker is not an executed play. Build only a visual shell
 // using the public spot and game-time lineup. Neither sim nor film sees it.
 function fvCoachShell(g,i,ko,rt){
-  const p=g.plays[i],P=g.plays.slice(),ck=(ko?':kick':':set')+(rt?':rt':'');
+  const p=g.plays[i],P=g.plays.slice(),huddle=!ko&&!p.coachPunt&&coachHasLive(g)&&!coachSession.auto;
+  const ck=(ko?':kick':huddle?':huddle':':set')+(rt?':rt':'');
   if(FV.coachShell?.p!==p)FV.coachShell={p,scenes:new Map()};
   const scenes=FV.coachShell.scenes;
   if(scenes.has(ck))return scenes.get(ck);
   P[i]={...p,type:'run',txt:'',m:{},post:[p.pos,p.yl,p.down,p.togo]};
   const S=fvCast({...g,plays:P},i,ko,rt);
-  if(!ko){
+  if(huddle){
     S.coachShell=true;S.coachHuddle=true;S.zw=null;S.z0=FV_Z;S.lead=0;
     // Keep each person and jersey, move only the pose. Two huddles are
     // centered on opposite sides of the ball, even inside the red zone.
     for(const side of [p.pos,1-p.pos]){
       const players=S.act.filter(a=>a.tm===side).sort((a,b)=>a.k[0].y-b.k[0].y||a.k[0].x-b.k[0].x);
       const c=clamp(S.P0+(side===p.pos?-1:1)*S.dir*7,-6,106);
-      const y=26.67+(side===p.pos?-5:5);
+      const y=clamp(S.by,5,48), jig=seeded(g.id*157+i*331+side*43);
+      const offsets=players.map((_,j)=>{
+        const t=2*Math.PI*(j+(jig()-.5)*.33)/players.length,r=.89+jig()*.22;
+        return [r*2.65*Math.cos(t),r*3.85*Math.sin(t),jig()*2*Math.PI];
+      });
+      const yMean=offsets.reduce((sum,o)=>sum+o[1],0)/Math.max(1,offsets.length);
       players.forEach((a,j)=>{
-        const t=2*Math.PI*j/players.length;
-        a.k=[{t:0,x:c+2.65*Math.cos(t),y:y+3.85*Math.sin(t),s:1}];
+        const [dx,dy,phase]=offsets[j];
+        a.k=[{t:0,x:c+dx,y:y+dy-yMean,s:1}];a.huddlePhase=phase;
       });
     }
     S.ball=[{k:'a',A:[S.P0,S.by],B:[S.P0,S.by],t0:0,t1:1}];
@@ -34067,12 +34170,18 @@ function fvDraw(now){
     const w=sc.blend>0?fvEase((bt-sc.delay)/sc.blend):1;
     if(!sc.set&&te<S.dur+420)more=true;
     if(bt<sc.delay+sc.blend+60||bt<(sc.cut?480:300))more=true;
-    const idle=sc.set&&FV.idle>now;if(idle)more=true;
+    const huddleIdle=sc.set&&S.coachHuddle&&!liveCalm(),idle=sc.set&&FV.idle>now;
+    if(idle||(huddleIdle&&L.playing&&!L.freeze))more=true;
     for(const a of S.act){
       let q=fvAt(a.k,t),al=1;const f=sc.from.get(a.key);
       if(f){if(w<1){/* glide out the small offset between where he stood and where the script starts; the script's own motion is never slowed and then caught up */if(f.ox===undefined){const q0=fvAt(a.k,0);f.ox=f.x-q0[0];f.oy=f.y-q0[1];}q=[q[0]+f.ox*(1-w),q[1]+f.oy*(1-w)];}}
       else al=clamp((bt-(sc.cut?120:0))/300,0,1);
 
+      if(huddleIdle&&a.huddlePhase!=null){
+        const u=bt/1000,ph=a.huddlePhase,fade=Math.min(1,bt/420)*w;
+        q=[q[0]+(Math.sin(u*2.37+ph)-Math.sin(ph))*.15*fade,
+           q[1]+(Math.sin(u*1.79+ph*1.3)-Math.sin(ph*1.3))*.22*fade];
+      }
       acts.push({a,x:q[0],y:q[1],al});
     }
     ball=fvBall(S,t,te);
@@ -34889,7 +34998,7 @@ function fvSync(g,L,done,half){
       let j=n;while(j<P.length&&P[j].type==='note'&&!P[j].coachPending&&!onsideOf(P[j])&&!isKickFoul(P[j])&&!fvBeforeSnap(P[j])&&!fvKickEvent(P[j]))j++;
       if(j<P.length){
         const pl=livePlan(g,L),ko=!onsideOf(P[j])&&pl[j].ko>0&&L.koDone!==j&&!liveCalm();
-        key=g.id+':'+j+':set'+(ko?'k':'')+(P[j].coachPending?':coach':'');S=fvScript(g,j,ko?1:0);
+        key=g.id+':'+j+':set'+(ko?'k':'')+(P[j].coachPending?':coach'+(!ko&&!P[j].coachPunt&&coachHasLive(g)&&!coachSession.auto?':huddle':''):'');S=fvScript(g,j,ko?1:0);
         {const dx=!ko&&j===n+1&&!liveCalm()?penPre(g,n):0;if(dx){key+=':pre';S=fvShift(S,dx);}}   /* (a foul before the snap: they line up where they were, the flag flies, then the ball is moved) */
       }
     }
@@ -35395,13 +35504,13 @@ function ccState(frame){
  const s=coachView(frame)||{},available=s.eligible!==false&&s.available!==false&&!frame.done;
  // Keep the sheet in place during a down. Cards are inert until the controller exposes a new eligible snap.
  if(s.side==='offense'||s.side==='defense')frame.L.ccShownSide=s.side;
- return {auto:s.auto!==false,available,side:available?(s.side||frame.L.ccShownSide):null,ready:!!s.ready,key:String(s.snapKey??s.token??''),status:s.status||'',situation:s.situation||'',last:s.lastCall||'',kick:s.kickDistance||0};
+ return {auto:s.auto!==false,available,side:available?(s.side||frame.L.ccShownSide):null,ready:!!s.ready,key:String(s.snapKey??s.token??''),status:s.status||'',situation:s.situation||'',last:s.lastCall||'',kick:s.kickDistance||0,counts:s.counts||{},recommended:s.recommended||null};
 }
 function ccPanel(s){
  const side=s.side==='offense'?'offense':s.side==='defense'?'defense':'';
  const ids=side==='offense'?['inside_run','outside_run','quick_pass','deep_pass','play_action','kick','punt']:side==='defense'?['run_stuff','edge_contain','blitz','man_press','zone_shell']:[];
  const disabled=!s.available||s.auto||!s.ready;
- return `<section class="cc-sheet" data-side="${side}" aria-label="Coach controls"><button type="button" role="switch" data-act="liveCoachAuto" class="cc-toggle" aria-label="Auto Coach" aria-checked="${s.auto}" ${s.available?'':'disabled'}>Auto Coach ${s.auto?'On':'Off'}</button><div class="cc-grid">${ids.map(id=>`<button type="button" class="cc-tile" data-act="liveCoachCall" data-v="${id}" data-k="${ccEscape(s.key)}" ${disabled?'disabled':''}>${CC_CARDS[id][0]}</button>`).join('')}</div></section>`;
+ return `<section class="cc-sheet" data-side="${side}" aria-label="Coach controls"><button type="button" role="switch" data-act="liveCoachAuto" class="cc-toggle" aria-label="Auto Coach" aria-checked="${s.auto}" ${s.available?'':'disabled'}>Auto Coach ${s.auto?'On':'Off'}</button><div class="cc-grid">${ids.map(id=>{const suggested=!disabled&&s.recommended===id,total=Math.max(0,Math.trunc(Number(s.counts[id])||0));return `<button type="button" class="cc-tile" data-act="liveCoachCall" data-v="${id}" data-k="${ccEscape(s.key)}" ${disabled?'disabled':''} ${suggested?'data-recommended="true"':''}>${suggested?'<span class="cc-recommended">Recommended</span>':''}<span class="cc-title">${CC_CARDS[id][0]}</span><span class="cc-count">Times Called <b>${total}</b></span></button>`;}).join('')}</div></section>`;
 }
 
 function paintLiveTabs(frame,isNew){
