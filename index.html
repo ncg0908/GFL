@@ -17092,6 +17092,15 @@ function giqBuild(){
   const iqLast=(G.history||[]).find(x=>x.year===y-1),chT=iqLast?G.teams[iqLast.champ]||null:null;
   const hist=G.history||[];
   const ringsOf=id=>hist.filter(h=>h.champ===id).length;
+  const qbRank=p=>1+G.teams.filter(t=>(stQB(t.id)?.ovr||0)>p.ovr).length;
+  const arrivals=(G.tx||[]).filter(z=>z.y===y&&z.ph!=='regular'&&z.ph!=='playoffs').flatMap(z=>
+    z.k==='sign'?[{p:pm.get(z.pid),tid:z.tid,how:'free agency',from:null}]:
+    z.k==='trade'?[[z.ga?.pl,z.b,z.a],[z.gb?.pl,z.a,z.b]].flatMap(([L,tid,from])=>(L||[]).map(q=>({p:pm.get(q.id),tid,how:'trade',from}))):[]
+  ).filter(o=>o.p&&!o.p.ret&&o.p.tid===o.tid&&o.p.ovr>=75&&o.p.pos!=='K'&&o.p.pos!=='P')
+    .filter((o,i,a)=>a.findIndex(z=>z.p.id===o.p.id)===i);
+  const featuredQB=tid=>arrivals.find(o=>o.tid===tid&&o.p.pos==='QB'&&stQB(tid)?.id===o.p.id&&qbRank(o.p)<=4);
+  const moveWeight=o=>o.p.ovr+(o.p.pos==='QB'&&stQB(o.tid)?.id===o.p.id&&qbRank(o.p)<=4?18+(o.tid===chT?.id?15:0):0);
+  const movedText=o=>o.how==='trade'?'acquired by trade':'signed in free agency';
   const M={};
   const fav=ts[0].t,runner=ts[1].t,chI=chT?ts.findIndex(x=>x.t.id===chT.id):-1;
   const clubRoster=roster(u),firstUnit=Object.values(rat[u].st1).flat().filter(q=>q&&q.id>=0),
@@ -17122,7 +17131,7 @@ function giqBuild(){
 
   /* ---- 3. Championship picture / Title odds (always included) ---- */
   {const top=ts.slice(0,6),mxp=top[0].p,meI=ts.findIndex(x=>x.t.id===u);
-    const tierOf=(x,i)=>i>=Math.floor(ts.length*.75)||x.p<.01?'Longshot':x.p>=mxp*.72?'Favorite':x.p>=mxp*.42?'Contender':'Dark horse';
+    const tierOf=(x,i)=>i>=Math.floor(ts.length*.75)||x.p<.01?'Longshot':i===0?'Favorite':x.p>=mxp*.42||(i<=2&&x.p>=.08)?'Contender':'Dark horse';
     const row=(x,i)=>{const rg=ringsOf(x.t.id),tag=tierOf(x,i);
       return `<button class="gq-o ${x.t.id===u?'me':''}" data-act="team" data-v="${x.t.id}" style="--tc:${fxCol(x.t)};--w:${(100*x.p/mxp).toFixed(2)}%"><span class="gq-rk">${i+1}</span>${badge(x.t,'sm')}<span class="gq-n"><b>${x.t.id===u?'Your '+x.t.name:cn(x.t)}</b><small>${rec(x.t.id)} proj · ${tag}${rg?` · ${rg}× champ`:''}</small><i class="gq-bar"><i></i></i></span><em>${pct(x.p)}</em></button>`;};
     M.odds=card('Preseason title odds',`<div class="gq-legend"><span>Projection</span><span>Title odds</span></div>`+top.map(row).join('')+(meI>=6?`<div class="gq-gap">• • •</div>${row(ts[meI],meI)}`:''));}
@@ -17187,7 +17196,9 @@ function giqBuild(){
       const body=`<div class="gq-legend"><span>Last year → Forecast</span><span>Δ Wins</span></div>${risers.map(sRow).join('')}<div class="gq-split"></div>${fallers.map(sRow).join('')}`;
       const up=risers[0].t,dn=fallers[0].t,front=Math.round(pw[up.id]),back=Math.round(pw[dn.id]),favCount=t=>G.sched.flat().filter(g=>(g.h===t.id||g.a===t.id)&&(g.h===t.id?wp(g.h,g.a,g.neutral):1-wp(g.h,g.a,g.neutral))>.5).length,
         best=['off','def'].sort((a,b)=>rankOf(id=>rat[id][a],up.id)-rankOf(id=>rat[id][b],up.id))[0],unitRank=rankOf(id=>rat[id][best],up.id);
-      const sP=`${iqName(up,true)} went ${risers[0].L.w}–${risers[0].L.l} last season. ${unitRank<=10?'Our No. '+unitRank+' '+(best==='off'?'offense':'defense')+' is the strongest piece of the case for a turnaround.':'The schedule offers a route back: our model favors '+iqName(up)+' in '+favCount(up)+' of '+N+' games.'} At the other end of the board, ${iqName(dn)} ${iqVerb(dn,'goes','go')} from ${fallers[0].L.w}–${fallers[0].L.l} to a projected ${rec(dn.id)}.${back>favCount(dn)?' Even that forecast depends on picking up wins as an underdog.':''}`;
+      const newQB=featuredQB(up.id);
+      const leap=newQB?`The biggest change is at quarterback. ${fname(newQB.p)}, ${movedText(newQB)}, is rated ${newQB.p.ovr}, No. ${qbRank(newQB.p)} among projected starting QBs. We now project ${rec(up.id)} for ${iqName(up)}.`:'';
+      const sP=`${iqName(up,true)} went ${risers[0].L.w}–${risers[0].L.l} last season. ${leap|| (unitRank<=10?'Our No. '+unitRank+' '+(best==='off'?'offense':'defense')+' is the strongest piece of the case for a turnaround.':'The schedule offers a route back: our model favors '+iqName(up)+' in '+favCount(up)+' of '+N+' games.')} At the other end of the board, ${iqName(dn)} ${iqVerb(dn,'goes','go')} from ${fallers[0].L.w}–${fallers[0].L.l} to a projected ${rec(dn.id)}.${back>favCount(dn)?' Even that forecast depends on picking up wins as an underdog.':''}`;
       M.swings=sec('Risers and regression watch','Projected win swings',body,sP);}}
 
   /* ---- 6. NEW: Quarterback Hierarchy ---- */
@@ -17234,13 +17245,17 @@ function giqBuild(){
     if(out.length>=2)M.games=sec('Games to circle','Marquee dates on the calendar',out.sort((a,b)=>a.i-b.i).map(z=>z.html).join(''),mine?`The toughest test for ${cn(U)} comes in Week ${mine.i+1} against ${cn(T(mine.g.h===u?mine.g.a:mine.g.h))}. The preseason model gives ${cn(U)} a ${Math.round(mine.p*100)}% chance to win.`:`We split each matchup by win probability. The closer the two bars, the less there is between the teams before kickoff.`);}
 
   /* ---- 9. New addresses (with revenge-game calendar check & GM quote!) ---- */
-  {const adds=[];(G.tx||[]).filter(x=>x.y===y).forEach(x=>{if(x.k==='sign'){const q=pm.get(x.pid);if(q&&q.tid===x.tid)adds.push({p:q,how:'free agency',from:null});}
-      if(x.k==='trade')[[x.ga.pl,x.b,x.a],[x.gb.pl,x.a,x.b]].forEach(([L,to,fr])=>L.forEach(z=>{const q=pm.get(z.id);if(q&&q.tid===to)adds.push({p:q,how:'trade',from:fr});}));});
-    const c=adds.filter(o=>o.p.ovr>=75&&o.p.pos!=='K'&&o.p.pos!=='P').sort((a,b)=>b.p.ovr-a.p.ovr).filter((o,i,a)=>a.findIndex(z=>z.p.id===o.p.id)===i).slice(0,4);
+  {const c=arrivals.slice().sort((a,b)=>moveWeight(b)-moveWeight(a)).slice(0,4);
     if(c.length>=2){
       const rev=o=>o.from!=null&&gameWk(o.p.tid,o.from)?` · faces ${T(o.from).abbr} Wk ${gameWk(o.p.tid,o.from).i+1}`:'';
-      if(gmOfT(c[0].p.tid))r(); // Preserve the former quote slot in the section rotation.
-      M.new=sec('Biggest offseason swings','New addresses',c.map(o=>pRow(o.p,`${o.p.pos} · ${cn(T(o.p.tid))} · via ${o.how}${rev(o)}`,o.p.ovr)).join(''),`The biggest star wearing new colors this fall is ${fname(c[0].p)}, ${c[0].how==='trade'?'acquired by trade':'landed in free agency'} by ${cn(T(c[0].p.tid))}. ${rkPW(c[0].p.tid)<=8?`He walks straight into a contender, where anything short of a deep playoff run will feel like an unfinished swing.`:`He joins a roster ranked ${ordW(rkPW(c[0].p.tid))} in projected wins, tasked with accelerating the whole timeline.`}`);}}
+      const top=c[0],p=top.p,club=T(top.tid),qb=featuredQB(top.tid)?.p.id===p.id;
+      const other=c.find(o=>o.p.pos!=='QB')||c[1],op=other.p;
+      const detail=qb?`${club.id===chT?.id?'The defending champions in '+club.city+' open':iqName(club,true)+' '+iqVerb(club,'opens','open')} with ${fname(p)} at quarterback. ${movedText(top)[0].toUpperCase()+movedText(top).slice(1)}, he is rated ${p.ovr}, No. ${qbRank(p)} among projected starters at the position.`:
+        `${iqName(club,true)} ${iqVerb(club,'adds','add')} ${fname(p)}, a ${p.ovr}-rated ${posW(p.pos)} ${movedText(top)}.`;
+      const second=`${iqName(T(other.tid),true)} ${iqVerb(T(other.tid),'adds','add')} ${fname(op)} at ${posW(op.pos)} (${op.ovr} OVR).`;
+      const meaning=qb&&op.ovr>p.ovr?` ${op.l} has the higher rating, but ${p.l} changes who runs the offense${club.id===chT?.id?' for the reigning champions':''}.`:'';
+      if(gmOfT(c[0].p.tid))r();
+      M.new=sec('Biggest offseason swings','New addresses',c.map(o=>pRow(o.p,`${o.p.pos} · ${cn(T(o.p.tid))} · via ${o.how}${rev(o)}`,o.p.ovr)).join(''),detail+' '+second+meaning);}}
 
   /* ---- 10. Breakout watch (with visual OVR->POT growth meter) ---- */
   {const st=new Set();G.teams.forEach(t=>Object.values(rat[t.id].st1).forEach(a=>(a||[]).forEach(q=>{if(q&&q.id>=0)st.add(q.id);})));
@@ -17256,6 +17271,8 @@ function giqBuild(){
           stats&&p.pos==='QB'&&stats.att>=60?`${plz(stats.pY||0,'passing yard')} and ${plzW(stats.pT||0,'touchdown pass','touchdown passes')}`:
           stats&&stats.sk>=2?`${plz(stats.sk,'sack')}`:stats&&stats.dI>=2?`${plz(stats.dI,'interception')}`:'';
         const opening=`${fname(p)} already has a starting job for ${iqName(T(p.tid))}.`;
+        const shared=other&&POS[p.pos]?.start>1&&other.rk===y&&other.ovr>p.ovr;
+        if(shared)return `${fname(p)} opens at ${p.ovr} and projects to start ${p.pos==='OL'?'on '+possT(T(p.tid))+' offensive line':'at '+p.pos+' for '+iqName(T(p.tid))}. Rookie ${fname(other)} also plays ${p.pos==='OL'?'on the offensive line':p.pos} and opens at ${other.ovr}. With ${nWord(POS[p.pos].start)} ${p.pos==='OL'?'offensive line':'starting '+p.pos} spots, the rookie does not have to take ${p.l}’s job for both to play. The ${peak} on ${p.l}’s meter is a career projection.`;
         if(record)return opening+` Last season he produced ${record}. That’s the starting point for judging his progress this fall; ${peak} is a projection for his prime.`;
         if(other&&p.ovr>=other.ovr)return opening+` At ${p.age}, he's already the club’s ${p.ovr===other.ovr?'joint ':''}highest-rated ${posW(p.pos)}. ${club} needs production now, before he approaches his projected peak.`;
         if(other)return opening+` ${fname(other)} is rated higher today (${other.ovr} to ${p.ovr}); ${p.l} doesn't have to reach his projected peak to earn playing time.`;
@@ -17437,8 +17454,8 @@ function giqBuild(){
   const biggest=G.teams.filter(t=>road.some(z=>z.op.id===t.id)&&last(t)?.y===y-1).sort((a,b)=>Math.abs(pw[b.id]-last(b).w)-Math.abs(pw[a.id]-last(a).w))[0],hold=biggest&&last(biggest);
   if(mover){const peers=roster(u).filter(p=>p.pos===mover.p.pos&&p.id!==mover.p.id&&!out(p)).sort((a,b)=>b.ovr-a.ovr),p=mover.p;
     chap(`What did ${p.l} change?`,`${cn(U)} added ${fname(p)} by ${mover.how==='trade'?'trade':'signing him in free agency'}. His contract costs ${moneyW(p.salary)} this season. ${peers.length?`Of the other healthy ${p.pos} options, ${fname(peers[0])} has the highest rating at ${peers[0].ovr}. ${p.l} opens at ${p.ovr}.`:`As of opening week, there isn’t another healthy ${p.pos} on the roster.`}`,card('The new starter',pRow(p,`${p.pos} · ${moneyW(p.salary)} per year`,p.ovr)));}
-  else if(biggest&&Math.abs(Math.round(pw[biggest.id])-hold.w)>=2){const o=biggest.id,d=pw[o]-hold.w,go=road.find(z=>z.op.id===biggest.id),q=stQB(o);
-    chap(`Why Week ${go.i+1} could look different`,`Of all the teams on ${possT(U)} schedule, ${cn(biggest)} ${cn(biggest)===biggest.city?'has':'have'} the biggest projected swing: ${plzW(Math.abs(Math.round(pw[o])-hold.w),d>0?'more win':'fewer win')} than last year. ${q?`${fname(q)} opens at quarterback for ${cn(biggest)} behind the No. ${rankOf(id=>unit(id,'OL'),o)} offensive line in our ratings.`:''}`,card('The swing',tRow(biggest,`${hold.w}–${hold.l} last year → ${rec(o)} proj`,`<span class="gq-sw ${d>0?'up':'dn'}">${d>0?'+':''}${Math.round(pw[o])-hold.w} W</span>`)));}
+  else if(biggest&&Math.abs(Math.round(pw[biggest.id])-hold.w)>=2){const o=biggest.id,d=pw[o]-hold.w,go=road.find(z=>z.op.id===biggest.id),q=stQB(o),newQB=featuredQB(o);
+    chap(`Why Week ${go.i+1} could look different`,`Of all the teams on ${possT(U)} schedule, ${cn(biggest)} ${cn(biggest)===biggest.city?'has':'have'} the biggest projected swing: ${plzW(Math.abs(Math.round(pw[o])-hold.w),d>0?'more win':'fewer win')} than last year. ${newQB?`The change to watch is ${fname(newQB.p)} taking over at quarterback. He is rated ${newQB.p.ovr}, No. ${qbRank(newQB.p)} among projected starters, after being ${movedText(newQB)}.`:q?`${fname(q)} opens at quarterback for ${cn(biggest)} behind the No. ${rankOf(id=>unit(id,'OL'),o)} offensive line in our ratings.`:''}`,card('The swing',tRow(biggest,`${hold.w}–${hold.l} last year → ${rec(o)} proj`,`<span class="gq-sw ${d>0?'up':'dn'}">${d>0?'+':''}${Math.round(pw[o])-hold.w} W</span>`)));}
   // The projections belong with the questions. Keep the rotating reports in the reading flow.
   for(const k of keys){
     const {title,prose,figure}=M[k];
@@ -17453,13 +17470,13 @@ function ppiStory(){
   if(G.user==null||G.user<0||!G.teams[G.user])return null;
   /* the issue runs as the headliner of the final roster week; it stays live through that week, then is rebuilt once at kickoff and frozen */
   const reopen=G.ppi&&G.ppi.y===G.year&&(G.phase==='final'||G.ppi.ph==='final'&&G.phase==='regular'&&G.week===0&&!G.sched.some(w=>w.some(g=>g.played)));
-  if(!reopen&&G.ppi&&G.ppi.y===G.year&&G.ppi.st&&((G.ppi.v===11)||(G.week>0||G.phase!=='regular'||UI.live||G.sched.some(w=>w.some(g=>g.played))||(G.tx||[]).some(z=>z.y===G.year&&z.ph==='regular'))))return G.ppi.st;
+  if(!reopen&&G.ppi&&G.ppi.y===G.year&&G.ppi.st&&((G.ppi.v===12)||(G.week>0||G.phase!=='regular'||UI.live||G.sched.some(w=>w.some(g=>g.played))||(G.tx||[]).some(z=>z.y===G.year&&z.ph==='regular'))))return G.ppi.st;
   if(G.phase==='final'&&!G.nextSched)return null;
   let B;if(G.phase==='final'){const keep=G.sched;G.sched=G.nextSched;try{B=cached(giqBuild);}finally{G.sched=keep;}}else B=cached(giqBuild);
   GIQ_C={y:G.year,html:B.html,fav:B.fav3};
   const st={id:900000+G.year,k:'giq',tag:'Gridiron IQ',s:95,y:G.year,wk:1,by:'The Gridiron IQ desk',h:B.head,dek:B.dek,body:B.body,facts:B.facts,tids:[G.user],act:null,gq:B.html};   /* the issue keeps its own page, so reopening it later (or after a reload) shows the preseason numbers, not today's */
   const off=!!(G.ppi&&G.ppi.y===G.year&&G.ppi.off)||G.phase==='final';
-  G.ppi={y:G.year,v:11,st,segs:B.segs,prev:B.prev,off,ph:G.phase==='final'?'final':undefined};return st;
+  G.ppi={y:G.year,v:12,st,segs:B.segs,prev:B.prev,off,ph:G.phase==='final'?'final':undefined};return st;
 }
 function giqFav(){try{if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return GIQ_C.fav||null;}catch(e){return null;}}
 function iqAgeCrests(raw){
@@ -18020,6 +18037,7 @@ function sundayArticle(x,view){
   const tmp=document.createElement('template');tmp.innerHTML=view;
   const doc=tmp.content,body=doc.querySelector('.ar-body');if(!body)return view;
   const target=body.querySelector(':scope > .gq')||body;
+  displayTeamLabels(doc);
   wireEditorialProof(doc,target);
   // A hand-paired article can have multiple copy/visual pairs in a single section.
   if(target.querySelector(':scope > .sun-section')){
@@ -19377,19 +19395,32 @@ function ensureMock(){
 }
 /* A mock is a conditional projection, not the draft result. Only compare the
    ranges and tiers available on the two scouting cards at filing time. */
-function wireMockFork(p,c,n,next,later,inc,team,need){
+function wireMockFork(p,c,n,next,later,inc,team,need,otherNeed=false){
  const city=cn(team),pc=potLabel(p),cc=potLabel(c),tier={Generational:4,Franchise:3,Elite:2,Starter:1,Bench:0},
    upside=tier[cc]>tier[pc]&&c.hi>p.hi,room=!inc||inc.ovr<60,immediate=room||need;
- const title=upside&&immediate?'Fill the '+p.pos+' need or take '+c.l+'?':p.l+' or '+c.l+' at No. '+n+'?';
+ const pair=[p,c],qb=pair.find(x=>x.pos==='QB'),ol=pair.find(x=>x.pos==='OL'),qbOl=qb&&ol;
+ const title=qbOl?'A quarterback or help up front?':upside&&immediate?'Fill the '+p.pos+' need or take '+c.l+'?':p.l+' or '+c.l+' at No. '+n+'?';
  const job=room?city+' '+vb(team,'needs','need')+' a starting-caliber '+posW(p.pos):
    need?'One of '+city+'’s first four needs is '+p.pos:city+' '+vb(team,'has','have')+' a choice at No. '+n;
- const fit=job+'. '+fname(p)+' '+(room||need?'fits that spot':'is our pick')+' with a '+p.lo+'–'+p.hi+' scouting range.';
- const contrast=upside?' The case for '+fname(c)+' is upside: the '+posW(c.pos)+' carries a '+cc+' grade against '+p.l+'’s '+pc+', and his range tops out at '+c.hi+' rather than '+p.hi+'.':
+ const fit=qbOl?((qb===p&&room)?city+' has no established starter under contract. ':
+   (qb===p&&need)?'Quarterback is one of '+city+'’s biggest needs. ':
+   (ol===p&&room)?city+' has a starting job to fill on the offensive line. ':
+   (ol===p&&need)?'Upgrading the offensive line is one of '+city+'’s biggest needs. ':'')+
+   (need&&otherNeed?'The draft can address either of those needs here. ':'')+
+   'Draft '+fname(qb)+' to invest in a long-term starter at quarterback, or take '+fname(ol)+' to improve the protection no matter who starts under center. '+
+   (p===qb?'Our mock prioritizes quarterback.':'Our mock prioritizes the line.'):
+   job+'. '+fname(p)+' '+(room||need?'fits that spot':'is our pick')+' with a scouting range of '+p.lo+'–'+p.hi+' OVR.';
+ const contrast=qbOl?(' '+qb.l+' grades '+potLabel(qb)+' at QB ('+qb.lo+'–'+qb.hi+' OVR); '+ol.l+' grades '+potLabel(ol)+' at OL ('+ol.lo+'–'+ol.hi+' OVR).'+
+   (tier[potLabel(ol)]>tier[potLabel(qb)]?(qb.lo>ol.hi?' '+qb.l+' has the stronger current scouting range, but '+ol.l+' carries the higher long-term grade.':
+    ' Taking '+ol.l+' backs the higher long-term grade; taking '+qb.l+' puts the first pick into the position that drives the passing game.'):
+    tier[potLabel(qb)]>tier[potLabel(ol)]?' Taking '+ol.l+' would address the line first, but it means passing on the higher long-term grade at quarterback.':'')):upside?' The case for '+fname(c)+' is upside: the '+posW(c.pos)+' carries a '+cc+' grade against '+p.l+'’s '+pc+', and his range tops out at '+c.hi+' rather than '+p.hi+'.':
    cc!==pc?' Our scouts grade '+fname(c)+' '+cc+' at '+c.pos+' and '+p.l+' '+pc+' at '+p.pos+'.':
    p.hi===c.hi?' Our scouts give '+fname(c)+' the same '+cc+' grade and the same projected ceiling. The choice is which position to address first.':
    ' Both earn a '+pc+' grade. '+fname(c)+' offers a different route at '+c.pos+', where our range is '+c.lo+'–'+c.hi+'.';
  let timing='';
- if(later&&next){
+ if(later&&later.n===n+1&&later.tid!==team.id){
+   timing=' Pass on '+c.l+' at No. '+n+' and our mock has '+cn(T(later.tid))+' taking him with the very next pick (No. '+later.n+').'+(next&&later.n<next?' He never reaches '+city+'’s next turn at No. '+next+'.':'');
+ }else if(later&&next){
    if(later.n<next){const gap=next-later.n;
      timing=gap>=10?' Our mock sends '+c.l+' to '+cn(T(later.tid))+' at No. '+later.n+', '+gap+' picks before '+city+'’s next turn. To land him on this board, '+city+' would have to take him now or trade up.':
        ' Our mock has '+cn(T(later.tid))+' taking '+c.l+' at No. '+later.n+', '+plzW(gap,'pick')+' before '+city+'’s next turn.';
@@ -19459,12 +19490,13 @@ function mockStory(){
     L.p(other?`${cn(T(other.tid))} could take ${fname(other.p)} at No. ${other.n} and still leave ${cn(meT)} a shot at ${fname(pp)} at the same position.`:`In this projection, ${cn(meT)} would get first choice at ${pp.pos}. Our pick is ${fname(pp)}.`);}
   else if(pp&&!mine)L.p(`Without a first-rounder, ${cn(meT)} could look to ${posW(pp.pos)} ${fname(pp)} at No. ${first}.`);
   const tierScore=p=>({Generational:4,Franchise:3,Elite:2,Starter:1,Bench:0}[lab(p)]??0);
+  const pairPriority=(a,b)=>(a?.pos==='QB'&&b.pos==='OL'||a?.pos==='OL'&&b.pos==='QB')?1:0;
   const challenger=mine&&pp&&alts.map(id=>pros.find(p=>p.id===id)).filter(p=>p&&p.pos!==pp.pos)
-    .sort((a,b)=>tierScore(b)-tierScore(a)||b.hi-a.hi||a.brk-b.brk)[0],fork=challenger&&pp?[pp,challenger].map(p=>[p.id,fname(p),p.pos,p.lo,p.hi,p.brk]):null;
+    .sort((a,b)=>pairPriority(pp,b)-pairPriority(pp,a)||tierScore(b)-tierScore(a)||b.hi-a.hi||a.brk-b.brk)[0],fork=challenger&&pp?[pp,challenger].map(p=>[p.id,fname(p),p.pos,p.lo,p.hi,p.brk]):null;
   if(fork){
     const later=picks.find(z=>z.p.id===challenger.id),next=myNums.find(n=>n>mine.n),
       hold=roster(me).filter(x=>x.pos===pp.pos&&x.yrs>0).sort((a,b)=>b.ovr-a.ovr)[POS[pp.pos].start-1],
-      report=wireMockFork(pp,challenger,mine.n,next,later,hold,meT,mine.need>=0||needs.includes(pp.pos));
+      report=wireMockFork(pp,challenger,mine.n,next,later,hold,meT,mine.need>=0||needs.includes(pp.pos),needs.includes(challenger.pos));
     L.h(report.title);L.p(report.text);
     L.b('psfork');
   }
@@ -19511,7 +19543,8 @@ function draftGradesStory(){
   const mockStory=(G.offNews||[]).find(s=>s.k==='mock'&&s.y===R0.y), mock=mockStory?.fx?.picks||[],guess=new Map(mock.map(row=>[row[2],row]));
   const needsFor=tid=>R0.openNeeds?.[tid]||(tid===mockStory?.fx?.draftClub?mockStory.fx.room?.needs:null);
   const hit=l=>{const p=pm.get(l.pid),ns=needsFor(l.tid);return !!p&&Array.isArray(ns)&&ns.includes(p.pos);};
-  const reports=new Map(R0.log.map(l=>{
+  const previous=new Map();
+  const reports=new Map(R0.log.slice().sort((a,b)=>a.n-b.n).map(l=>{
     const p=pm.get(l.pid);if(!p)return [l.pid,null];
     const board=l.brk||p.brk,projected=guess.get(l.pid)?.[0],n=l.n;
     const specialist=p.pos==='P'||p.pos==='K',tier=potLabel(p),pot=({Generational:3,Franchise:2,Elite:1,Starter:0,Bench:-1})[tier]??0;
@@ -19520,16 +19553,20 @@ function draftGradesStory(){
     // flat slot delta, separates No. 1 to No. 6 from No. 109 to No. 134.
     const cost=(target)=>Math.log2((n+6)/(target+6));
     const edge=clamp(.70*cost(ref)+.30*cost(projected||ref),-2.2,2.2);
-    let value=1.50*edge+clamp((p.ovr-70)/10,-.7,1.7)+.28*pot+(hit(l)?.25:0);
+    const key=l.tid+'|'+p.pos,earlier=previous.get(key),depth=earlier&&p.ovr<65&&pot<=0&&n>NT*2&&earlier.ovr>=p.ovr&&(POS[p.pos]?.start===1||earlier.count>=2)&&!specialist;
+    previous.set(key,{ovr:Math.max(earlier?.ovr??0,p.ovr),count:(earlier?.count??0)+1});
+    let value=1.50*edge+clamp((p.ovr-70)/10,-.7,1.7)+.28*pot+(hit(l)&&!depth?.25:0);
     if(specialist&&ref>n+NT&&n<=NT*3)value=Math.min(value,-2.6);
     if(projected===1&&n>=4&&p.ovr>=82&&pot>=2)value=Math.max(value,2.9);
     if(!specialist&&n<=NT*2&&((projected&&projected<=n-12&&projected<=NT)||ref<=Math.min(NT,n-12))&&p.ovr>=66)value=Math.max(value,1.15);
+    if(depth)value=Math.min(value-.7,p.ovr<55?-1.65:-.95);
     const ready=clamp((p.ovr-55)/30,0,1.3);
     const impact=(specialist?.55:1)*(15*ready+pot*2+9*Math.sqrt(1/(1+(n-1)/20))+clamp(value,-2,3));
-    return [l.pid,{p,n,tier,value,impact}];
+    return [l.pid,{p,n,tier,value,impact:depth?Math.max(0,impact)*.35:impact,depth:!!depth}];
   }));
   const sc=l=>reports.get(l.pid)?.value??0,impact=l=>reports.get(l.pid)?.impact??-Infinity;
   const note=(l,p)=>{const m=guess.get(p.id),b=l.brk||p.brk||l.n;
+    if(reports.get(l.pid)?.depth)return 'Developmental depth: his club already drafted this position ahead of him.';
     if(m&&m[1]===l.tid)return m[0]===l.n?'Our mock got the team and pick right.':`Right team, ${Math.abs(m[0]-l.n)} ${Math.abs(m[0]-l.n)===1?'pick':'picks'} ${m[0]>l.n?'earlier':'later'} than projected.`;
     if(Math.abs(b-l.n)>=8)return `No. ${b} on our board · ${Math.abs(b-l.n)} spots ${b>l.n?'early':'later'}.`;
     if(m)return `We had him at No. ${m[0]} to ${T(m[1]).abbr}.`;
@@ -19542,6 +19579,10 @@ function draftGradesStory(){
     const v=clamp((net-31)/9+value*.55,-3.7,3.45);return {t:+t,n:a.length,v,net,sort:(net-31)/9+value*.55};
   }).sort((a,b)=>b.sort-a.sort||a.t-b.t);
   if(!tg.length)return null;
+  // Reserve the A tier for the handful of strongest complete classes. The
+  // underlying value still has to earn it; ranking first cannot rescue a weak board.
+  const topBand=Math.max(1,Math.round(tg.length*.18)),elite=Math.max(1,Math.round(tg.length*.06));
+  if(tg.length>=NT*.75&&R0.log.length>=NT*4)tg.forEach((q,i)=>{q.v=Math.min(q.v,i>=topBand?1.02:i>=elite?1.98:3.45);});
   const fall=R0.log.map(l=>({l,p:pm.get(l.pid),brk:l.brk||(pm.get(l.pid)||{}).brk})).filter(x=>x.p&&x.p.pos!=='K'&&x.p.pos!=='P'&&x.brk&&x.brk<=NT&&x.l.n-x.brk>=12).sort((a,b)=>(b.l.n-b.brk)-(a.l.n-a.brk)).slice(0,3);
   const reach=R0.log.slice(0,NT*2).map(l=>({l,p:pm.get(l.pid),brk:l.brk||(pm.get(l.pid)||{}).brk})).filter(x=>x.p&&x.brk&&x.brk-x.l.n>=14).sort((a,b)=>(b.brk-b.l.n)-(a.brk-a.l.n)).slice(0,2);
   const late=R0.log.slice(NT*2).map(l=>({l,p:pm.get(l.pid)})).filter(x=>x.p&&x.p.pos!=='K'&&x.p.pos!=='P').sort((a,b)=>developmentEstimate(b.p).mid-developmentEstimate(a.p).mid).slice(0,3);
@@ -19583,17 +19624,27 @@ function draftGradesStory(){
   if(featured){const a=featured,passed=R0.log.filter(l=>l.n<a.l.n&&pm.get(l.pid)?.pos===a.p.pos);
     if(angle==='slide')L.p(passed.length?cn(T(passed[0].tid))+' took the first '+posW(a.p.pos)+', '+fname(pm.get(passed[0].pid))+', at No. '+passed[0].n+'. '+a.p.l+' was the '+ordW(passed.length+1)+' '+posW(a.p.pos)+' selected.':'Even after that wait, '+a.p.l+' was the first '+posW(a.p.pos)+' selected.');
     else L.p(`${cn(T(a.l.tid))} took ${fname(a.p)} at No. ${a.l.n}, ${Math.abs(a.brk-a.l.n)} spots ${a.brk>a.l.n?'ahead of':'behind'} our ranking. ${passed.length?`${cap1(nWord(passed.length))} other ${passed.length===1?posW(a.p.pos)+' went':posWs(a.p.pos)+' went'} before him.`:`He was the first ${posW(a.p.pos)} selected.`}`);L.b('dnsteal');}
+  const byPick=new Map(R0.log.map(l=>[l.n,l])),byTx=new Map((G.tx||[]).map(t=>[t.id,t]));
   const routes=trades.map(t=>{
-    const tx=(G.tx||[]).find(z=>z.id===t.tx);if(!tx||tx.ga.pl?.length||tx.gb.pl?.length)return null;
-    const trace=(side,tid)=>(side.dp||[]).filter(q=>q.y===R0.y&&q.n).map(q=>{const l=R0.log.find(v=>v.n===q.n),p=l&&pm.get(l.pid);return p?[q.n,tid,l.tid,p.id,fname(p),p.pos]:null;}).filter(Boolean);
-    const nodes=[...trace(tx.ga,tx.b),...trace(tx.gb,tx.a)].sort((a,b)=>a[0]-b[0]);return nodes.length>=2?nodes:null;
-  }).filter(Boolean).sort((a,b)=>Number(b.some(q=>q[1]!==q[2]))-Number(a.some(q=>q[1]!==q[2]))||Number(b.some(q=>q[1]===me))-Number(a.some(q=>q[1]===me))||a[0][0]-b[0][0]);
-  const chain=routes[0]||null;
-  if(trades.length){L.h(chain?'Where the picks landed':'The deals');
-    if(chain){const lines=chain.map(([no,got,end,id,name])=>got===end?cn(T(end))+' used No. '+no+' on '+name+'.':'No. '+no+' went to '+cn(T(got))+' in this deal and later changed hands again; '+cn(T(end))+' drafted '+name+' there.');
-      L.p(lines.join(' '));
-      L.b('pschain');
+    const tx=byTx.get(t.tx);if(!tx)return null;
+    const side=(pkg,tid)=>(pkg?.dp||[]).filter(q=>q.y===R0.y&&q.n).map(q=>{const l=byPick.get(q.n),p=l&&pm.get(l.pid);return [q.n,tid,l?.tid,p?.id,p?fname(p):null,p?.pos];}).sort((a,b)=>a[0]-b[0]);
+    const aa=side(tx.ga,tx.b),bb=side(tx.gb,tx.a),nodes=[...aa,...bb].sort((a,b)=>a[0]-b[0]),up=nodes[0];
+    if(!up)return null;
+    const other=up[1]===tx.a?aa:bb,from=other[0],sent=up[1]===tx.a?tx.ga:tx.gb,partner=up[1]===tx.a?tx.b:tx.a,buyer=T(up[1]);
+    return {nodes,up,from,sent,partner,buyer,tx};
+  }).filter(Boolean).sort((a,b)=>(a.up[0]-b.up[0])||((b.from?.[0]??0)-b.up[0])-((a.from?.[0]??0)-a.up[0]));
+  const first=routes.filter(x=>x.up[0]<=NT),leads=first.length?first.slice(0,3):routes.slice(0,1);
+  const chain=[...new Map(leads.flatMap(x=>x.nodes).filter(n=>n[3]!=null).map(n=>[n[0],n])).values()];
+  if(trades.length){L.h(chain.length?'Where the picks landed':'The deals');
+    for(const {nodes,up,from,sent,partner,buyer} of leads){
+      const seller=T(partner),describe=q=>q.y===R0.y&&q.n?'No. '+q.n:q.y+' Round '+q.rd+' pick';
+      const outgoing=(sent?.dp||[]).filter(q=>!(from&&q.y===R0.y&&q.n===from[0])).map(describe),pieces=[...outgoing,...(sent?.pl||[]).map(p=>p.n).filter(Boolean)];
+      const move=from&&from[0]>up[0]?cn(buyer)+' moved up from No. '+from[0]+' to No. '+up[0]+' in a deal with '+cn(seller)+'.':cn(buyer)+' acquired No. '+up[0]+' from '+cn(seller)+'.';
+      const price=pieces.length?' '+cn(seller)+' also received '+andList(pieces)+'.':'';
+      const used=nodes.filter(q=>q[3]!=null).map(([no,got,end,id,name])=>got===end?cn(T(end))+' used No. '+no+' on '+name+'.':'No. '+no+' went to '+cn(T(got))+' in this deal and changed hands again before '+cn(T(end))+' drafted '+name+' there.');
+      L.p(move+price+(used.length?' '+used.join(' '):''));
     }
+    if(chain.length)L.b('pschain');
     L.b('psmoves');}
   L.h('The grades');
   const best=tg[0],firstClub=T(best.t),classByImpact=R0.log.filter(q=>q.tid===best.t&&pm.has(q.pid)).sort((a,b)=>impact(b)-impact(a)),spotlight=classByImpact.slice(0,2);
@@ -19603,7 +19654,7 @@ function draftGradesStory(){
   const quotes=[];
   return mkStory({k:'draftgrades',tag:'Draft',s:140,h,dek,
     body:L.body,lay:L.lay,quotes,
-    fx:{draftClub:me,classNumbers:Object.fromEntries(tg.map((z,i)=>[z.t,Math.round(clamp(65+z.v*9,0,99)*100)/100])),scOut:Object.fromEntries([...new Set([...r1,...mine].map(row=>row[2]).concat([...fall,...reach,...late].map(x=>x.p.id)))].map(id=>{const p=pm.get(id);return [id,[p.ovr,potLabel(p)]]})),chain,forecast,r1,mine,myG:myG?gradeOf(myG.v):null,grid:tg.map(x=>[x.t,gradeOf(x.v),x.n]),steal:[...fall.map(x=>[x.l.n,x.l.tid,x.p.id,`Fell ${x.l.n-x.brk} spots`]),...reach.map(x=>[x.l.n,x.l.tid,x.p.id,`${x.brk-x.l.n} spots early`])],late:late.map(x=>[x.l.n,x.l.tid,x.p.id,'']),tr:trades.map(t=>[t.tx,t.h,t.pid,t.mv,t.n]),pos:posL,top3:r1.slice(0,3).map(x=>[x[2],x[1],x[3]]),av:Math.floor(r()*3)},
+    fx:{draftClub:me,classNumbers:Object.fromEntries(tg.map((z,i)=>[z.t,Math.round(clamp(65+z.v*9,0,99)*100)/100])),scOut:Object.fromEntries([...new Set([...r1,...mine].map(row=>row[2]).concat([...fall,...reach,...late].map(x=>x.p.id)))].map(id=>{const p=pm.get(id);return [id,[p.ovr,potLabel(p)]]})),chain:chain.length?chain:null,forecast,r1,mine,myG:myG?gradeOf(myG.v):null,grid:tg.map(x=>[x.t,gradeOf(x.v),x.n]),steal:[...fall.map(x=>[x.l.n,x.l.tid,x.p.id,`Fell ${x.l.n-x.brk} spots`]),...reach.map(x=>[x.l.n,x.l.tid,x.p.id,`${x.brk-x.l.n} spots early`])],late:late.map(x=>[x.l.n,x.l.tid,x.p.id,'']),tr:trades.map(t=>[t.tx,t.h,t.pid,t.mv,t.n]),pos:posL,top3:r1.slice(0,3).map(x=>[x[2],x[1],x[3]]),av:Math.floor(r()*3)},
 
     facts:[['Top pick',p1?p1.l:'—'],['Best class',T(tg[0].t).abbr],['Trades',trades.length],['Your grade',myG?gradeOf(myG.v):'—']],tids:top?[top[1]]:null,pick1:top?top[2]:null,act:null});
 }
@@ -21240,6 +21291,43 @@ const ICONS={
   team:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
   history:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>'};
 
+// Team.abbr is a durable league key (weather, division, logo, history). Only
+// the published mark changes. Match standalone uppercase team codes, not IDs,
+// assets, paths, class names, or arbitrary parts of other words.
+function teamDisplayCode(text){
+ return typeof text==='string'&&text.includes('LVH')?text.replace(/(?<![\p{L}\p{N}_])LVH(?![\p{L}\p{N}_])/gu,'LVN'):text;
+}
+const TEAM_DISPLAY_ATTR=['aria-label','title','alt'];
+function displayTeamLabelNode(node,attr){
+ const value=attr?node.getAttribute(attr):node.data,next=teamDisplayCode(value);
+ if(next===value)return;
+ if(attr)node.setAttribute(attr,next);
+ else if(!node.parentElement?.closest('style,script,textarea,[contenteditable]'))node.data=next;
+}
+function displayTeamLabels(root){
+ if(root.nodeType===3){displayTeamLabelNode(root);return;}
+ if(root.nodeType!==1&&root.nodeType!==11)return;
+ if(root.matches?.('style,script,textarea,[contenteditable]'))return;
+ if(root.nodeType===1)for(const a of TEAM_DISPLAY_ATTR)if(root.hasAttribute(a))displayTeamLabelNode(root,a);
+ for(const el of root.querySelectorAll('[aria-label*="LVH"],[title*="LVH"],[alt*="LVH"]'))for(const a of TEAM_DISPLAY_ATTR)if(el.hasAttribute(a))displayTeamLabelNode(el,a);
+ if(!root.textContent?.includes('LVH'))return;
+ const walker=document.createTreeWalker(root,4);
+ while(walker.nextNode())displayTeamLabelNode(walker.currentNode);
+}
+let teamDisplayObserver;
+function observeTeamDisplay(){
+ if(teamDisplayObserver||typeof MutationObserver!=='function')return;
+ // Cover asynchronous ticker, scoreboard, replay and overlay updates as well as
+ // normal sheet navigation. Only changed DOM text/accessible labels are read.
+ teamDisplayObserver=new MutationObserver(records=>{
+   for(const r of records){
+     if(r.type==='characterData')displayTeamLabelNode(r.target);
+     else if(r.type==='attributes')displayTeamLabelNode(r.target,r.attributeName);
+     else for(const n of r.addedNodes)displayTeamLabels(n);
+   }
+ });
+ teamDisplayObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TEAM_DISPLAY_ATTR});
+}
 function render(){
   /* a new phase opens behind a title card: it fades in over the old screen, the new one is drawn underneath, then it lifts */
   const oldPicks=document.querySelector('.dr-strip'),pickOffset=oldPicks?.scrollLeft;
@@ -22663,6 +22751,38 @@ function gw_qbRank(p){const qs=G.players.filter(q=>q.pos==='QB'&&q.tid!=null&&(q
 const gw_snap=m=>[1,2,3,4,6,7,10,13,14,17,21].reduce((b,x)=>Math.abs(x-m)<Math.abs(b-m)?x:b,3);
 /* Game of the Week, written as a hype piece: a hook that says why this game matters, then one short paragraph before
    each visual. Every fact comes from the league as it stands when the story is filed. X carries what gotwStory worked out. */
+// Positive sportsbook spread means home favored, as in the game's settlement code.
+function wireCoverRead({A,H,pk,hiS,loS,bk}){
+  const n=Math.abs(bk?.sp),margin=hiS-loS;
+  if(!Number.isFinite(n)||!n||!Number.isFinite(margin)||margin<=0)return null;
+  const favorite=bk.sp>0?H:A,dog=favorite===H?A:H,edge=pk===favorite?margin:-margin;
+  return {n,margin,favorite,dog,edge,cover:edge===n?null:edge>n?favorite:dog};
+}
+function wirePickContext(X){
+  const {pk,fav,fpv,gp,A,H}=X,m=wireCoverRead(X);
+  const team=t=>DUPC[t.city]?'the '+cn(t):cn(t),start=t=>cap1(team(t)),model=Math.round(fpv*100);
+  const out=[];
+  if(model>50&&!(pk===fav&&X.modelAlready))out.push(pk===fav?`The model gives ${team(fav)} a ${model}% chance to win. That is our winner too.`:`This is an upset pick: the model favors ${team(fav)} at ${model}%.`);
+  if(!m)return out;
+  const {favorite,dog,n,margin,cover}=m;
+  if(!cover)out.push(`Our ${margin}-point margin lands exactly on the ${n}-point spread, a push.`);
+  else if(pk===dog)out.push(`${start(dog)} ${vb(dog,"is","are")} getting ${plz(n,'point')} at the book. Our pick has ${team(dog)} winning outright, not just covering.`);
+  else if(cover===favorite)out.push(`We project a ${margin}-point win against a ${n}-point line, so ${team(favorite)} covers in our forecast.`);
+  else{
+    out.push(`${start(favorite)} ${vb(favorite,"is","are")} favored by ${plz(n,'point')}, but we're calling a ${margin}-point win: ${team(dog)} covers in our forecast.`);
+    const winner=teamRatings(pk.id),trailer=teamRatings(dog.id),off=Math.round(winner.off),def=Math.round(trailer.def);
+    const dgp=fxGP(dog),fgp=fxGP(pk),dpa=dgp>0?dog.pa/dgp:null,fpa=fgp>0?pk.pa/fgp:null;
+    if(gp>=3&&Number.isFinite(dpa)&&Number.isFinite(fpa)&&dpa+2<=fpa)
+      out.push(`The case for a closer game is ${possT(dog)} defense. It has allowed ${dpa.toFixed(1)} points per game, against ${fpa.toFixed(1)} for ${team(pk)}.`);
+    else if(Number.isFinite(off)&&Number.isFinite(def)&&off>=def+4&&def>=79)
+      out.push(`${possT(pk)} ${off}-rated offense is the reason for the win pick. ${possT(dog)} ${def}-rated defense gives us a reason to keep it close.`);
+    else {
+      const caseForDog=X.forO?.find(e=>typeof e.np==='string'&&/^(a|an|the) /i.test(e.np));
+      if(caseForDog)out.push(`The case for ${team(dog)} is ${caseForDog.np}.`);
+    }
+  }
+  return out;
+}
 function gotwHype(X){
   const {g,A,H,wk,gp,C,top,wpH,bk,odds,now,st,race,divT,divOK,QA,QH,duel,M1,hist,lastA,lastH,pk,po,hiS,loS,margin,forP,forO,fav,fpv}=X;
   const r=seeded(G.year*4219+wk*337+g.id*17+3),V=a=>pickS(r,a.filter(Boolean)),k=top.k,city=H.city,An=cn(A),Hn=cn(H);
@@ -22884,16 +23004,18 @@ function gotwHype(X){
   for(const [vis,heads,text] of sh)sec(heads,text,vis);
   /* ---------- the pick ---------- */
   {const t=[];
-    if(pk!==fav&&Math.round(fpv*100)>50)t.push(`This is an upset pick: the model favors ${fmt(fav)} at ${pctW(fpv)}.`);
+    const modelAlready=L.body.some(p=>p.includes('The model leans the other way:'));
+    const bridge=wirePickContext({...X,modelAlready});
+    t.push(...bridge);
     const already=L.body.join(' '),missingNames=(fx.out||[]).flat().map(v=>anyP(v[0])).filter(Boolean);
     const reason=forP.find(e=>!already.includes(e.say)&&!missingNames.some(p=>e.say.includes(fname(p))||e.say.includes(' '+p.l+' ')));
-    if(reason){
+    if(reason&&!(bridge.some(v=>v.includes('-rated offense'))&&/\boffen[cs]/i.test(reason.say))){
       const rt=reason.say.match(/On paper the (offense|defense)s are not close:.*? at (\d+) and .*? at (\d+)\./);
       const scoring=reason.say.match(/^The defenses are not close: ([\d.]+) points a game allowed by (.+?), ([\d.]+) by (.+?)\.$/);
       t.push(scoring?`Opponents average ${scoring[1]} points against ${scoring[2]} and ${scoring[3]} against ${scoring[4]}.`:rt?`${start(pk)} ${vb(pk,'has','have')} a ${+rt[2]-+rt[3]}-point edge in the ${rt[1]==='offense'?'offensive':'defensive'} ratings, ${rt[2]} to ${rt[3]}.`:reason.say);
     }
     if(contrast&&lead!==contrast)t.push(contrast);
-    if(!reason&&pk===fav&&Math.round(fpv*100)>50)t.push(`The Wire sides with the model's favorite, ${fmt(pk)}.`);
+    // Win odds and covering a spread are different predictions; neither changes the pick itself.
     t.push(`Our call: ${fmt(pk)}, ${hiS}–${loS}.`);
     const heads=['The Wire’s pick'];L.h(heads[0]);L.p(t.join(' '));L.b('pick');}
   if(!post&&gp>=2&&gwPct(A)!==gwPct(H)){const ahead=gwPct(A)>gwPct(H)?A:H,behind=other(ahead);
@@ -22918,7 +23040,7 @@ function wireIssueForTap(id,key){
 }
 function wireFiledMarket(F){
   const l=F.line;
-  return l&&typeof l[0]==='string'&&Number.isFinite(l[1])?{spread:l[0],total:l[1]}:null;
+  return l&&typeof l[0]==='string'&&Number.isFinite(l[1])?{spread:teamDisplayCode(l[0]),total:l[1]}:null;
 }
 // Correct a printed projection only if its own filed pick and market exist.
 function wireCheckPublishedTotal(st,copy){
@@ -23335,9 +23457,10 @@ function gotwStory(wk,P){
   if(!forP.length)why2.push(fp&&pk===fav?PV([`Our model gives ${cn(pk)} ${gw_aPct(fpv)} chance, built on the two rosters.`,`The case for ${cn(pk)} is the roster: our model, built on player ratings, gives ${vb(pk,'it','them')} ${gw_aPct(fpv)} chance.`]):PV([`In a game this even, we lean on the better roster, and by our ratings that is ${cn(pk)}.`,`${cn(pk)} ${gw_has(pk)} the better roster by our ratings, and in a game this close that is enough to lean on.`]));
   const cO=forO[0];
   if(cO&&why2.length<4)why2.push(PV([`${cn(po)} ${hasV(po)} ${cO.np} on ${its(po)} side, which is why we expect it to stay close.`,`The case for ${cn(po)} is ${cO.np}.`,`${cn(po)} ${is(po)} not without a case: ${cO.np}.`]).replace(', which is why we expect it to stay close',margin<=4?', which is why we expect it to stay close':', but it is not enough to swing it'));
-  if(bk&&bk.sp&&forP.length&&why2.length<4){const bf=bk.sp>0?H:A,n=Math.abs(bk.sp);why2.push(bf===pk?(Math.abs(n-margin)<=3.5?PV([`The book agrees, with ${cn(bf)} favored by ${n}.`,`The betting line has ${cn(bf)} by ${n}, so we are not alone.`]):n>margin?`The book has ${cn(bf)} by ${n}; we expect it to be closer than that.`:`The book has ${cn(bf)} by only ${n}; we see a wider gap.`):PV([`The book has ${cn(bf)} by ${n}, so we are taking the points.`,`The betting line favors ${cn(bf)} by ${n}; we think that is backward.`]));}
+  if(bk&&bk.sp&&forP.length&&why2.length<4){const bf=bk.sp>0?H:A,n=Math.abs(bk.sp);void (bf===pk?(Math.abs(n-margin)<=3.5?PV([`The book agrees, with ${cn(bf)} favored by ${n}.`,`The betting line has ${cn(bf)} by ${n}, so we are not alone.`]):n>margin?`The book has ${cn(bf)} by ${n}; we expect it to be closer than that.`:`The book has ${cn(bf)} by only ${n}; we see a wider gap.`):PV([`The book has ${cn(bf)} by ${n}, so we are taking the points.`,`The betting line favors ${cn(bf)} by ${n}; we think that is backward.`]));}
   const call=PV([`We’ll take ${cn(pk)}, ${hiS}–${loS}.`,`${cn(pk)} ${hiS}, ${cn(po)} ${loS}.`,`Our call: ${cn(pk)}, ${hiS}–${loS}.`,`Give us ${cn(pk)}, ${hiS} to ${loS}.`,margin<=3?`${cn(pk)} to win ${hiS}–${loS}, and it goes down to the end.`:`${cn(pk)} to win by ${nWord(margin)}, ${hiS}–${loS}.`]);
-  section(['Our pick','The pick','The call','Prediction'],why2.join(' ')+' '+call,'pick');
+  const checkedWhy=wirePickContext({A,H,pk,fav,fpv,hiS,loS,bk,gp,forO});
+  section(['Our pick','The pick','The call','Prediction'],checkedWhy.concat(why2.slice(pk!==fav&&fpv>.505?1:0).filter(line=>!line.includes('our model, built on player ratings')&&!line.startsWith('Our model gives '))).join(' ')+' '+call,'pick');
 
   /* rewrite as a hype piece: hook, then one short paragraph before each visual */
   let Hy=null;try{Hy=gotwHype({g,A,H,wk,gp,C,top,wpH,bk,odds,now,st,race,divT,divOK,QA,QH,duel,M1,hist,pk,po,hiS,loS,margin,forP,forO,fav,fpv});
@@ -23789,18 +23912,18 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
   if(k==='h2h'&&F.h2h?.length){const hw=F.h2h.filter(e=>e[3]).length,aw=F.h2h.length-hw;
     return axCard(F.h2h.length===1?'The last meeting':`The last ${numW(F.h2h.length)} meetings`,'',`<div class="vz-mh">${vzClub(A,aw+(aw===1?' win':' wins'))}<em>Head to head</em>${vzClub(H,hw+(hw===1?' win':' wins'))}</div>`+F.h2h.slice().reverse().map(([y,wk,po,hwon,hp,ap])=>{
         const when=po>=0?`${y} · ${poRoundName(po,H.conf).replace(/^./,c=>c.toUpperCase())}`:`${y}${wk?' · Week '+wk:''}`,m=Math.abs(hp-ap),win=hwon?H:A;
-        return `<div class="vz-r vz-mt"><strong class="${hwon?'':'w'}">${ap}</strong><span><small>${when}</small><b>${m?`${win.abbr} by ${m}`:'Tied'}</b></span><strong class="${hwon?'w':''}">${hp}</strong></div>`;}).join(''),'vz-meet',`--ca:${ca};--ch:${ch}`);}
+        return `<div class="vz-r vz-mt"><strong class="${hwon?'':'w'}">${ap}</strong><span><small>${when}</small><b>${m?`${teamDisplayCode(win.abbr)} by ${m}`:'Tied'}</b></span><strong class="${hwon?'w':''}">${hp}</strong></div>`;}).join(''),'vz-meet',`--ca:${ca};--ch:${ch}`);}
   if(k==='stars'&&F.stars?.length===2){
     const col=(t,rows,i)=>`<div class="gw-pw" style="--tc:${i?ch:ca}">${vzClub(t,cn(t))}${rows.map(([id,line,hot])=>{const p=anyP(id);if(!p)return '';
       return `<button type="button" class="gw-pp" data-act="player" data-v="${p.id}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${p.pos} · ${line}</small>${hot?'<em>Hot</em>':''}</span></button>`;}).join('')}</div>`;
     return axCard('Players to watch','',`<div class="gw-pws">${col(A,F.stars[0],0)}${col(H,F.stars[1],1)}</div>`,'gw-stars');}
   if(k==='line'||k==='market'||k==='injuries'){const tl=[];
     if(market)tl.push(['Spread',market.spread],['Total',market.total]);
-    if(F.vote!=null){const fv=F.vote>=50?H:A;tl.push(F.vote===50?['Fan vote','Even split','50% each']:['Fans pick',fv.abbr,`${F.vote>=50?F.vote:100-F.vote}%`]);}
-    if(F.wp!=null){const mv=F.wp>=.5?H:A;tl.push(['Our model',mv.abbr,fxPct(Math.max(F.wp,1-F.wp))]);}
+    if(F.vote!=null){const fv=F.vote>=50?H:A;tl.push(F.vote===50?['Fan vote','Even split','50% each']:['Fans pick',teamDisplayCode(fv.abbr),`${F.vote>=50?F.vote:100-F.vote}%`]);}
+    if(F.wp!=null){const mv=F.wp>=.5?H:A;tl.push(['Our model',teamDisplayCode(mv.abbr),fxPct(Math.max(F.wp,1-F.wp))]);}
     const outs=(F.out||[]).flatMap((m,i)=>m.map(z=>[z,i])).filter(([z])=>anyP(z[0])).slice(0,4);
     if(k==='injuries')tl.length=0;
-    const ob=k!=='market'&&outs.length?`<div class="gw-outs">${outs.map(([[id,pos,why],i])=>{const p=anyP(id),t=i?H:A;return `<button type="button" class="gw-out" data-act="player" data-v="${id}" style="--tc:${gwCol(t)}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${t.abbr} ${pos} · ${pressEsc(why.replace(/^out with /,''))}</small></span><em>Out</em></button>`;}).join('')}</div>`:'';
+    const ob=k!=='market'&&outs.length?`<div class="gw-outs">${outs.map(([[id,pos,why],i])=>{const p=anyP(id),t=i?H:A;return `<button type="button" class="gw-out" data-act="player" data-v="${id}" style="--tc:${gwCol(t)}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${teamDisplayCode(t.abbr)} ${pos} · ${pressEsc(why.replace(/^out with /,''))}</small></span><em>Out</em></button>`;}).join('')}</div>`:'';
     if(!tl.length&&!ob)return '';
     return axCard(ob&&tl.length?'The line and who is out':ob?'Who is out':'The line','',(tl.length?axTiles(tl):'')+ob,'gw-line');}
   if(k==='why'&&F.why&&F.why.length)return `<div class="fx-card gw-why"><div class="fx-eb"><span>Why it's the game of the week</span></div>${F.why.slice(0,3).map(([ic,t,d])=>`<div class="gw-y"><i>${gwIc(ic)}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`;
@@ -23834,7 +23957,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
       /* the earlier meeting(s) this season, with the score in each team's column */
       return axCard(games.length===1?'The first meeting':'Earlier meetings','',`<div class="vz-mh">${vzClub(A,recStr(A))}<em>This season</em>${vzClub(H,recStr(H))}</div>`+games.map(([w,g])=>{const as=A.id===g.h?g.hs:g.as,hs=H.id===g.h?g.hs:g.as;
           const venue=T(g.h).city,margin=Math.abs(as-hs),winner=g.w===A.id?A:H;
-          return `<button type="button" class="vz-r vz-mt" data-act="game" data-v="${g.id}" aria-label="Week ${w}: ${A.abbr} ${as}, ${H.abbr} ${hs}${g.ot?', overtime':''}. Open box score"><strong class="${g.w===A.id?'w':''}">${as}</strong><span><small>Week ${w} · in ${pressEsc(venue)}</small><b>${margin?`${winner.abbr} by ${margin}`:'Tied'}${g.ot?' · OT':''}</b></span><strong class="${g.w===H.id?'w':''}">${hs}</strong></button>`;
+          return `<button type="button" class="vz-r vz-mt" data-act="game" data-v="${g.id}" aria-label="Week ${w}: ${teamDisplayCode(A.abbr)} ${as}, ${teamDisplayCode(H.abbr)} ${hs}${g.ot?', overtime':''}. Open box score"><strong class="${g.w===A.id?'w':''}">${as}</strong><span><small>Week ${w} · in ${pressEsc(venue)}</small><b>${margin?`${teamDisplayCode(winner.abbr)} by ${margin}`:'Tied'}${g.ot?' · OT':''}</b></span><strong class="${g.w===H.id?'w':''}">${hs}</strong></button>`;
         }).join(''),'vz-meet',`--ca:${ca};--ch:${ch}`);
     }
   }
@@ -23848,7 +23971,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
       [A,H].map((t,i)=>`<div class="vz-r">${vzClub(t,recStr(t))}${columns.map(n=>{
         const g=F.form[i][dated?stamps[i].indexOf(n):n];if(!g)return '<span class="vz-chip none">–</span>';
         const [w,opp,pf,pa,away,gid]=g,o=T(opp),r=pf===pa?'T':w?'W':'L';
-        return `<button type="button" class="vz-chip ${r.toLowerCase()}" data-act="game" data-v="${gid}" aria-label="${t.abbr}${dated?', Week '+n:''} ${away?'at':'vs.'} ${o.abbr}: ${r} ${pf}–${pa}"><i>${r}</i><b>${away?'@':''}${o.abbr}</b><small>${pf}–${pa}</small></button>`;
+        return `<button type="button" class="vz-chip ${r.toLowerCase()}" data-act="game" data-v="${gid}" aria-label="${teamDisplayCode(t.abbr)}${dated?', Week '+n:''} ${away?'at':'vs.'} ${teamDisplayCode(o.abbr)}: ${r} ${pf}–${pa}"><i>${r}</i><b>${away?'@':''}${teamDisplayCode(o.abbr)}</b><small>${pf}–${pa}</small></button>`;
       }).join('')}</div>`).join(''),'vz-frm',`--n:${columns.length}`);
   }
   if((k==='duel'||k==='qbs')&&F[k]){
@@ -23868,7 +23991,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
     const span=prior?'Last season':F.wk===2?'Week 1':F.wk>2?'Weeks 1–'+(F.wk-1):'Season totals';
     /* the two players side by side, then each number on one row with a bar for each */
     const card=(p,i)=>{const t=teams[i],ovr=ratings?.[i];
-      return `<button class="vz-dp" data-act="player" data-v="${p.id}" style="--tc:${i?'var(--ch)':'var(--ca)'}"><span class="vz-face">${faceSVG({...p,tid:t?.id??null})}</span><span><b>${fname(p)}</b><small>${p.pos}${t?' · '+t.abbr:''}${!profile(sides[i])&&Number.isFinite(ovr)?' · '+ovr+' OVR':''}</small></span></button>`;
+      return `<button class="vz-dp" data-act="player" data-v="${p.id}" style="--tc:${i?'var(--ch)':'var(--ca)'}"><span class="vz-face">${faceSVG({...p,tid:t?.id??null})}</span><span><b>${fname(p)}</b><small>${p.pos}${t?' · '+teamDisplayCode(t.abbr):''}${!profile(sides[i])&&Number.isFinite(ovr)?' · '+ovr+' OVR':''}</small></span></button>`;
     };
     const rows=same?sides[0].map(([key,a,low],i)=>{
       const b=ys[i][1];
@@ -23881,9 +24004,9 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
   }
   if(k==='pick'&&F.pick){const hp=Math.round(F.wp*100),pt=T(F.pick[0]),sa=F.pick[1],sh=F.pick[2],[left,right]=gwPair(A,H);
     return `<div class="fx-card fx-pick gw-forecast" style="--ca:${left};--cn:${right}"><div class="fx-eb"><span>The Wire's pick</span></div>
-      <div class="fx-ps"><span>${badge(A,'lg')}<b class="${pt===A?'w':''}">${sa}</b></span><em>${pt.abbr} by ${Math.abs(sa-sh)}</em><span><b class="${pt===H?'w':''}">${sh}</b>${badge(H,'lg')}</span></div>
+      <div class="fx-ps"><span>${badge(A,'lg')}<b class="${pt===A?'w':''}">${sa}</b></span><em>${teamDisplayCode(pt.abbr)} by ${Math.abs(sa-sh)}</em><span><b class="${pt===H?'w':''}">${sh}</b>${badge(H,'lg')}</span></div>
       <div class="fx-wp"><i style="width:${100-hp}%;background:var(--ca)"></i><i style="width:${hp}%;background:var(--cn)"></i></div>
-      <div class="fx-wl"><b>${A.abbr} ${100-hp}%</b><span>Model win odds</span><b>${H.abbr} ${hp}%</b></div></div>`;
+      <div class="fx-wl"><b>${teamDisplayCode(A.abbr)} ${100-hp}%</b><span>Model win odds</span><b>${teamDisplayCode(H.abbr)} ${hp}%</b></div></div>`;
   }
   return '';}
 
@@ -26584,10 +26707,10 @@ function faPreviewStory(){
   else L.p(`${fname(a)} opens at ${moneyW(ask(a))} per year. ${season?season+' ':''}${market}`);
   L.b('faboard');L.h(`The choice for ${cn(meT)}`);
 
-  if(ample){const need=vacancies.reduce((v,n)=>v+n[1],0),group=vacancies.slice(0,3).map(([pos,num])=>num+' at '+pos);
+  if(ample){const need=vacancies.reduce((v,n)=>v+n[1],0),group=vacancies.slice(0,3).map(([pos,num])=>plzW(num,posW(pos),posWs(pos)));
     L.p(cn(meT)+' enters bidding with '+moneyW(room)+' in cap space ('+ordn(myRk)+' in the league) and '+plzW(signedRoster.length,'player')+' under contract.'+
       (need?' Reaching the position minimums will take '+plzW(need,'addition')+(group.length?', including '+andList(group):'')+'.'+(need>1?' One premium signing solves only part of that problem.':''):
-       fit?' The question is whether to pay for the best player at '+fit.pos+' or strengthen several positions.':''));}
+       fit?' With the minimums covered, the question is which position to upgrade first.':''));}
   else L.p(`${cn(meT)} ${vb(meT,'has','have')} ${room>=0?moneyW(room)+' in cap room':moneyW(-room)+' to clear'}, ranking ${ordn(myRk)} by cap space. ${fitLead?'':fit?`${fname(fit)} would cost ${moneyW(ask(fit))} at ${fit.pos}, leaving ${moneyW(r2(room-ask(fit)))} before other offers.`:'None of the top needs has a free agent within that budget.'}`);
 
   let budget=null;
@@ -26609,7 +26732,25 @@ function faPreviewStory(){
     }
   }
   if(!budget)L.b('fafits');L.h('Across the league');
-  L.p(`${deep[0]} accounts for ${nWord(deep[1])} of the top ${Math.min(40,skill.length)} non-specialists. ${tightCont?`Last season’s playoff field includes one particularly tight budget: ${cn(tightCont.t)} ${vb(tightCont.t,'has','have')} ${tightCont.r>0?moneyW(tightCont.r):'no room'} left.`:`${cn(rooms[0].t)} ${vb(rooms[0].t,'leads','lead')} the market with ${moneyW(rooms[0].r)} in space.`}`);
+  const posLabel=(p,n)=>plzW(n,posW(p),posWs(p)),clubLabel=cn(meT);
+  const rankedDepth=skill.slice(0,40),posNeed=new Set([...vacancies.map(v=>v[0]),...needs]);
+  const choices=byPos.filter(p=>posNeed.has(p.pos)).map(p=>({p,count:rankedDepth.filter(q=>q.pos===p.pos).length,more:rankedDepth.find(q=>q.pos===p.pos&&q.id!==p.id&&ask(q)<=room)}))
+    .sort((a,b)=>+(!a.more)-+(!b.more)||b.count-a.count);
+  const deepFit=choices.find(q=>q.more&&ask(q.p)<=room);
+  const thin=choices.find(q=>q.p.pos!==deepFit?.p.pos&&q.count<=1);
+  const most=byPos.find(p=>p.pos===deep[0]),open=byPos.filter(p=>ask(p)<=room).length;
+  if(deepFit&&thin){
+    const {p,count,more}=deepFit;
+    const contrast=thin.count?'By contrast, '+fname(thin.p)+' is the only '+posW(thin.p.pos)+' in the top '+rankedDepth.length+'.':posWs(thin.p.pos)+' are outside the top '+rankedDepth.length+' altogether.';
+    L.p(clubLabel+' can cover the asking price for '+fname(p)+' or '+fname(more)+', two of the '+nWord(count)+' '+posWs(p.pos)+' in the top '+rankedDepth.length+'. '+cap1(contrast));
+  }else if(open===0){
+    L.p('None of the top-rated players by position has an asking price within '+possT(meT)+' current cap room. The board is a starting point, not a list of offers the club can make as-is.');
+  }else if(open<byPos.length){
+    const outOfReach=byPos.filter(p=>ask(p)>room).sort((p,q)=>ask(q)-ask(p))[0];
+    L.p(clubLabel+' can afford the top player at '+nWord(open)+' of the '+nWord(byPos.length)+' positions shown at current asking prices. '+fname(outOfReach)+' is out of reach today at '+moneyW(ask(outOfReach))+' a year.');
+  }else{
+    L.p(clubLabel+' has room for any one of the position leaders at his asking price. '+(deep[1]>1&&most?cap1(posLabel(deep[0],deep[1]))+' are in the top '+rankedDepth.length+', so the alternatives to '+fname(most)+' run deeper than one name.':'The cap does not narrow the board; the next decision is positional value.'));
+  }
   L.b('fapos');const sideCard=Pk([young.length?'fayoung':'',risk.length?'farisk':'',bargain.length?'fabarg':''])||'faroom';
   if(sideCard==='farisk'&&risk.length){const v=risk[0],alt=risk.slice(1).find(p=>p.ovr>v.ovr);
     L.p(fname(v)+' carries the highest annual ask among players over 30: '+moneyW(ask(v))+' at age '+v.age+'. '+(alt?fname(alt)+' is rated '+alt.ovr+' to '+v.l+'’s '+v.ovr+' but asks '+moneyW(ask(alt))+'.':wireSeasonLine(v)||'At that price, a club is buying his current '+v.ovr+' rating, not a prospect to develop.'));}
@@ -26645,7 +26786,9 @@ function faRecapStory(){
   const mu=avg(rows.map(x=>x.d)),sd=Math.sqrt(avg(rows.map(x=>(x.d-mu)**2)))||1;rows.forEach(x=>{x.z=(x.d-mu)/sd;x.g=gradeOf(x.z*1.5+.2);});
   rows.sort((a,b)=>b.d-a.d);const best=rows.slice(0,5),mine=rows.find(x=>x.t===me),myRk=rows.indexOf(mine)+1;
   const whyC={};res.filter(x=>x.ovr>=72&&x.why).forEach(x=>{whyC[x.why]=(whyC[x.why]||0)+1;});const whyL=Object.entries(whyC).sort((a,b)=>b[1]-a[1]);
-  const less=top.filter(x=>x.offers.length>1&&Math.max(...x.offers.map(o=>o.amt))>x.amt+.05);
+  const less=res.filter(x=>x.ovr>=78&&x.offers?.some(o=>o.tid!==x.tid&&o.amt>x.amt+.05));
+  const bidAngle=x=>{const rival=x.offers.filter(o=>o.tid!==x.tid).sort((a,b)=>b.amt-a.amt)[0];
+    return wireFaImpact(x)*(1+Math.min(.65,(rival.amt-x.amt)/Math.max(12,x.amt))+(rival.yrs!==x.yrs?.12:0));};
   const divSteal=top.find(x=>x.from!=null&&x.from!==x.tid&&T(x.from).conf===T(x.tid).conf&&T(x.from).div===T(x.tid).div);
   const a=top[0],bt=T(best[0].t),tot=res.reduce((s2,x)=>s2+x.amt,0);
   const val=res.filter(x=>x.ovr>=74&&x.pos!=='K'&&x.pos!=='P').map(x=>({x,v:(x.ovr-68)/Math.max(.8,x.amt)})).sort((p,q)=>q.v-p.v).slice(0,3).map(z=>z.x);
@@ -26656,26 +26799,33 @@ function faRecapStory(){
   const next=top.find(x=>x.pid!==a.pid);
   const priorLine=anyP(a.pid)&&wireSeasonLine(anyP(a.pid));
   L.p(cn(club)+' committed '+sum(a)+' over '+plzW(a.yrs,'year')+' to '+n(a)+'. '+(priorLine?priorLine+' ':'')+
-      (next?cn(T(next.tid))+' signed '+n(next)+', a '+next.ovr+'-rated '+posW(next.pos)+', for '+yr(next)+'.':''));
+      (next?cn(T(next.tid))+' signed '+n(next)+', '+aRated(next.ovr)+' '+posW(next.pos)+', for '+yr(next)+'.':''));
   L.b('frtop');
-  const auction=less.filter(x=>x.why).sort((x,y)=>wireFaImpact(y)-wireFaImpact(x))[0];
+  const auction=less.slice().sort((x,y)=>bidAngle(y)-bidAngle(x))[0];
   let bids=null;
   if(auction){const run=auction.offers.filter(o=>o.tid!==auction.tid).sort((a,b)=>b.amt-a.amt),o=run[0],win=cn(T(auction.tid));
-    if(o&&o.amt>auction.amt+.05){L.h('Where the highest bid didn’t win');
-      L.p(n(auction)+' signed with '+win+' for '+yr(auction)+' over '+plzW(auction.yrs,'year')+'. '+cn(T(o.tid))+' submitted '+yr(o)+' over '+plzW(o.yrs,'year')+', '+moneyW(r2(o.amt-auction.amt))+' more per season. '+(auction.yrs!==o.yrs?'The signed deal totals '+sum(auction)+' against '+sum(o)+' in the other bid. ':'')+wireFaDecision(auction.why,win,n(auction).split(' ').at(-1)));
+    if(o&&o.amt>auction.amt+.05){L.h('When the highest annual bid didn’t win');
+      const annualDelta=r2(o.amt-auction.amt),cost=r2(auction.amt*auction.yrs),rivalCost=r2(o.amt*o.yrs),rival=cn(T(o.tid));
+      const dollars=auction.yrs!==o.yrs?' The bid from '+rival+' was '+sum(o)+' over '+plzW(o.yrs,'year')+', '+moneyW(annualDelta)+' more per year. '+(cost===rivalCost?'The total was the same; the term was not.':cost>rivalCost?'The lower annual salary came with the larger total.':'That is '+moneyW(r2(rivalCost-cost))+' more over the life of the deal.'):
+        ' Over the same '+plzW(o.yrs,'year')+', '+rival+' submitted '+yr(o)+', '+moneyW(annualDelta)+' more per season.';
+      const reason=auction.why==='money'&&auction.yrs!==o.yrs?'':wireFaDecision(auction.why,win,n(auction).split(' ').at(-1));
+      L.p(n(auction)+' signed with '+win+' for '+sum(auction)+' over '+plzW(auction.yrs,'year')+' ('+yr(auction)+').'+dollars+(reason?' '+reason:''));
       bids=[auction.pid,auction.tid,[[auction.tid,auction.amt,auction.yrs],...run.slice(0,3).map(q=>[q.tid,q.amt,q.yrs])]];L.b('frbids');}}
   L.h('What changed in '+meT.city);
-  const gap=mine.lost[0],bestBid=mine.best;
+  const filedStarters=G.offPre?.y===G.year?G.offPre.st?.[me]:null;
+  const losses=mine.lost.slice().sort((a,b)=>Number(!!filedStarters?.includes(b.pid))-Number(!!filedStarters?.includes(a.pid))||wireFaImpact(b)-wireFaImpact(a));
+  const highlights=losses.slice(0,3),gap=highlights[0],bestBid=mine.best;
   const home=bestBid?mine.n===1?n(bestBid)+' was the only signing for '+cn(meT)+': '+sum(bestBid)+' over '+plzW(bestBid.yrs,'year')+'.':
     cn(meT)+' signed '+plzW(mine.n,'player')+' for a combined '+yr({amt:mine.sp})+', including '+n(bestBid)+' at '+bestBid.pos+' for '+yr(bestBid)+'.':
     cn(meT)+' did not sign a free agent in this round.';
-  const prior=gap&&anyP(gap.pid)?.hist?.slice().reverse().find(z=>z.y<G.year);
-  const pos=gap&&gap.pos;
-  const left=pos?roster(me).filter(q=>q.yrs>0&&q.pos===pos&&!out(q)).sort((a,b)=>b.ovr-a.ovr):[];
-  const local=gap&&prior&&G.offPre?.st?.[me]?.includes(gap.pid)?n(gap)+' was in '+possT(meT)+' starting group at '+pos+' when the offseason began. He signed with '+cn(T(gap.tid))+'. '+(left.length<POS[pos].start?
-    'There '+(left.length===1?'is':'are')+' '+plzW(left.length,'healthy '+posW(pos),'healthy '+posWs(pos))+' under contract for '+plzW(POS[pos].start,'starting job')+'.':
-    fname(left[0])+' now tops the healthy options at '+pos+' by rating.'):'';
-  L.p(local?local+' '+(bestBid?home:'No free agent came in for '+cn(meT)+' in this round.'):home);
+  if(highlights.length){
+    const lostLabel=q=>n(q)+' ('+posW(q.pos)+' to '+cn(T(q.tid))+')';
+    const lostNote=cn(meT)+' lost '+andList(highlights.map(lostLabel))+(losses.length>highlights.length?', plus '+plzW(losses.length-highlights.length,'other player rated at least 72','other players rated at least 72'):'')+'.';
+    const measured=Number.isFinite(pre[me])&&mine.d<0?' The roster is down '+Math.abs(mine.d)+' points in team overall '+(G.offPre?.y===G.year?'since the offseason began':'since bidding opened')+'.':'';
+    const slots=POS[gap.pos]?.start||0,left=roster(me).filter(q=>q.yrs>0&&q.pos===gap.pos&&!out(q)).length;
+    const depth=filedStarters?.includes(gap.pid)&&left<slots?' There '+(left===1?'is':'are')+' '+plzW(left,'healthy '+posW(gap.pos),'healthy '+posWs(gap.pos))+' under contract for '+plzW(slots,'starting job')+'.':'';
+    L.p(lostNote+measured+depth+' '+home);
+  }else L.p(home);
   L.b('frmine');L.h('Spending and roster change');
   const spender=rows.slice().sort((a,b)=>b.sp-a.sp)[0],delta=x=>x.d===0?'unchanged':(x.d>0?'up ':'down ')+Math.abs(x.d)+' OVR';
   const period=G.offPre?.y===G.year?'since the offseason began':'since bidding opened';
@@ -26685,7 +26835,7 @@ function faRecapStory(){
   const quotes=[];
   return mkStory({k:'farecap',tag:'Free agency',s:150,h:title,dek,
     body:L.body,lay:L.lay,quotes,
-    fx:{bids,top:top.map(x=>[x.pid,x.tid,x.from,x.amt,x.yrs,x.why||'luck',x.offers.length,x.ovr,x.pos,anyP(x.pid)?.age??null]),rows:rows.map(x=>[x.t,x.d,x.g,x.n,x.best?x.best.pid:null,x.lost[0]?x.lost[0].pid:null]),
+    fx:{bids,localTeam:me,localLosses:highlights.map(q=>[q.pid,n(q),q.pos,q.tid]),top:top.map(x=>[x.pid,x.tid,x.from,x.amt,x.yrs,x.why||'luck',x.offers.length,x.ovr,x.pos,anyP(x.pid)?.age??null]),rows:rows.map(x=>[x.t,x.d,x.g,x.n,x.best?x.best.pid:null,x.lost[0]?x.lost[0].pid:null]),
       why:whyL,val:val.map(x=>[x.pid,x.tid,x.amt,x.yrs,x.ovr,anyP(x.pid)?.age??null]),big:pricey.map(x=>[x.pid,x.tid,x.amt,x.yrs,x.ovr,anyP(x.pid)?.age??null]),av:Math.floor(r()*3)},
     facts:[['Signed',res.length],['Spent',moneyW(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordn(myRk):'—']],pid:a?a.pid:null,act:null});
 }
@@ -26697,7 +26847,7 @@ function frBlock(x,k){const F=x.fx||{};
   if(k==='psfork'&&F.fork){
     const lo=Math.max(0,Math.min(...F.fork.map(a=>a[3]))-2),hi=Math.min(99,Math.max(...F.fork.map(a=>a[4]))+2),span=Math.max(1,hi-lo);
     return axCard('Scouted OVR · Pick '+F.room.first,'',`<div class="of-options">${F.fork.map(([id,n,pos,l,h,b],i)=>{const p=anyP(id);
-      return `<button data-act="player" data-v="${id}"><span class="of-id">${p?ph(p,'sm'):''}<span><b>${pressEsc(n)}</b><small>${pos} · ${i?'Alternative':'Projected'}${b?' · Board #'+b:''}</small></span><strong>${l}–${h}</strong></span><span class="of-range"><i style="left:${100*(l-lo)/span}%;width:${100*(h-l)/span}%"></i></span></button>`}).join('')}<div class="of-limits"><span>${lo}</span><span>${hi}</span></div></div>`);}
+      return `<button data-act="player" data-v="${id}"><span class="of-id">${p?ph(p,'sm'):''}<span><b>${pressEsc(n)}</b><small>${pos} · ${i?'Alternative':'Projected'}${b?' · Board #'+b:''}</small></span><strong>${l}–${h}</strong></span><span class="of-range"><i style="left:${100*(l-lo)/span}%;width:${100*(h-l)/span}%"></i></span></button>`}).join('')}</div>`);}
   if(k==='psbudget'&&F.budget){
     if(!F.budget.length)return '';
     return axCard(F.budget[0][2]+' · Cap scenarios','',`<div class="of-options">${F.budget.map(([id,n,pos,o,a,room])=>{const p=anyP(id),share=100*clamp(a/Math.max(.01,a+room),0,1);
@@ -26714,8 +26864,9 @@ function frBlock(x,k){const F=x.fx||{};
     return axCard('Team OVR change & grade','Change in team overall',`<div class="ax-frdv">${sel.map((m,i)=>{const t=T(m[0]),w=Math.abs(m[1])/mx*50;return `${i===6?'<hr>':''}<button data-act="team" data-v="${m[0]}" class="${m[0]===G.user?'me':''}"><span>${t.abbr}</span><span class="ax-frax"><i class="${m[1]>=0?'up':'dn'}" style="${m[1]>=0?'left:50%':'right:50%'};width:${w.toFixed(1)}%;--tc:${fxCol(t)}"></i></span><b class="${m[1]>0?'up':m[1]<0?'dn':''}">${m[1]>0?'+':''}${m[1]}</b><span class="ar-g ${axGradeC(m[2])}">${m[2]}</span></button>`;}).join('')}</div>`);}
   if(k==='frgrid')return axCard('Grades & OVR change','Best to worst',`<div class="ax-ggrid">${F.rows.map(([tid,d,g])=>`<button data-act="team" data-v="${tid}" class="${tid===G.user?'me':''}">${badge(T(tid),'sm')}<b>${T(tid).abbr}</b><span class="ar-g ${axGradeC(g)}">${g}</span><small class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</small></button>`).join('')}</div>`,'ax-frg');
   if(k==='frworst')return axCard('Rough offseasons','Biggest drops',F.rows.slice(-4).reverse().map(m=>row(m,'lost')).join(''));
-  if(k==='frmine'){const m=F.rows.find(z=>z[0]===G.user);if(!m)return '';const mine=F.top.filter(z=>z[1]===G.user);
-    return `<div class="fx-card fx-room" style="--tc:${fxCol(T(G.user))}"><div class="fx-eb"><span>${cn(T(G.user))}</span></div>${row(m,'both')}${mine.map(z=>axFrSign(z)).join('')}</div>`;}
+  if(k==='frmine'){const id=F.localTeam??G.user,m=F.rows.find(z=>z[0]===id);if(!m)return '';const mine=F.top.filter(z=>z[1]===id);
+    const lost=F.localLosses?.map(([pid,name,pos,tid])=>`<button class="fx-pk" data-act="player" data-v="${pid}">${badge(T(tid),'sm')}<span class="fx-pkt"><b>${pressEsc(name)}</b><small>${pos} · Signed with ${cn(T(tid))}</small></span></button>`).join('')||'';
+    return `<div class="fx-card fx-room" style="--tc:${fxCol(T(G.user))}"><div class="fx-eb"><span>${cn(T(id))}</span></div>${row(m,lost?'signed':'both')}${lost}${mine.map(z=>axFrSign(z)).join('')}</div>`;}
   if(k==='frval'||k==='frbig'){
     const big=k==='frbig',items=big?F.big:F.val;
     return axCard(big?'Largest deals · total value':'Best value · annual salary','',items.map(([pid,tid,amt,yrs,ovr,age])=>{
@@ -35817,9 +35968,9 @@ function fvDraw(now){
   if(fvNetDraw(ctx,S,sc,te,px,py,sc2,W))more=true;
   if(ball&&ball.spot){const sp=ball.spot,X=px(ball.x),u=clamp((now-sp.t0)/260,0,1);
     ctx.globalAlpha=.9*u;ctx.fillStyle='#4EA3FF';ctx.fillRect(X-1,py(0),2,py(FV_FW)-py(0));
-    if(sp.txt){ctx.font='800 13px "Saira Condensed","Arial Narrow",sans-serif';ctx.textBaseline='middle';const w=ctx.measureText(sp.txt).width+12,hh=17,lx=clamp(X-w/2,3,W-w-3);let ly=py(ball.y)-r-10-hh;if(ly<2)ly=py(ball.y)+r+10;
+    if(sp.txt){const label=teamDisplayCode(sp.txt);ctx.font='800 13px "Saira Condensed","Arial Narrow",sans-serif';ctx.textBaseline='middle';const w=ctx.measureText(label).width+12,hh=17,lx=clamp(X-w/2,3,W-w-3);let ly=py(ball.y)-r-10-hh;if(ly<2)ly=py(ball.y)+r+10;
       ctx.globalAlpha=u;ctx.fillStyle='#FFD83A';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx,ly,w,hh,4);else ctx.rect(lx,ly,w,hh);ctx.fill();
-      ctx.fillStyle='#1A1A1A';ctx.fillText(sp.txt,lx+6,ly+hh/2+.5);}}
+      ctx.fillStyle='#1A1A1A';ctx.fillText(label,lx+6,ly+hh/2+.5);}}
   if(ball){
     const bx=px(ball.x),byy=py(ball.y)-(carry?liftOf(carry):0),al=ball.alpha==null?1:ball.alpha;
     if(carry&&liftOf(carry)>.3){ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(bx+.4,py(ball.y)+1.6,r*.85,0,6.283);ctx.fill();}
@@ -35932,7 +36083,7 @@ function fvDraw(now){
     const X=px(ball.x),Y=py(ball.y),ink=won?'#f8fafc':'#ffd257';
     ctx.save();ctx.globalAlpha=1;ctx.strokeStyle=ink;ctx.lineWidth=1.8;
     ctx.beginPath();ctx.arc(X,Y,r+(won?3:4+Math.sin(age/77)*1.3),0,Math.PI*2);ctx.stroke();
-    const team=T(a.tm?S.g.h:S.g.a),txt=won?team.abbr+' RECOVERY':'LOOSE BALL';
+    const team=T(a.tm?S.g.h:S.g.a),txt=won?teamDisplayCode(team.abbr)+' RECOVERY':'LOOSE BALL';
     ctx.font='800 11px "Saira Condensed",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     const w=ctx.measureText(txt).width+14,cx=clamp(X,w/2+3,W-w/2-3),cy=Y>=46?Y-32:Y+32;
     const tag=won?FV.col[a.tm].fill:null;ctx.fillStyle=tag||'#101927';ctx.beginPath();
@@ -35942,6 +36093,7 @@ function fvDraw(now){
   if(S&&sc&&!sc.set&&(S.flag||S.flag2||S.krLoss)){
     ctx.save();ctx.globalAlpha=1;ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineWidth=1.55;
     const badge=(text,x,y,warn,tag)=>{
+      text=teamDisplayCode(text);
       ctx.font='800 11px "Saira Condensed",sans-serif';
       const width=ctx.measureText(text).width+14;
       x=clamp(x,width/2+5,W-width/2-5);y=clamp(y,14,H-14);
@@ -38270,6 +38422,7 @@ function boot2(onInvalid){
   let expanded;
   try {
     expanded=migrateSave();
+    observeTeamDisplay();
     render();
   } catch(error){
     if(!onInvalid)throw error;
