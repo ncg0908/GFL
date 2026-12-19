@@ -1280,8 +1280,7 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 #live .cc-title{grid-column:2;white-space:nowrap}
 #live .cc-count{grid-column:3;justify-self:end;white-space:nowrap;color:#c3ced9;font:750 10px/1 var(--display);letter-spacing:.025em;font-variant-numeric:tabular-nums}
 #live .cc-count b{margin-left:3px;font-size:13px;color:#f3f6f9}
-#live .cc-recommended{grid-column:1;grid-row:1;justify-self:start;padding:3px 4px;background:#fde4a0;color:#252007;border-radius:4px;white-space:nowrap;font:800 9px/1 var(--display);letter-spacing:.025em}
-#live .cc-tile[data-recommended]:enabled{border-color:#d2ad54;background:linear-gradient(100deg,#342e22,var(--lv-s2) 48%)}
+#live .cc-recommended{grid-column:1;grid-row:1;justify-self:start;padding:3px 4px;border-radius:4px;white-space:nowrap;font:800 9px/1 var(--display);letter-spacing:.025em}
 @media(max-height:720px){
  #live .wpb{display:none}
  #live #lvBoard .wrap,#live #lvTabs .wrap{padding-block:3px}
@@ -6247,6 +6246,7 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
  border-color:color-mix(in srgb,var(--accent) 70%,white);color:var(--board-round-ink,var(--accent-ink));box-shadow:none}
 .dr-ticket.up span{color:inherit}
 .dn-pros,.dnw{--q4:#9db6d2}
+.dn-pros .plab.starter,.dnw .plab.starter{background:#efcb2e;color:#1a1405}
 .dn-pros .sc-card.t10{box-shadow:inset 0 0 0 1px var(--accent),0 12px 24px -16px #000}
 .dn-pros .sc-card.t10 .sc-rk{background:var(--accent);color:var(--accent-ink)}
 .dn-pros .sc-card.t10 .sc-rk small{color:inherit}
@@ -19288,14 +19288,13 @@ function renderDraft(){
   const myPicks=D.order.map((t,i)=>t===G.user?i:-1).filter(i=>i>=0),left=myPicks.filter(i=>i>=D.idx).length;
   const pros=D.pros.filter(p=>UI.draftPos==='All'||p.pos===UI.draftPos).sort((a,b)=>(a.brk||999)-(b.brk||999));
   const last=D.log[D.log.length-1],lp=last&&pm.get(last.pid),fresh=last&&UI.dLastShown!==last.n;if(last)UI.dLastShown=last.n;
-  const live=!!UI.dLive,rev=!!(last&&lp&&UI.dReveal===last.n),pick=rev?last.n:D.idx+1,inRd=(pick-1)%NT+1,rd=Math.floor((pick-1)/NT)+1;
+  const live=!!UI.dLive,rev=!!(last&&lp&&UI.dReveal===last.n),pick=rev?last.n:D.idx+1,rd=Math.floor((pick-1)/NT)+1;
   /* the LED board animates only when what it shows changes, never because the user tapped something */
   const trB=!rev&&D.pend&&UI.dTrade===D.idx+1?D.pend:null;
   const ledK=rev?'r'+last.n:trB?'t'+D.idx:'c'+D.idx,ledNew=UI.dLedK!==ledK;if(ledNew)UI.dLedK=ledK;
   const tmS=UI.dTm&&live&&!me?`animation-duration:${UI.dTm.dur}ms;animation-delay:-${Math.min(UI.dTm.dur,Date.now()-UI.dTm.at)}ms`:'';
 
   let h=`<div class="dnw">${steps(2)}
-    <div class="dn-top"><span class="dn-yr">${G.year}<i class="dn-gfl">${gflLogo()}</i><b>DRAFT</b></span><span class="dn-rd"><span>Round <b>${rd}</b></span><span>Pick <b>${inRd}</b></span><span>Overall <b>${pick}</b></span></span></div>
     ${rev?(()=>{const pt=T(last.tid);return `<div class="dn-stage" style="--tc:${pt.color};--tc2:${pt.c2||'#FFFFFF'}"><button class="dn-led rv${ledNew?'':' nofl'}" data-act="player" data-v="${lp.id}"><div class="dn-ledi"><span class="dn-pf2">${faceSVG(lp)}<span class="dn-pfl">${logoSVG(pt)}</span></span><div class="dn-lt"><span>The pick is in · #${last.n}${last.tr!=null?` · Trade with ${T(last.tr).abbr}`:''}</span><b>${fname(lp)}</b><small>${lp.pos} · ${lp.col||'—'} · ${cn(pt)}</small><em class="plab ${potLabel(lp).toLowerCase()}">${potLabel(lp)}</em></div></div></button></div>`;})()
     :trB?(()=>{const U=T(trB.up),Dn=T(trB.dn);return `<div class="dn-stage" style="--tc:${U.color};--tc2:${U.c2||'#FFFFFF'}"><div class="dn-led tr${ledNew?'':' nofl'}"><div class="dn-ledi"><span class="dn-trl">${logoSVG(Dn)}<i>⇄</i>${logoSVG(U)}</span><div class="dn-lt"><span>Trade · Pick ${trB.n}</span><b>${U.abbr} trade up</b><small>${U.city} ${U.name} get it from ${Dn.abbr}</small></div></div></div></div>`;})()
     :`<div class="dn-stage ${me?'me':''}" style="--tc:${ot.color};--tc2:${ot.c2||'#FFFFFF'}">
@@ -19318,7 +19317,7 @@ function renderDraft(){
         ${actions(p)}</div>`;}).join('')||(pinnedView?'<div class="empty">Tap a prospect’s star to pin their card here.</div>':'<div class="empty">No prospects left at this position.</div>')}
     ${!pinnedView&&pros.length>25?`<button class="link dn-more" data-act="prosAll">${UI.prosAll?'Show top 25':'Show all prospects'}</button>`:''}</div>`;return h;}
   const rd2=UI.boardRd||rd;
-  h+=`<div class="bb"><div class="bb-h"><span>THE BIG BOARD</span><small>${D.log.length} of ${D.order.length} picks in</small></div>
+  h+=`<div class="bb"><div class="bb-h"><span>THE BIG BOARD</span></div>
     <div class="bb-rds">${Array.from({length:ROUNDS},(_,i)=>i+1).map(n=>`<button class="${rd2===n?'on':''}" data-act="boardRd" data-v="${n}">Round ${n}</button>`).join('')}</div>
     <div class="bb-g">${D.order.slice((rd2-1)*NT,rd2*NT).map((tid,k)=>{const n=(rd2-1)*NT+k+1,l=D.log.find(x=>x.n===n),pl=l&&pm.get(l.pid),tm=T(tid),now=n===D.idx+1,fl=pl&&last&&last.n===n&&fresh;
       const via=D.orig&&D.orig[n-1]!==tid?`via ${T(D.orig[n-1]).abbr}`:'';
@@ -23701,7 +23700,7 @@ function roundRecap(rd){
   L.p(f2&&fxPct(p0)===fxPct(p1)?(rd===2?`The model has ${cn(fav)} and ${cn(f2)} dead even for the ${CUP}.`:`${cn(fav)} and ${cn(f2)} share the best title odds in the model, ${fxPct(p0)} each.`):rd===2&&f2?Pk([`The model gives ${cn(fav)} ${fxPct(p0)} to win the ${CUP} and ${cn(f2)} ${fxPct(p1)}.`,`${cn(fav)} ${vb(fav,'goes','go')} in as the ${CUP} favorite, ${fxPct(p0)} to ${fxPct(p1)} in the model.`]):
     Pk([`${cn(fav)} ${vb(fav,'is','are')} now the title favorite at ${fxPct(p0)}${f2?`, with ${cn(f2)} next at ${fxPct(p1)}`:''}.`,`The model makes ${cn(fav)} the team to beat, with ${fxPct(p0)} to win the title${f2?` to ${fxPct(p1)} for ${cn(f2)}`:''}.`,
       `Of the ${nWord(alive.length)} teams left, ${cn(fav)} ${vb(fav,'has','have')} the best title odds in the model, ${fxPct(p0)}.`]));
-  if(rd===0)L.b('alive');
+  L.b('alive');
   const missNext=alive.map(id=>({t:T(id),m:wxMissing(id)})).filter(x=>x.m.length);
   /* who will be missing, and, for a player hurt in this round, how */
   const hurtNow=(t,p)=>{const g=games.find(z=>z.w===t.id);return g&&po_hurt(g,t.id).includes(p)?g:null;};
@@ -24439,10 +24438,10 @@ function driveRound(x){
   let odds=more.shift();
   if(F.rd===2&&F.odds?.length===2&&F.odds.every(r=>Math.round(r[2]*100)===50))odds='The title forecast rounds to 50% for each team.';
   const chart=fxBlock(x,'next').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'');
-  if(F.rd!==0&&odds)next.push(odds);
+  if(!F.odds?.length&&odds)next.push(odds);
   next.push(...more);
   result+=sections(F.rd===2?CUP:F.rd===1?'Conference championships':'Divisional round',pair(next,chart));
-  if(F.rd===0&&odds&&F.odds?.length)result+=sections('Title odds',pair([odds],fxBlock(x,'alive').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'')));
+  if(F.odds?.length)result+=sections('Title odds',pair(odds?[odds]:[],fxBlock(x,'alive').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'')));
   return result;
 }
 function wirePlan(x){
@@ -24452,6 +24451,14 @@ function wirePlan(x){
     lay.unshift('h:'+(lay.includes('h:'+title)?'The story':title));
   }
   const returnPreviewCopy=new Map();
+  // If old game boxes aren't available, use the story's own dated snapshot.
+  if(x.k==='porecap'&&x.fx?.odds?.length){
+    const i=lay.indexOf('next'),p=i<0?null:lay[i+1];
+    const saved=p&&/^p\d+$/.test(p)&&B[+p.slice(1)];
+    if(saved)lay.splice(i+1,1);
+    lay=lay.filter(k=>k!=='alive'&&k!=='h:Title odds');
+    lay.push('h:Title odds',saved?p:'copy:Projected chances for the remaining teams.','roundOdds');
+  }
   // Group frozen preview text by its own matchup rather than a neighbouring board.
   if(x.k==='popreview'&&x.fx?.mu){
     const start=lay.indexOf('h:The opening round'),one=lay.findIndex(k=>/^mu[01]$/.test(k)),two=lay.findIndex((k,i)=>i>one&&/^mu[01]$/.test(k));
@@ -24506,6 +24513,7 @@ function wireFeaturePart(x,k,returnPreviewCopy){
     const B=x.body||[],q=x.quotes||[];
     if(k.startsWith('copy:'))return `<p>${pressEsc(k.slice(5))}</p>`;
     if(returnPreviewCopy.has(k))return '<p>'+returnPreviewCopy.get(k)+'</p>';
+    if(k==='roundOdds')return fxBlock(x,'alive').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'');
     if(k==='previewTitle'){const [id,seed,p]=x.fx.odds[0];return '<p>'+cn(T(id))+' enters as a No. '+seed+' seed with a projected '+fxPct(p)+' chance of winning the '+CUP+'.</p>';}
     if(k==='previewPanel'){
       const pts=x.fx.panel.map(q=>q[2]-q[3]),close=pts.filter(m=>m<=8).length;
@@ -24538,9 +24546,9 @@ function fxBody(x){
   const out=parts.join('');
   return HEAD_K[x.k]!=null?headLead(out):out;
 }
-function fxOddsRows(list,ttl){const mx=Math.max(.01,...list.map(o=>o[2]));
-  return `<div class="fx-card"><div class="fx-eb"><span>${ttl}</span></div>${list.map(([id,s,tp])=>{const t=T(id);
-    return `<button class="fx-od${id===G.user?' me':''}" data-act="team" data-v="${id}"><span class="fx-sd" title="Seed">${s}</span>${badge(t,'sm')}<span class="fx-on">${t.abbr}<small>${recStr(t)}</small></span><span class="fx-bar"><i style="width:${Math.max(2,tp/mx*100).toFixed(1)}%;background:${fxCol(t)}"></i></span><b>${fxPct(tp)}</b></button>`;}).join('')}</div>`;}
+function fxOddsRows(list,ttl,year=G.year){const mx=Math.max(.01,...list.map(o=>o[2]));
+  return `<div class="fx-card"><div class="fx-eb"><span>${ttl}</span></div>${list.map(([id,s,tp])=>{const t=T(id),season=year===G.year?t:t.hist?.find(h=>h.y===year);
+    return `<button class="fx-od${id===G.user?' me':''}" data-act="team" data-v="${id}"><span class="fx-sd" title="Seed">${s}</span>${badge(t,'sm')}<span class="fx-on">${t.abbr}<small>${season?recStr(season):''}</small></span><span class="fx-bar"><i style="width:${Math.max(2,tp/mx*100).toFixed(1)}%;background:${fxCol(t)}"></i></span><b>${fxPct(tp)}</b></button>`;}).join('')}</div>`;}
 function fxMuCards(list,ttl,neutral){if(!list.length)return '';
   return `<div class="fx-card"><div class="fx-eb"><span>${ttl}</span></div>${list.map(([h,a,c,wp,note])=>{const H=T(h),A=T(a),ap=Math.round((1-wp)*100),hp=100-ap,[ac,hc]=gwPair(A,H);
     return `<div class="fx-mu"><div class="fx-mt"><span class="fx-ms">${badge(A,'sm')}<b><i>${fxSd(a)?'#'+fxSd(a):''}</i>${A.abbr}</b><small>${recStr(A)}</small></span><em>${neutral?'vs':'at'}</em><span class="fx-ms r"><small>${recStr(H)}</small><b>${H.abbr}<i>${fxSd(h)?'#'+fxSd(h):''}</i></b>${badge(H,'sm')}</span></div>
@@ -24551,7 +24559,7 @@ function fxBlock(x,k){
   {const z=fx2Block(x,k);if(z!=null)return z;}
   const F=x.fx||{};
   if(k==='odds'&&F.odds)return fxOddsRows(F.odds,x.k==='porecap'?'Still alive':'Title odds');
-  if(k==='alive'&&F.odds)return fxOddsRows(F.odds,'New title odds');
+  if(k==='alive'&&F.odds)return fxOddsRows(F.odds,'New title odds',x.y??G.year);
   if(/^field[01]$/.test(k)&&F.conf){const c=+k.slice(5);
     return `<div class="fx-card fx-fld"><div class="fx-eb"><span>${CONF_L[c]} field</span></div>${F.conf[c].map(([id,s,fl])=>{const t=T(id);
       return `<button class="fx-fr${id===G.user?' me':''}" data-act="team" data-v="${id}" style="--tc:${fxCol(t)}"><span class="fx-sd">${s}</span>${badge(t,'sm')}<span class="fx-fn">${cn(t)}<small>${recStr(t)}${fl?` · <i class="fx-late">${fl==='in'?'Clinched Week '+G.sched.length:fl==='div'?'Won division Week '+G.sched.length:'Took bye Week '+G.sched.length}</i>`:''}</small></span><span class="fx-ch ${s===1?'bye':s<=4?'div':'wc'}">${s===1?'Bye':s<=4?'Division':'Wild card'}</span></button>`;}).join('')}</div>`;}
@@ -27486,6 +27494,7 @@ function skipLive(){
   stopLiveClock();
   if(coachHasLive(g))coachDrain();
   L.idx=g.plays.length;
+  L.finalTry=false;
   L.playing=false;
   L.ph=null;
   L.sum=null;
@@ -27662,12 +27671,21 @@ function koPenOf(g,i){const P=g.plays,p=P[i];if(!p||(p.type==='note'&&!p.coachPe
 function declTD(g,i){const P=g.plays,p=P[i];return !!(p&&p.type==='note'&&p.decl&&penInPlay(g,i)&&liveMoment(g,i-1)?.k==='TOUCHDOWN');}
 const tdIdxBefore=(g,n)=>n>=2&&declTD(g,n-1)?n-2:n-1;
 /* the kickoff before play i, if there is one: from the kicking team's 35 to where the receivers take over */
+function fvFreeKickSpot(P,i){
+  // A period-change or penalty note can separate the safety and its kick.
+  // A subsequent possession, fresh half/OT kickoff, or return touchdown resets it.
+  for(let j=i-1;j>=0;j--){const q=P[j];
+    if(q.type!=='note')return q.type==='safety'&&!q.nul?20:35;
+    if(q.ret||q.kf||onsideOf(q)||(!q.kor&&isKoNote(q)))return 35;
+  }
+  return 35;
+}
 function koPath(g,i){const P=g.plays,p=P[i];if(!p||(p.type==='note'&&!p.coachPending)||i===0)return null;
   let j=i-1;while(j>=0&&P[j].type==='note'&&!isKoNote(P[j])){if(onsideOf(P[j])||P[j].nko)return null;j--;}
   if(j<0)return null;const q=P[j];
   if(q.nul||!(q.type==='td'||q.type==='fg'||q.type==='safety'||isKoNote(q)||liveMoment(g,j)?.k==='TOUCHDOWN'))return null;
   let yE=p.yl;for(let k=i-1;k>j;k--){if(P[k].kor&&P[k].pen&&!P[k].decl&&P[k].kF!=null){yE=P[k].kF;break;}}
-  return {a:physAbs(1-p.pos,35),b:physAbs(p.pos,yE),arc:46,kind:'boot',ko:1};}
+  return {a:physAbs(1-p.pos,fvFreeKickSpot(P,i)),b:physAbs(p.pos,yE),arc:46,kind:'boot',ko:1};}
 /* the whole watch is planned up front from the play log: per play the pre-snap wait, flight time and hold, or a jump */
 // Return scores are individual entries in the play log. Only kickoffs need
 // a new kick here. Punt returns are already part of the previous punt.
@@ -27696,7 +27714,7 @@ const fvBeforeSnap=p=>!!(p?.pen&&p.type==='note'&&/^Flag: (offside|false start|d
 function fvKickSix(S,g,i){
  const p=g.plays[i],U=1000/FV_RTK,side=S.dir,random=seeded(g.id*741+i*913);
  const yards=Number(/kickoff (\d+) yards/i.exec(p.txt)?.[1])||100;
- const start=yards-35,sg=random()<.5?-1:1,catchY=sg*(2+random()*4),lane=11+random()*3;
+ const kickSpot=S.safetyKick||35,start=yards-kickSpot,sg=random()<.5?-1:1,catchY=sg*(2+random()*4),lane=11+random()*3;
  let id=p.krId;
  for(let j=i-1;j>=0&&id==null;j--){
    const z=g.plays[j],row=(z.d||[]).find(v=>v[1]==='krY'&&v[2]===yards&&(v[3]==null||v[3]===p.pos));
@@ -27710,14 +27728,14 @@ function fvKickSix(S,g,i){
  if(id!=null&&fvPl(id))R.pl=fvPl(id);
  const put=(a,t,u,v,stop=0)=>a.k.push({t:t*U,x:S.X(u),y:S.Y(v),s:stop});
  for(const a of S.act)a.k=[a.k[0]];
- put(R,1.6,62.5,R.v);put(R,land-.48,start,catchY,1);put(R,land,start,catchY);
+ put(R,1.6,62.5+(35-kickSpot),R.v);put(R,land-.48,start,catchY,1);put(R,land,start,catchY);
  const path=t=>{
    const l=t<.98?speed*t*t/1.96:speed*(t-.49);
    const glide=(a,b)=>{const x=clamp((l-a)/(b-a),0,1);return x*x*(3-2*x)};
    return [start-l,sg*(sg*catchY+(lane-sg*catchY)*glide(0,24)+6.9*glide(26,45)-2.8*glide(59,92))];
  };
  for(let t=.1;t<run-.055;t+=.1)put(R,land+t,...path(t));
- put(R,finish,...path(run));put(R,finish+.62,-40.6,path(run)[1],1);
+ put(R,finish,...path(run));put(R,finish+.62,-kickSpot-5.6,path(run)[1],1);
  // Ten coverage lanes, staggered blocks and a seam between the hashes and numbers.
  for(let j=0;j<10;j++){
    const a=cover[j],b=other[j],y=lane+[-34,-29,-24,-19,-14,-9,-5,-2.9,3.2,8.5][j];
@@ -28025,7 +28043,12 @@ function hlPlan(g,base,fd){
      (a 25+ yard gain): that one setup play may be shown with the score. Everything else is skipped without being shown. */
   const PRE=500,CARD=1000,FINAL=1800,INTRO=g.neutral?3900:900,HOLD_BIG=1100,HOLD_STD=800,CAP=56000,HARD=70000;
   b.forEach((x,i)=>{x.ko=0;x.pat=0;x.show=0;x.card='';x.jump=null;x.sum=null;});
-  const pat2=i=>{const pa=patOf(g,i);return pa&&pa.two&&closeG&&((P[i].q||0)+1)>=4;};
+  const pat2=i=>{const pa=patOf(g,i);if(!pa)return false;
+    // In a condensed reel the deciding conversion is part of the highlight.
+    const m=P[i].sc[pa.s]-P[i].sc[1-pa.s];
+    const terminal=i===tdIdxBefore(g,P.length)&&m>0&&m-pa.pts<=0;
+    return terminal||pa.two&&closeG&&((P[i].q||0)+1)>=4;
+  };
   /* drives */
   const drives=[];{let cur=null;P.forEach((p,i)=>{if(p.type==='note')return;if(!cur||cur.pos!==p.pos||cur.end){cur={pos:p.pos,ps:[]};drives.push(cur);}cur.ps.push(i);const post=p.post||[p.pos];
       if((p.sc&&p.sc.some((v,k)=>v!==scB(i)[k]))||post[0]!==p.pos||['punt','fg','miss','int','fum','safety','td'].includes(p.type))cur.end=1;});}
@@ -28075,6 +28098,7 @@ function liveMoveSpot(g,L,index,phase){
   const duration=L.speed===2?700:L.speed===3?1000:1350;
   if(!fvSpotStart(g,index,duration))return false;
   L.ph=phase;
+  if(phase==='kospot')paintLiveBoard(livePublishedFrame(g,L),false);
   document.querySelector('#lvMo .lv-card')?.classList.add('out');
   schedLive(duration+(L.speed===2?120:260));
   return true;
@@ -28137,6 +28161,7 @@ function liveTryStep(g,L,plan){
     const i=tdIdxBefore(g,L.idx),attempt=patOf(g,i);
     L.patDone=i;
     L.ph=null;
+    if(L.finalTry){L.finalTry=false;L.playing=false;}
     renderLive(true);
     patTag(attempt);
     schedLive(L.speed===1?950:L.speed===2?330:600);
@@ -28210,7 +28235,12 @@ function liveSnapStep(g,L,plan){
   L.ph=null;
   L.sum=null;
   L.idx++;
-  if(L.idx>=g.plays.length)L.playing=false;
+  if(L.idx>=g.plays.length){
+    // A conversion is stored in the preceding score, not on its own log row.
+    // Only the normal advance owns this last broadcast beat. Skip remains final.
+    L.finalTry=!!(!liveCalm()&&patOf(g,tdIdxBefore(g,L.idx))&&plan[tdIdxBefore(g,L.idx)]?.pat);
+    if(!L.finalTry)L.playing=false;
+  }
   FV.nb=s.hold+(plan[L.idx]?.pre||0);
   renderLive(true);
   liveAfter(g,n);
@@ -28223,6 +28253,8 @@ function tickLive(){
   if(FV.cv?.style.opacity==='0'&&L?.ph!=='jmp')FV.cv.style.opacity='1';
   if(!L?.playing||!g)return;
   if(L.idx>=g.plays.length){
+    if(L.finalTry&&liveTryStep(g,L,livePlan(g,L)))return;
+    L.finalTry=false;
     L.playing=false;
     L.ph=null;
     renderLive(true);
@@ -28240,7 +28272,16 @@ function tickLive(){
       marker.coachPunt=true;
     }
     session.seq++;session.driver.step(null);coachFinishSession(session);
-    L.plan=null;renderLive(false);schedLive(50);return;
+    L.plan=null;renderLive(false);
+    // When the real auto call is set, let its transition finish before the
+    // snap. Keep the existing wait for manual special teams and reduced motion.
+    let wait=50;
+    if(session.auto&&!liveCalm()&&FV.scene?.set&&FV.scene.S.p===g.plays[L.idx]){
+      const fast=L.speed===2,sc=FV.scene,scheduled=livePlan(g,L)[L.idx]?.pre||0;
+      const settle=Math.max(fast?260:460,sc.cut?420:0,sc.delay+sc.blend)+(fast?60:150);
+      wait=Math.max(wait,settle-scheduled);
+    }
+    schedLive(wait);return;
   }
   if(s.jump!=null&&(!L.ph||L.ph==='jmp'))return liveHighlightStep(g,L,s);
   if(liveKickStep(g,L,s))return;
@@ -28592,6 +28633,14 @@ function fvPassUnit(S,p){
  assign(0,0,0,[]);line.forEach((a,j)=>pairs.set(a,slots[j]));
  const pickup=new Map([...pairs].map(([a,b])=>[b,a]));
  const rb=off.find(a=>a.key.endsWith('RB')),side=Math.sign((screen&&rb?loc(rb,T)[1]:rb?.v)||q.v)||1;
+ // A back selling a called play fake is not a sixth lineman at the snap.
+ // Keep the quarterback's actual footwork, snap and throw; the back crosses
+ // his front hip and then becomes available to protect.
+ const fake=!!(F&&rb&&backs.includes(rb)&&rb.protect==='fake'&&PB_PASS[S.pc?.c]?.pa&&Math.abs(rb.v)<5.5&&rb.u<-3&&T>1.6),
+       offset=rb&&Math.abs(rb.v)>1,meshT=offset?.65:.87,
+       meshQB=fake?loc(q,meshT):[0,0],
+       cross=offset?-Math.sign(rb.v):Math.sign(meshQB[1])||1;
+ if(fake)S.fakeMeshTime=meshT*U;
  const inner=line.filter(a=>Math.abs(pairs.get(a).v)<=2.1);
  const won=D.find(a=>S.anch?.some(h=>h[0]===a&&Math.abs(h[1]-T*U)<105));
  const pressure=/pressure|hurried/i.test(p.txt)||p.fe?.r?.o==='hur';
@@ -28641,7 +28690,11 @@ function fvPassUnit(S,p){
      }else if(a===runner&&t>unlock-.15){
        y+=sign*clamp((t-unlock+.15)*3,0,1.55);
      }
-     if(!pull.has(b))x=Math.max(qx+1.22,x);
+     if(fake&&b===rb&&t<meshT+.52){
+       const [mx,my]=meshQB,through=clamp((t-meshT)/.48,0,1);
+       x=mx+(offset?.72:.04)+through*(offset?1.05:2.1);
+       y=my+(offset?0:cross*.66)+cross*through*(offset?1.85:.88);
+     }else if(!pull.has(b))x=Math.max(qx+1.22,x);
      move(r,(x-r.x)*6.2,(y-r.y)*6.2,OL.includes(b)?5.6:6.45,14,dt);
    }
    for(const a of D){
@@ -28652,6 +28705,12 @@ function fvPassUnit(S,p){
        const dx=qx-r.x,dy=(arc?sideA*7.3:qy)-r.y,d=hyp(dx,dy)||.001;
        const pace=arc?7.6:Math.min(8.04,Math.max(b?4.85:3.8,(d-.88)/Math.max(.15,T+.045-t)));
        move(r,pace*dx/d,pace*dy/d,8.04,16.8,dt);
+     }else if(fake&&b===rb&&t<meshT+.45&&hyp(r.x-state.get(b).x,r.y-state.get(b).y)>1.75){
+       // The free edge works toward the quarterback, not toward the fake
+       // back's mesh point, until their paths actually meet.
+       const sign=Math.sign(a.v)||1,edgeY=sign*Math.max(4.5,Math.abs(a.v)*.8);
+       const y=r.x>qx+1.4?edgeY:qy,dx=qx+.72-r.x,dy=y-r.y;
+       move(r,dx*2.3,dy*2.3,7.1,16,dt);
      }else{
        const z=state.get(b),angle=edge?sideA*(.22+.74*set):.21*Math.sin(a.v*2+3*t);
        // Pressure and protection share a contact surface. No independent
@@ -29246,6 +29305,23 @@ function fvStage(S,g,i){
    }
    const [x,y]=fvAt(a.k,end*sc);keys.push({t:end*sc,x,y,s:a===hit?1:0});
    a.k=keys.concat(a.k.filter(k=>k.t>end*sc+12));
+ }
+ // Until the pocket actually collapses, the secondary cannot know this
+ // pass will be a sack. Carry the same routes and shell as on a throw;
+ // rushers and the credited finisher retain their original pocket paths.
+ if(sack&&!run&&!flight&&end>.35){
+   const secondary=D.filter(a=>a!==hit&&!front(a));
+   const releases=wide.filter(w=>!w.protect);
+   if(secondary.length&&releases.length){
+     fvShell(secondary,releases,S.pc?.cv,S.cap,end,at,add,clean,S.dir);
+     // Coast through the whistle instead of turning toward an already
+     // down passer or taking one more full-speed stride off the field.
+     for(const a of secondary){
+       const z=at(a,end),prev=at(a,Math.max(0,end-.15));
+       const coast=Math.min(1.0,Math.max(0,whistle-end)/.15*.40);
+       add(a,whistle,z[0]+(z[0]-prev[0])*coast,z[1]+(z[1]-prev[1])*coast,1);
+     }
+   }
  }
  return true;
 }
@@ -30014,7 +30090,254 @@ function fvJarredLoose(S){
  S.mv.push({kind:'down',a:w,t0:t+.09*U,t1:e+.25*U});
  S.fx.push({a:w,t});S.jarredHit=true;
 }
+function fvRouteSupport(S){
+ const p=S.p;
+ if(!S.rt||S.staged!=='pass'||!p||p.nul||p.m?.ff!=null||p.m?.fl||!p.d?.some(x=>x[1]==='cmp'))return;
+ const ball=S.ball,thr=ball.find(b=>b.sp==='thr'),carry=thr&&ball.find(b=>b.a&&b.k==='h'&&b.a.tm===S.ot&&Math.abs(thr.t1-b.t0)<1);
+ if(!carry)return;
+ const U=1000/FV_RTK,step=.05*U,car=carry.a,end=carry.t1,at=(a,t)=>fvAt(a.k,t),gap=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ if(end-carry.t0<1.15*U)return;
+ for(const a of S.act){
+   if(a===car||a.tm!==S.ot||a.protect||!/o(W\d+|TE\d*|RB\d*)$/.test(a.key)||S.mv.some(m=>m.a===a)||S.fx.some(f=>f.a===a))continue;
+   const others=S.act.filter(b=>b!==a),opp=others.filter(b=>b.tm!==a.tm);
+   let t=carry.t0+.46*U;
+   // Do not pull someone out of a real block, or start him before the catch.
+   for(;t+.55*U<end;t+=.10*U){
+     const q=at(a,t),old=at(a,t-.35*U),mid=at(a,t-.17*U),c=at(car,t),c0=at(car,t-.35*U);
+     if(gap(old,mid)+gap(mid,q)<.31&&gap(c,c0)>1.25&&gap(q,c)<35&&opp.every(b=>gap(q,at(b,t))>2.35))break;
+   }
+   if(t+.55*U>=end)continue;
+   const start=t,pre=at(a,t-.10*U),o=at(a,t),keys=a.k.filter(k=>k.t<t-.01);
+   const flank=Math.sign(o[1]-at(car,t)[1])||(a.v<0?-1:1);
+   let x=o[0],y=o[1],vx=(x-pre[0])/.1,vy=(y-pre[1])/.1;
+   keys.push({t,x,y});
+   // Support an adjacent lane, not the carrier's actual path. Observe current
+   // possession and heading only; the ending spot is not a target.
+   while(t<S.dur-.001){
+     const d=Math.min(step,S.dur-t),dt=d/U,live=t<end,c=at(car,Math.min(t,end)),prev=at(car,Math.max(carry.t0,Math.min(t,end)-.22*U));
+     let tx=c[0]+(c[0]-prev[0])*1.5+S.dir*2.7,ty=clamp(c[1]+flank*3.3+(c[1]-prev[1])*.55,1,FV_FW-1);
+     const dx=tx-x,dy=ty-y,h=Math.hypot(dx,dy)||1,pace=live?Math.min(7.15,h*1.2):0;
+     let wx=pace*dx/h,wy=pace*dy/h;
+     if(live)for(const b of others){
+       const v=at(b,t+d),ax=x-v[0],ay=y-v[1],g=Math.hypot(ax,ay);
+       if(g<2.4&&g>.001){
+         const closing=(wx*ax+wy*ay)/g;
+         if(closing<0){const f=clamp((2.4-g)/1.2,0,1);wx-=closing*f*ax/g;wy-=closing*f*ay/g;}
+         const push=clamp((1.55-g)*5,0,4.3);wx+=push*ax/g;wy+=push*ay/g;
+       }
+     }
+     const change=Math.hypot(wx-vx,wy-vy),w=Math.min(1,(live?11:18)*dt/Math.max(.01,change));vx+=(wx-vx)*w;vy+=(wy-vy)*w;
+     const v=Math.hypot(vx,vy),r=Math.min(1,7.6/Math.max(v,.01));vx*=r;vy*=r;
+     x=clamp(x+dt*vx,-9.1,109.1);y=clamp(y+dt*vy,.3,FV_FW-.3);
+     t+=d;keys.push({t,x,y,s:0});
+   }
+   a.k=keys;
+ }
+}
+function fvFairCatchFinish(S){
+  if(!S||S.p?.type!=='punt'||!/fair catch by /i.test(S.p.txt||''))return;
+  const B=S.ball||[],boot=B.find(b=>b.sp==='boot'),h=B.find(b=>b.k==='h'&&b.a?.key.endsWith('qR')&&b.t0>=((boot?.t1??1e9)-1));
+  if(!boot||!h)return;
+  const r=h.a,tc=h.t0,K=S.rt?FV_RTK:1,U=1000/K;
+  S.fairSignal={a:r,t0:Math.max(boot.t0+.15*U,tc-1.45*U),t1:tc-.20*U};
+  // The stop metadata kept the returner planted while his catch was resolved.
+  // Now pose the *standing* dead-ball receiver, not a tackled player.
+  delete h.down;h.quiet=1;h.fair=1;
+  const pos=fvAt(r.k,tc),start=Math.max(boot.t0,tc-1.4*U),end=Math.max(tc,S.dur),stop=2.2;
+  for(const a of S.act){
+    if(a.tm===r.tm)continue;
+    const old=a.k,base=fvAt(old,start),v=[base[0]-pos[0],base[1]-pos[1]],mag=Math.hypot(...v)||1,
+          axis=[v[0]/mag,v[1]/mag],smooth=f=>f*f*(3-2*f);
+    let close=false;
+    for(let t=start;t<=end+19;t+=20){const q=fvAt(old,Math.min(t,end));if(Math.hypot(q[0]-pos[0],q[1]-pos[1])<stop+1){close=true;break;}}
+    if(!close)continue;
+    const ks=old.filter(k=>k.t<start);
+    // Ease the last stride out on the approach side; don't cross through the catch or reverse course.
+    for(let j=0,n=Math.ceil((end-start)/20);j<=n;j++){
+      const t=Math.min(end,start+j*20),p=fvAt(old,t),x=p[0]-pos[0],y=p[1]-pos[1],d=x*axis[0]+y*axis[1],lat=x*axis[1]-y*axis[0];
+      const room=Math.sqrt(Math.max(0,stop*stop-lat*lat)),fade=smooth(clamp((t-start)/(.50*U),0,1))*smooth(clamp((stop+1.2-Math.abs(lat))/1.2,0,1)),
+        delta=room>0&&d<room+1?(d>room-1?(room+1-d)**2/4:room-d)*fade:0;
+      ks.push({t,x:p[0]+axis[0]*delta,y:clamp(p[1]+axis[1]*delta,.5,FV_FW-.5),s:j===n?1:0});
+    }
+    a.k=ks;
+  }
+}
+function fvOnsideLanes(S){
+ const os=onsideOf(S?.p);if(!os)return;
+ const B=S.ball||[],pos=B.find(b=>b.k==='h'&&b.a),loose=B.find(b=>b.sp==='g'&&!b.tee&&pos&&Math.abs(b.t1-pos.t0)<2);
+ if(!loose||!pos||!loose.B)return;
+ const kicks=B.filter(b=>b.sp==='boot'),last=kicks.at(-1),winner=pos.a;
+ if(!last||!last.A||!last.B)return;
+ const gathered=fvAt(winner.k,pos.t0),bx=gathered[0],by=gathered[1],first=kicks[0].t0;
+ loose.B=[bx,by];
+ // The last clean skip should be gathered on the move, not after a
+ // half-second rest at the exact recovery spot. Preserve the possession cut.
+ const dx=bx-last.A[0],dy=by-last.A[1],len=Math.hypot(dx,dy)||1,step=Math.min(1.65,len*.55);
+ const hop=[bx-dx*step/len,by-dy*step/len];last.B=hop;loose.A=hop;loose.h=3;loose.sp='boot';
+ // Preserve the already cast recoverer and nearest legitimate challengers.
+ // The other men key the direction of the first bounce, not an eventual pile:
+ // maintain outside leverage and keep an insurance player behind the contest.
+ for(const tm of [0,1]){
+   const crew=S.act.filter(a=>a.tm===tm&&!/kK$/.test(a.key)),origin=a=>a.k[0],
+         cost=a=>Math.hypot(origin(a).x-bx,origin(a).y-by),
+         ranked=crew.filter(a=>a!==winner).sort((a,b)=>cost(a)-cost(b)),
+         near=new Set(ranked.slice(0,tm===winner.tm?1:2));
+   for(const a of ranked){
+     if(near.has(a))continue;
+     const q=origin(a),wide=Math.abs(q.y-by),rt=tm!==os.kicker&&/rb\d+$/.test(a.key),
+           lane=rt?.25:clamp(.50-.011*wide,.23,.50),advance=rt?.49:clamp(.91-.0065*wide,.65,.91);
+     for(const k of a.k){if(k.t<=first)continue;
+       const pct=clamp((k.t-first)/Math.max(1,loose.t0-first),0,1),read=pct*(2-pct);
+       k.x=q.x+(k.x-q.x)*(1-(1-advance)*read);
+       k.y=q.y+(k.y-q.y)*(1-(1-lane)*read);
+     }
+   }
+ }
+}
+function fvTakeTouchback(S){
+ const p=S.p;
+ if(p?.type!=='int'||p.nul||!(/in the end zone.*touchback/i.test(p.txt)))return;
+ const B=S.ball,flight=B.find(b=>b.sp==='thr'),held=B.find(b=>b.gold&&b.a&&b.k==='h');
+ if(!flight||!held||held.a.tm===S.ot||Math.abs(held.t0-flight.t1)>1)return;
+ const t=held.t0,end=held.t1,U=1000/(S.rt?FV_RTK:1),knee=t+.43*U;
+ if(knee+.07*U>=end)return;
+ const car=held.a,at=(a,q)=>fvAt(a.k,q),c=at(car,t),dir=S.dir,goal=dir>0?100:0;
+ if((c[0]-goal)*dir<0)return; // don't invent an end-zone catch from a mismatching legacy record
+ const seed=(a)=>{
+   const now=at(a,t),old=at(a,t-.16*U),vx=(now[0]-old[0])/.16,vy=(now[1]-old[1])/.16,
+     f=Math.min(1,6/(Math.hypot(vx,vy)||1));
+   return {a,x:now[0],y:now[1],vx:vx*f,vy:vy*f,keys:a.k.filter(z=>z.t<t-.001)};
+ };
+ const C=seed(car),who=S.act.find(a=>a.tm===S.ot&&fvActPl(S,a)?.id===p.m?.tg),
+   W=who&&Math.hypot(...at(who,t).map((v,j)=>v-c[j]))<3.2?seed(who):null;
+ const nx=W?W.x-C.x:0,ny=W?W.y-C.y:0,n=Math.hypot(nx,ny)||1;
+ // Carry the jump's momentum into the landing, then settle on one knee.
+ // If the target contested the catch, he lands on his own shoulder of
+ // the defender; a fallen receiver does not slide straight through him.
+ const steps=Math.ceil(.43/.035);
+ for(let j=0;j<=steps;j++){
+   const f=j/steps,ds=.43*(f-f*f+f*f*f/3);
+   let x=C.x+C.vx*ds,y=C.y+C.vy*ds;
+   x=goal+dir*clamp((x-goal)*dir,Math.min(.05,(C.x-goal)*dir),9.6);y=clamp(y,.3,FV_FW-.3);
+   const tm=t+f*.43*U; C.keys.push({t:tm,x,y});
+   if(W){let wx=W.x+W.vx*ds,wy=W.y+W.vy*ds;
+     const room=Math.min(1.22,n+.28*f),r=(wx-x)*nx/n+(wy-y)*ny/n;
+     if(r<room){wx+=nx/n*(room-r);wy+=ny/n*(room-r);}
+     W.keys.push({t:tm,x:clamp(wx,-9.7,109.7),y:clamp(wy,.3,FV_FW-.3)});
+   }
+ }
+ for(const d of [C,W].filter(Boolean)){d.keys.push({...d.keys.at(-1),t:S.dur,s:1});d.a.k=d.keys;}
+ // Use the ordinary knee/down pose even in condensed film. Do not create
+ // a tackle on this uncredited touchback. Keep the ball on the interceptor.
+ const i=B.indexOf(held);held.t1=knee;
+ B.splice(i+1,0,{...held,t0:knee,t1:end,down:1,quiet:1});
+}
+function fvFreePlacekick(S){
+  if(!S?.safetyKick)return;
+  const b=S.ball.find(v=>v.fromTee);
+  if(!b?.A)return;
+  const a=S.act.find(v=>v.tm===S.ot&&v.key.endsWith('k4'));
+  if(!a)return;
+  // Off the ground, supported by a teammate. The holder joins coverage
+  // after the kick; the returner, catch point and official spot stay intact.
+  S.tee=null;delete b.fromTee;
+  for(const v of S.ball)if(v.tee)delete v.tee;
+  const old=a.k,ox=b.A[0]-.15*S.dir,oy=b.A[1]-1.00,t0=b.t0,t1=Math.min(S.dur,t0+(S.rt?1000/FV_RTK:680));
+  const E=fvAt(old,t1);a.k=[{x:ox,y:oy,t:0,s:1},{x:ox,y:oy,t:t0,s:1}];
+  for(let j=1;j<=12;j++){let u=j/12,f=u*u*(2-u);a.k.push({t:t0+(t1-t0)*u,x:ox+(E[0]-ox)*f,y:oy+(E[1]-oy)*f,s:0});}
+  a.k.push(...old.filter(k=>k.t>t1+.001));
+}
+function fvMuffSecondEffort(S){
+ if(S?.p?.type!=='punt'||!S.p.m?.muff)return;
+ const balls=S.ball,h=balls.find(b=>b.k==='h'&&b.a&&b.quiet&&b.down),loose=h&&balls[balls.indexOf(h)-1],flight=h&&balls[balls.indexOf(h)-2];
+ const r=S.act.find(a=>a.key.endsWith('qR')&&a.tm!==h?.a?.tm);
+ if(!r||!loose?.A||!loose.B||flight?.sp!=='boot')return;
+ const U=1000/(S.rt?FV_RTK:1),at=t=>fvAt(r.k,t),gather=fvAt(h.a.k,h.t0),touch=flight.B||loose.A;
+ loose.A=touch;loose.B=gather;
+ // The catcher reacts to where the ball bounced, but stays out of
+ // the recovering gunner's space. No catch or possession is credited.
+ const t0=loose.t0+.14*U,pt=at(t0),near=fvAt(h.a.k,loose.t0),rear=near[0]<gather[0]?1:-1;
+ const side=Math.abs(pt[1]-gather[1])>.26?Math.sign(pt[1]-gather[1]):Math.sign(pt[1]-S.by)||1;
+ const x=clamp(gather[0]+rear*.62,-9.3,109.3),y=clamp(gather[1]+side*1.65,.35,FV_FW-.35);
+ if(S.dur<t0+.24*U)return;
+ const vx=x-pt[0],vy=y-pt[1],go=t0+Math.min(.47*U,S.dur-t0),
+       f=Math.min(1,(go-t0)/U*4.1/Math.max(.1,Math.hypot(vx,vy)));
+ const path=r.k.filter(k=>k.t<t0);path.push({t:t0,x:pt[0],y:pt[1]});
+ for(let i=1;i<=7;i++){const w=i/7,p=w*w*(3-2*w);path.push({t:t0+w*(go-t0),x:pt[0]+vx*p*f,y:pt[1]+vy*p*f,s:i===7?1:0});}
+ if(go<S.dur)path.push({...path.at(-1),t:S.dur});r.k=path;
+}
+function fvReturnShoulder(S){
+ const tr=S.turn;
+ if(!tr||S.bad||!S.rt||S.p?.nul)return;
+ const b=S.ball.find(b=>b.a&&b.gold&&Math.abs(b.t0-tr.start)<1);
+ if(!b)return;
+ const car=b.a,U=1000/FV_RTK,dt=.045*U,get=(a,t)=>fvAt(a.k,t);
+ if(tr.end-tr.start<.85*U)return;
+ for(const a of S.act){
+   if(a===car||a===tr.tk||a.tm===car.tm||S.fx.some(f=>f.a===a&&f.t>=tr.start))continue;
+   // Only unplanned cross-throughs in live pursuit; let a real wrap or
+   // the contest at the catch play as staged.
+   const from=tr.start+.12*U,to=tr.end-.19*U;
+   let near=null,last=null;
+   for(let t=from;t<to;t+=dt){
+     const r=get(car,t),d=get(a,t),gap=Math.hypot(r[0]-d[0],r[1]-d[1]);
+     if(gap<.72){
+       if(!near)near={t,gap};
+       else if(gap<near.gap)near={t,gap};
+       last=t;
+     }else if(near&&last-near.t>.16*U)break;
+   }
+   if(!near)continue;
+   const m=near.t,t0=Math.max(tr.start,m-.30*U),t1=Math.min(tr.end,m+.38*U);
+   const start=get(a,t0),path=get(car,t0),end=get(a,t1),goal=get(car,t1);
+   const lateral=start[1]-path[1],after=end[1]-goal[1];
+   // Use that pursuer's approach side when he's within a stride; prefer
+   // the field-facing shoulder next to a sideline.
+   const r=get(car,m);
+   const sign=r[1]<1.15?1:r[1]>FV_FW-1.15?-1:Math.sign(Math.abs(lateral)>.14?lateral:after)||1;
+   const old=a.k,k=old.filter(v=>v.t<t0-.001),n=Math.ceil((t1-t0)/(.028*U));
+   const sm=x=>x*x*(3-2*x);
+   for(let j=0;j<=n;j++){
+     const t=t0+j*(t1-t0)/n,p=fvAt(old,t),c=get(car,t),dx=p[0]-c[0],dy=p[1]-c[1];
+     const weight=sm(clamp(Math.min((t-t0)/(.17*U),(t1-t)/(.17*U)),0,1)),
+       room=Math.sqrt(Math.max(0,1.09*1.09-dx*dx)),push=Math.min(1.55,Math.max(0,room-sign*dy))*weight;
+     k.push({t,x:p[0],y:clamp(p[1]+sign*push,.22,FV_FW-.22),s:0});
+   }
+   a.k=k.concat(old.filter(v=>v.t>t1+.001));
+ }
+}
+function fvSettleDownedPunt(S){
+ if(S?.p?.type!=='punt'||S.p.nul||S.p.m?.muff||S.p.m?.pb||!/downed at/i.test(S.p.txt||''))return;
+ const B=S.ball,hold=B.at(-1),skip=B.at(-2),kick=B.at(-3);
+ if(!hold?.quiet||!hold.down||!hold.a||skip?.sp!=='boot'||kick?.sp!=='boot'||!skip.A||!skip.B||Math.abs(hold.t0-skip.t1)>1)return;
+ const U=1000/(S.rt?FV_RTK:1),T=skip.t1-skip.t0,A=skip.A,E=skip.B,g=hold.a,base=g.k,at=fvAt(base,hold.t0);
+ if(T<.2*U||Math.hypot(at[0]-E[0],at[1]-E[1])>1.65)return;
+ // Do not make a turf rebound last until the coverage arrives. Keep the
+ // original landing, official spot, downing time and identities intact.
+ const t=skip.t0,c=t+Math.min(.39*U,T*.62),r=Math.min(skip.t1,c+.32*U);
+ const M=[A[0]+.78*(E[0]-A[0]),A[1]+.78*(E[1]-A[1])];
+ const parts=[{...skip,t1:c,B:M,h:3},{k:'a',sp:'ground',t0:c,t1:r,A:M,B:E,h:0}];
+ if(r<skip.t1)parts.push({k:'a',sp:'ground',t0:r,t1:skip.t1,A:E,B:E,h:0});
+ B.splice(B.length-2,1,...parts);
+ // Reach the ball, not the other way around. Ease the final stride into
+ // contact, then stay put through the whistle; nobody gains possession.
+ const start=hold.t0-Math.min(.55*U,T),k=base.filter(v=>v.t<start);
+ const dx=E[0]-at[0],dy=E[1]-at[1],n=14;
+ for(let i=0;i<=n;i++){
+   const f=i/n,u=f*f*(3-2*f),a=start+f*(hold.t0-start),p=fvAt(base,a);
+   k.push({t:a,x:p[0]+u*dx,y:p[1]+u*dy,s:0});
+ }
+ k.push({t:Math.max(hold.t0+1,S.dur),x:E[0],y:E[1],s:0});g.k=k;
+}
 function fvKeepScene(ck,S){
+  fvSettleDownedPunt(S);
+  fvReturnShoulder(S);
+  fvMuffSecondEffort(S);
+  fvFreePlacekick(S);
+  fvTakeTouchback(S);
+  fvOnsideLanes(S);
+  fvFairCatchFinish(S);
+  fvRouteSupport(S);
   fvJarredLoose(S);
   fvYacFit(S);
   fvSetLeverage(S);
@@ -30053,6 +30376,7 @@ function fvCoachShell(g,i,ko,rt){
     }
     S.ball=[{k:'a',A:[S.P0,S.by],B:[S.P0,S.by],t0:0,t1:1}];
   }
+  if(S.safetyKick)fvFreePlacekick(S);
   scenes.set(ck,S);return S;
 }
 function fvScript(g,i,ko,rt=fvRT()){
@@ -30069,7 +30393,8 @@ function fvScript(g,i,ko,rt=fvRT()){
     }
     S=fvStandalone(g,i,ko);if(S){fvKeepScene(ck,S);return S;}
     if(!ko&&rt){S=fvDirect(g,i);if(S){fvStride(S);fvCallAction(S,g,i,ko);fvCatchPoint(S);fvKeepScene(ck,S);return S;}}
-    S=fvCast(g,i,ko,rt);
+    // A compact replay must still show the block, not a normal punt and a false returner.
+    S=fvCast(g,i,ko,rt||(!ko&&g.plays[i]?.type==='punt'&&!!g.plays[i].m?.pb));
     try{fvBallSane(S);}catch(e){softErr('fvBallSane',e);}
     try{fvDownStill(S);}catch(e){softErr('fvDownStill',e);}
     try{fvNames(S,g,i,ko);fvOobFinish(S,g,i,ko);}catch(e){softErr('fvNames',e);}
@@ -30360,6 +30685,10 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
     let m=EX_ARR[x*n+y];if(!m){m=new Uint8Array(N);EX_ARR[x*n+y]=m;EX_ARR[y*n+x]=m;}
     for(let k=k0;k<=k1;k++)if(T[k]>=t0&&T[k]<=t1&&(!m[k]||v<m[k]))m[k]=v;};   /* (1: hand to hand or ball to hands, no limit; 2: a tackle, bodies wrapped together but never inside each other; 3: two men going up for a ball, shoulder to shoulder, three quarters of a yard apart) */
   for(let j=1;j<B.length;j++){const p=B[j-1],q=B[j];if(p.k==='h'&&q.k==='h'&&p.a&&q.a&&p.a!==q.a)exAdd(p.a,q.a,p.a.tm===q.a.tm?0:p.t1-600,q.t0+450);}   /* (a handoff hand to hand: a ball that was loose or in the air in between is no handoff) */
+  // Allow shoulder distance only between these two bodies at a called fake,
+  // including the cloned pre-throw read. No guess at the pass target is used.
+  if(S.fakeMeshTime){const q=A.find(a=>a.key.endsWith('oQB')),r=A.find(a=>a.key.endsWith('oRB')),u=1000/FV_RTK;
+    exAdd(q,r,S.fakeMeshTime-.32*u,S.fakeMeshTime+.33*u,3);}
   const rcv=b=>b.to||(held.find(h=>Math.abs(h.t0-b.t1)<5)||{}).a;
   B.forEach(b=>{if(b.k==='a'&&b.from){const to=rcv(b);if(to)exAdd(b.from,to,b.t0-200,b.t1+300);}});
   const hits=(S.fx||[]).filter(f=>f.a);hits.forEach(f=>{if(f.pressure&&S.qContact){exAdd(f.a,S.qContact.q,f.t-115,f.t+450,2);return;}const k=fr(f.t-1),c=CAR[k]>=0?A[CAR[k]]:(dn&&dn.t0<=f.t+800&&dn.a);if(!c)return;
@@ -31473,7 +31802,7 @@ const patStrip=t=>(t||'').replace(/\. Two-point try (is GOOD|fails)/,'').replace
 const patLine=pa=>pa.two?(pa.ok?'Two-point try is good':'Two-point try fails'):`${pa.k?pa.k+' extra':'Extra'} point is ${pa.ok?'good':'no good'}`;
 /* the try still to be shown: the touchdown just before the current spot in the log, until its try has been played */
 function patPend(g,L){
-  const n=L.idx;if(n<=0||n>=g.plays.length||declTD(g,n)||liveCalm())return null;
+  const n=L.idx;if(n<=0||(n>=g.plays.length&&!L.finalTry)||declTD(g,n)||liveCalm())return null;
   const ti=tdIdxBefore(g,n);if(ti<0||L.patDone===ti)return null;
   if((L.freeze?.speed??L.speed)===3&&L.ph!=='pat'){const pl=livePlan(g,L);if(!(pl[ti]&&pl[ti].pat>0))return null;}   /* Highlights: only a try the recap chose to show */
   const pa=patOf(g,ti);return pa?{...pa,i:ti}:null;
@@ -32316,9 +32645,14 @@ function fvBlockedPunt(S,c){
     const run=Math.min(14,Math.max(0,(tE-tB-100)*spd(Rt)*.76));
     go(S,Rt,tB+100,Rt.u,Rt.v,1);
     go(S,Rt,tE,Rt.u-run,Rt.v*.9,1);
-    ex.forEach(([a,off])=>{const qb=cur(a,tB);T=Math.max(T,hyp(end[0]+off[0]-qb[0],end[1]+off[1]-qb[1])/(spd(a)*.8)+200);});
-    ex.forEach(([a,off])=>{const qb=cur(a,tB);cut(a,tB);go(S,a,tB+60,qb[0],qb[1]);go(S,a,tB+T,end[0]+off[0],end[1]+off[1],1);});tEnd=Math.max(tEnd,tB+T);}
-  if(bk&&bk!==rec){const qb=cur(bk,tB);cut(bk,tB+1);go(S,bk,tB+50,qb[0],qb[1]);const end=tgt(tE);const tb2=tB+Math.max(400,hyp(end[0]+1-qb[0],end[1]-qb[1])/(spd(bk)*.8)+200);tEnd=Math.max(tEnd,tb2);go(S,bk,tb2,end[0]+1,end[1]+(qb[1]>end[1]?1.4:-1.4),1);}
+    // The whistle belongs to the recovery or return, not the farthest gunner.
+    // Each trailing player can cover only his own stride budget before pulling up.
+    for(const [a,off] of ex){
+      const qb=cur(a,tB),du=end[0]+off[0]-qb[0],dv=end[1]+off[1]-qb[1],d=hyp(du,dv)||1,
+            scale=Math.min(1,Math.max(0,T-220)*spd(a)*.75/d);
+      cut(a,tB);go(S,a,tB+60,qb[0],qb[1]);go(S,a,tE,qb[0]+du*scale,qb[1]+dv*scale,1);
+    }}
+  if(bk&&bk!==rec){const qb=cur(bk,tB);cut(bk,tB+1);go(S,bk,tB+50,qb[0],qb[1]);const end=tgt(tE);const dx=end[0]+1-qb[0],dy=end[1]+(qb[1]>end[1]?1.4:-1.4)-qb[1],f=Math.min(1,Math.max(0,tE-tB-190)*spd(bk)*.76/(hyp(dx,dy)||1));go(S,bk,tE,qb[0]+dx*f,qb[1]+dy*f,1);}
   if(!pb.k&&(sc||ret>0)){
     const U=1000/K,hold=S.ball.find(b=>b.a===rec&&b.yd),finish=hold&&hold.t1,dt=.05*U;
     if(finish>tR+.4*U)for(const a of kick){
@@ -33411,7 +33745,8 @@ function fvBuild(g,i,ko,pp){
 
   /* ---------- kickoffs and onside kicks ---------- */
   if(ko||os){
-    const kt=os?os.kicker:1-p.pos,dir=kt===0?1:-1,S=mk(physAbs(kt,35),dir,26.67,kt),rt=1-kt;
+    const kt=os?os.kicker:1-p.pos,dir=kt===0?1:-1,spot=os?35:fvFreeKickSpot(P,i),deep=35-spot,S=mk(physAbs(kt,spot),dir,26.67,kt),rt=1-kt;
+    if(deep)S.safetyKick=spot;
     let ylE=p.yl;for(let k=i-1;k>=0&&P[k].type==='note';k--){if(P[k].kor&&P[k].pen&&!P[k].decl&&P[k].kF!=null){ylE=P[k].kF;break;}}
     const F=physAbs(p.pos,ylE),uF=(F-S.P0)*dir;
     S.lead=0;S.z0=FV_ZW;S.kick=1;
@@ -33432,15 +33767,15 @@ function fvBuild(g,i,ko,pp){
       air(S,t3,te,b3,b3,0,'g');held(S,te,te+500,win,{down:1});hit(S,te,win);
       S.dur=te+500;return S;
     }
-    const front=[-18,-9,0,9,18].map((v,j)=>S.a(rt,'r'+j,13+(j%2)*1.5,v)),mid=[-12,0,12].map((v,j)=>S.a(rt,'rm'+j,29,v)),up=[-8,8].map((v,j)=>S.a(rt,'ru'+j,48,v)),Rt=S.a(rt,'rR',62.5,rr(-3,3));
+    const front=[-18,-9,0,9,18].map((v,j)=>S.a(rt,'r'+j,13+(j%2)*1.5,v)),mid=[-12,0,12].map((v,j)=>S.a(rt,'rm'+j,29,v)),up=[-8,8].map((v,j)=>S.a(rt,'ru'+j,48,v)),Rt=S.a(rt,'rR',62.5+deep,rr(-3,3));
     /* hang time and depth from the kicker's leg (about 4.0-4.4 s in the air at Speed 1 for a typical leg, longer and deeper for
        a big one); where it lands across the field from his accuracy */
     let krE=null;for(let j=i;j>=0&&!krE;j--){krE=((P[j]&&P[j].d)||[]).filter(x=>x[1]==='krY'&&(x[3]==null||x[3]===p.pos)).pop()||null;if(j<i&&P[j].type!=='note')break;}   /* (only this kickoff's own return: the scoring play before it, or the notes in between) */const krV=krE?krE[2]:null;   /* the return yards the engine credited (logged with the play before the snap) */
     const tb=p.yl===25&&!krE&&!koPenOf(g,i),legK=clamp((kpw-75)/20,-1,1),hang=RT?(tb?1880:1830)+legK*90+rr(-50,70):tb?1450:1650,tl=tk+hang;
-    const uC=tb?65+clamp(rr(2.5,7)+legK*1.5,1.5,9.5):krV!=null&&uF+krV<=68.5&&krV>=0?uF+krV:Math.min(65-clamp(rr(0,5)-legK*1.5,-1.5,6),uF+rr(14,24)),vC=rr(-9,9)*clamp(1.15-(kac-70)/80,.55,1.35);
+    const uC=tb?65+deep+clamp(rr(2.5,7)+legK*1.5,1.5,9.5):krV!=null&&uF+krV<=68.5+deep&&krV>=0?uF+krV:Math.min(65+deep-clamp(rr(0,5)-legK*1.5,-1.5,6),uF+rr(14,24)),vC=rr(-9,9)*clamp(1.15-(kac-70)/80,.55,1.35);
     air(S,0,tk,[S.X(0),S.Y(0)],[S.X(0),S.Y(0)],0,'g',{tee:1});air(S,tk,tl,[S.X(0),S.Y(0)],[S.X(uC),S.Y(vC)],36+legK*4,'boot',{fromTee:1});
     (S.anch=S.anch||[]).push([Rt,tk+65]);
-    go(S,Rt,tk+250,62.5,Rt.v);go(S,Rt,tl-140,uC,vC,1);
+    go(S,Rt,tk+250,62.5+deep,Rt.v);go(S,Rt,tl-140,uC,vC,1);
     cov.forEach(a=>go(S,a,tk-40,-.6,a.v));
     if(tb){
       S.kickTB=true;
@@ -33574,7 +33909,7 @@ function fvBuild(g,i,ko,pp){
       held(S,te,te+320,Rt,{down:1});go(S,gA,te,uE-.7,vE+rr(-.5,.5),1);go(S,gB,te+80,uE-rr(1,3),vE+rr(-3,3),1);hit(S,te,gA);
       S.dur=te+320;if(RT)try{fvPuntSim(S,{cov:[...line,w1,w2,pp,Pn],pile:[gB],blk:[...md,j1,j2],trail:rush,Rt,tl,te,rr,sg});}catch(e){softErr('fvPuntSim',e);}S.zw=[tk+100,S.dur];S.lead=dir*3;return S;}
     const fair=/fair catch/i.test(p.txt||'');
-    if(catches&&fair&&RT){/* a fair catch: the gunner closes and pulls up, hands off; the returner kneels with it */go(S,Rt,tl-160,uL,vL,1);held(S,tl,tl+420+gLate,Rt,{down:1});
+    if(catches&&fair){/* A fair catch ends possession here without a tackle. Keep a stop anchor until final spacing. */go(S,Rt,tl-160,uL,vL,1);held(S,tl,tl+420+gLate,Rt,{down:1});
       const ux=uL-1.6;go(S,gA,tl+40+gLate+260,ux,vL+rr(-1,1),1);}
     else if(catches&&m.muff){/* a muff: it goes off his hands and the coverage falls on it (the kicking team keeps it) */go(S,Rt,tl-160,uL,vL,1);const mu=uL-rr(.3,.7),mv=vL+sg()*rr(.6,1.4);air(S,tl,tl+300+gLate,[S.X(uL),S.Y(vL)],[S.X(mu),S.Y(mv)],3,'boot');go(S,gA,tl+330+gLate,mu-.2,mv,1);held(S,tl+300+gLate,tl+460+gLate,gA,{down:1,quiet:1});}   /* (he falls on it within a yard of the game's spot) */
     else if(catches){go(S,Rt,tl-160,uL,vL,1);const tH=tl+60+gLate;go(S,Rt,tH,uL-.3,vL+sg()*.3,1);held(S,tl,tH,Rt,{gold:1});held(S,tH,tl+420+gLate,Rt,{down:1});hit(S,tH,gA);}
@@ -33798,10 +34133,33 @@ function fvBuild(g,i,ko,pp){
   const party=(t,who)=>offs.forEach(a=>{if(a!==who){const q=rel(S,who,t),z=rel(S,a,t);if(Math.hypot(q[0]-z[0],q[1]-z[1])<26)rally(S,a,t,t+rr(380,520),q[0]+rr(-1.5,1.5),q[1]+rr(-2,2),.78,1);}});
 
   if(kind==='kneel'||kind==='spike'){
+    if(kind==='kneel'){
+      // Keep the spot from the game, but begin under center and take a
+      // short step back. The two split ends fill the victory backfield.
+      const set=(a,u,v)=>{a.u=u;a.v=v;a.k[0]={t:0,x:S.X(u),y:S.Y(v),s:1};};
+      set(O.QB,-.92,0);set(O.RB,-6.15,0);
+      set(O.W[2],-3.05,-2.75);set(O.W[1],-3.05,2.75);
+      // Five linemen, both attached ends, four backs.
+      set(O.W[0],-.95,-3*FV_OL);
+      set(O.TE,-.95,3*FV_OL);
+    }
     snapB(snapT,O.QB);
     O.OL.forEach(a=>go(S,a,300,a.u+.25,a.v*.94,1));D.DL.forEach(a=>go(S,a,320,a.u-.2,a.v*.96,1));
-    if(kind==='kneel'){go(S,O.QB,420,cu(Math.max(-2.9,Math.min(-.6,p.post&&p.post[0]===p.pos?p.post[1]-p.yl:-1))),.2,1);go(S,O.RB,420,cu(-5.4),.6,1);held(S,snapT,430,O.QB,{name:nm(qbId)});held(S,430,760,O.QB,{down:1});S.dur=760;}
-    else{held(S,snapT,300,O.QB,{name:nm(qbId)});air(S,300,430,null,[S.X(-.9),S.Y(1.6)],0,'g',{from:O.QB});air(S,430,640,[S.X(-.9),S.Y(1.6)],[S.X(-.4),S.Y(2.3)],3,'boot');S.dur=640;}
+    if(kind==='kneel'){const spot=cu(Math.min(-.9,p.post&&p.post[0]===p.pos?p.post[1]-p.yl:-1));
+      go(S,O.QB,190,spot,.08);go(S,O.QB,420,spot,.3,1);
+      go(S,O.RB,420,cu(-5.6),.1,1);
+      go(S,O.W[1],350,-2.23,2.3,1);go(S,O.W[2],350,-2.23,-2.3,1);held(S,snapT,430,O.QB,{name:nm(qbId)});held(S,430,760,O.QB,{down:1});S.dur=760;}
+    else{
+      // An immediate clock spike: a short downward stroke, then a low
+      // end-over-end skip and a dead ball, never a throw toward the line.
+      const at=O.QB.u,land=[S.X(at+.32),S.Y(.43)],skip=[S.X(at+.44),S.Y(.67)],rest=[S.X(at+.48),S.Y(.76)];
+      held(S,snapT,220,O.QB,{name:nm(qbId)});
+      air(S,220,340,null,land,0,'spike',{from:O.QB,h0:7});
+      air(S,340,474,land,skip,2.2,'spike');
+      air(S,474,570,skip,rest,.72,'spike');
+      air(S,570,640,rest,rest,0,'g');
+      S.dur=640;
+    }
     return S;
   }
 
@@ -34427,7 +34785,7 @@ function fvBall(S,t,te){
   const f=s.t1>s.t0?clamp((t-s.t0)/(s.t1-s.t0),0,1):1,e=f;
   const x=A[0]+(Bp[0]-A[0])*e,y=A[1]+(Bp[1]-A[1])*e,h=(s.h?s.h*4*f*(1-f):0)+(s.h0||0)*(1-f)+(s.h1||0)*f;
   const up=s.up?s.up[0]*4*f*(1-f)+s.up[1]*(1-f)+s.up[2]*f:null,upD=s.up?(s.upD||Math.sign(Bp[0]-A[0])||1):0;   /* h0/h1: a flight that starts or ends in the air (a kick passing over the crossbar) */
-  const spin=s.sp==='boot'?(S.rt?S.fwd(te||t)*.0283*clamp(Math.hypot(Bp[0]-A[0],Bp[1]-A[1])/Math.max(.2,S.fwd(s.t1)-S.fwd(s.t0))*1000/16,.85,1.25):(te||t)/90):s.sp==='net'?((S.rt?S.fwd(s.t0)*.0283:s.t0/90)+Math.sqrt(f)*1.9):0;
+  const spin=s.sp==='spike'?f*4:s.sp==='boot'?(S.rt?S.fwd(te||t)*.0283*clamp(Math.hypot(Bp[0]-A[0],Bp[1]-A[1])/Math.max(.2,S.fwd(s.t1)-S.fwd(s.t0))*1000/16,.85,1.25):(te||t)/90):s.sp==='net'?((S.rt?S.fwd(s.t0)*.0283:s.t0/90)+Math.sqrt(f)*1.9):0;
   return {x,y,h,up,upD,seg:s,f,ang:Math.atan2((Bp[1]-A[1])*.45,(Bp[0]-A[0])),spin,alpha:s.fade?clamp((1-f)/(s.fade<1?1-s.fade:.22),0,1):1};
 }
 // Choose a clear shoulder just once per carry. Sample the actual play in
@@ -34507,12 +34865,22 @@ function fvDraw(now){
     if(S.krScore&&ball?.a){const f=clamp((t-S.ball[2].t0)*FV_RTK/1500,0,1);tz=FV_ZW+(1.86-FV_ZW)*f*f*(3-2*f);}
     if(S.bad&&cam.ok){tx=cam.x;tz=cam.z;}   /* a play that could not be built: hold the camera where it is, never cut to the whole field */
     /* a kickoff: the kicking team keeps possession on the score bug until a returner has the ball in his hands */
-    if(!sc.set&&FV.runKey&&/:ko$/.test(FV.runKey)&&ball&&ball.a){const kk=S.act.find(a=>/kK$/.test(a.key));if(kk&&ball.a.tm!==kk.tm&&L&&L.koCaught!==L.idx){L.koCaught=L.idx;setTimeout(()=>{if(UI.live===L)renderLive(false);},0);}}
+    if(!sc.set&&L?.ph==='ko'&&FV.runKey&&/:ko$/.test(FV.runKey)&&ball&&ball.a){const kk=S.act.find(a=>/kK$/.test(a.key));if(kk&&ball.a.tm!==kk.tm&&L&&L.koCaught!==L.idx){L.koCaught=L.idx;setTimeout(()=>{if(UI.live===L)renderLive(false);},0);}}
     // Possession follows the actual catch or recovery, never a future log entry.
     if(!sc.set&&ball?.a&&L&&FV.key===FV.runKey){
       let changed=false;
       if(L.ph==='ko'&&S.krLoss&&t>=S.recoveredAt&&L.koRecovered!==L.idx){L.koRecovered=L.idx;changed=true;}
       if(L.ph==='fly'&&S.p?.type==='punt'&&ball.a.tm!==S.p.pos&&L.puntCaught!==L.idx){L.puntCaught=L.idx;changed=true;}
+      if(L.ph==='fly'&&S.p&&!S.p.nul){
+        const p=S.p,os=onsideOf(p);
+        const change=os?ball.a.tm===os.rec:
+          (p.type==='int'||p.type==='fum')?ball.a.tm!==p.pos:
+          p.type==='punt'&&((p.m?.pb||p.m?.muff)?
+            ball.seg?.t0>=(S.ball.find(b=>b.sp==='boot')?.t1??Infinity):ball.a.tm!==p.pos);
+        if(change&&(L.turnCaught?.idx!==L.idx||L.turnCaught.side!==ball.a.tm)){
+          L.turnCaught={idx:L.idx,side:ball.a.tm};changed=true;
+        }
+      }
       if(changed)setTimeout(()=>{if(UI.live===L&&FV.scene===sc)renderLive(false);},0);
     }
     /* the kick verdict waits on the scoreboard, not the camera */
@@ -34593,6 +34961,14 @@ function fvDraw(now){
   FV.ghost=FV.ghost.filter(gh=>now-gh.t0<260);
   FV.ghost.forEach(gh=>{dot(px(gh.x),py(gh.y),gh.tm,1-(now-gh.t0)/260);more=true;});
   if(S&&sc&&!sc.set)for(const F of [S.flag,S.flag2])if(F&&t>=F.t){const f=Math.min(1,(t-F.t)/F.dur),e=1-(1-f)*(1-f),fx=F.x0+(F.x-F.x0)*e,fy=F.y0+(F.y-F.y0)*e;fvFlagDraw(ctx,px(fx),py(fy),r,F.rot+(1-f)*7,f>=1,Math.sin(Math.PI*f)*r*3.4);if(f<1)more=true;}
+  if(S?.fairSignal&&sc&&!sc.set){
+    const {a,t0,t1}=S.fairSignal;
+    if(t>=t0&&t<=t1){const z=acts.find(q=>q.a===a);
+      if(z){const f=clamp((t-t0)/Math.max(1,t1-t0),0,1),rise=clamp(Math.min(f/.14,(1-f)/.16),0,1),
+         ax=px(z.x),ay=py(z.y)-r*.3,theta=Math.sin(4*Math.PI*f)*.64,ex=ax+(r+4)*Math.sin(theta)*rise,ey=ay-(r+5)*Math.cos(theta)*rise;
+        ctx.save();ctx.globalAlpha=z.al*rise;ctx.lineCap='round';ctx.strokeStyle='#18202a';ctx.lineWidth=3.8;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ex,ey);ctx.stroke();
+        ctx.strokeStyle='#f4f7fb';ctx.lineWidth=1.9;ctx.stroke();ctx.fillStyle='#f4f7fb';ctx.beginPath();ctx.arc(ex,ey,1.7,0,Math.PI*2);ctx.fill();ctx.restore();more=true;}}
+  }
   const carry=ball&&ball.a&&ball.seg&&!ball.seg.quiet&&!ball.seg.down?ball.a:null,seg=ball&&ball.seg;
   /* the ball carrier leaves a clean momentum streak, longer when breaking into open field */
   let openF=false;if(carry&&seg&&(seg.yd||seg.gold)&&!sc.set){const dirC=carry.tm===S.ot?S.dir:-S.dir;openF=!acts.some(z=>z.a.tm!==carry.tm&&(z.x-ball.x)*dirC>-1&&Math.hypot(z.x-ball.x,z.y-ball.y)<5.5);}
@@ -35272,6 +35648,7 @@ function kickVerdict(ok,two,side){
 function patTag(pa){if(pa)kickVerdict(pa.ok,pa.two,pa.s);}
 /* play a script (the kickoff before play n, play n itself, or the try after it) over `ms` */
 function fvRun(g,n,ko,ms){
+  if(!ko&&UI.live){UI.live.turnCaught=null;UI.live.puntCaught=null;} // reset when the same snap is replayed
   const S=fvScript(g,n,ko);{const real=S.rt?S.rdur:S.dur*FV_T;/* the plan only had the scene's first sketch (a few percent short, sometimes 15%); the scene itself plays at the exact length the script was solved for, so no man is ever run faster than his own top speed (Fast plays it at 3x) */if(real>0&&S.rt)ms=real/(UI.live&&UI.live.speed===2?3:1);}const key=g.id+':'+n+':'+(ko===2?'pat':ko?'ko':'fly');FV.runKey=key;
   document.querySelectorAll('#live .fld .fl-res').forEach(e=>e.remove());
   const ready=FV.scene?.set&&FV.scene.S===S;
@@ -35295,8 +35672,14 @@ function fvSync(g,L,done,half){
       let j=n;while(j<P.length&&P[j].type==='note'&&!P[j].coachPending&&!onsideOf(P[j])&&!isKickFoul(P[j])&&!fvBeforeSnap(P[j])&&!fvKickEvent(P[j]))j++;
       if(j<P.length){
         const pl=livePlan(g,L),ko=!onsideOf(P[j])&&pl[j].ko>0&&L.koDone!==j&&!liveCalm();
-        key=g.id+':'+j+':set'+(ko?'k':'')+(P[j].coachPending?':coach'+(!ko&&!P[j].coachPunt&&coachHasLive(g)&&!coachSession.auto?':huddle':''):'');S=fvScript(g,j,ko?1:0);
-        {const dx=!ko&&j===n+1&&!liveCalm()?penPre(g,n):0;if(dx){key+=':pre';S=fvShift(S,dx);}}   /* (a foul before the snap: they line up where they were, the flag flies, then the ball is moved) */
+        // No auto formation exists until the driver commits this play. Do
+        // not substitute the dummy run used to stage manual huddles.
+        // Keep the dead-ball camera instead, even when looking past notes.
+        if(!ko&&P[j].coachPending&&coachHasLive(g)&&coachSession.auto){key=FV.key;}
+        else{
+          key=g.id+':'+j+':set'+(ko?'k':'')+(P[j].coachPending?':coach'+(!ko&&!P[j].coachPunt&&coachHasLive(g)&&!coachSession.auto?':huddle':''):'');S=fvScript(g,j,ko?1:0);
+          const dx=!ko&&j===n+1&&!liveCalm()?penPre(g,n):0;if(dx){key+=':pre';S=fvShift(S,dx);}
+        }   /* (a foul before the snap: they line up where they were, the flag flies, then the ball is moved) */
       }
     }
   }
@@ -35637,14 +36020,14 @@ function sbClose(){const st=sbRun;if(!st||st.closing)return;st.closing=true;bgSy
 function livePossessionLabel(g,st,p,n,half,koFlag,pend,flagWait,down){
   if(st.final)return g.ot?'Final · OT':'Final';
   if(half)return 'Halftime show';
-  if(koFlag)return 'Kick return';
+  if(koFlag)return st.returnFlagSpot?'Kick return · '+st.returnFlagSpot:'Kick return';
   if(pend)return pend.two?'Two-point try':'Extra point';
   if(st.onside)return 'Onside kick';
   if(st.recovered)return 'Fumble recovery';
   if(st.tb)return 'Touchback';
   if(st.punt)return /fair catch/i.test(p.txt)?'Fair catch':p.m?.pb?'Blocked punt':'Punt return';
   if(st.ret)return 'Kick return';
-  if(st.ko)return 'Kickoff';
+  if(st.ko)return st.freeKick?'Safety free kick':'Kickoff';
   if(p?.ret)return 'Return touchdown';
   if(!st.note)return down;
   if(!n)return 'Kickoff';
@@ -35656,18 +36039,19 @@ function livePossessionLabel(g,st,p,n,half,koFlag,pend,flagWait,down){
 }
 
 function livePublishedFrame(g,L){
-  const P=g.plays,n=L.idx,done=n>=P.length;let st=liveState(g,n);const A=T(g.a),H=T(g.h),sides=[A,H],sc=n?P[n-1].sc:[0,0];
+  const P=g.plays,n=L.idx,terminal=!!(L.finalTry&&n===P.length),done=n>=P.length&&!terminal;let st=terminal?{...liveState(g,n),final:false,note:false}:liveState(g,n);const A=T(g.a),H=T(g.h),sides=[A,H],sc=n?P[n-1].sc:[0,0];
   const isDTD=!done&&declTD(g,n),pend=patPend(g,L),scD=isDTD?(n>=2?P[n-2].sc:[0,0]):pend?sc.map((v,i)=>v-(i===pend.s?pend.pts:0)):sc;
   const prevSc=L.lastSc||[0,0];L.lastSc=scD.slice();
-  const pl=livePlan(g,L),tier=done||st.note?0:heatTier(pl[n].heat);
+  const pl=livePlan(g,L),tier=done||terminal||st.note?0:heatTier(pl[n].heat);
   /* a kickoff still to come: the kicking team has the ball at its 35 until the kick lands */
-  if(!done&&(!st.note||fvKickEvent(P[n]))&&pl[n].ko>0&&L.koDone!==n){
+  if(!done&&(!st.note||fvKickEvent(P[n]))&&pl[n]?.ko>0&&L.koDone!==n){
     const receiving=fvKickLoss(P[n])?P[n].kf-1:st.pos;
-    st=L.koCaught===n?{...st,note:false,pos:receiving,yl:65,ko:1,ret:1,tb:FV.scene?.S?.kickTB}:{...st,note:false,pos:1-receiving,yl:35,ko:1};
+    const kickSpot=fvFreeKickSpot(P,n);
+    st=L.koCaught===n?{...st,note:false,pos:receiving,yl:65,ko:1,ret:1,tb:FV.scene?.S?.kickTB}:{...st,note:false,pos:1-receiving,yl:kickSpot,ko:1,freeKick:kickSpot===20};
     if(L.koRecovered===n)st={...st,pos:1-receiving,recovered:1};
   }
   if(!done&&fvKickEvent(P[n])&&L.koDone===n)st={...st,note:false,ret:1,ko:1,recovered:fvKickLoss(P[n])};
-  if(!done&&P[n].type==='punt'&&L.puntCaught===n&&L.ph==='fly')st={...st,pos:1-P[n].pos,ko:1,punt:1};
+  if(!done&&P[n]?.type==='punt'&&L.puntCaught===n&&L.ph==='fly')st={...st,pos:1-P[n].pos,ko:1,punt:1};
   if(!done&&(fvBeforeSnap(P[n])||isKickFoul(P[n]))){
     const p=P[n],old=P[n-1]?.post,yl=clamp(p.yl+(p.pt===p.pos?1:-1)*(p.py||0),1,99);
     const same=old&&old[0]===p.pos&&old[1]===yl;
@@ -35676,8 +36060,17 @@ function livePublishedFrame(g,L){
   {const os=!done&&onsideOf(P[n]);if(os)st={...st,pos:os.kicker,yl:35,ko:1,note:false,onside:1};}
   if(pend)st={...st,pos:pend.s,yl:pend.two?98:85,ko:1,note:false};
   const koFlag=L.ph==='kopen'||L.ph==='kospot';
+  if(koFlag){
+    const penalty=P[pl[n]?.koPen];
+    if(penalty?.kor&&penalty.pen&&!penalty.decl&&penalty.kF!=null){
+      const pos=penalty.pos,yl=penalty.kF;
+      const at=yl===50?'50':yl<50?sides[pos].abbr+' '+yl:sides[1-pos].abbr+' '+(100-yl);
+      if(L.ph==='kopen')st={...st,pos,yl,returnFlagSpot:at};
+      else if(L.ph==='kospot')st={...st,pos,yl:penalty.yl,returnFlagSpot:penalty.yl===50?'50':penalty.yl<50?sides[pos].abbr+' '+penalty.yl:sides[1-pos].abbr+' '+(100-penalty.yl)};
+    }
+  }
   const half=L.ph==='half'||halfPend(g,L);
-  const atBreak=!done&&P[n].type==='note'&&/^(End of the .* quarter|Halftime)$/.test(P[n].txt);
+  const atBreak=!done&&P[n]?.type==='note'&&/^(End of the .* quarter|Halftime)$/.test(P[n].txt);
   if(atBreak||half)st={...st,q:Math.max(0,st.q-1),clk:0,note:!pend};
   if(pend&&P[pend.i].q!==st.q)st={...st,q:P[pend.i].q,clk:0};
   if(pend&&P[pend.i].q===4&&P[pend.i].clk<st.clk)st={...st,clk:0};
@@ -35691,7 +36084,10 @@ function livePublishedFrame(g,L){
   const dd=livePossessionLabel(g,st,P[n],n,half,koFlag,pend,flagWait,ddDn);
   const pendingKick=fvPendingKick(g,L);
   const boardEnd=flagWait?n-1:Math.min(n,pl[pendingKick]?.koPen??n);
-  return {g,L,P,n,done,st,A,H,sides,sc,isDTD,pend,scD,prevSc,pl,koFlag,half,goal,flagWait,dd,
+  // Keep the chain, spot and down on their pre-snap geometry; only the
+  // football marker follows the new carrier until the play is published.
+  const ballSide=!done&&!pend&&L.ph==='fly'&&L.turnCaught?.idx===n?L.turnCaught.side:st.pos;
+  return {g,L,P,n,done,st,A,H,sides,sc,isDTD,pend,scD,prevSc,pl,koFlag,half,goal,flagWait,dd,ballSide,
     pendingKick,boardEnd,kickBase:fvKickBase(P,pendingKick),SC:sideCols(g)};
 }
 
@@ -35709,7 +36105,17 @@ function liveOddsHTML(frame){
   };
   // Even the tiny trend line must wait for a kick to land. The onside
   // note already contains the recovery, not the tee location.
-  const wp=oddsAt(wpN,!flagWait&&(pendingKick>=0||!!pend||!!st.onside),scD),hp=Math.round(wp*100);
+  // At regulation 0:00 the next event is the announced try, not a final whistle.
+  // Use neutral pre-attempt league rates, not the stored outcome or today's roster.
+  // The try either wins/loses in regulation or takes a tie into an even overtime.
+  let wp;
+  if(pend&&!flagWait&&!st.final&&st.q===3&&st.clk===0){
+    const side=pend.s,margin=scD[side]-scD[1-side],points=pend.two?2:1;
+    const make=pend.two?.48:.945,chance=m=>m>0?1:m<0?0:.5;
+    const kickerWP=make*chance(margin+points)+(1-make)*chance(margin);
+    wp=side===1?kickerWP:1-kickerWP;
+  }else wp=oddsAt(wpN,!flagWait&&(pendingKick>=0||!!pend||!!st.onside),scD);
+  const hp=Math.round(wp*100);
   const pts=[];const step=Math.max(1,Math.ceil(wpN/90));for(let i=0;i<=wpN;i+=step)pts.push(oddsAt(i,!flagWait&&pendingKick>=0&&i>=kickBase));if(pts.length<2)pts.push(wp);else pts[pts.length-1]=wp;
   const path=pts.map((v,i)=>`${(i/(Math.max(1,pts.length-1))*100).toFixed(2)},${(26-v*24).toFixed(2)}`).join(' ');
     const ink=SC.map(c=>'color-mix(in srgb,'+c+' '+(lumOf(c)<.09?52:lumOf(c)<.22?66:90)+'%,white)');
@@ -35739,7 +36145,7 @@ function liveBoardParts(frame,isNew){
   const tm=i=>{const t=sides[i],gain=scD[i]-prevSc[i];
     /* Only compare published scores: no peeking at a pending try, flag or skipped sequence. */
     const pop=isNew&&!L.sum&&gain>0&&gain<=8&&!liveCalm();
-    return `<div class="bug-t ${i?'r':''}" style="--tc:${SC[i]};--tc2:${t.c2||'#FFFFFF'};--bk:${liveBadgeInk(SC[i])}">${badge(t)}<div class="bug-n${pop?' earned':''}"><b>${t.abbr}</b><small>${rec(t)}</small>${pop?`<span class="bug-gain" aria-hidden="true">+${gain}</span>`:''}</div><span class="bug-gap">${!st.final&&!st.note&&st.pos===i?'<i class="bug-poss"></i>':''}</span><span class="bug-s ${pop?'pop':''}">${scD[i]}</span></div>`;};
+    return `<div class="bug-t ${i?'r':''}" style="--tc:${SC[i]};--tc2:${t.c2||'#FFFFFF'};--bk:${liveBadgeInk(SC[i])}">${badge(t)}<div class="bug-n${pop?' earned':''}"><b>${t.abbr}</b><small>${rec(t)}</small>${pop?`<span class="bug-gain" aria-hidden="true">+${gain}</span>`:''}</div><span class="bug-gap">${!st.final&&!st.note&&frame.ballSide===i?'<i class="bug-poss"></i>':''}</span><span class="bug-s ${pop?'pop':''}">${scD[i]}</span></div>`;};
   const abs=st.pos===0?st.yl:100-st.yl,fdAbs=st.pos===0?st.yl+st.togo:100-(st.yl+st.togo),X=v=>fldX(clamp(v,0,100));
   /* nothing sits above the scoreboard: the round already shows on the field and the bug */
   const bugH=`<div class="bug${scD[0]>=10||scD[1]>=10?' tight':''}">${tm(0)}<div class="bug-c"><b>${st.final?(g.ot?'F/OT':'FINAL'):st.q<4?['1ST','2ND','3RD','4TH'][st.q]:'OT'}</b><small>${st.final?'':fmtClk(st.clk)}</small></div>${tm(1)}</div>`,ddH=`<div class="bug-dd${st.final?' lv-final':''}"${!st.final&&!st.note&&SC[st.pos]?` style="${liveBadgeCss(SC[st.pos])}"`:''}>${dd}</div>`,lnH=`${st.final||st.note||st.ko||koFlag?'':`<div class="fl-ln los" data-down="${st.down||1}" style="left:${X(abs)}%"></div>${goal?'':`<div class="fl-ln fd" style="left:${X(fdAbs)}%"></div>`}`}`,pogH=`${done?(()=>{const wS=sc[1]>sc[0]?1:0,W=sides[wS],tw=topOf(g,wS)[0];const L=UI.live,fresh=L&&L.pogG!==g.id;if(fresh){L.pogG=g.id;}return tw?`<button class="fl-pog${fresh?'':' still'}" data-act="player" data-v="${tw.p.id}" style="--tc:${SC[wS]}"><span class="lv-pogf">${faceSVG(tw.p)}</span><div><div class="fl-pk">${g.neutral?`${CUP} MVP`:'Player of the game'}</div><b>${fname(tw.p)}</b><small>${tw.p.pos} · ${W.abbr} · ${perfLine(tw.o,tw.p.pos)}</small></div></button>`:'';})():''}`;
@@ -35752,7 +36158,7 @@ function paintLiveBoard(frame,isNew){
   const bd=$('lvBoard'),bk=g.id+'|'+(done?1:0);
   // A toolbar repaint is not a new broadcast event. Reuse its transient
   // badges only while the published board and phase still match.
-  const event=[bk,n,L.ph,L.patDone,L.koDone,frame.scD[0],frame.scD[1],frame.st.pos,ddH].join('|');
+  const event=[bk,n,L.ph,L.patDone,L.koDone,frame.scD[0],frame.scD[1],frame.st.pos,frame.ballSide,ddH].join('|');
   const same=isNew===undefined&&bd._event===event&&bd._viewer===L;
   bd._event=event;bd._viewer=L;
   const reuse=bd._wearPlays===P&&bd._wearIndex===n&&bd._h;
@@ -35804,10 +36210,11 @@ function ccState(frame){
  return {auto:s.auto!==false,available,side:available?(s.side||frame.L.ccShownSide):null,ready:!!s.ready,key:String(s.snapKey??s.token??''),status:s.status||'',situation:s.situation||'',last:s.lastCall||'',kick:s.kickDistance||0,counts:s.counts||{},recommended:s.recommended||null};
 }
 function ccPanel(s){
+ const clubColor=T(G.user)?.color,tagColor=/^#[0-9a-f]{6}$/i.test(clubColor)?clubColor:'#536475';
  const side=s.side==='offense'?'offense':s.side==='defense'?'defense':'';
  const ids=side==='offense'?['inside_run','outside_run','quick_pass','deep_pass','play_action','kick','punt']:side==='defense'?['run_stuff','edge_contain','blitz','man_press','zone_shell']:[];
  const disabled=!s.available||s.auto||!s.ready;
- return `<section class="cc-sheet" data-side="${side}" aria-label="Coach controls"><button type="button" role="switch" data-act="liveCoachAuto" class="cc-toggle" aria-label="Auto Coach" aria-checked="${s.auto}" ${s.available?'':'disabled'}>Auto Coach ${s.auto?'On':'Off'}</button><div class="cc-grid">${ids.map(id=>{const suggested=!disabled&&s.recommended===id,total=Math.max(0,Math.trunc(Number(s.counts[id])||0));return `<button type="button" class="cc-tile" data-act="liveCoachCall" data-v="${id}" data-k="${ccEscape(s.key)}" ${disabled?'disabled':''} ${suggested?'data-recommended="true"':''}>${suggested?'<span class="cc-recommended">Recommended</span>':''}<span class="cc-title">${CC_CARDS[id][0]}</span><span class="cc-count">Times Called <b>${total}</b></span></button>`;}).join('')}</div></section>`;
+ return `<section class="cc-sheet" data-side="${side}" aria-label="Coach controls"><button type="button" role="switch" data-act="liveCoachAuto" class="cc-toggle" aria-label="Auto Coach" aria-checked="${s.auto}" ${s.available?'':'disabled'}>Auto Coach ${s.auto?'On':'Off'}</button><div class="cc-grid">${ids.map(id=>{const suggested=!disabled&&s.recommended===id,total=Math.max(0,Math.trunc(Number(s.counts[id])||0));return `<button type="button" class="cc-tile" data-act="liveCoachCall" data-v="${id}" data-k="${ccEscape(s.key)}" ${disabled?'disabled':''} ${suggested?'data-recommended="true"':''}>${suggested?`<span class="cc-recommended" style="${liveBadgeCss(tagColor)}">Recommended</span>`:''}<span class="cc-title">${CC_CARDS[id][0]}</span><span class="cc-count">Times Called <b>${total}</b></span></button>`;}).join('')}</div></section>`;
 }
 
 function paintLiveTabs(frame,isNew){
