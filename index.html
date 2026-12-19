@@ -11301,6 +11301,9 @@ function lpick(r,pool){pool=(pool||[]).filter(Boolean);if(!pool.length)return ''
 /* This pass is deliberately narrower than a writer: no lineup, date, stat or predicted result changes. */
 function wireEditorialSpacing(t){
   return typeof t==='string'?t.replace(/([\p{L}\p{N}])\)(?=\p{L})/gu,'$1) ')
+    // Exact football position tokens only; do not touch styling, identifiers or non-prose labels.
+    .replace(/([\p{L}\p{N}])\((?=(?:QB|RB|FB|WR|TE|OL|OT|OG|C|DL|DT|DE|EDGE|LB|ILB|OLB|CB|S|FS|SS|K|P|LS)\))/gu,'$1 (')
+    .replace(/\bsltogether\b/gi,m=>m[0]==='S'?'Altogether':'altogether')
     .replace(/([.!?])(?=[A-Z][a-z])(?<=[a-z][a-z][.!?])/g,'$1 '):t;
 }
 // The coverage distinguishes same-city clubs by nickname. Add the article in
@@ -12458,6 +12461,33 @@ function wirePayDiff(x){
 }
 const FO_TAG='Front office';
 const aRated=n=>(/^(8|11|18)/.test(String(n))?'an':'a')+' '+n+'-rated';
+/* Rank the recorded assets, not the order the GM clicked them. The salary
+    comparison is admitted only when every player has a trade-day snapshot. */
+function wireTradePriority(x){
+ const value=p=>Number.isFinite(p.ovr)&&Number.isFinite(p.age)?assetVal(p,false):null;
+ const side=(id,pkg,ct)=>({id,pl:(pkg?.pl||[]).slice().sort((a,b)=>(value(b)||0)-(value(a)||0)||b.ovr-a.ovr),dp:pkg?.dp||[],ct:ct||[]});
+ const a=side(x.a,x.ga,x.ctx?.pa),b=side(x.b,x.gb,x.ctx?.pb);
+ for(const [sell,buy] of [[a,b],[b,a]]){
+   const star=sell.pl[0],firsts=buy.dp.filter(q=>q.rd===1),best=buy.pl[0];
+   if(!star||star.ovr<85||!firsts.length||sell.dp.length||sell.pl.length!==1||value(star)==null)continue;
+   if(best&&(!buy.pl.every(p=>value(p)!=null)||best.ovr>star.ovr-9))continue;
+   const pickVal=buy.dp.reduce((z,k)=>z+assetVal(k,true),0),playerVal=buy.pl.reduce((z,p)=>z+value(p),0);
+   if(pickVal<=playerVal||firsts.length<2&&star.ovr<90)continue;
+   const payroll=t=>{const amounts=t.pl.map(p=>t.ct.find(q=>q.id===p.id)?.sal);return amounts.every(Number.isFinite)?amounts.reduce((n,v)=>n+v,0):null;};
+   const u=payroll(sell),v=payroll(buy),savings=u==null||v==null?null:r2(u-v);
+   const yrs=[...new Set(firsts.map(k=>k.y))],pickText=(firsts.length===1?'a first-round pick':nWord(firsts.length)+' first-round picks')+(yrs.every(Number.isInteger)?' in '+andList(yrs.sort((m,n)=>m-n).map(String)):'');
+   const S=T(sell.id),B=T(buy.id),sc=cn(S),bc=cn(B),last=tr_lastName(star),role=posW(star.pos);
+   const head=sc+' '+vb(S,'deals','deal')+' '+star.n+' for '+pickText;
+   const lead=bc+' '+vb(B,'gets','get')+' a '+star.age+'-year-old '+role+' rated '+star.ovr+'. '+(best&&buy.pl.length===1&&best.pos===star.pos?best.n+', the '+role+' coming back, is '+(star.ovr-best.ovr)+' rating points below '+last+'. For '+sc+', the payoff has to come on draft day.':sc+' traded an established '+role+' for a return built around '+(firsts.length===1?'a first-rounder.':'first-rounders.'));
+   const prevRoom=(sell.id===x.a?x.ctx?.a:x.ctx?.b)?.room;
+   const money=savings==null||savings===0?'':savings>0?(Number.isFinite(prevRoom)?sc+' had '+wireMoney(prevRoom)+' before the trade; the deal leaves '+wireMoney(r2(prevRoom+savings))+'.':'The exchange frees '+moneyW(savings)+' in annual cap room for '+sc+'.'):sc+' took on '+moneyW(-savings)+' in additional annual salary.';
+   const extra=buy.pl.length&&!(best&&buy.pl.length===1&&best.pos===star.pos)?'The deal also sends '+andList(buy.pl.map(p=>p.n+' ('+p.ovr+' OVR)'))+' to '+sc+'.':'';
+   const others=buy.dp.filter(q=>q.rd!==1),rest=others.length?sc+' also received '+wireAssets({pl:[],dp:others})+'.':'';
+   const dek=savings>0?sc+' '+vb(S,'clears','clear')+' '+moneyW(savings)+' a year in salary. The price is '+aRated(star.ovr)+' '+role+'.':bc+' '+vb(B,'turns','turn')+' draft capital into immediate help at '+star.pos+'.';
+   return {head,lead,money,extra,rest,dek,star,sell:sell.id,buy:buy.id};
+ }
+ return null;
+}
 function savvyStory(e){
   const x=(G.tx||[]).find(t=>t.id===e.tx),Wg=gmById(e.wg);if(!x||!Wg)return null;
   const W=T(e.w),L=T(e.l),N=gmName(Wg),got=x.a===e.w?x.gb:x.ga,gave=x.a===e.w?x.ga:x.gb,gotP=got.dp||[],gaveP=gave.dp||[],sameDiv=W.conf===L.conf&&W.div===L.div;
@@ -12472,7 +12502,9 @@ function savvyStory(e){
   const roleIn=w&&posW(w.pos);
   const empty=!!outgoing&&c?.newCount===0,better=swap&&swap.ovr>outgoing.ovr;
 
+  const prize=wireTradePriority(x);
   const [h,lead,fork,fromPay]=nrOffice('fo',x.id,[
+   ['draft-haul',140,!!prize,()=>[prize.head,prize.lead,'The price in picks',true]],
    ['better',98,better&&net<0,()=>[A+' '+vb(W,'trades','trade')+' up at '+p+' with '+swap.n,''+swap.n+' rates '+swap.ovr+' at '+p+', up from '+outgoing.ovr+' for '+n+'. The trade adds '+moneyW(-net)+' in annual salary.','What the upgrade costs',true]],
    ['vacancy',96,empty,()=>[A+' '+vb(W,'trades','trade')+' '+n+' and leaves a hole at '+p,'No healthy '+role+' remained after the trade. '+B+' '+vb(L,'gets','get')+' '+n+' now; '+N+' still has a lineup spot to fill.','The hole left behind',false]],
 
@@ -12486,8 +12518,8 @@ function savvyStory(e){
     w&&endNew(join)?possN(w.n)+' contract runs through '+endNew(join)+', giving '+A+' '+plzW(join.yrs,'season')+' at '+w.pos+'.':w?A+' '+vb(W,'adds','add')+' '+aRated(w.ovr)+' '+roleIn+' in '+w.n+'.':N+' took '+wireAssets(got)+' in return.','The exchange',false]]
  ])();
  const money=fromPay||change<4?'':net>0?A+' '+vb(W,'clears','clear')+' '+moneyW(net)+' a year in salary.':A+' '+vb(W,'adds','add')+' '+moneyW(-net)+' a year in salary.';
-  return mkStory({k:'fo',nrHeads:{lead:fork,other:'The cost in '+W.city},tx:e.tx,tag:FO_TAG,s:46+Math.min(20,e.net/40)+(sameDiv?6:0),h,dek:!outgoing&&incoming&&!gaveP.length?B+' sent '+wireAssets(got)+' to '+A+' for no players or picks.':A+' sent '+wireAssets(gave)+' to '+B+' for '+wireAssets(got)+'.',
-    body:[['lead',lead],['other',money]],quotes:[],facts:[['GM',Wg.l],['Trade grade','A']],tids:[W.id,L.id],act:'gm',v:Wg.id});}
+  return mkStory({k:'fo',nrHeads:{lead:fork,other:prize?'The rest of the deal':'The cost in '+W.city},tx:e.tx,tag:FO_TAG,s:46+Math.min(20,e.net/40)+(sameDiv?6:0),h,dek:prize?prize.dek:!outgoing&&incoming&&!gaveP.length?B+' sent '+wireAssets(got)+' to '+A+' for no players or picks.':A+' sent '+wireAssets(gave)+' to '+B+' for '+wireAssets(got)+'.',
+    body:[['lead',lead],['other',prize?[prize.money,prize.extra,prize.rest].filter(Boolean).join(' '):money]],quotes:[],facts:[['GM',Wg.l],['Trade grade','A']],tids:[W.id,L.id],act:'gm',v:Wg.id});}
 function wireFit(p,t){
   const n=POS[p.pos].start,at=roster(t.id).filter(q=>q.id!==p.id&&q.pos===p.pos&&q.yrs>0&&!out(q)).sort((a,b)=>b.ovr-a.ovr),q=at[n-1];
   if(p.tid!==t.id)return '';
@@ -13003,7 +13035,8 @@ function tradeStory(x){
   if(!star)return null;
   const largeReturn=[...gotA.dp||[],...gotB.dp||[]].some(k=>k.rd===1);
   if(!mine&&!largeReturn&&(star.ovr<78||star.pos==='K'||star.pos==='P'))return null;
-  const d=tr_data(x,C,star,gA,gB),w=tr_write(d,r);
+  const d=tr_data(x,C,star,gA,gB),w=tr_write(d,r),prize=wireTradePriority(x);
+  if(prize&&!(d.deb?.old&&d.deb.o)){w.h=prize.head;w.dek=prize.dek;w.heads={lead:'The price in picks',why:'The rest of the deal'};w.body=[['lead',prize.lead],['why',[prize.money,prize.extra,prize.rest].filter(Boolean).join(' ')]].filter(row=>row[1]);}
   return mkStory({k:'trade',nrHeads:w.heads,...(w.threads?{threads:w.threads,thrK:w.thrK}:{}),
     desk:C.ph==='regular'?{swap:[star.to,star.from,C.wk,star.id,star.n,star.pos]}:null,
     tag:'Trade',s:55+star.ovr-75+(largeReturn?6:0)+(sameDiv?6:0)+(mine?25:0),h:w.h,dek:w.dek,body:w.body,quotes:[],
@@ -13933,11 +13966,11 @@ function wxLogNames(g,players){
   };
   return {player,name:(tag,tid,e,role)=>{const p=player(tag,tid,e,role);return p?fname(p):tag;},opponent:tid=>sides[sides[0]===tid?1:sides[1]===tid?0:-1]};
 }
-function wxGameHighlights(g,pid){
+function wxGameHighlights(g,pid,log=g?.log){
   const out={defTD:[],retTD:[],pPlays:[]};
-  if(!g||!g.log||!g.log.length)return out;
+  if(!g||!log?.length)return out;
   const names=wxLogNames(g);
-  g.log.forEach(e=>{
+  log.forEach(e=>{
     const txt=String(e.txt||''),t=txt.replace(/^.+? rolls out, /,'').replace(/^Under pressure, /,'');
     const actors=new Set();
     const N=(s,role,tid=e.tid,credited=true)=>{
@@ -13949,7 +13982,7 @@ function wxGameHighlights(g,pid){
     if((m=/^(.+?) intercepted by (.+?) — returned for a TOUCHDOWN/.exec(t))){item={k:'pick6',who:N(m[2],'dI'),vic:N(m[1],'pI',names.opponent(e.tid),false),q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[2],'dI'))} pick-six off ${N(m[1],'pI',names.opponent(e.tid),false)}`};out.defTD.push(item);}
     else if((m=/scooped up by (.+?) and returned for a TOUCHDOWN/.exec(t))){item={k:'fumTD',who:N(m[1],'recovery'),q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1],'recovery'))} fumble return for a touchdown`};out.defTD.push(item);}
     else if((m=/^(.+?) returns the (kickoff|punt|blocked punt) (\d+) yards for a TOUCHDOWN/.exec(t))){item={k:'retTD',who:N(m[1],'return'),what:m[2],y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1],'return'))} ${m[3]}-yard ${m[2]} return touchdown`};out.retTD.push(item);}
-    else if((m=/^(.+?) (?:deep )?pass complete to (.+?) for (\d+) yds? — TOUCHDOWN/.exec(t))){item={k:'pass',a:N(m[1],'pT'),b:N(m[2],'cT'),y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1],'pT'))} ${m[3]}-yard touchdown pass to ${N(m[2],'cT')}`};}
+    else if((m=/^(.+?) (?:deep )?pass complete to (.+?) for (\d+) yds? — TOUCHDOWN/.exec(t))){item={k:'pass',passer:names.player(m[1],e.tid,e,'pT')?.id,receiver:names.player(m[2],e.tid,e,'cT')?.id,a:N(m[1],'pT'),b:N(m[2],'cT'),y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1],'pT'))} ${m[3]}-yard touchdown pass to ${N(m[2],'cT')}`};}
     else if((m=/^(.+?) (runs|keeps it|(?:shakes off the sack|escapes the rush) and scrambles) for (\d+) yds? — TOUCHDOWN/.exec(t))){item={k:'run',a:N(m[1],'rT'),y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1],'rT'))} ${m[3]}-yard touchdown run`};}
     else if((m=/^(.+?) (\d+)-yd field goal is GOOD/.exec(t))){item={k:'fg',a:N(m[1],'fg'),y:+m[2],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1],'fg'))} ${m[2]}-yard field goal`};}
     if(item&&actors.has(pid))out.pPlays.push(item);
@@ -13975,10 +14008,62 @@ function wxSuitors(p,excludeTid,n){
 /* ---------- Big day ---------- */
 /* Publication-time facts, not reconstructions from the current standings. */
 /* The scoring ledger is retained for every team, even when the replay isn't. */
+function wireScoringLog(g){
+ if(!g?.played||!Number.isInteger(g.as)||!Number.isInteger(g.hs))return [];
+ const lines=g.lines,record=g.log||[],ids=[g.a,g.h];
+ const known=e=>{
+   const t=e.txt||'';
+   if(/field goal is GOOD/i.test(t))return 3;
+   if(/\bSAFETY\b/.test(t))return 2;
+   if(!/\bTOUCHDOWN\b/.test(t))return null;
+   if(/extra point is good/i.test(t))return 7;
+   if(/two-point try is GOOD/i.test(t))return 8;
+   if(/extra point is NO GOOD|two-point try fails/i.test(t))return 6;
+   return null; // No inference about a missing or unrecorded try.
+ };
+ function valid(seq){
+   if(!Array.isArray(seq)||!seq.length)return false;
+   let last=[0,0],q=-1;
+   const totals=[[],[]];
+   for(const e of seq){
+     const side=ids.indexOf(e?.tid),sc=e?.sc;
+     if(side<0||!Number.isInteger(e.q)||e.q<q||e.q<0||!Array.isArray(sc)||sc.length!==2||!sc.every(Number.isInteger))return false;
+     const n=sc[side]-last[side],coded=known(e);
+     if(sc[1-side]!==last[1-side]||![2,3,6,7,8].includes(n)||(coded!==null&&n!==coded))return false;
+     totals[side][e.q]=(totals[side][e.q]||0)+n;
+     q=e.q;last=sc;
+   }
+   if(last[0]!==g.as||last[1]!==g.hs)return false;
+   if(lines&&!ids.every((_,i)=>Array.isArray(lines[i])&&totals[i].length<=lines[i].length&&lines[i].every((p,k)=>Number.isInteger(p)&&p===(totals[i][k]||0))))return false;
+   return true;
+ }
+ if(valid(record))return record;
+ // A final can add up while an earlier FG or conversion still disagrees with the quarter card.
+ // Prefer the retained snaps when present. Failing that, require explicit scoring text.
+ if(Array.isArray(g.plays)){
+   const rows=[];let prev=[0,0];
+   for(const p of g.plays){
+     if(!Array.isArray(p?.sc)||p.nul)continue;
+     if(p.sc[0]===prev[0]&&p.sc[1]===prev[1])continue;
+     const side=p.sc[0]>prev[0]?0:1;
+     rows.push({q:p.q,c:p.clk,tid:ids[side],txt:p.txt,sc:p.sc});prev=p.sc;
+   }
+   if(valid(rows))return rows;
+ }
+ if(!Array.isArray(record)||!lines)return [];
+ const score=[0,0],rows=[];
+ for(const e of record){
+   if(!e)return [];
+   const side=ids.indexOf(e.tid),n=known(e);
+   if(side<0||n==null)return [];
+   score[side]+=n;rows.push({...e,sc:score.slice()});
+ }
+ return valid(rows)?rows:[];
+}
 function pressLedger(g){
- if(!g?.played||!g.log?.length||g.log.some(e=>!e||!Array.isArray(e.sc)))return null;
+ const verified=wireScoringLog(g);if(!verified.length)return null;
  const s=[0,0],pages=[[],[]],clock=e=>e.q>=4?'OT':e.c==null?'Q'+(e.q+1):'Q'+(e.q+1)+' '+pwClk(e.c);
- for(const e of g.log){
+ for(const e of verified){
   const a=e.sc[0]-s[0],h=e.sc[1]-s[1];if(!a&&!h)continue;if(a*h||a<0||h<0)return null;
   const k=a?0:1,n=a+h,t=e.txt||'',kind=/intercepted by/.test(t)&&/TOUCHDOWN/.test(t)?'Pick-six':/scooped up/.test(t)&&/TOUCHDOWN/.test(t)?'Fumble return':/returns the (kickoff|punt|blocked punt)/.test(t)&&/TOUCHDOWN/.test(t)?'Kick return':n===2?'Safety':n===3?'Field goal':/pass complete/.test(t)?'TD pass':/runs|scrambles|keeps it/.test(t)?'TD run':'Touchdown';
   if(!Number.isFinite(n)||n<1||n>8)return null;
@@ -14006,7 +14091,7 @@ function pressGameLens(g){
  return axCard('Where the points came from','',`<div class="vz-hd"><span>Team</span>${SRC.map(s=>`<span>${s[0]}</span>`).join('')}<span>Pts</span></div>${body}`,'vz-pts');
 }
 function inkGame(g){
- const W=T(g.w),L=T(g.l),i=g.w===g.h?1:0,j=1-i,A=cn(W),B=cn(L),gap=Math.abs(g.hs-g.as),F=g.lines&&g.lines[0]&&g.lines[1]&&g.log&&g.log.length&&g.log.every(e=>e.sc)?pwFacts(g):null;
+ const W=T(g.w),L=T(g.l),i=g.w===g.h?1:0,j=1-i,A=cn(W),B=cn(L),gap=Math.abs(g.hs-g.as),F=g.lines?.[0]&&g.lines?.[1]&&(g.log?.length||g.plays?.length)?pwFacts(g):null;
  const valid=F&&F.fin&&F.fin.sc[0]===g.as&&F.fin.sc[1]===g.hs,log=valid?F.log:[],a=valid?F.ahead:null,last=valid?F.fin:null;
  const when=e=>!e?'':e.q>=4?'in overtime':(e.c==null?'in':e.c===0?'at the end of':'with '+pwClk(e.c)+' left in')+' the '+['first','second','third','fourth'][e.q]+' quarter';
  const name=e=>{if(!e)return '';const p=F.play(e);return p.k==='fg'&&!p.y?possN(p.a)+' field goal':F.pStr(p)};
@@ -14052,12 +14137,64 @@ function wireGameBeat(g,I,exclude){
  }
  return out.sort((a,b)=>b[0]-a[0])[0]?.[1]||'';
 }
+/* A headline can promise a distribution only when the recorded pass credits add
+   up. Rank a scoring play by what was at stake before it, not merely its length. */
+function wireBigFacts(g,side,scoring,p,k,o){
+ const ledger=pressLedger(g);if(!ledger||!Array.isArray(g.lines)||!Array.isArray(g.lines[0])||!Array.isArray(g.lines[1]))return null;
+ const sums=g.lines.map(a=>a.map(()=>0)),events=new Map();let before=[0,0];
+ for(const e of wireScoringLog(g)){
+   const ds=e.sc.map((n,i)=>n-before[i]);if(ds.every(n=>!n))continue;
+   const sd=ds[0]?0:1;if(!Number.isInteger(e.q)||e.q<0||e.q>=sums[sd].length||e.tid!==[g.a,g.h][sd])return null;
+   sums[sd][e.q]+=ds[sd];const key=e.q+'|'+e.c+'|'+e.tid;
+   events.set(key,events.has(key)?null:{e,before:before.slice(),ds:ds[sd]});before=e.sc;
+ }
+ if(sums.some((a,i)=>a.some((n,q)=>n!==g.lines[i][q])))return null;
+ const plays=scoring.map(z=>{const x=events.get(z.q+'|'+z.c+'|'+z.tid);if(z.tid!==[g.a,g.h][side]||!x||x.ds<6||x.ds>8)return null;
+   const a=x.before[side],b=x.before[1-side],diff=a-b,end=x.e.sc[side]-x.e.sc[1-side],late=z.q>=3;
+   const weight=(z.q>=4?90:0)+(diff<=0&&end>0?36:diff<0&&end===0?32:0)+(late&&diff<0&&end>=-8?30:0)+(late&&Math.abs(diff)<=8?18:0)+(z.q||0)*2+Math.min(99,z.y||0)/100;
+   return {...x,z,weight};}).filter(Boolean);
+ const ranked=plays.slice().sort((a,b)=>b.weight-a.weight);
+ const tx=plays.filter(x=>x.z.k==='pass'&&x.z.passer===p.id&&x.z.receiver!=null);
+ const counts=new Map();for(const x of tx){const z=x.z,b=counts.get(z.receiver)||{id:z.receiver,n:z.b,count:0};b.count++;counts.set(z.receiver,b);}
+ const need=o.pT||0,receivers=[...counts.values()];
+ const complete=k==='pY'&&need>0&&tx.length===need&&receivers.every(b=>{const row=g.box.find(r=>r[0]===b.id&&r[1]===side);return row&&row[2].cT>=b.count;});
+ const touchdowns=ledger[1-side].filter(x=>x.n>=6&&x.n<=8&&/TOUCHDOWN/.test(x.e.txt)).length;
+ return {ranked,tx,receivers,complete,touchdowns};
+}
+function wireBigDistribution(f,p,v,standalone=true){
+ const intro=standalone?fname(p)+' threw for '+v+' yards. ':'';
+ const list=f.receivers,throws=f.tx.map(x=>x.z),last=throws.at(-1),rest=throws.slice(0,-1),first=[...new Set(rest.map(x=>x.receiver))];
+ if(throws.length===4&&first.length===3&&first.includes(last.receiver))
+   return intro+andList(rest.map(x=>x.b))+' caught his first three touchdowns; his fourth went back to '+last.b+'.';
+ const named=list.map(x=>x.count===1?x.n:x.n+' ('+nWord(x.count)+')');
+ return intro+'His '+nWord(throws.length)+' touchdown passes went to '+andList(named)+'.';
+}
+function wireBigMoment(x,t,side,I){
+ if(!x)return '';const z=x.z,a=x.before[side],b=x.before[1-side];
+ const opening=a===b?(a?'With the score tied '+a+'–'+b:'With the game still scoreless'):cn(t)+(a>b?' led ':' trailed ')+Math.max(a,b)+'–'+Math.min(a,b);
+ return (a===b?opening+', ':opening+' when ')+(z.k==='pass'?z.a+' found '+z.b+' for '+aOf(z.y)+' '+z.y+'-yard touchdown':z.str+' came')+' '+I.when(z)+'.';
+}
+/* Weekly awards are selected after game stories. Join the filed ballot by year,
+   game, team and player, then save the sentence with the article for archives. */
+function wireBigHonor(st,ch,g){
+ if(!st||st.k!=='perf'||!ch||ch.y!==st.y||st.wk!==ch.wk||!g||g.id!==st.gid||!Array.isArray(st.body)||!Array.isArray(st.bs))return;
+ const ids=st.bigCatchIds||[],candidates=[];for(const [conf,ballot] of (ch.sel||[]).entries())for(const [cat,c] of ballot.entries()){
+   if(!c||c.gid!==g.id||c.tid!==st.ptid||!ids.includes(c.pid)||!c.n||![0,1].includes(conf)||![0,1,2].includes(cat))continue;
+   const row=(g.box||[]).find(r=>r[0]===c.pid&&r[1]===+(g.h===c.tid));if(!row||!row[2].cT)continue;
+   candidates.push({c,cat,conf,line:row[2]});
+ }
+ const target=candidates.sort((a,b)=>b.line.cT-a.line.cT||b.line.cY-a.line.cY)[0];if(!target)return;
+ const {c,cat,conf,line}=target,award=(conf?'National':'American')+' '+['Offensive Player','Defensive Player','Rookie'][cat]+' of the Week';
+ const sentence=c.n+' earned '+award+' with '+plzW(line.c,'catch','catches')+' for '+plz(line.cY,'yard')+' and '+plzW(line.cT,'touchdown')+'.';
+ let i=st.bs.lastIndexOf('game');if(i<0)i=st.body.length-1;
+ if(i>=0&&!st.body[i].includes(sentence))st.body[i]+=' '+sentence;
+}
 function perfStory(g,p,o,k,what,won,tm,op,sc,s0,players){
   const z=x=>o[x]||0,v=z(k),lab=WX_LAB[k],tot=p.s[k]||0,rk=seasonRank(p,k),L=p.l;
   const log=wxLog(p.id).filter(x=>x.g.id!==g.id&&x.wk<100),prevHi=log.reduce((m,x)=>Math.max(m,x.o[k]||0),0);
   const past=wxPast(p),dr=wxOrigin(p),dd=wxDrafted(p),vsOld=past.find(x=>x.t.id===op.id),ddOld=dd&&dd.t.id===op.id&&dd.t.id!==p.tid,drOld=ddOld||dr&&dr.t.id===op.id&&dr.t.id!==p.tid;
   const rookie=p.rk===G.year,isOff=['pY','rY','cY'].includes(k);
-  const pulse=wxPlayerPulse(p,tm),hiG=wxGameHighlights(g,p.id),bkQ=wxBackupQBIn(g,tm.id,players),isBk=bkQ&&bkQ.bk.id===p.id;
+  const pulse=wxPlayerPulse(p,tm),hiG=wxGameHighlights(g,p.id,wireScoringLog(g)),bkQ=wxBackupQBIn(g,tm.id,players),isBk=bkQ&&bkQ.bk.id===p.id;
   const did=what.replace(/^throws/,'threw').replace(/^runs/,'ran').replace(/^goes/,'went').replace(/^racks up/,'racked up').replace(/^picks off/,'picked off');
 
   /* Select a lede by what happened on the field. Use the player's credited
@@ -14068,7 +14205,7 @@ function perfStory(g,p,o,k,what,won,tm,op,sc,s0,players){
   const label=k==='pY'?'passing':k==='cY'?'receiving':'rushing';
   const td=k==='pY'?z('pT'):k==='cY'?z('cT'):k==='rY'?z('rT'):0;
   const scoring=hiG.pPlays.filter(e=>e.k==='pass'&&(k==='pY'?e.a===N:k==='cY'&&e.b===N)||e.k==='run'&&k==='rY'&&e.a===N||e.k==='pick6'&&k==='dI'&&e.who===N);
-  const signature=scoring.find(e=>e.q===4)||scoring.slice().sort((a,b)=>b.y-a.y)[0];
+  const bigFacts=wireBigFacts(g,side,scoring,p,k,o),signature=bigFacts?.ranked[0]?.z||scoring.find(e=>e.q===4)||scoring.slice().sort((a,b)=>b.y-a.y)[0];
   const partnerIds=scoring.filter(e=>e.k==='pass').map(e=>k==='pY'?e.b:e.a).filter(Boolean);
   const old=log.filter(x=>[x.g.h,x.g.a].includes(op.id)&&[x.g.h,x.g.a].includes(tm.id)).pop(),peak=log.find(x=>x.o[k]===prevHi);
   const gameStat=isOff?plz(v,label+' yard'):plz(v,k==='sk'?'sack':'interception');
@@ -14140,7 +14277,7 @@ function perfStory(g,p,o,k,what,won,tm,op,sc,s0,players){
   }
   else if(old&&v-(old.o[k]||0)>=100&&(old.o[k]||0)>0)chosen('rematch',L+' gains '+(v-old.o[k])+' more yards in rematch with '+B,'In the first meeting, '+N+' had '+old.o[k]+' '+lab+'. In the rematch, he '+did+' for '+A+'.');
   else if(log.length>=3&&prior3>0&&v>prior3&&v>=120)chosen('three',high?L+' delivers '+metric+' against '+B:L+' tops his previous three games combined with '+gameStat,N+' had '+prior3+' '+lab+' in his previous three games combined. Against '+B+' alone, he '+did+'.');
-  else if(k==='pY'&&new Set(partnerIds).size>=3)chosen('spread',L+' finds '+nWord(new Set(partnerIds).size)+' different receivers for touchdowns',cap1(plzW(new Set(partnerIds).size,'player'))+' caught touchdown passes from '+clubPlayer+', who threw for '+v+' yards'+(td>new Set(partnerIds).size?' and '+nWord(td)+' scores':'')+'.');
+  else if(bigFacts?.complete&&bigFacts.receivers.length>=3)chosen('spread',L+' finds '+nWord(bigFacts.receivers.length)+' different receivers for touchdowns',wireBigDistribution(bigFacts,p,v));
   else if(k==='pY'&&z('rT'))chosen('dual',L+' throws for '+v+' yards and scores on the ground',clubPlayer+' ran for '+plzW(z('rT'),'touchdown')+' to go with '+gameStat+(td?' and '+plzW(td,'touchdown pass','touchdown passes'):'')+'.');
   else if(k==='pY'&&z('pI')>=2)chosen('risk',v+' yards and '+plzW(z('pI'),'interception')+' for '+L,B+' intercepted '+clubPlayer+' '+(z('pI')===2?'twice':plzW(z('pI'),'time'))+'. He also '+did+'.');
   else if(k==='cY'&&td>=2&&td===z('c'))chosen('all',L+' scores on every catch against '+B,'Every time '+clubPlayer+' caught the ball, he scored: '+plzW(td,'catch','catches')+', '+v+' yards and '+plzW(td,'touchdown')+'.');
@@ -14154,16 +14291,17 @@ function perfStory(g,p,o,k,what,won,tm,op,sc,s0,players){
   else if(k==='pY'&&z('att')>0&&Number.isFinite(o.cmp)&&z('att')>=z('cmp')&&z('att')-z('cmp')<=10)chosen('accuracy',L+' misses only '+plzW(z('att')-z('cmp'),'throw')+' in a '+v+'-yard game',N+' missed on just '+nWord(z('att')-z('cmp'))+' of his '+plz(z('att'),'throw')+' against '+B+'. He '+did+'.');
   else if(k==='pY')chosen('passing',L+' throws for '+v+' yards '+(won?'in win over ':'in loss to ')+B,clubPlayer+' completed '+z('cmp')+' of '+z('att')+' throws for '+v+' yards'+(td?' and '+plzW(td,'touchdown'):'')+'.');
   else chosen('catch',L+' catches '+plz(z('c'),'pass','passes')+' for '+plz(v,'yard'),A+' got '+gameStat+' from '+N+' on '+plz(z('c'),'catch','catches')+(td?', including '+plzW(td,'touchdown catch','touchdown catches'):'')+'.');
-  const moment=angle!=='score'&&signature&&signature.y>=15?cap1(signature.str)+' came '+I.when(signature)+'.':I.gap<=8&&I.winner&&I.a?.q>=3&&angle!=='score'?I.winner:'';
-  const gameBeat=!won&&!moment?wireGameBeat(g,I):'';
+  const moment=angle!=='score'&&bigFacts?.ranked[0]&&(signature?.y>=15||signature?.q>=3||angle==='spread')?wireBigMoment(bigFacts.ranked[0],tm,side,I):I.gap<=8&&I.winner&&I.a?.q>=3&&angle!=='score'?I.winner:'';
+  const gameBeat=!won?(bigFacts?.touchdowns>=4?B+' scored '+plzW(bigFacts.touchdowns,'touchdown')+(o.pI?' and intercepted '+L+(o.pI===1?' once':o.pI===2?' twice':' '+plzW(o.pI,'time')):'')+'.':wireGameBeat(g,I)||(I.winner!==moment?I.winner:'')):'';
   const trend=angle!=='repeat'&&angle!=='three'&&angle!=='rematch'&&log.length>=3&&peak&&prevHi>0&&v-prevHi>=(k==='sk'?2:k==='dI'?2:55)&&[peak.g.a,peak.g.h].includes(tm.id)&&isOff?'His previous high this season was '+prevHi+' '+lab+' against '+cn(T(peak.g.a===tm.id?peak.g.h:peak.g.a))+'.':'';
   const local=k==='sk'&&o.tk>=8&&angle!=='pairRush'?L+' made '+plz(o.tk,'tackle')+' in all.':k==='sk'&&log.length>=3&&angle!=='repeat'&&angle!=='pairRush'&&angle!=='back'&&angle!=='drought'&&prior3>0&&v>prior3?L+' had '+plz(prior3,'sack')+' in his previous three games combined.':'';
 
+  const dist=angle!=='spread'&&bigFacts?.complete&&bigFacts.receivers.length>=3?wireBigDistribution(bigFacts,p,v,false):'';
   const dk=result,season=thread||trend;
   const titles={pairRush:'Two pass rushers',repeat:'Two games in a row',draft:'Against the club that drafted him',former:'Back across the line from '+B,backup:'In place of '+bkQ?.st?.l,score:signature?.q===4?'In overtime':mode==='late'?'The go-ahead score':'The scoring play',split:'One man against '+B,duo:'One target in the end zone',rematch:'Another meeting with '+B,sprint:'Beyond the long gain',solo:'One-man pass rush',picks:'Reading the throw',drought:'The dry spell ends',pressure:'A loose ball and a pass rush',spread:'A different target',three:'Three games in one',all:'A score on every catch',share:'The first option',dual:'Two ways to hurt '+B,ground:'On the ground',risk:'The price of the throws',duel:'The sack count',accuracy:'The throws that got through'};
   const nrHeads={lead:titles[angle]||possN(L)+' day against '+B,game:moment&&signature&&signature.y>=15?'The scoring play':'The finish',season:thread?(rookie?'The rookie race':'On the way back'):'The previous high'};
-  return {nrHeads,nrFiled:true,k:'perf',ptid:tm.id,tag:'Big day',s:s0+(tm.id===G.user?10:0)+(drOld||vsOld?8:0)+(isBk?10:0)+(pulse.mvpRk&&pulse.mvpRk<=3?5:0),h:head,dek:dk||cn(tm)+' '+(won?'won ':'lost ')+sc+' against '+cn(op)+'.',
-    body:[['lead',lead],['lead',local],['game',moment],['game',gameBeat],['season',season]],
+  return {nrHeads,nrFiled:true,k:'perf',bigCatchIds:bigFacts?.complete?bigFacts.receivers.map(r=>r.id):[],ptid:tm.id,tag:'Big day',s:s0+(tm.id===G.user?10:0)+(drOld||vsOld?8:0)+(isBk?10:0)+(pulse.mvpRk&&pulse.mvpRk<=3?5:0),h:head,dek:dk||cn(tm)+' '+(won?'won ':'lost ')+sc+' against '+cn(op)+'.',
+    body:[['lead',lead],['lead',local],['lead',dist],['game',moment],['game',gameBeat],['season',season]],
     quotes:pressBoxVoice(g,tm,p),
     facts:[['Line',perfLine(o,p.pos)],[`Season ${lab}`,wxNum(tot)],['League rank',ordn(rk)]],gid:g.id,pid:p.id,act:'player',v:p.id};
 }
@@ -14232,7 +14370,7 @@ function rcp_kit(g,W,L,players,salt){
     if(plain===true)return left;
     const nd=plain!=='w';
     return pick(left,nd&&e.q===1&&e.c<=780&&(()=>clk(e.c)+' before halftime'),e.q===3&&(()=>'with '+clk(e.c)+' to play'),e.q===3&&(()=>'with '+clk(e.c)+' remaining'),
-      nd&&(e.q===0||e.q===2)&&e.c<=860&&(()=>clk(900-e.c)+' into the '+(e.q===0?'game':'second half')),e.q===3&&(()=>'with '+clk(e.c)+' left in regulation'),
+      e.q===3&&(()=>'with '+clk(e.c)+' left in regulation'),
       e.c>=360&&e.c<=540&&(()=>'midway through the '+Q+' quarter'),e.c>=780&&(()=>'early in the '+Q+' quarter'),e.q===1&&e.c<=90&&(()=>'late in the first half'),
       e.q===2&&e.c<=90&&(()=>'late in the third quarter'));
   };
@@ -14644,7 +14782,7 @@ function upsetStory(g,W,L,fvW,sc,hero,heroL,b,players){
     gbPre>=1&&(()=>'The records backed the fans: '+B+' '+L0+', '+A+' '+W0+'.'),
     gbPre>=2&&(()=>A+' started the day '+W0+'. '+B+' '+vb(L,'was','were')+' '+L0+', '+rcp_gbText(gbPre)+' better.'),
     rk&&noR&&(()=>'In the power rankings, '+B+' '+vb(L,'was','were')+' No. '+lr+' and '+A+' No. '+wr+'. The records: '+L0+' and '+W0+'.')));
-  }else if(rk&&noR)going.push(pick(()=>B+' came in at No. '+lr+' in the power rankings, '+A+' at No. '+wr+'.',()=>'The power rankings had '+B+' at No. '+lr+', '+numW(gp)+' spots above '+A+'.'));
+  }else if(rk&&noR)going.push(pick(()=>B+' came in at No. '+lr+' in the power rankings, '+A+' at No. '+wr+'.',()=>B+' ranked '+numW(gp)+' spots above '+A+' before kickoff (No. '+lr+' versus No. '+wr+').'));
   if(bkW){going.push(A+' played without '+fname(bkW.st)+' and started '+fname(bkW.bk)+' at quarterback.');K.named.add(bkW.bk.id);}
   // ----- the swing, told in game order
   const used=[],add=x=>{if(x&&!used.includes(x)&&used.length<6)used.push(x);};
@@ -14703,7 +14841,18 @@ function upsetStory(g,W,L,fvW,sc,hero,heroL,b,players){
   if(thr?.slot==='going')going.push(thr.text);
   else if(thr?.slot==='cast'){const pid=thr.topic.startsWith('p')?+thr.topic.slice(1):null,pp=pid!=null&&anyP(pid);
     const keep=pp?cast.filter(c=>!c.includes(fname(pp))&&!c.startsWith(pp.l+' ')):cast;cast.length=0;cast.push(thr.text,...keep);}
-  const mean=rcp_pickMean(rcp_after(K,'upset',story,angle==='streak'?'stop':angle==='skid'?'slide':angle,thr),3);
+  const implications=rcp_after(K,'upset',story,angle==='streak'?'stop':angle==='skid'?'slide':angle,thr);
+  if(rk&&wr-lr>=12&&K.reg){
+    const after3=[...ev].reverse().find(e=>e.q<=2),n=wr-lr;
+    const ranked=(wk===1?'The preseason board':'The pregame rankings')+' put '+n+' places between these teams.';
+    let implication='';
+    if(after3&&after3.m>8)implication='No. '+lr+' '+B+' entered the fourth quarter chasing No. '+wr+' '+A+' by '+after3.m+' points. That left at least '+numW(Math.ceil(after3.m/8))+' scores just to draw level.';
+    else if(low&&-low.m>=9)implication=' Even a '+(-low.m)+'-point lead was not enough for No. '+lr+' '+B+' to hold off No. '+wr+' '+A+'.';
+    else if(wk===1)implication=' No. '+wr+' '+A+' opened by beating a top-'+(lr<=5?5:lr<=10?10:lr)+' opponent, not by picking up an expected win.';
+    else implication=' No. '+wr+' '+A+' won the head-to-head by '+plz(gap,'point')+' despite that gap.';
+    implications.push([89,after3&&after3.m>8?implication:ranked+implication,-1]);
+  }
+  const mean=rcp_pickMean(implications,3);
   // ----- headline, dek and section heads
   const verb=pick(vb(W,'stuns','stun'),vb(W,'upsets','upset'),vb(W,'knocks off','knock off'),vb(W,'takes down','take down'),vb(W,'topples','topple'),vb(W,'surprises','surprise'));
   const goP=go?.p,goName=goP&&(goP.k==='pass'||goP.k==='pick6'||goP.k==='fumtd'?goP.b:goP.a);
@@ -16883,6 +17032,7 @@ function giqBuild(){
   const tRow=(t,sub,right,extra)=>`<button class="gq-r ${t.id===u?'me':''}" data-act="team" data-v="${t.id}" style="--tc:${fxCol(t)}">${badge(t,'sm')}<span class="gq-n"><b>${t.id===u?'Your '+t.name:cn(t)}</b>${sub?`<small>${sub}</small>`:''}${extra||''}</span>${right!=null?`<em>${right}</em>`:''}</button>`;
   const pRow=(p,sub,right,extra)=>`<button class="gq-r ${p.tid===u?'me':''}" data-act="player" data-v="${p.id}" style="--tc:${p.tid!=null?fxCol(T(p.tid)):'#556'}"><span class="gq-f">${faceSVG(p)}</span><span class="gq-n"><b>${fname(p)}</b><small>${sub}</small>${extra||''}</span>${typeof right==='number'?`<em class="gq-rating">${right}<small>OVR</small></em>`:right!=null?`<em>${right}</em>`:''}</button>`;
   const nm=t=>t.id===u?'your '+t.name:cn(t),Nm=t=>cap1(nm(t)),vb=(t,s1,pl)=>/s$/.test(t.name)&&(t.id===u||cn(t)!==t.city)?pl:s1;   /* "your Falcons" takes a plural verb */
+  const iqName=(t,initial=false)=>cn(t)===t.city?cn(t):(initial?'The ':'the ')+cn(t),iqVerb=(t,sing,plural)=>plTeam(cn(t))?plural:sing;
   const POS9=['QB','RB','WR','TE','OL','DL','LB','CB','S'],PN={QB:'Quarterback',RB:'Running back',WR:'Receivers',TE:'Tight end',OL:'Offensive line',DL:'Defensive line',LB:'Linebackers',CB:'Cornerbacks',S:'Safeties'};
   const unit=(id,pos)=>{const a=(rat[id].st1[pos]||[]).filter(q=>q&&q.id>=0);return a.length?a.reduce((s,q)=>s+q.ovr,0)/a.length:40;};
   const rankOf=(f,id)=>G.teams.slice().sort((a,b)=>f(b.id)-f(a.id)).findIndex(t=>t.id===id)+1;
@@ -16918,8 +17068,8 @@ function giqBuild(){
 
   /* ---- 3. Championship picture / Title odds (always included) ---- */
   {const top=ts.slice(0,6),mxp=top[0].p,meI=ts.findIndex(x=>x.t.id===u);
-    const tierOf=x=>x.p>=mxp*.72?'Favorite':x.p>=mxp*.42?'Contender':'Dark horse';
-    const row=(x,i)=>{const rg=ringsOf(x.t.id),tag=tierOf(x);
+    const tierOf=(x,i)=>i>=Math.floor(ts.length*.75)||x.p<.01?'Longshot':x.p>=mxp*.72?'Favorite':x.p>=mxp*.42?'Contender':'Dark horse';
+    const row=(x,i)=>{const rg=ringsOf(x.t.id),tag=tierOf(x,i);
       return `<button class="gq-o ${x.t.id===u?'me':''}" data-act="team" data-v="${x.t.id}" style="--tc:${fxCol(x.t)};--w:${(100*x.p/mxp).toFixed(2)}%"><span class="gq-rk">${i+1}</span>${badge(x.t,'sm')}<span class="gq-n"><b>${x.t.id===u?'Your '+x.t.name:cn(x.t)}</b><small>${rec(x.t.id)} proj · ${tag}${rg?` · ${rg}× champ`:''}</small><i class="gq-bar"><i></i></i></span><em>${pct(x.p)}</em></button>`;};
     M.odds=card('Preseason title odds',`<div class="gq-legend"><span>Projection</span><span>Title odds</span></div>`+top.map(row).join('')+(meI>=6?`<div class="gq-gap">• • •</div>${row(ts[meI],meI)}`:''));}
 
@@ -16981,7 +17131,7 @@ function giqBuild(){
         return `<button type="button" class="gq-shift ${dir}${o.t.id===u?' gq-mine':''}" data-act="team" data-v="${o.t.id}" style="--shift:${Math.abs(d)/maxShift*50}%">
           ${badge(o.t,'sm')}<strong>${o.t.abbr}</strong><span>${o.L.w}–${o.L.l} <i>→</i> ${rec(o.t.id)}</span><b>${d>0?'+':''}${d}</b><em></em></button>`;};
       const body=`<div class="gq-legend"><span>Last year → Forecast</span><span>Δ Wins</span></div>${risers.map(sRow).join('')}<div class="gq-split"></div>${fallers.map(sRow).join('')}`;
-      const sP=`${cn(risers[0].t)} went ${risers[0].L.w}–${risers[0].L.l} last season. Our projection puts that team at ${rec(risers[0].t.id)}. At the other end of the board, ${cn(fallers[0].t)} goes from ${fallers[0].L.w}–${fallers[0].L.l} to a projected ${rec(fallers[0].t.id)}.`;
+      const sP=`${iqName(risers[0].t,true)} went ${risers[0].L.w}–${risers[0].L.l} last season. Our projection puts that team at ${rec(risers[0].t.id)}. At the other end of the board, ${iqName(fallers[0].t)} ${iqVerb(fallers[0].t,'goes','go')} from ${fallers[0].L.w}–${fallers[0].L.l} to a projected ${rec(fallers[0].t.id)}.`;
       M.swings=sec('Risers and regression watch','Projected win swings',body,sP);}}
 
   /* ---- 6. NEW: Quarterback Hierarchy ---- */
@@ -17093,10 +17243,19 @@ function giqBuild(){
   /* ---- 15. NEW: Contract-Year Stars ("Playing for the bag") ---- */
   {const c=G.players.filter(p=>p.tid!=null&&p.yrs<=1&&p.ovr>=82&&p.age<=31&&p.pos!=='K'&&p.pos!=='P').sort((a,b)=>b.ovr-a.ovr).slice(0,4);
     if(c.length>=2){
-      M.contract=sec('Playing for the bag','Contract-year stars',c.map(p=>pRow(p,`${p.pos} · ${T(p.tid).abbr} · age ${p.age} · ${money(p.salary||0)}/yr`,p.ovr)).join(''),(capRoom(c[0].tid)>=(c[0].salary||0)&&capRoom(c.at(-1).tid)<(c.at(-1).salary||0)
-        ?`${cn(T(c[0].tid))} and ${cn(T(c.at(-1).tid))} both have a veteran entering a contract year, but only ${cn(T(c[0].tid))} has enough current cap room to take on another salary the size of his. The choice gets tighter in ${T(c.at(-1).tid).city} if that player earns a raise.`
-        :c[0].pos===c[1].pos?`${fname(c[0])} and ${fname(c[1])} are the two highest-rated ${posWs(c[0].pos)} on this contract-year list. Their current salaries set two starting points for the market: ${moneyW(c[0].salary)} for ${c[0].l}, ${moneyW(c[1].salary)} for ${c[1].l}.`
-        :`${possT(T(c[0].tid))} decision starts with ${fname(c[0])}. He’s the highest-rated player on this list entering a contract year, and his current deal pays ${moneyW(c[0].salary)}. If he earns a raise, ${cn(T(c[0].tid))} can either pay it or let the market set his next number.`));}}
+      const pairs=[];
+      for(const a of c)for(const b of c)if(a.ovr>b.ovr&&a.salary>0&&b.salary>=a.salary*1.20)
+        pairs.push({a,b,value:Math.log(b.salary/a.salary)*Math.min(8,a.ovr-b.ovr+2)*(a.pos===b.pos?1.35:1)});
+      pairs.sort((x,y)=>y.value-x.value);
+      const pair=pairs[0],first=c[0],peer=c[1];
+      let angle;
+      if(pair){
+        const {a,b}=pair,ratio=a.salary/b.salary;
+        angle=`${fname(a)} is rated ${a.ovr} to ${fname(b)}’s ${b.ovr}, but ${a.l} makes ${moneyW(a.salary)} a year${ratio>=.45&&ratio<=.55?' – about half of ':', compared with '}${b.l}’s ${moneyW(b.salary)}. Both deals expire after this season.`;
+      }else if(first.salary>0&&peer.salary>0){
+        angle=`At ${first.ovr} overall, ${fname(first)} heads this contract class. ${iqName(T(first.tid),true)} ${iqVerb(T(first.tid),'has','have')} him for one more season at ${moneyW(first.salary)}; ${fname(peer)}, rated ${peer.ovr}, is in the final year of a ${moneyW(peer.salary)}-a-year deal.`;
+      }else{angle=`${fname(first)} and ${fname(peer)} lead this year's expiring class at ${first.ovr} and ${peer.ovr} overall. Both could reach free agency after the season.`;}
+      M.contract=sec('Playing for the bag','Contract-year stars',c.map(p=>pRow(p,`${p.pos} · ${T(p.tid).abbr} · age ${p.age} · ${money(p.salary||0)}/yr`,p.ovr)).join(''),angle);}}
 
   /* ---- 16. Still got it / Final chapters ---- */
   {const c=G.players.filter(p=>p.tid!=null&&p.age>=33&&p.ovr>=79&&p.pos!=='K'&&p.pos!=='P').sort((a,b)=>b.ovr-a.ovr).slice(0,4);
@@ -17115,15 +17274,22 @@ function giqBuild(){
 
   /* ---- 19. Bold calls (4 sharp, specific league-aware calls) ---- */
   {const B=[],inPO=id=>rkPW(id)<=14;
-    const riser=byPW.filter(t=>{const L=last(t);return L&&L.w<=6&&rkPW(t.id)<=14&&t.id!==u;})[0];if(riser)B.push(`${cn(riser)} ${vb(riser,'leaps','leap')} from ${last(riser).w}–${last(riser).l} straight into the playoff bracket.`);
-    const faller=byPW.slice().reverse().filter(t=>{const L=last(t);return L&&L.w>=10&&rkPW(t.id)>=17&&t.id!==u;})[0];if(faller)B.push(`${cn(faller)} ${vb(faller,'misses','miss')} January altogether just one year after winning ${plz(last(faller).w,'game')}.`);
-    const rk=G.players.filter(p=>p.tid!=null&&p.rk===y&&AW_N[p.pos]).sort((a,b)=>b.ovr-a.ovr)[Math.floor(r()*2)];if(rk)B.push(`${fname(rk)} of ${cn(T(rk.tid))} ${tv(cn(T(rk.tid)),'runs')} away with Rookie of the Year.`);
-    const topW=pw[byPW[0].id];B.push(topW<11.5?`No franchise cracks ${Math.round(topW)+2} wins — this turns into the wildest parity race in years.`:`${cn(byPW[0])} ${vb(byPW[0],'wins','win')} at least ${Math.round(topW)} games and locks up the #1 seed.`);
+    const riser=byPW.filter(t=>{const L=last(t);return L&&L.w<=6&&rkPW(t.id)<=14&&t.id!==u;})[0];if(riser)B.push(`${iqName(riser,true)} ${iqVerb(riser,'leaps','leap')} from ${last(riser).w}–${last(riser).l} straight into the playoff bracket.`);
+    const faller=byPW.slice().reverse().filter(t=>{const L=last(t);return L&&L.w>=10&&rkPW(t.id)>=17&&t.id!==u;})[0];if(faller)B.push(`${iqName(faller,true)} ${iqVerb(faller,'misses','miss')} the playoffs a year after winning ${plz(last(faller).w,'game')}.`);
+    const rk=G.players.filter(p=>p.tid!=null&&p.rk===y&&AW_N[p.pos]).sort((a,b)=>b.ovr-a.ovr)[Math.floor(r()*2)];if(rk)B.push(`${fname(rk)} of ${iqName(T(rk.tid))} runs away with Rookie of the Year.`);
+    const topW=pw[byPW[0].id];B.push(topW<11.5?`No franchise cracks ${Math.round(topW)+2} wins — this turns into the wildest parity race in years.`:`${iqName(byPW[0],true)} ${iqVerb(byPW[0],'wins','win')} at least ${Math.round(topW)} games and ${iqVerb(byPW[0],'locks','lock')} up the No. 1 seed.`);
     let tight=null;for(let c=0;c<2;c++)for(let d=0;d<4;d++){const L=G.teams.filter(t=>t.conf===c&&t.div===d).sort((a,b)=>pw[b.id]-pw[a.id]),gap=pw[L[0].id]-pw[L[2].id];if(!tight||gap<tight.gap)tight={c,d,gap};}
-    if(tight)B.push(`Three teams stay alive in the ${CONF_S[tight.c]} ${DIV_N[tight.d]} until the final Sunday.`);
-    if(chT&&chT.id!==u)B.push(rkPW(chT.id)<=4?`${cn(chT)} ${vb(chT,'reaches','reach')} the ${CUP} again with a real chance to defend the crown.`:`${cn(chT)} ${vb(chT,'suffers','suffer')} a title hangover and fails to even win its division.`);
-    const uCall=inPO(u)?`${cn(U)} ${vb(U,'wins','win')} at least one playoff game in January.`:rkPW(u)<=20?`${cn(U)} ${vb(U,'stays','stay')} alive in the wild-card hunt into the final month.`:`${cn(U)} ${vb(U,'springs','spring')} a major upset against a top-five title contender.`;
-    const pickd=[...B.map(t=>({t,z:r()})).sort((a,b)=>b.z-a.z).slice(0,3).map(o=>o.t),uCall];
+    const raceCall=`Three teams stay alive in the ${CONF_S[tight.c]} ${DIV_N[tight.d]} until the final Sunday.`;B.push(raceCall);
+    if(chT&&chT.id!==u)B.push(rkPW(chT.id)<=4?`${iqName(chT,true)} ${iqVerb(chT,'reaches','reach')} the ${CUP} again with a real chance to defend the crown.`:`${iqName(chT,true)} ${iqVerb(chT,'suffers','suffer')} a title hangover and ${iqVerb(chT,'fails','fail')} to win the division.`);
+    const tough=G.sched.flat().filter(g=>g.h===u||g.a===u).map(g=>T(g.h===u?g.a:g.h)).sort((a,b)=>ts.findIndex(x=>x.t.id===a.id)-ts.findIndex(x=>x.t.id===b.id))[0];
+    const uCall=inPO(u)?`${iqName(U,true)} ${iqVerb(U,'wins','win')} at least one playoff game in January.`:rkPW(u)<=20?`${iqName(U,true)} ${iqVerb(U,'stays','stay')} alive in the wild-card hunt into the final month.`:`${iqName(U,true)} ${iqVerb(U,'springs','spring')} an upset${tough?' against '+iqName(tough)+', the highest-ranked opponent on the schedule':''}.`;
+    const shuffled=B.map(t=>({t,z:r()})).sort((a,b)=>b.z-a.z);
+    const other=shuffled.filter(o=>o.t!==raceCall).slice(0,2).map(o=>o.t);
+    if(other.length<2){
+      const pair=G.sched.flat().filter(g=>g.h!==u&&g.a!==u&&T(g.a)&&T(g.h)).map(g=>({g,p:wp(g.h,g.a,g.neutral)})).filter(x=>Math.min(x.p,1-x.p)<.49).sort((a,b)=>Math.abs(.32-Math.min(a.p,1-a.p))-Math.abs(.32-Math.min(b.p,1-b.p)))[0];
+      if(pair){const dog=T(pair.p>.5?pair.g.a:pair.g.h),opp=T(pair.p>.5?pair.g.h:pair.g.a),week=G.sched.findIndex(w=>w.includes(pair.g))+1;other.push(`${iqName(dog,true)} ${iqVerb(dog,'upsets','upset')} ${iqName(opp)} in Week ${week}. Our projection gives the underdog a ${Math.round(100*Math.min(pair.p,1-pair.p))}% chance.`);}
+    }
+    const pickd=[raceCall,...other,uCall];
     M.bold=sec(`Bold calls for ${y}`,`${cap1(nWord(pickd.length))} predictions on the record`,`<ol class="gq-b">${pickd.map(t=>`<li>${t}</li>`).join('')}</ol>`,`The tightest three-team race in our projections is in the ${CONF_S[tight.c]} ${DIV_N[tight.d]}, with ${tight.gap.toFixed(1)} projected wins separating first and third. These are our picks before the opener.`);}
 
   /* ---- Assemble this year's edition: strong anti-repeat rotation across seasons ---- */
@@ -17210,13 +17376,13 @@ function ppiStory(){
   if(G.user==null||G.user<0||!G.teams[G.user])return null;
   /* the issue runs as the headliner of the final roster week; it stays live through that week, then is rebuilt once at kickoff and frozen */
   const reopen=G.ppi&&G.ppi.y===G.year&&(G.phase==='final'||G.ppi.ph==='final'&&G.phase==='regular'&&G.week===0&&!G.sched.some(w=>w.some(g=>g.played)));
-  if(!reopen&&G.ppi&&G.ppi.y===G.year&&G.ppi.st&&((G.ppi.v===9)||(G.week>0||G.phase!=='regular'||UI.live||G.sched.some(w=>w.some(g=>g.played))||(G.tx||[]).some(z=>z.y===G.year&&z.ph==='regular'))))return G.ppi.st;
+  if(!reopen&&G.ppi&&G.ppi.y===G.year&&G.ppi.st&&((G.ppi.v===10)||(G.week>0||G.phase!=='regular'||UI.live||G.sched.some(w=>w.some(g=>g.played))||(G.tx||[]).some(z=>z.y===G.year&&z.ph==='regular'))))return G.ppi.st;
   if(G.phase==='final'&&!G.nextSched)return null;
   let B;if(G.phase==='final'){const keep=G.sched;G.sched=G.nextSched;try{B=cached(giqBuild);}finally{G.sched=keep;}}else B=cached(giqBuild);
   GIQ_C={y:G.year,html:B.html,fav:B.fav3};
   const st={id:900000+G.year,k:'giq',tag:'Gridiron IQ',s:95,y:G.year,wk:1,by:'The Gridiron IQ desk',h:B.head,dek:B.dek,body:B.body,facts:B.facts,tids:[G.user],act:null,gq:B.html};   /* the issue keeps its own page, so reopening it later (or after a reload) shows the preseason numbers, not today's */
   const off=!!(G.ppi&&G.ppi.y===G.year&&G.ppi.off)||G.phase==='final';
-  G.ppi={y:G.year,v:9,st,segs:B.segs,prev:B.prev,off,ph:G.phase==='final'?'final':undefined};return st;
+  G.ppi={y:G.year,v:10,st,segs:B.segs,prev:B.prev,off,ph:G.phase==='final'?'final':undefined};return st;
 }
 function giqFav(){try{if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return GIQ_C.fav||null;}catch(e){return null;}}
 function iqAgeCrests(raw){
@@ -17419,9 +17585,9 @@ function storyCard(x,lead,tk,hasName){
   if(!x.body){// legacy story
     const act=x.act||'game',v=x.v??x.gid;
     return `<button class="nw-row" data-act="${act}" data-v="${v}"><span class="nw-th">${storyArt(x)}</span><span class="nw-tx"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-h">${x.h}</span><span class="nw-d">${x.b||''}</span></span></button>`;}
-  if(lead)return `<button class="nw-lead" data-act="story" data-v="${x.id}" style="--tc:${storyTeamColor(x)}">${x.k==='gotw'?'':`<span class="nw-art">${storyArt(x,true)}</span>`}<span class="nw-lb"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-lh">${x.h}</span><span class="nw-ld">${coinCopy(fxDek(x))}</span><span class="nw-by">By ${x.by} · ${read(x)} min read</span></span></button>`;
-  if(tk){const A=tkHeads(x,hasName),esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');return `<button class="nw-mc" data-act="story" data-v="${x.id}" aria-label="${esc(x.h)}"><span class="nw-mi"><span class="ar-hero nw-arh${x.k==='gotw'?' gw':''}" style="--tc:${storyTeamColor(x)}">${storyArt(x,true)}</span></span><span class="nw-tx"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-h" data-alts="${esc(JSON.stringify(A))}">${A[A.length-1]}</span>${(()=>{const d=String(fxDek(x)||''),f=d.replace(/^(.{12,}?[a-z0-9)'][.?!])\s+[A-Z].+$/,'$1');return `<span class="nw-d" data-alts="${esc(JSON.stringify(f!==d?[d,f]:[d]))}">${d}</span>`;})()}</span></button>`;}
-  return `<button class="nw-row" data-act="story" data-v="${x.id}"><span class="nw-th">${storyArt(x)}</span><span class="nw-tx"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-h">${x.h}</span><span class="nw-d">${coinCopy(fxDek(x))}</span></span></button>`;
+  if(lead)return `<button class="nw-lead" data-act="story" data-v="${x.id}" data-edition="${wireIssueKey(x)}" style="--tc:${storyTeamColor(x)}">${x.k==='gotw'?'':`<span class="nw-art">${storyArt(x,true)}</span>`}<span class="nw-lb"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-lh">${x.h}</span><span class="nw-ld">${coinCopy(fxDek(x))}</span><span class="nw-by">By ${x.by} · ${read(x)} min read</span></span></button>`;
+  if(tk){const A=tkHeads(x,hasName),esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');return `<button class="nw-mc" data-act="story" data-v="${x.id}" data-edition="${wireIssueKey(x)}" aria-label="${esc(x.h)}"><span class="nw-mi"><span class="ar-hero nw-arh${x.k==='gotw'?' gw':''}" style="--tc:${storyTeamColor(x)}">${storyArt(x,true)}</span></span><span class="nw-tx"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-h" data-alts="${esc(JSON.stringify(A))}">${A[A.length-1]}</span>${(()=>{const d=String(fxDek(x)||''),f=d.replace(/^(.{12,}?[a-z0-9)'][.?!])\s+[A-Z].+$/,'$1');return `<span class="nw-d" data-alts="${esc(JSON.stringify(f!==d?[d,f]:[d]))}">${d}</span>`;})()}</span></button>`;}
+  return `<button class="nw-row" data-act="story" data-v="${x.id}" data-edition="${wireIssueKey(x)}"><span class="nw-th">${storyArt(x)}</span><span class="nw-tx"><span class="pill ${tagCls(x.tag)}">${x.tag}</span><span class="nw-h">${x.h}</span><span class="nw-d">${coinCopy(fxDek(x))}</span></span></button>`;
 }
 /* one story on screen at a time, rolling up to the next every few seconds (like the weekly awards); one story just sits still */
 /* the smaller stories roll by continuously, like a sports channel's bottom line. The set is drawn twice so the loop never shows a seam;
@@ -17870,7 +18036,7 @@ function wireArticle(x){
   }finally{STORY_AT=previous;}
 }
 function storySheet(s){
-  const x=findStory(s.id);
+  const x=wireIssueForTap(s.id,s.edition);
   if(!x)return '';
   let file=x;
   // Keep the dated callback in the lede, not a second telling of the same high.
@@ -18024,6 +18190,7 @@ function addRecap(label,games,extra){nrObserve('memory',()=>nrMemObserve(games,[
   const one=oneEach(recK.concat(st2));
   const stF=(ch?[ch]:[]).concat(one.keep.slice(0,recK.length?6:5)),qF=recQ.concat(one.drop.map(x=>x.h+'.'),st.quick||[]).slice(0,6);
   // A single weekly slot, chosen after the last signing. Keep the game lead and every existing feature.
+  for(const st of stF)if(st.k==='perf')wireBigHonor(st,ch,games.find(g=>g.id===st.gid));
   G.recaps.push({label,ids:games.map(g=>g.id),stories:stF,quick:qF});
   nrObserve('arcs',()=>nrArcObserve(games,G.wkEv||[],'week'));
   if(G.phase==='regular'&&G.week+1<G.sched.length)try{gotwFeature(G.week+2);}catch(e){softErr('gotwFeature',e);}}
@@ -22478,7 +22645,18 @@ function gotwHype(X){
     if(z('sk')>=4)return `${plzW(z('sk'),'sack')} in his last three games`;return '';};
   if(QA&&QH){const t=[],qa=seasonLine(QA),qh=seasonLine(QH),ha=hotLine(QA),hh=hotLine(QH);
     const ys=[QA,QH].map(q=>q.s?.pY||0),bigQ=ys[0]>ys[1]?QA:QH,smallQ=bigQ===QA?QH:QA;
-    if(gp>=3&&Math.min(...ys)>0&&Math.max(...ys)/Math.min(...ys)>=1.45){
+    const priorQB=q=>(q.hist||[]).find(z=>z.y===G.year-1)?.s,high=QA.ovr>=QH.ovr?QA:QH,low=high===QA?QH:QA,hi=priorQB(high),lo=priorQB(low);
+    const ratedGap=high.ovr-low.ovr;
+    const previousWeek=q=>{const game=last(T(q.tid));if(!game||game.wk!==wk-1)return null;const side=+(game.g.h===q.tid),bs=game.g.box?.find(v=>v[0]===q.id&&v[1]===side)?.[2];return bs?{game:game.g,bs}:null;};
+    const previousHonor=q=>{if(!gp)return false;const v=previousWeek(q);if(!v)return false;return (G.recaps||[]).some(issue=>(issue.stories||[]).some(st=>st.k==='choice'&&st.y===G.year&&(st.sel||[]).some(conf=>{const c=conf?.[0];return c?.pid===q.id&&c.tid===q.tid&&c.gid===v.game.id;})));};
+    const award=[QA,QH].find(previousHonor),intQ=[QA,QH].filter(q=>q!==award).sort((a,b)=>(previousWeek(b)?.bs.pI||0)-(previousWeek(a)?.bs.pI||0))[0];
+    const lastInts=intQ&&previousWeek(intQ)?.bs.pI||0;
+    if(!gp&&hi?.pY>=1200&&lo?.pY>=1200&&ratedGap>=7&&Math.abs(hi.pY-lo.pY)<=Math.max(180,.08*Math.max(hi.pY,lo.pY))&&Math.abs((hi.pT||0)-(lo.pT||0))<=4){
+      t.push(`The ratings put ${ratedGap} points between ${fname(high)} and ${fname(low)} (${high.ovr} to ${low.ovr}). Last season the gap on the field was just ${plzW(Math.abs(hi.pY-lo.pY),'passing yard')} and ${plzW(Math.abs((hi.pT||0)-(lo.pT||0)),'touchdown pass','touchdown passes')}.`);
+    }else if(award||lastInts>=2){
+      if(award){const v=previousWeek(award).bs;t.push(`${fname(award)} earned ${CONF_S[T(award.tid).conf]} Offensive Player of the Week for Week ${wk-1}${v.pT>=2?' after throwing '+plzW(v.pT,'touchdown pass','touchdown passes'):''}.`);}
+      if(lastInts>=2)t.push(`${fname(intQ)} threw ${nWord(lastInts)} interceptions last week, giving ${fmt(other(T(intQ.tid)))} a reason to test him in coverage.`);
+    }else if(gp>=3&&Math.min(...ys)>0&&Math.max(...ys)/Math.min(...ys)>=1.45){
       t.push(`${fname(bigQ)} has thrown for ${bigQ.s.pY.toLocaleString()} yards, ${(bigQ.s.pY-smallQ.s.pY).toLocaleString()} more than ${fname(smallQ)}, who has ${smallQ.s.pY.toLocaleString()}.`);
       const attempts=q=>q.s?.att||0;
       if(attempts(bigQ)>0&&attempts(smallQ)>0){const a=attempts(bigQ),b=attempts(smallQ);if(a/b>=1.35)t.push(`${bigQ.l} also has ${a-b} more attempts; the two have not carried the same passing workload.`);else{const yp=bigQ.s.pY/a,ys=smallQ.s.pY/b;if(yp-ys>=1.5)t.push(`The separation shows up per throw, too: ${yp.toFixed(1)} yards per attempt to ${ys.toFixed(1)}.`);}}
@@ -22487,11 +22665,22 @@ function gotwHype(X){
     }else if(qa&&qh){t.push(`${fname(QA)} enters with ${qa}; ${fname(QH)} has ${qh}.`);if(ha||hh)t.push(`${(ha?QA:QH).l} has accounted for ${ha||hh}.`);}
     else t.push(`${fname(QA)} starts for ${fmt(A)} against ${possT(H)} ${fname(QH)}.`);
     mid.push(['qbs',[`The quarterbacks`,`Under center`,`${QA.l} vs. ${QH.l}`],t.join(' ')]);}
-  {const pm=[A,H].map(t=>{const s=C.stars[t.id]||{};return [s.sk,s.df].filter(p=>p&&!isOut(p)&&p.tid===t.id).sort((a,b)=>(prod(b.pos,b.s||{})||0)-(prod(a.pos,a.s||{})||0))[0];}).filter(Boolean);
-    const rows=[A,H].map(t=>{const s=C.stars[t.id]||{};return [s.qb,s.sk,s.df].filter(p=>p&&p.tid===t.id&&!isOut(p)).slice(0,3).map(p=>[p.id,seasonLine(p)||p.ovr+' OVR',hotLine(p)?1:0]);});
+  {const reunion=k==='reunion'&&anyP(top.pid),active=p=>p&&[A.id,H.id].includes(p.tid)&&!isOut(p);
+    // When multiple players changed teams, feature a confirmed starter, not a throw-in.
+    const arrivals=!gp?(G.tx||[]).filter(x=>x.k==='trade'&&x.y===G.year&&x.wk===0&&['resign','fa','draft','final'].includes(x.ph)).flatMap(x=>[[x.a,x.b,x.ga],[x.b,x.a,x.gb]].flatMap(([from,to,assets])=>(assets?.pl||[]).map(v=>({p:anyP(v.id),from,to})))).filter(z=>active(z.p)&&z.to===z.p.tid&&z.p.ovr>=85&&starterIds(z.to).includes(z.p.id)).sort((u,v)=>v.p.ovr-u.p.ovr):[];
+    const subject=active(reunion)?reunion:arrivals[0]?.p,swap=subject&&arrivals.find(z=>z.p.id===subject.id);
+    const pm=[A,H].map(t=>{const s=C.stars[t.id]||{};return [s.sk,s.df].filter(p=>p&&!isOut(p)&&p.tid===t.id).sort((a,b)=>(prod(b.pos,b.s||{})||0)-(prod(a.pos,a.s||{})||0))[0];}).filter(Boolean);
+    const rows=[A,H].map(t=>{const s=C.stars[t.id]||{};return [s.qb,subject?.tid===t.id?subject:null,s.sk,s.df].filter((p,i,all)=>p&&p.tid===t.id&&!isOut(p)&&all.indexOf(p)===i).slice(0,3).map(p=>[p.id,seasonLine(p)||p.ovr+' OVR',hotLine(p)?1:0]);});
     if(rows.every(x=>x.length))fx.stars=rows;
     if(pm.length===2&&fx.stars){const [a,b]=pm,la=seasonLine(a),lb=seasonLine(b),h=[a,b].find(p=>hotLine(p));
-      const t=[];for(const tm of [A,H]){const df=C.stars[tm.id]?.df;if(!df||isOut(df)||df.tid!==tm.id)continue;
+      const t=[];
+      if(subject){
+        const tm=T(subject.tid),op=other(tm),p=subject,role=POS_WORD[p.pos]||p.pos;
+        if(p===reunion){const line=seasonLine(p),old=(p.hist||[]).find(z=>z.y===G.year-1&&z.tid===op.id)?.s;
+          t.push(`The player to circle is ${fname(p)}. ${old?.c>0?`Last year he caught ${plzW(old.c,'pass','passes')} for ${fmt(op)}; this week he lines up for ${fmt(tm)}.`:line?`The ${role} brings ${line} into a meeting with his old club.`:`The ${role} lines up for ${fmt(tm)} against his former club, ${fmt(op)}.`}`);}
+        else if(swap)t.push(`${fname(p)} makes his regular-season debut for ${fmt(tm)} after the offseason trade with ${fmt(T(swap.from))}. The ${p.ovr}-rated ${role} is in the starting lineup against ${fmt(op)}.`);
+      }
+      for(const tm of [A,H]){const df=C.stars[tm.id]?.df;if(!df||isOut(df)||df.tid!==tm.id)continue;
         const z=df.s||{},past=last(tm),box=past?.g.box?.find(r=>r[0]===df.id&&r[1]===+(tm.id===past.g.h))?.[2]||{};
         if(box.dI>=2)t.push(`${fname(df)} intercepted ${nWord(box.dI)} passes against ${fmt(T(past.opp))} last time out; ${fmt(other(tm))} now ${vb(other(tm),'has','have')} to throw into that coverage.`);
         else if(gp&&z.sk>=3)t.push(`${start(other(tm))} must account for ${fname(df)} in protection: the ${POS_WORD[df.pos]||'defender'} has ${plzW(z.sk,'sack')}.`);
@@ -22521,9 +22710,9 @@ function gotwHype(X){
       const total=hiS+loS,gap=+(total-bk.tot).toFixed(1);
       if(Number.isFinite(bk.tot)&&Math.abs(gap)>=3)t.push(`Our projected ${total} points are ${Math.abs(gap)} ${gap>0?'above':'below'} the book's ${bk.tot} total.`);
       else t.push(fv?`${start(fv)} ${vb(fv,'is','are')} favored by ${n}${n<=3?', less than a touchdown':''}.`:`Neither team is favored at the book.`);
-      let fvote=null;try{fvote=fanVote(g);}catch(e){}if(fvote!=null){const ft=fvote>=50?H:A,fp=fvote>=50?fvote:100-fvote;fx.vote=fvote;if(fp>=58&&fv&&fv!==ft)t.push(`The book favors ${fmt(fv)}, but ${fp}% of fans picked ${fmt(ft)}.`);}}
+      let fvote=null;try{fvote=fanVote(g);}catch(e){}if(fvote!=null){const ft=fvote>=50?H:A,fp=fvote>=50?fvote:100-fvote;fx.vote=fvote;if(fv&&fv!==fav&&Math.round(fpv*100)>50)t.unshift(`The book makes ${fmt(fv)} a ${n}-point favorite${fp>50&&ft===fv?', and '+fp+'% of fans agree':''}. The model leans the other way: ${fmt(fav)} at ${pctW(fpv)}.`);else if(fp>=58&&fv&&fv!==ft)t.push(`The book favors ${fmt(fv)}, but ${fp}% of fans picked ${fmt(ft)}.`);}}
     if(t.length){const injuries=miss.some(rows=>rows.length),vis=injuries?(bk?'line':'injuries'):'market';
-      mid.push([vis,[injuries?(bk?'Injuries and the line':"Who's in, who's out"):'The line'],t.slice(0,3).join(' ')]);}}
+      mid.push([vis,[injuries?(bk?'Injuries and the line':"Who's in, who's out"):'The line'],t.join(' ')]);}}
   /* order the middle: the strongest hook's section goes first, the rest shuffle */
   const prefer={qbduel:'qbs',series:'h2h',porematch:'h2h',rematch:'h2h',again:'h2h',lastyr:'h2h',reunion:'h2h',streak:'form',turn:'form'}[k];
   const sh=mid.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]];}
@@ -22532,8 +22721,13 @@ function gotwHype(X){
   /* ---------- the pick ---------- */
   {const t=[];
     if(pk!==fav&&Math.round(fpv*100)>50)t.push(`This is an upset pick: the model favors ${fmt(fav)} at ${pctW(fpv)}.`);
-    const reason=forP[0];
-    if(reason)t.push(reason.say);
+    const already=L.body.join(' '),missingNames=(fx.out||[]).flat().map(v=>anyP(v[0])).filter(Boolean);
+    const reason=forP.find(e=>!already.includes(e.say)&&!missingNames.some(p=>e.say.includes(fname(p))||e.say.includes(' '+p.l+' ')));
+    if(reason){
+      const rt=reason.say.match(/On paper the (offense|defense)s are not close:.*? at (\d+) and .*? at (\d+)\./);
+      const scoring=reason.say.match(/^The defenses are not close: ([\d.]+) points a game allowed by (.+?), ([\d.]+) by (.+?)\.$/);
+      t.push(scoring?`Opponents average ${scoring[1]} points against ${scoring[2]} and ${scoring[3]} against ${scoring[4]}.`:rt?`${start(pk)} ${vb(pk,'has','have')} a ${+rt[2]-+rt[3]}-point edge in the ${rt[1]==='offense'?'offensive':'defensive'} ratings, ${rt[2]} to ${rt[3]}.`:reason.say);
+    }
     if(contrast&&lead!==contrast)t.push(contrast);
     if(!reason&&pk===fav&&Math.round(fpv*100)>50)t.push(`The Wire sides with the model's favorite, ${fmt(pk)}.`);
     t.push(`Our call: ${fmt(pk)}, ${hiS}–${loS}.`);
@@ -22542,10 +22736,38 @@ function gotwHype(X){
     if(rk(behind)<rk(ahead))dek=`${start(ahead)} own${vb(ahead,'s','')} the better record; ${fmt(behind)} rank${vb(behind,'s','')} higher on the power board.`;}
   return {body:L.body,lay:L.lay,fx,dek};
 }
+// Take a copy of the price used in the writer's arithmetic. No later quote, roster
+// edit, game result or reopened save may silently move a published spread or total.
+function wireBookAtFiling(g){
+  const b=bookOf(g);if(!b||!Number.isFinite(b.sp)||!Number.isFinite(b.tot))return null;
+  return {sp:b.sp,tot:b.tot,ml:Array.isArray(b.ml)?b.ml.slice():null};
+}
+function wireIssueKey(x){return x?.k==='gotw'&&[x.y,x.wk,x.gid,x.fx?.a,x.fx?.h].every(Number.isInteger)?[x.y,x.wk,x.gid,x.fx.a,x.fx.h].join(':'):'';}
+function wireIssueForTap(id,key){
+  if(!key)return findStory(id);
+  // Legacy/imported saves can have overlapping numeric IDs across filing pools.
+  // Prefer the current opening issue, then the archived edition; never open a different fixture.
+  const matches=x=>x&&x.id===id&&wireIssueKey(x)===key;
+  const opening=G.gotw?.s1;if(matches(opening))return cleanStory(opening);
+  for(const ed of G.recaps||[])for(const x of ed.stories||[])if(matches(x))return cleanStory(x);
+  return null;
+}
+function wireFiledMarket(F){
+  const l=F.line;
+  return l&&typeof l[0]==='string'&&Number.isFinite(l[1])?{spread:l[0],total:l[1]}:null;
+}
+// Correct a printed projection only if its own filed pick and market exist.
+function wireCheckPublishedTotal(st,copy){
+  const m=wireFiledMarket(st.fx||{}),p=st.fx?.pick;
+  if(!m||!Array.isArray(p)||!p.slice(1,3).every(Number.isFinite)||p.length<3)return copy;
+  const n=p[1]+p[2],delta=+(n-m.total).toFixed(1);
+  return copy.replace(/Our projected \d+(?:\.\d+)? points are \d+(?:\.\d+)? (?:above|below) the book['’]s \d+(?:\.\d+)? total\./g,
+    delta?"Our projected "+n+" points are "+Math.abs(delta)+" "+(delta>0?"above":"below")+" the book's "+m.total+" total.":"Our projected "+n+" points match the book's total.");
+}
 function gotwStory(wk,P){
   const g=P.g,H=T(g.h),A=T(g.a),C=P.C,gp=wk-1,wk1=wk===1;
   const r=seeded(G.year*977+wk*131+g.id*7),Pk=a=>pickS(r,a.filter(Boolean)),L=fxLay(),rk=C.rk,top=P.hooks[0],has=k=>P.hooks.find(h=>h.k===k);
-  const wpH=P.wp,fav=wpH>=.5?H:A,fpv=Math.max(wpH,1-wpH),SH=C.stars[g.h],SA=C.stars[g.a],bk=(()=>{try{return bookOf(g);}catch(e){return null;}})();
+  const wpH=P.wp,fav=wpH>=.5?H:A,fpv=Math.max(wpH,1-wpH),SH=C.stars[g.h],SA=C.stars[g.a],bk=(()=>{try{return wireBookAtFiling(g);}catch(e){return null;}})();
   const day=Pk(['Sunday','this weekend','on Sunday']);
   const ppg=t=>gp?(t.pf/fxGP(t)).toFixed(1):'—',pag=t=>gp?(t.pa/fxGP(t)).toFixed(1):'—';
   const wx=(()=>{try{return wxOf(g);}catch(e){return {k:'clear',t:70};}})();
@@ -23383,19 +23605,19 @@ function pcvParts(x,key){let art='';const K=key+x.id,seen=PCV_SEEN.has(K);if(!se
     cf=`<span class="pcv-cf">${Array.from({length:20},(_,k)=>{const r=seeded(k*53+11);return `<i style="left:${(r()*100).toFixed(1)}%;background:${cols[k%cols.length]};animation-duration:${(3.4+r()*3).toFixed(2)}s;animation-delay:-${(r()*6).toFixed(2)}s;--sw:${Math.round(r()*40-20)}px"></i>`;}).join('')}</span>`;}
   return {cls:`po-cv pcv-${x.k}${seen?' seen':''}`,inner:`<span class="nw-art${x.k==='gotw'?' gw':''}">${art}${cf}${fl0}<span class="pcv-gl"></span></span>`};}
 function poCover(x){const c=pcvParts(x,'f');if(!c)return storyCard(x,true);const esc=v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-  return `<button class="nw-lead ${c.cls}" data-act="story" data-v="${x.id}" aria-label="${esc(x.h)}" style="--tc:${storyTeamColor(x)}">${c.inner}</button>`;}
+  return `<button class="nw-lead ${c.cls}" data-act="story" data-v="${x.id}" data-edition="${wireIssueKey(x)}" aria-label="${esc(x.h)}" style="--tc:${storyTeamColor(x)}">${c.inner}</button>`;}
 /* Game of the Week on the home feed: just the matchup picture, alive. Tap anywhere on it to read the preview */
 function gotwFeed(x){const F=x.fx||{};if(F.a==null||F.h==null||!G.teams[F.a]||!G.teams[F.h])return storyCard(x,true);
   let h=gotwBlock(x,'hero');if(!h)return storyCard(x,true);
   h=h.replace(/<button data-act="team" data-v="\d+">/g,'<span class="gw-side">').replace(/<\/button>/g,'</span>');
   const flashes=[[8,22,.05],[18,70,.9],[30,12,1.8],[70,16,.35],[84,64,1.3],[92,28,2.6],[60,82,3.4],[40,88,.6]].map(([l,t,d])=>`<i class="gw-fl" style="left:${l}%;top:${t}%;animation-delay:${d}s"></i>`).join('');
   h=h.replace('<div class="gw-hero"','<div class="gw-hero gw-live"').replace('<i class="gw-hsh"></i>','<i class="gw-hsh"></i>'+flashes);
-  return `<div class="gw-feed" role="button" tabindex="0" data-act="story" data-v="${x.id}" aria-label="${String(x.h).replace(/"/g,'&quot;')}">${h}</div>`;}
-function gotwBlock(x,k){const F=x.fx||{},A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(H);
+  return `<div class="gw-feed" role="button" tabindex="0" data-act="story" data-edition="${wireIssueKey(x)}" data-v="${x.id}" aria-label="${String(x.h).replace(/"/g,'&quot;')}">${h}</div>`;}
+function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(H);
   if(k==='hero'){const wx=F.wx&&F.wx[0]!=='clear'?wxTag(F.wx[0]):'';
     return `<div class="gw-hero" style="--ca:${ca};--ch:${ch}"><i class="gw-hsa"></i><i class="gw-hsh"></i>${gwMark('gw-mh')}
       <div class="gw-hmu">${[A,H].map((t,i)=>`<button data-act="team" data-v="${t.id}"><span class="gw-hl">${logoSVG(t)}</span><b>${t.city}</b><span class="gw-hn">${t.name}</span><small>${F.rec&&F.rec[i]?`${F.rec[i]}${F.wk===1?' last year':''} · `:''}#${F.rank[i]} power</small></button>${i?'':'<em>at</em>'}`).join('')}</div>
-      <div class="gw-hft">${F.div?`<span>${F.div}</span>`:''}<span>Week ${F.wk}</span>${wx}${F.line?`<span>${F.line[0]} · O/U ${F.line[1]}</span>`:''}</div></div>`;}
+      <div class="gw-hft">${F.div?`<span>${F.div}</span>`:''}<span>Week ${F.wk}</span>${wx}${market?`<span>${market.spread} · O/U ${market.total}</span>`:''}</div></div>`;}
   /* Game of the Week hype visuals: title odds, the head-to-head, players to watch, the line and who is out */
   if(k==='title'&&F.title?.length){const rows=F.title.filter(z=>G.teams[z?.[0]]);if(!rows.length)return '';
     return axCard('Chance to win the title','',`<div class="vz-hd"><span>Team</span><span>If they lose</span><span>Today</span><span>If they win</span></div>`+rows.map(([id,now,w,l])=>{const t=T(id);
@@ -23409,7 +23631,7 @@ function gotwBlock(x,k){const F=x.fx||{},A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(
       return `<button type="button" class="gw-pp" data-act="player" data-v="${p.id}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${p.pos} · ${line}</small>${hot?'<em>Hot</em>':''}</span></button>`;}).join('')}</div>`;
     return axCard('Players to watch','',`<div class="gw-pws">${col(A,F.stars[0],0)}${col(H,F.stars[1],1)}</div>`,'gw-stars');}
   if(k==='line'||k==='market'||k==='injuries'){const tl=[];
-    if(F.line)tl.push(['Spread',F.line[0].replace(/^([A-Z]{2,4}) /,'$1 ')],['Total',F.line[1]]);
+    if(market)tl.push(['Spread',market.spread],['Total',market.total]);
     if(F.vote!=null){const fv=F.vote>=50?H:A;tl.push(['Fans pick',fv.abbr,`${F.vote>=50?F.vote:100-F.vote}%`]);}
     if(F.wp!=null){const mv=F.wp>=.5?H:A;tl.push(['Our model',mv.abbr,fxPct(Math.max(F.wp,1-F.wp))]);}
     const outs=(F.out||[]).flatMap((m,i)=>m.map(z=>[z,i])).filter(([z])=>anyP(z[0])).slice(0,4);
@@ -23623,7 +23845,7 @@ function previewFeature(fw,wk){
 const PW_Q=['first quarter','second quarter','third quarter','fourth quarter','overtime'];
 const pwClk=c=>`${Math.floor(c/60)}:${String(c%60).padStart(2,'0')}`;
 function pwFacts(g){
-  const wS=g.w===g.h?1:0,lS=1-wS,W=T(g.w),L=T(g.l),log=g.played?(g.log||[]):[]; // Already in play order. Overtime clocks restart.
+  const wS=g.w===g.h?1:0,lS=1-wS,W=T(g.w),L=T(g.l),log=wireScoringLog(g); // Already in play order. Overtime clocks restart.
   const pm=new Map();(g.box||[]).forEach(([pid,sd,o])=>{const p=anyP(pid);if(p)pm.set(pid,{p,sd,o});});
   const names=wxLogNames(g,new Map([...pm].map(([id,{p}])=>[id,p])));
   const play=e=>{if(!e)return null;const t=(e.txt||'').replace(/^.+? rolls out, /,'').replace(/^Under pressure, /,'');const N=(tag,role,tid=e.tid)=>names.name(tag,tid,e,role);let m;
@@ -24736,7 +24958,7 @@ function wireFeaturePart(x,k,returnPreviewCopy){
       const pts=x.fx.panel.map(q=>q[2]-q[3]),close=pts.filter(m=>m<=8).length;
       return '<p>'+(close===pts.length?'Every writer expects a one-score game.':close?cap1(nWord(close))+' of our '+nWord(pts.length)+' writers '+(close===1?'expects':'expect')+' a one-score game.':'Every writer expects a margin of more than eight points.')+' The closest pick is decided by '+plzW(Math.min(...pts),'point')+'.</p>';
     }
-    if(/^p\d+$/.test(k))return B[+k.slice(1)]?`<p>${B[+k.slice(1)]}</p>`:'';
+    if(/^p\d+$/.test(k)){const t=B[+k.slice(1)];return t?`<p>${x.k==='gotw'?wireCheckPublishedTotal(x,t):t}</p>`:'';}
     if(/^q\d+$/.test(k))return wireQuote(q[+k.slice(1)]);
     if(k.startsWith('h:'))return `<h4 class="fx-h">${k.slice(2)}</h4>`;
     return fxBlock(x,k)||'';
@@ -24901,7 +25123,7 @@ function axScore(g,ttl){
    (away above, home below), quarters are marked along the bottom, and three tiles under the chart give the numbers
    that tell the story: each side's biggest lead (or the deficit the winner erased) and how often the lead changed. */
 function axFlow(g,o={}){
-  const raw=(g.log||[]).filter(e=>e&&Array.isArray(e.sc)&&e.sc.every(Number.isFinite)&&e.sc.length===2);
+  const raw=wireScoringLog(g);
   if(!raw.length||!Number.isFinite(g.as)||!Number.isFinite(g.hs))return '';
   const A=T(g.a),H=T(g.h),ev=[],finish=g.hs-g.as,[ca,ch]=gwPair(A,H);
   let ot=g.ot?1:0,last=0,prev=null;
@@ -25137,7 +25359,7 @@ function axNums(t){
 /* ---- deals, the cap and the front office ---- */
 function axTrade(tx,x){
   const A=T(tx.a),B=T(tx.b),c=tx.ctx||{},gr={};(x&&x.facts||[]).forEach(f=>{const m=/^(\S+) grade$/.exec(f[0]);if(m)gr[m[1]]=f[1];});
-  const MODE={contend:'Contending',rebuild:'Rebuilding',mid:'In the middle'};
+  // Show the recorded trade-day record, never the internal AI trade posture.
   const annual=(pkg,rows)=>{
     const list=pkg?.pl||[];if(!list.length)return 0;
     const amounts=list.map(p=>rows?.find(z=>z.id===p.id)?.sal);
@@ -25145,6 +25367,7 @@ function axTrade(tx,x){
   };
   const fromA=annual(tx.ga,c.pa),fromB=annual(tx.gb,c.pb);
   const delta=fromA==null||fromB==null?null:r2(fromB-fromA);
+  const prize=wireTradePriority(tx);
   const side=(t,got,cx,ct)=>{
     const d=t.id===A.id?delta:-delta;
     const line=delta===null||(!tx.ga?.pl?.length&&!tx.gb?.pl?.length)?'':`<div class="wd-net"><span>Annual payroll${d>0?' cost':d<0?' savings':''}</span><b class="${d>0?'of-cost':d<0?'of-save':''}">${d===0?'Even':(d>0?'+':'−')+'$'+Math.abs(d).toFixed(2)+'M'}</b></div>`;
@@ -25153,8 +25376,8 @@ function axTrade(tx,x){
     const pk=(got.dp||[]).map(q=>{const base=String(q.lbl||'Draft pick').replace(/ \(via.*\)/,''),via=/\(via (\w+)\)/.exec(q.lbl||'');
       return `<div class="ax-ta2"><span class="ax-tk2i">R${q.rd||'?'}</span><span class="ax-tat"><b>${q.n?`Pick No. ${q.n}`:base}</b><small>${q.n?base:'Draft pick'}${via?` · via ${via[1]}`:''}</small></span></div>`;}).join('')+(got.pk||[]).map(q=>`<div class="ax-ta2"><b>${coinInline(q)}</b></div>`).join('');
 
-    const sub=[ct&&MODE[ct.mode]?MODE[ct.mode]:'',ct&&ct.w+ct.l?`${ct.w}–${ct.l}`:''].filter(Boolean).join(' · '),gd=gr[t.abbr];
-    return `<div class="ax-tside" style="--tc:${fxCol(t)}"><button class="ax-th2" data-act="team" data-v="${t.id}"><span class="ax-tlg">${logoSVG(t)}</span><span class="ax-ttx"><small>To ${t.abbr}</small><b>${cn(t)}</b>${sub?`<span>${sub}</span>`:''}</span>${gd?`<span class="wd-grade"><small>Grade</small><em class="ax-tgr ${axGradeC(gd)}">${gd}</em></span>`:''}</button><div class="ax-tls">${pl}${pk}${pl||pk?'':'<div class="ax-ta2 none">Nothing back</div>'}</div>${line}</div>`;};
+    const sub=Number.isFinite(ct?.w)&&Number.isFinite(ct?.l)&&ct.w+ct.l>0?`${ct.w}–${ct.l}`:'',gd=gr[t.abbr];
+    return `<div class="ax-tside" style="--tc:${fxCol(t)}"><button class="ax-th2" data-act="team" data-v="${t.id}"><span class="ax-tlg">${logoSVG(t)}</span><span class="ax-ttx"><small>To ${t.abbr}</small><b>${cn(t)}</b>${sub?`<span>${sub}</span>`:''}</span>${gd?`<span class="wd-grade"><small>Grade</small><em class="ax-tgr ${axGradeC(gd)}">${gd}</em></span>`:''}</button><div class="ax-tls">${prize?.sell===t.id?pk+pl:pl+pk}${pl||pk?'':'<div class="ax-ta2 none">Nothing back</div>'}</div>${line}</div>`;};
   const sw=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M8 19l-3.5-3.5M8 19l3.5-3.5M16 20V5M16 5l-3.5 3.5M16 5l3.5 3.5"/></svg>`;
   return `<div class="fx-card ax-trade wd-ticket"><div class="fx-eb"><span>The trade</span></div>${side(A,tx.gb||{},c.pb,c.a)}<div class="ax-tdv"><i>${sw}</i></div>${side(B,tx.ga||{},c.pa,c.b)}</div>`;
 }
@@ -37386,7 +37609,7 @@ function handleNavigationAction(a,v,k,el,id){
     case 'gm':openSheet({type:'gm',id});break;
     case 'offTab':UI.offTab=v;break;
     case 'teamTab':if(UI.sheet)UI.sheet.tt=v;break;
-    case 'story':openSheet({type:'story',id});break;
+    case 'story':openSheet({type:'story',id,edition:el?.dataset?.edition||''});break;
     case 'scor':openSheet({type:'scor',k});break;
     case 'frAll':if(UI.sheet)UI.sheet.all=!UI.sheet.all;break;
     case 'ybyAll':if(UI.sheet)UI.sheet.all=true;break;
