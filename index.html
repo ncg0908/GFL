@@ -1349,7 +1349,7 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 @keyframes scorepop{0%,100%{transform:scale(1)}35%{transform:scale(1.1)}}
 .bug-n.earned{position:relative}
 .bug-n.earned small{animation:bugRecord 1.4s linear}
-.bug-n .bug-gain{position:absolute;left:0;bottom:-2px;min-width:23px;padding:1px 3px;border-radius:3px;background:#FFE19A;color:#161B23;text-align:center;font:800 12px/1 var(--display);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;animation:bugGain 1.4s ease-out}
+.bug-n .bug-gain{position:absolute;left:0;bottom:-1px;color:var(--bk,#FFFFFF);font:800 12px/1 var(--display);font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;animation:bugGain 1.4s ease-out}
 .bug-t.r .bug-gain{left:auto;right:0}
 @keyframes bugRecord{0%,88%{opacity:0}100%{opacity:1}}
 @keyframes bugGain{0%{opacity:1;transform:translateY(3px)}12%,76%{opacity:1;transform:none}88%,100%{opacity:0;transform:none}}
@@ -2058,6 +2058,14 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .btn.is-declined .acc-t{display:inline-flex;align-items:center;gap:7px;animation:accin .28s ease both}
 .btn.is-declined .acc-t svg{width:15px;height:15px}
 /* a settled result drawn again (the sheet re-renders) does not replay its entrance */
+/* A negotiation receipt changes the label, not the action's geometry. */
+#sheetPanel [data-act="negSubmit"],#sheetPanel .negot~.st-done{display:flex;align-items:center;justify-content:center}
+#sheetPanel [data-act="negSubmit"]:is(.is-accepted,.is-declined){transform:none}
+#sheetPanel:has(.negot~.fa-receipt){height:var(--fa-receipt-height,auto);overflow-anchor:none}
+#sheetPanel .wrap:has(>.fa-receipt){min-height:var(--fa-receipt-content,auto)}
+#sheetPanel:has(.fa-receipt) #negInfo{min-height:var(--fa-receipt-info,0px)}
+#sheetPanel:has(.fa-receipt) #negCap{min-height:var(--fa-receipt-cap,0px)}
+#sheetPanel:has(.fa-receipt) #negMood{min-height:var(--fa-receipt-mood,0px)}
 .btn.st-done,.btn.st-done .acc-t{animation:none}.btn.st-done{transform:none}
 @keyframes decnudge{0%,100%{transform:none}30%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
 .btn.is-muted{opacity:.35;pointer-events:none;transition:opacity .28s ease}
@@ -5035,7 +5043,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .cxStage:has(.cxIntro):after{content:"";position:absolute;pointer-events:none;width:min(115vw,91dvh);aspect-ratio:1;top:42%;background:repeating-conic-gradient(from 5deg,var(--c) 0deg,transparent 3deg,transparent 15deg);mask-image:radial-gradient(#000,transparent 68%);animation:lightSweep 18s linear infinite;opacity:.31}
 .cxIntro .cxFoil>div:after{animation:cxShine 2.2s -.6s infinite}
 .cxIntro>*:not(.cxFoil){animation:cxIn .32s .19s backwards}
-.cxIntro .cxBuy{animation-delay:.28s}
+/* Preview actions enter together with the rest of the pack details. */
 #ripShow{overscroll-behavior:contain}
 #ripShow .cxStage{padding-block:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-bottom))}
 #ripShow .cxIntro>.cxTerms{font-size:13px;max-width:92%;margin:8px 0 0;color:#c8d3e6}
@@ -6134,7 +6142,8 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 
 .gpLine.bpLine>div>span:last-child{margin-left:0;text-align:left}
 #ripShow .bpTicket>b{font-size:11.2cqw}
-#ripShow .bpPreview button.gpBack{display:flex;flex:none;justify-content:center;align-items:center;width:94%;min-height:40px;margin:6px auto 0;padding:5px;border:1px solid #425566;border-radius:12px;background:linear-gradient(#253644,#1b2935);color:#e4ecf2;font:800 17px/1 var(--display);letter-spacing:.045em;text-transform:uppercase;box-shadow:inset 0 1px #ffffff0a,0 2px 4px #0004}
+#ripShow .bpPreview button:is(.cxBuy,.gpBack){font:800 17px/1 var(--display);letter-spacing:.045em;text-transform:uppercase}
+#ripShow .bpPreview button.gpBack{display:flex;flex:none;justify-content:center;align-items:center;width:94%;min-height:40px;margin:6px auto 0;padding:5px;border:1px solid #425566;border-radius:12px;background:linear-gradient(#253644,#1b2935);color:#e4ecf2;box-shadow:inset 0 1px #ffffff0a,0 2px 4px #0004}
 #ripShow .bpPreview button.gpBack:active{background:#344858;transform:translateY(1px)}
 #ripShow .bpEmblem strong span{font-size:7.6cqw;line-height:1.12;letter-spacing:.01em}
 #ripShow .bpPreview .bpOdds>div{padding-block:1px;min-height:min(5.1dvh,48px)}
@@ -26946,7 +26955,7 @@ function playerSheet(s){
       ${offs.length?`<div class="mini" style="margin:6px 0 2px">${offs.map(o=>`<span class="rv">${badge(T(o.tid),'xs')}${T(o.tid).abbr} ${money(o.amt)} × ${o.yrs}</span>`).join('')}</div>`:''}
       ${p.spurn?`<p class="loss" style="margin:10px 0 2px;font-weight:600">${fname(p)} refuses to sign with you.</p><p class="muted" style="margin:0;font-size:13px">He left ${T(G.user).city} looking for a change of scenery.</p>`:''}
       <div class="lv"${p.spurn?' hidden':''}>${p.spurn?'':FA_LEVELS.map(([m,l,yrs],i)=>{const amt=dealMax(p.ask*m),od=faOdds(G.user,p,amt,yrs),on=mineO&&Math.abs(mineO.amt-amt)<.01&&mineO.yrs===yrs;
-        return `<button class="lvb ${on?'on':''}" data-act="faOffer" data-v="${p.id}" data-k="${i}"><span>${l}</span><b>${money(amt)}</b><small>${plz(yrs,'year')}</small><small>${Math.round(od*100)}% chance</small></button>`;}).join('')}</div>
+        return `<button class="lvb ${on?'on':''}" aria-pressed="${!!on}" data-act="faOffer" data-v="${p.id}" data-k="${i}"><span>${l}</span><b>${money(amt)}</b><small>${plz(yrs,'year')}</small><small>${Math.round(od*100)}% chance</small></button>`;}).join('')}</div>
 </div>`;
   }
   /* a prospect: the Draft button at the bottom of his card, live only while you are on the clock, greyed out otherwise */
@@ -27105,7 +27114,7 @@ function negSheet(s){
     ${s.msg&&!D?(()=>{const pop=s._msgSeen!==s.msg;if(pop)queueMicrotask(()=>{s._msgSeen=s.msg;});   /* a new message pops in once; later re-draws leave it still */
       return negMsgHTML(s.msg,pop);})():''}
     <p class="muted" id="negCap" style="margin:0;font-size:13px">${s.ext&&!D?`This replaces his ${money(p.salary)} × ${p.yrs} yr deal. `:''}Cap room ${money(capRoom(G.user))}${D?'':` · ${2-N.tries} offer${2-N.tries===1?'':'s'} before ${s.ext?'talks end':'he '+(isFA?'moves on':'walks')}`}</p>
-    ${D?`<button class="btn primary st-done ${D.ok?'is-accepted':'is-declined'}" tabindex="-1" aria-live="polite">${D.ok?ACC_OK:ACC_NO}</button>`:`<button class="btn primary" data-act="negSubmit" data-v="${p.id}">Offer contract</button>`}
+    ${D?`<button class="btn primary st-done ${D.fa?'fa-receipt':''} ${D.ok?'is-accepted':'is-declined'}" tabindex="-1" aria-live="polite">${D.ok?ACC_OK:ACC_NO}</button>`:`<button class="btn primary" data-act="negSubmit" data-v="${p.id}">Offer contract</button>`}
     <button class="btn" data-act="negReset" data-v="${p.id}" ${dis}>Reset to his ask</button>`;
 }
 function updateNeg(){
@@ -28494,7 +28503,17 @@ function fvDriveRun(S,O,side,gun,rc,isQ,ruId,snapT,gain,oob,td,R){
    // has to clear the front and get into the backfield to make the stop.
    const close=sneak&&gain<0?.45-u/6:0;
    t=Math.max(close,t+Math.max(.12,dist/speed));put(c,t,u,v,last);x=u;y=v;};
- if(gain>0){
+ if(oob){
+   // A short, recorded sweep to touch needs real width, not a runner who
+   // reaches his yardage in the middle then slides sideways at the stripe.
+   // Bounce behind the line when the edge isn't there; regain the recorded spot.
+   const dx=finish-ux,wide=endV-vy;
+   if(Math.abs(wide)>5){
+     const u1=Math.min(finish-.35,ux+Math.max(.5,dx*.23)),u2=u1+(finish-u1)*.42;
+     carry(u1,vy+wide*(outside?.31:.22),6.6);
+     carry(u2,vy+wide*.63,8.2);
+   }
+ }else if(gain>0){
    if(outside)carry(-2.15,gap*.76,6.45);
    else if(!sneak&&ux< -2.8)carry(-2,vy+(gap-vy)*.66,draw?5.3:6.3);
    if(!oob||gain>6)carry(.05,gap,7.6);
@@ -29199,7 +29218,16 @@ function fvStage(S,g,i){
          if(td&&x<now[0]+1.2)u=Math.min(u,now[0]-1.4);
        }
        if(run&&t<read+.48){u=Math.max(u,trail?-.35:2.5);v=open+(arriving?edge*1.6:shade);}
-       if(out&&left<1.4&&!(force&&arriving)){u=now[0]+(trail?-3.6:rank%2?3.15:-2.25);v=now[1]-Math.sign(ep[1])*(1.25+rank*1.05);}
+       if(out&&flight&&!inc&&!air&&!arriving){
+         // Rally to the receiver's projected inside shoulder. The boundary
+         // takes away his outside escape; a second defender caps the cutback.
+         // Never send defenders back toward midfield just because time is short.
+         const sideLine=ep[1]+S.by>FV_FW/2?1:-1;
+         const leadT=clamp(away/(speed+Math.hypot(rx,ry)),.07,.62);
+         const ahead=x-now[0],capDepth=deep&&ahead>1.25?clamp(ahead*.28,.7,2.6):0;
+         u=now[0]+rx*leadT+capDepth;
+         v=now[1]+ry*leadT-sideLine*(support?.72:clamp(1.05+Math.max(0,lane)*.50,1.05,2.55));
+       }
        if(carryRead&&t>catchT+.12){
          const gap=Math.hypot(now[0]-x,now[1]-y),before=x-now[0],forward=Math.max(0,rx);
          // A runner approaching a safety shortens his reaction horizon.
@@ -30392,7 +30420,12 @@ function fvScript(g,i,ko,rt=fvRT()){
       g.plays[i]={...loss,pos,yl,post:[pos,yl,1,10],kf:0,nko:0,type:'run',txt:''};
     }
     S=fvStandalone(g,i,ko);if(S){fvKeepScene(ck,S);return S;}
-    if(!ko&&rt){S=fvDirect(g,i);if(S){fvStride(S);fvCallAction(S,g,i,ko);fvCatchPoint(S);fvKeepScene(ck,S);return S;}}
+    // Even in a compact replay show the same boundary read and inside-out
+    // pursuit as live play, instead of advancing each cover man only a
+    // fraction of the way to an arbitrary exit. Other compact scenes keep
+    // their normal timings, and unsupported special cases still fall back.
+    const boundaryScene=!ko&&/^(pass|run)$/.test(g.plays[i]?.type)&&/out of bounds/i.test(g.plays[i]?.txt||'');
+    if(!ko&&(rt||boundaryScene)){S=fvDirect(g,i);if(S){fvStride(S);fvCallAction(S,g,i,ko);fvCatchPoint(S);fvKeepScene(ck,S);return S;}}
     // A compact replay must still show the block, not a normal punt and a false returner.
     S=fvCast(g,i,ko,rt||(!ko&&g.plays[i]?.type==='punt'&&!!g.plays[i].m?.pb));
     try{fvBallSane(S);}catch(e){softErr('fvBallSane',e);}
@@ -33933,7 +33966,7 @@ function fvBuild(g,i,ko,pp){
   const heavy=PCF?(PPn==='22'||PPn==='23'||PPn==='13'):sitOK&&((p.down>=3&&p.togo<=1)||gtg||(p.togo<=1&&R()<.5));
   const spread=PCF?PPn==='10':sitOK&&!heavy&&((p.down>=3&&p.togo>=7)||(p.down===2&&p.togo>=11&&R()<.55));
   const gun=PCF?!!PFo.gun:(!sitOK||heavy?false:spread?true:passy?R()<.74:isQ?R()<.7:R()<.4);
-  const ts=sg(),side=sg();
+  const ts=sg(),randomSide=sg(),side=oob&&kind==='run'&&!m.scr&&Math.abs(by-FV_FW/2)>.5?(by>FV_FW/2?1:-1):randomSide;
   const pis=fF==='pis',iF=fF==='i21'||fF==='i22'||fF==='jum',offI=fF==='off21',trips=fF==='g11t',emp=fF==='emp',fbOn=PPn==='21'||PPn==='22'||PPn==='23',te2On=PPn==='12'||PPn==='13';
   const O={OL:[-2,-1,0,1,2].map((j,x)=>S.a(o,'oL'+x,j?-.95:-.75,j*FV_OL))};
   const yX=5.2-by,yZ=48.1-by,wT=ts>0?yZ:yX,wO=ts>0?yX:yZ,slV=(-ts*2*FV_OL+wO)/2,slT=(ts*2*FV_OL+wT)/2;
@@ -34261,12 +34294,14 @@ function fvBuild(g,i,ko,pp){
       if(bz&&(scr||bz!==sk))go(S,bz,480,cu(-2.2),bz.v*.55);
       if(scr){
         const n=isTD?toGoal+4.5:isSaf?-yl-2.5:playGain(p)??0,es0=sg();
-        const vE=oob?(es0>0?FV_FW-1.7-by:1.7-by):pickOpenLane(Qu,Qv,n,tR,clamp(es0*rr(6,13),3-by,FV_FW-3-by),15,[...D.LB,D.N,...D.CB,...D.S]);
+        const exitSide=Math.abs(by+Qv-FV_FW/2)>.45?Math.sign(by+Qv-FV_FW/2):es0;
+        const vE=oob?(exitSide>0?FV_FW-1.7-by:1.7-by):pickOpenLane(Qu,Qv,n,tR,clamp(es0*rr(6,13),3-by,FV_FW-3-by),15,[...D.LB,D.N,...D.CB,...D.S]);
         const es=Math.sign(vE-Qv)||es0;
-        const tE=tR+260,L=Math.hypot(n-Qu,vE*.5),tr=RT?180+L/(fvTop(fvPl(qbId))*FV_RTK*.93)*1000:Math.min(200+L*92,2100+L*10),te=tE+tr;   /* (real time) he runs at his own speed */
+        const firstV=oob?Qv+es*Math.min(2.1,Math.abs(vE-Qv)*.15):es*3.2;
+        const tE=tR+260,L=Math.hypot(n-Qu,oob?vE-firstV:vE*.5),tr=RT?180+L/(fvTop(fvPl(qbId))*FV_RTK*.93)*1000:Math.min(200+L*92,2100+L*10),te=tE+tr;   /* (real time) he runs at his own speed */
         O.OL.forEach((a,j)=>go(S,a,tR,cu(olU(j)-.7),a.v*.9,1));D.DL.forEach((a,j)=>{go(S,a,tR,cu(Qu+1.2+rr(0,.9)),a.v*.45);rally(S,a,tR,te,n,vE,.55,1);});
-        go(S,O.QB,tR,Qu+.6,Qv);go(S,O.QB,tE,cu(Qu+1.1),es*3.2);
-        if(L>3.5){const mf=L>14?.5:.74;go(S,O.QB,tE+tr*mf,cu(Qu+1.1+(n-(Qu+1.1))*mf),es*3.2+(vE-es*3.2)*(L>14?.58:.78)+(L>14?rr(-1.4,1.4):0));}
+        go(S,O.QB,tR,Qu+.6,Qv);go(S,O.QB,tE,cu(Qu+1.1),firstV);
+        if(L>3.5){const mf=L>14?.5:.74;go(S,O.QB,tE+tr*mf,cu(Qu+1.1+(n-(Qu+1.1))*mf),firstV+(vE-firstV)*(oob?mf:L>14?.58:.78)+(L>14?rr(-1.4,1.4):0));}
         go(S,O.QB,te,cu(n),vE,!isTD);
         held(S,snapT,tE,O.QB,{name:nm(ruId??qbId??fvActPl(S,O.QB)?.id),mute:1});held(S,tE,te,O.QB,{name:nm(ruId??qbId??fvActPl(S,O.QB)?.id),yd:[S.P0,dir]});
         const tk=isTD||oob?null:near(S,back7(tkId),n,vE,tR);
@@ -34317,10 +34352,38 @@ function fvBuild(g,i,ko,pp){
       if(/block|fake|stalk/.test(k)||hot)k=T0===O.RB?'check':T0===O.TE||(T0===O.W[2]&&(fbOn||te2On))?(dp==='s'?'stick':'seam'):(dp==='s'?(R()<.5?'slant':'hitch'):'dig');
       if(T0===O.RB&&!/screen|swing|check|wheel|slant/.test(k))k='check';
       const G1=geo(k,a0,T0),last=G1.P[G1.P.length-1];vc=last[1];tLegs=G1.P.slice(0,-1);if(!tLegs.length)tLegs=[[Math.max(.5,a0*.5),T0.v]];}
-    const tT=tD+(dp==='s'?rr(60,150):rr(130,260)),dist=Math.hypot(a0-Qu,(vc-Qv)*.6),tA=clamp(230+dist*17,280,980),tc=tT+tA,arcH=clamp(5+dist*.72,7,30);
+    // The ledger specifies the receiver, gain and clock-stopping exit, not
+    // a catch in midfield. Fit the throw to an outside window before pursuit
+    // or pass flight is built. A viable boundary route keeps its original legs.
+    const touchCatch=oob&&res==='c'&&!isTD&&!isSaf&&!m.fc;
+    let edgeAbs=0;
+    if(touchCatch){
+      const catchY=by+vc,startY=by+T0.v,depth=Math.max(0,n-a0);
+      const catchEdge=catchY>FV_FW*.5?FV_FW:0,spacing=clamp(1.85+depth*.58,1.85,6.8);
+      const near=Math.abs(catchEdge-catchY)<=spacing+.25;
+      edgeAbs=near?catchEdge:(Math.abs(startY-FV_FW*.5)>.65?startY:catchY)>FV_FW*.5?FV_FW:0;
+      if(!near){
+        const inward=edgeAbs?-1:1;
+        vc=edgeAbs+inward*spacing-by;
+        // Keep the formation and release. Retain the concept's initial stem if
+        // it doesn't send him the wrong way; let the QB lead his outside shoulder.
+        const dv=vc-T0.v,sgn=Math.sign(dv);
+        const stem=(tLegs||[]).filter(q=>(q[1]-T0.v)*sgn>=-.8&&(vc-q[1])*sgn>.7&&q[0]<a0-.45&&q[0]>T0.u);
+        tLegs=stem.length?stem.slice(0,1):[[T0.u+(a0-T0.u)*.37,T0.v+dv*(T0===O.RB?.42:.16)]];
+      }
+    }
+    const tBase=tD+(dp==='s'?rr(60,150):rr(130,260)),dist=Math.hypot(a0-Qu,(vc-Qv)*.6),tA=clamp(230+dist*17,280,980);
+    const routeLen=touchCatch?(tLegs||[]).concat([[a0,vc]]).reduce((v,z)=>[v[0]+Math.hypot(z[0]-v[1],z[1]-v[2]),z[0],z[1]],[0,T0.u,T0.v])[0]:0;
+    const tT=touchCatch?Math.max(tBase,90+routeLen*1000/(FV_RTK*fvTop(fvActPl(S,T0))*.84)-tA):tBase,tc=tT+tA,arcH=clamp(5+dist*.72,7,30);
     go(S,O.QB,tT,cu(Qu+.7),Qv+roS*.8);go(S,O.QB,tT+320,cu(Qu+1.4),Qv+roS*1.2,1);
     /* the target's route: stem, break, and be at the catch point when the ball is */
-    if(RT&&res!=='int'&&tLegs){rtTargetRoute(T0,tLegs,tc,[a0,vc],dp==='d');}
+    if(touchCatch){
+      const legs=(tLegs||[[T0.u+(a0-T0.u)*.45,T0.v+(vc-T0.v)*.32]]),pts=legs.concat([[a0,vc]]);
+      let u=T0.u,v=T0.v,sum=0;
+      const ds=pts.map(z=>{const d=Math.hypot(z[0]-u,z[1]-v);u=z[0];v=z[1];return d;});
+      const len=ds.reduce((a,b)=>a+b,0)||1,relTime=Math.min(90,tc*.12);
+      for(let j=0;j<legs.length;j++){sum+=ds[j];go(S,T0,relTime+(tc-relTime)*sum/len,legs[j][0],legs[j][1]);}
+    }else if(RT&&res!=='int'&&tLegs){rtTargetRoute(T0,tLegs,tc,[a0,vc],dp==='d');}
     else if(RT&&res!=='int'){rtTargetRoute(T0,T0===O.RB?[[-3,vc*.45]]:dp==='s'?[[Math.max(a0*.6,.8),sv0+(vc-sv0)*.15]]:[[a0*.36,sv0+inw*.4],[a0*.82,sv0+(vc-sv0)*.3]],tc,[a0,vc],dp==='d');}
     else if(T0===O.RB){go(S,T0,tc*.45,cu(-3),vc*.45);}
     else if(dp==='s'){go(S,T0,tc*.5,cu(Math.max(a0*.6,.8)),sv0+(vc-sv0)*.15);}
@@ -34351,8 +34414,9 @@ function fvBuild(g,i,ko,pp){
     if(res==='c'){
       const yac=Math.max(0,n-a0),inEZ=isTD&&a0>=toGoal,endU=isTD?(inEZ?a0:toGoal+4.5):cu(n);
       const vePref=clamp(vc+sg()*rr(0,Math.min(9,1+yac*.55)),3-by,FV_FW-3-by);
-      const ve=inEZ?vc:oob?(vc>0?FV_FW-1.7-by:1.7-by):yac>=2.5?pickOpenLane(a0,vc,endU,tc,vePref,Math.min(11,2.5+yac*.65),[...D.LB,D.N,...D.CB,...D.S]):vePref;
+      const ve=inEZ?vc:oob?((touchCatch?edgeAbs:by+vc>FV_FW/2?FV_FW:0)>0?FV_FW-1.7-by:1.7-by):yac>=2.5?pickOpenLane(a0,vc,endU,tc,vePref,Math.min(11,2.5+yac*.65),[...D.LB,D.N,...D.CB,...D.S]):vePref;
       let tr=yac<.8?170:Math.min(150+yac*95,2100+yac*10),te=tc+tr,rc=null;
+      if(touchCatch&&!RT){tr=Math.max(tr,Math.hypot(endU-a0,ve-vc)*1000/(FV_RTK*7.9));te=tc+tr;}
       if(!isTD){const pT=fvActPl(S,T0);if(pT){tr+=clamp((76-av(pT,'cth'))*4,0,80);te=tc+tr;}}   /* (secure hands, then go) */
       go(S,T0,tc,a0,vc);
       if(RT&&!inEZ&&(yac>=.8||oob)){rc=rtCarry(S,T0,tc,a0,vc,endU,ve,{id:tgId,td:isTD,oob,tk:tkId,kind:'yac'});te=rc.te;if(isTD||oob)go(S,T0,te,endU,ve,!isTD);}
@@ -34516,7 +34580,18 @@ function fvBuild(g,i,ko,pp){
     const vEndPref=clamp(m.brk?side*rr(13,20):vg+side*rr(-2.5,5)*Math.min(1,n/8),3-by,FV_FW-3-by);
     const vEnd=oob?(side>0?FV_FW-1.7-by:1.7-by):loss?vg*.7:n>=3?pickOpenLane(.4,vg,n,tH,vEndPref,Math.min(10,2.5+n*.55),[...D.LB,D.N,...D.CB,...D.S]):vEndPref;
     let te,rr0=null;
-    if(loss){const q0=rel(S,car,th),duL=cu(n)-q0[0],dvL=vEnd-q0[1];te=th+Math.max(280+Math.abs(n)*42,RT?Math.hypot(duL,dvL*.95)/(fvTop(ruP)*FV_RTK*.88)*1000+90:0);
+    if(oob){
+      const [u,v]=rel(S,car,th),dx=cu(n)-u,dy=vEnd-v,unit=RT?FV_RTK:FV_T;
+      // A flat recorded finish on a stuffed historical rush still needs a
+      // genuine escape along the LOS: spend the available depth gradually.
+      const p1=[u+dx*.23,v+dy*(wide?.31:.22)],p2=[p1[0]+(cu(n)-p1[0])*.43,v+dy*.63];
+      let t=th,w=[u,v];
+      for(const [z,vmax] of [[p1,6.6],[p2,8.2],[[cu(n),vEnd],8.75]]){
+        t+=1000*Math.max(.08,Math.hypot(z[0]-w[0],z[1]-w[1])/vmax)/unit;
+        go(S,car,t,z[0],z[1]);w=z;
+      }
+      te=t;
+    }else if(loss){const q0=rel(S,car,th),duL=cu(n)-q0[0],dvL=vEnd-q0[1];te=th+Math.max(280+Math.abs(n)*42,RT?Math.hypot(duL,dvL*.95)/(fvTop(ruP)*FV_RTK*.88)*1000+90:0);
       if(te-th>160)go(S,car,th+(te-th)*.72,cu(q0[0]+duL*.78),q0[1]+dvL*.78,0);
       go(S,car,te,cu(n),vEnd,1);}   /* (real time) hits the hole at full speed instead of easing into a TFL */
     else if(RT){go(S,car,tH,.4,vg);rr0=rtCarry(S,car,tH,.4,vg,n,vEnd,{id:ruId,td:isTD,oob,tk:tkId,kind:'run',rc,side,big:big});te=rr0.te;if(isTD||oob)go(S,car,te,cu(n),vEnd,!isTD);}
@@ -36990,8 +37065,10 @@ function runActionPress(a,v,k,el){
   /* an offer from the player sheet: the button presses in and gets a check, then the sheet closes by itself (taking the offer back leaves it open) */
   if(a==='faOffer'&&el&&el.isConnected&&G.phase==='fa'&&G.fae){if(el.__go)return;const id=+v,mine=()=>{const o=G.fae.offers.find(z=>z.tid===G.user&&z.pid===id);return o?o.amt+'|'+o.yrs:'';},b4=mine();
     act('faOffer',v,k,null);const now=mine();
-    if(now&&now!==b4&&UI.sheet&&UI.sheet.type==='player'&&+UI.sheet.id===id){const s=UI.sheet,nb=document.querySelector(`#sheetPanel .lvb[data-k="${k}"]`);if(nb){nb.__go=1;nb.classList.add('sent');}
-      setTimeout(()=>{if(UI.sheet===s)act('close');},moCalm()?150:560);}
+    if(now&&now!==b4&&UI.sheet?.type==='player'&&+UI.sheet.id===id){
+      el.classList.remove('sent');void el.offsetWidth;el.classList.add('sent');
+      clearTimeout(el._sentT);el._sentT=setTimeout(()=>el.classList.remove('sent'),520);
+    }else el.classList.remove('sent');
     return;}
   if(el&&BUSY_ACTS.has(a)&&el.isConnected){
     const league=G;
@@ -37029,7 +37106,9 @@ function runActionPress(a,v,k,el){
   if(a==='negSubmit'&&el&&!el.isConnected){const lb=document.querySelector('button[data-act="negSubmit"]');if(lb)el=lb;}
   if(a==='negSubmit'&&((el&&el.__acc)||(UI.sheet&&UI.sheet.done)))return;
   if(a==='negSubmit'&&el&&el.isConnected&&!el.__acc&&UI.sheet&&!UI.sheet.done){
-    const S=UI.sheet;negSubmit(v!=null?+v:null);const w=el.offsetWidth;el.style.minWidth=w+'px';saveSoon();
+    const S=UI.sheet,offerPanel=el.closest('#sheetPanel'),offerHeight=offerPanel?.getBoundingClientRect().height,
+      receiptMetrics=offerPanel&&[el.parentElement,$('negInfo'),$('negCap'),$('negMood')].map(n=>n?.getBoundingClientRect().height||0);negSubmit(v!=null?+v:null);
+    if(S.done?.fa&&offerPanel&&offerHeight){offerPanel.style.setProperty('--fa-receipt-height',offerHeight+'px');['content','info','cap','mood'].forEach((key,i)=>offerPanel.style.setProperty('--fa-receipt-'+key,receiptMetrics[i]+'px'));el.classList.add('fa-receipt');}const w=el.offsetWidth;el.style.minWidth=w+'px';saveSoon();
     if(S.done){el.__acc=1;el.classList.add(S.done.ok?'is-accepted':'is-declined');el.innerHTML=S.done.ok?ACC_OK:ACC_NO;
       if(S.done.ok&&el.parentElement)el.parentElement.querySelectorAll('.neg-msg').forEach(m=>{const h=m.offsetHeight;m.style.overflow='hidden';try{const an=m.animate([{opacity:1,height:h+'px',transform:'none'},{opacity:0,height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'-8px',borderWidth:'0px',transform:'scale(.97)'}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});an.onfinish=()=>m.remove();}catch(e){m.remove();}});
       el.parentElement&&el.parentElement.querySelectorAll('button[data-act="negReset"]').forEach(b=>b.classList.add('is-muted'));
@@ -37080,6 +37159,19 @@ function act(a,v,k,el){
   if(['viewPack','rip','inkCard','boostDone','planBack','spinSkip'].includes(a))return shopAction(a,id,k);
   const handler=ACTION_ROUTES.get(a);
   if(handler&&!handler(a,v,k,el,id))return;
+  /* An offseason bid changes only which of this player's three offers is selected.
+     Do not rebuild the scrolled profile or the market behind it during the receipt.
+     Dismissal renders the updated market normally; withdrawing a bid leaves the sheet in place. */
+  if(a==='faOffer'&&UI.sheet?.type==='player'&&+UI.sheet.id===id&&G.phase==='fa'&&G.fae?.stage==='offer'){
+    const btns=$('sheetPanel')?.querySelectorAll('.lvb[data-act="faOffer"]');
+    if(btns?.length&&+btns[0].dataset.v===id){
+      const p=G.players.find(x=>x.id===id),o=G.fae.offers.find(x=>x.tid===G.user&&x.pid===id);
+      for(const btn of btns){const tier=FA_LEVELS[+btn.dataset.k];
+        const on=!!(p&&o&&tier&&Math.abs(o.amt-dealMax(p.ask*tier[0]))<.01&&o.yrs===tier[2]);
+        btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));}
+      saveSoon();return;
+    }
+  }
   if(a==='tgl'||a==='tglp'||a==='clearTrade')return tradeRedraw(()=>commitActionView(a,liveWas),el);
   commitActionView(a,liveWas);
 }
