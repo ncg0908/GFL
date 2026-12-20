@@ -270,7 +270,13 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .trade-player>.trade-check{align-self:center;justify-self:center;display:grid;place-items:center;width:24px;height:24px;margin:0;accent-color:var(--accent);cursor:pointer}
 .trade-player>.trade-check:disabled{cursor:default}
 .trade-profile:focus-visible,.trade-check:focus-visible,.tb-remove:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.tb .tb-it.tb-player{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:0}
+.tb div.tb-it.tb-player,div.tb-it.tb-player.tb-exit{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:0}
+.tb-it.tb-player.tb-exit{position:fixed;z-index:4;pointer-events:none;animation:tb-player-out 185ms ease-out both}
+.tb-it.tb-player.tb-exit>.trade-profile{grid-template-columns:46px minmax(0,1fr) auto;width:auto}
+ .tb-it.tb-player>.trade-profile .nm,.tb-it.tb-player>.trade-profile .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ @media(max-width:420px){.tb .tb-it.tb-player>.trade-profile,.tb-it.tb-player.tb-exit>.trade-profile{grid-template-columns:38px minmax(0,1fr) auto;gap:4px;padding-inline:7px}}
+@keyframes tb-player-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-7px) scale(.93)}}
+@media(prefers-reduced-motion:reduce){div.tb-it.tb-player.tb-exit{display:none;animation:none}}
 .tb .tb-it.tb-player>.trade-profile{grid-template-columns:46px minmax(0,1fr) auto;pointer-events:auto;width:auto}
 .tb-it.tb-player>.tb-remove{border:0;background:none;color:var(--muted);font:700 17px var(--body);padding:0;cursor:pointer}
 .tb-it.tb-player>.trade-profile:focus-visible,.tb-it.tb-player>.tb-remove:focus-visible{outline-offset:-2px}
@@ -22222,6 +22228,11 @@ function tradeRedraw(draw,trigger){
   const row=trigger?.closest('.trade-player,.row[data-act="tglp"]');
   const top=row?.getBoundingClientRect().top,sc=document.body.scrollTop;
   const motion=moOn()&&!!board.animate;
+  // A summary × owns an independent viewport-positioned exit. The new board
+  // can shrink, be clipped, or be replaced again while this card fades.
+  const removed=trigger?.closest('.tb-remove')?.closest('.tb-player');
+  const exitRect=removed&&!moCalm()?removed.getBoundingClientRect():null;
+  const exitCard=exitRect&&exitRect.width&&exitRect.height&&exitRect.bottom>0&&exitRect.top<innerHeight?removed.cloneNode(true):null;
   const key=b=>[b.dataset.act||b.dataset.tradePlayer,b.dataset.k,b.dataset.v].join(':');
   const assets=new Map(),meter=board.querySelector('.tb-bar i');
   const before=board.getBoundingClientRect(),prior=meter?.getBoundingClientRect().width||0;
@@ -22233,6 +22244,18 @@ function tradeRedraw(draw,trigger){
   try{draw();}finally{tradeRedrawing=false;}
   const next=document.querySelector('#main .tb');
   if(!next||next===board)return;
+  if(exitCard&&!Array.from(next.querySelectorAll('.tb-player')).some(b=>b.dataset.v===removed.dataset.v&&b.dataset.k===removed.dataset.k)){
+    assets.delete(key(removed));
+    exitCard.classList.add('tb-exit');exitCard.inert=true;exitCard.setAttribute('aria-hidden','true');
+    exitCard.removeAttribute('data-trade-player');
+    for(const b of exitCard.querySelectorAll('button')){b.removeAttribute('data-act');b.tabIndex=-1;}
+    exitCard.style.cssText='left:'+exitRect.left+'px;top:'+exitRect.top+'px;width:'+exitRect.width+'px;height:'+exitRect.height+'px';
+    document.body.append(exitCard);
+    const cleanup=()=>exitCard.remove();
+    exitCard.addEventListener('animationend',cleanup,{once:true});
+    exitCard.addEventListener('animationcancel',cleanup,{once:true});
+    setTimeout(cleanup,300);
+  }
   const poolAct=trigger?.dataset.act,asset=trigger?.dataset.v,side=trigger?.dataset.k;
   const checkbox=poolAct==='tgl'?document.querySelector('#main .trade-check[data-v="'+asset+'"][data-k="'+side+'"]'):null;
   const target=row?.matches('.trade-player')?checkbox?.closest('.trade-player'):row?document.querySelector('#main .row[data-act="tglp"][data-v="'+asset+'"][data-k="'+side+'"]'):null;
