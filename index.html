@@ -18910,12 +18910,29 @@ function sundayArticle(x,view){
     if(n.matches('h4,.fx-h')){start(n.textContent.trim());continue}
     if(n.matches('p,blockquote')){
       if(!n.textContent.trim())continue;
-      if(n.matches('p')&&group.art.length&&group.copy.length)start();
+      if(n.matches('p')&&group.art.length&&group.copy.length){
+        if(x.k!=='gotw')start();
+        else if(/already has .+ sacks for .+keep the pocket clean on the road/i.test(n.textContent)){
+          // Old, filed editions: give the tactical aside its own billing without rewriting the save.
+          start('The pass rush');
+        }
+        // Other GOTW follow-up copy stays with the named beat and its evidence.
+      }
       group.copy.push(n);
     }else if(n.textContent.trim()||n.querySelector('svg,img'))group.art.push(n);
   }
   // Keep each author's named section intact even when its copy or illustration
   // is missing. A timeline or a score graphic is not a substitute for a missing chart.
+  if(x.k==='gotw'){
+    const rush=groups.find(g=>g.title==='The pass rush'&&!g.art.length);
+    const players=groups.find(g=>g!==rush&&g.art.length&&/players who can swing it|players to watch/i.test(g.title));
+    if(rush&&players){
+      // A filed pressure note belongs beside the player comparison, not between standings and injuries.
+      const name=rush.copy[0]?.textContent.split(' already has ')[0];
+      if(name&&!players.copy.some(p=>p.textContent.includes(name)))players.copy.unshift(...rush.copy);
+      rush.copy=[];
+    }
+  }
   const live=groups.filter(g=>g.copy.length||g.art.length);
   if(!live.length)return view;
   target.replaceChildren();
@@ -19005,7 +19022,7 @@ function storySheet(s){
   }
   const ab=storyEchoBody(x,wireTry(()=>wireArticle(file)));
   const desk=pressDeskStyle(x),minutes=read(file),q=x.quotes||[];
-  const view=`<header class="ar-front ${desk}">${wireDateline(x)}<h2 class="ar-h">${x.h}</h2><p class="ar-dek">${x.k==='porecap'&&ab.includes('data-result=')?x.body[0]:fxDek(x)||''}</p>
+  const view=`<header class="ar-front ${desk}">${wireDateline(x)}<h2 class="ar-h">${file.h}</h2><p class="ar-dek">${x.k==='porecap'&&ab.includes('data-result=')?x.body[0]:fxDek(file)||''}</p>
     <div class="ar-by"><span>By <b>${pressEsc(x.by||'The Wire')}</b> · Gridiron Wire</span><time datetime="PT${minutes}M">${minutes} min read</time></div></header>
     ${ab?`<div class="ar-body wfx press-body ${desk}">${noAdjQ(ab)}</div>`:`<div class="ar-body press-body ${desk}">${qWeave(paraMerge(x.body),q)}</div>`}
     ${x.picks?`<div class="ar-picks"><div class="eyebrow" style="margin:14px 0 6px">First round, graded</div>${x.picks.map(([n,tid,pid,nm,pos,col,ovr,pl,g,note])=>`<button class="ar-pk ${tid===G.user?'me':''}" data-act="player" data-v="${pid}"><span class="ar-n">${n}</span>${badge(T(tid),'sm')}<span class="ar-pn"><b>${nm}</b><small>${pos} · ${col} · ${ovr} OVR · ${pl}</small><small class="ar-note">${note}</small></span><span class="ar-g ${axGradeC(g)}">${g}</span></button>`).join('')}</div>`:''}
@@ -19427,6 +19444,10 @@ function playoffOdds(){
   if(reg)games=G.sched.slice(G.week).flat().filter(g=>!g.played).map(g=>[g.h,g.a,!!g.neutral]);
   else[0,1].forEach(c=>{const L=G.teams.filter(t=>t.conf===c).map(t=>t.id);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)games.push([L[i],L[j],true]);});
   const rem={};ids.forEach(id=>rem[id]=0);games.forEach(([h,a])=>{rem[h]++;rem[a]++;});
+  const measure=reg&&G.week>=G.sched.length-3,weekTeams=new Set(),nextGames=measure?(G.sched[G.week]||[]).filter(g=>!g.played):[];
+  const curr=nextGames.map(g=>{weekTeams.add(g.h);weekTeams.add(g.a);return games.findIndex(([h,a])=>h===g.h&&a===g.a);}),currMap=new Set(curr);
+  const when=measure?new Int8Array(G.teams.length):null,winDraw={},madeWin={},madeLoss={};
+  if(measure)for(const id of weekTeams){winDraw[id]=0;madeWin[id]=0;madeLoss[id]=0;}
   const N=Math.max(500,Math.min(1500,Math.round(180000/(games.length+20)))),hits={},dh={};   /* fewer runs when there is more season to simulate: the odds stay within a couple of points */ids.forEach(id=>{hits[id]=0;dh[id]=0;});
   const rs=seeded(G.year*131+G.week*17+7);let gs=null;const gn=()=>{if(gs!==null){const v=gs;gs=null;return v;}const u=rs()||1e-9,v=rs(),m=Math.sqrt(-2*Math.log(u));gs=m*Math.sin(6.283185307*v);return m*Math.cos(6.283185307*v);};   /* standard normal, two at a time */
   const unc=3.2*Math.sqrt(games.length/Math.max(1,G.teams.length*7.5));   /* rosters change: injuries, development, trades. More season left, more doubt */
@@ -19437,10 +19458,11 @@ function playoffOdds(){
     G.teams.forEach(t=>{W0[t.id]=base[t.id].w;P0[t.id]=base[t.id].pd;R0[t.id]=base[t.id].r;DIV[t.id]=t.div;});
     const cmp=(x,y)=>w[y]-w[x]||pd[y]-pd[x]||tb[y]-tb[x],won=new Uint8Array(NT);
     for(let n=0;n<N;n++){for(let i=0;i<NT;i++){w[i]=W0[i];pd[i]=P0[i];rr[i]=R0[i]+gn()*unc;}
-      for(let g=0;g<NG;g++){const h=gh[g],a=ga[g],m=(rr[h]-rr[a])*PPO+(gu[g]?0:2)+gn()*14.5,d=Math.round(m)||(rs()<.5?1:-1);if(d>0)w[h]++;else w[a]++;pd[h]+=d;pd[a]-=d;}
+      for(let g=0;g<NG;g++){const h=gh[g],a=ga[g],m=(rr[h]-rr[a])*PPO+(gu[g]?0:2)+gn()*14.5,d=Math.round(m)||(rs()<.5?1:-1);if(d>0)w[h]++;else w[a]++;pd[h]+=d;pd[a]-=d;
+        if(measure&&currMap.has(g)){when[h]=+(d>0);when[a]=+(d<0);winDraw[d>0?h:a]++;}}
       for(let c=0;c<2;c++){const L=CONF[c];for(const id of L)tb[id]=rs();const o=L.slice().sort(cmp);won.fill(0);let got=0;
-        for(const id of o){const dv=DIV[id];if(!(got&(1<<dv))){got|=1<<dv;won[id]=1;HC[id]++;DC[id]++;}}
-        let wc=0;for(const id of o){if(!won[id]&&wc<3){HC[id]++;wc++;}}}}
+        for(const id of o){const dv=DIV[id];if(!(got&(1<<dv))){got|=1<<dv;won[id]=1;HC[id]++;DC[id]++;if(measure&&weekTeams.has(id))(when[id]?madeWin:madeLoss)[id]++;}}
+        let wc=0;for(const id of o){if(!won[id]&&wc<3){HC[id]++;wc++;if(measure&&weekTeams.has(id))(when[id]?madeWin:madeLoss)[id]++;}}}}
     ids.forEach(id=>{hits[id]=HC[id];dh[id]=DC[id];});}
   const exLocks=reg?clinchExact(games):{};
   G.teams.forEach(t=>{const L=G.teams.filter(x=>x.conf===t.conf&&x.id!==t.id),me=base[t.id],max=me.w+rem[t.id];
@@ -19449,13 +19471,13 @@ function playoffOdds(){
     const divIn=D.every(x=>base[x.id].w+rem[x.id]<me.w),divOut=D.some(x=>base[x.id].w>max);
     const ex=reg?exLocks[t.id]:null;
     const lock=ex!==undefined&&ex!==null&&ex!=='?'?ex:reg&&divOut&&above>=7?'out':reg&&(divIn||canCatch<=3)?'in':null;
-    out[t.id]={p:lock==='out'?0:lock==='in'?1:clamp(hits[t.id]/N,.001,.999),lock,div:reg&&divIn?1:reg&&divOut?0:clamp(dh[t.id]/N,.001,.999)};});
+    out[t.id]={p:lock==='out'?0:lock==='in'?1:clamp(hits[t.id]/N,.001,.999),lock,...(measure&&weekTeams.has(t.id)&&!lock&&winDraw[t.id]>=32&&N-winDraw[t.id]>=32?{nextSwing:Math.max(0,madeWin[t.id]/winDraw[t.id]-madeLoss[t.id]/(N-winDraw[t.id]))}:{}),div:reg&&divIn?1:reg&&divOut?0:clamp(dh[t.id]/N,.001,.999)};});
   PO_ODDS={k,v:out};return out;
 }
 /* exact clinch/elimination by enumerating every remaining conference result (when few enough games remain).
    In: for every outcome, with all ties going against the team, it still holds a seed. Out: no outcome, even with every tie going its way, gets it in.
    Non-division-winners ahead of a team = teams level or ahead minus the divisions those teams cover (each such division's winner is one of them). */
-function clinchExact(games){
+function clinchExact(games,fixedWinner=null,focusIds=null){
   const locks={};
   for(const conference of [0,1]){
     const clubs=G.teams.filter(t=>t.conf===conference);
@@ -19474,7 +19496,7 @@ function clinchExact(games){
     // games, only the rival's result counts. Fix those outcomes in our favor
     // (or against us) and branch only on same-conference rivals still in play.
     function possible(me,qualify){
-      const wins=clubs.map(t=>t.w),left=new Uint8Array(clubs.length),pairs=[];
+      const wins=clubs.map(t=>t.w+(t.id===fixedWinner?1:0)),left=new Uint8Array(clubs.length),pairs=[];
       for(const [h,a] of fixtures){
         if(h===me||a===me){
           const winner=qualify?me:h===me?a:h;
@@ -19511,6 +19533,7 @@ function clinchExact(games){
       return search(0);
     }
     clubs.forEach((club,i)=>{
+      if(focusIds&&!focusIds.includes(club.id))return;
       locks[club.id]=!possible(i,false)?'in':!possible(i,true)?'out':null;
     });
   }
@@ -23347,6 +23370,18 @@ function gotwHistoryTheme(x){
   const postseason=!reg(last)&&last[0]===y-1&&!!winner,here=H.city;
   const summary=winner?`${cn(winner)} beat ${cn(winner===A?H:A)} ${score(last)} in ${when}.`:`${an} and ${hn} tied ${score(last)} in ${when}.`;
   const edge=Math.abs(last[4]-last[5]),close=!!winner&&edge<=8;
+  // The title game isn't just any playoff meeting. Confirm the dated bracket,
+  // champion and runner-up; don't treat a conference final as a Bowl.
+  const runner=winner===H?A:H;
+  if(postseason&&last[2]===3&&(G.history||[]).some(h=>h.year===y-1&&h.champ===winner.id&&h.ru===runner.id)){
+    const ch=cn(winner),ru=cn(runner),opener=w===1,chHome=winner===H;
+    return {kind:'postseason',visual:'h2h',label:'The championship rematch',
+      headline:opener?`The season opens with a Gridiron Bowl rematch`:`${ru} gets another shot at the champions`,
+      dek:`${ch} won last season’s Gridiron Bowl ${score(last)} over ${ru}. `+(opener?(chHome?`Now ${ru} has to open the season on the champions’ field.`:`The champions open their defense of the title on ${possT(runner)} field.`):
+        `${ru} gets another shot at ${ch}, this time in ${here}.`),
+      body:`${close?'One possession separated the finalists.':ch+' won the title by '+edge+' points.'} ${chHome?ru+' goes on the road for the rematch.':ru+' gets the rematch at home.'}`,
+      h2h:m.slice(-3),rows:rows(m.slice(-3)),note:`Championship meeting: ${y-1} · ${ch} ${score(last)}`};
+  }
   const detail=postseason?'Now the teams meet in the regular season, with '+hn+' at home.':close?`Only ${edge} ${edge===1?'point separated':'points separated'} the teams last time. This one is in ${here}.`:
     `The last result is the benchmark. This week, ${an} ${vb(A,'has','have')} to answer on the road.`;
   return {kind:postseason?'postseason':'history',visual:'h2h',label:postseason?'The playoff rematch':'Last meetings',
@@ -23355,9 +23390,51 @@ function gotwHistoryTheme(x){
 }
 
 // Evaluate frozen article evidence only. Optional prime source home is [wins, losses].
+// All figures here are pregame filing data. A sampled 100% is not a clinch.
+function gotwLateStakes(x){
+  const F=x?.fx,wk=x?.wk??F?.wk,end=F?.seasonWeeks||G.sched?.length;
+  if(!F||!Number.isInteger(end)||wk<end-2||wk>end)return null;
+  const ids=[F.a,F.h],rows=(F.st||[]).filter(r=>ids.includes(r?.[0])&&r.slice(2,4).length===2&&r.slice(2,4).every(n=>Number.isFinite(n)&&n>=0&&n<=1));
+  const swing=r=>r[2]-r[3],sorted=[...rows].sort((a,b)=>swing(b)-swing(a)),z=sorted[0],other=sorted[1];
+  const race=F.race||[],titleDecider=wk===end&&F.div&&race.length===4&&race.every(r=>r.length>=3&&r[1]+r[2]===wk-1)&&ids.every(id=>race.some(r=>r[0]===id))&&race[0][1]===race[1][1]&&ids.includes(race[0][0])&&ids.includes(race[1][0])&&race.slice(2).every(r=>r[1]<race[0][1]);
+  if(!titleDecider&&(!z||swing(z)<.5))return null;
+  const [A,H]=ids.map(T),name=id=>cn(T(id)),pct=v=>v<.005?'less than 1%':v>=.995?'better than 99%':Math.round(v*100)+'%';
+  const chance=r=>pct(r[2]),loss=r=>pct(r[3]);
+  const note=r=>r[3]<.005?`A loss leaves ${name(r[0])} with less than a 1% chance to get in.`:`A loss leaves ${name(r[0])} with a ${loss(r)} playoff chance.`;
+  let headline,dek,body;
+  const lock=F.resultLocks||{},clincher=sorted.find(r=>lock[r[0]]?.win==='in')?.[0],out=ids.find(id=>lock[id]?.loss==='out');
+  const biggerCliff=z&&other&&clincher===other[0]&&z[2]>=.94&&z[3]<=.15&&swing(z)-swing(other)>=.30;
+  if(titleDecider){
+    headline=`One game for the ${F.div} title`;dek=`${cn(A)} and ${cn(H)} enter the finale tied for first. The winner takes the division.`;
+    body=`Neither rival needs help elsewhere: a win puts the winner a full game clear of everyone else in the ${F.div}.`;
+  }else if(biggerCliff){
+    headline=`${name(z[0])} on the brink of the playoffs`;
+    const t=T(z[0]),o=T(other[0]);
+    dek=out===z[0]?`${name(z[0])} can all but secure a playoff spot with a win, but a loss ends ${vb(t,'its','their')} season. ${name(other[0])} can clinch by beating ${name(z[0])}.`:`${name(z[0])} can all but secure a playoff spot with a win; a loss leaves ${vb(t,'it','them')} at ${loss(z)} in the model. Beat ${name(z[0])} and ${name(other[0])} ${vb(o,'clinches','clinch')} a berth.`;
+    body=`The model gives ${name(z[0])} a playoff chance of ${chance(z)} with a win. ${name(other[0])} would still be at ${loss(other)} with a loss.`;
+  }else if(clincher!=null){
+    const opp=ids.find(id=>id!==clincher),t=T(clincher),r=rows.find(r=>r[0]===opp),own=rows.find(r=>r[0]===clincher);
+    headline=`A playoff berth on the line in ${H.city}`;
+    dek=`${name(clincher)} can clinch a playoff berth by beating ${name(opp)}.`+
+      (out===opp?` A loss ends ${possT(T(opp))} season.`:out===clincher?` A loss knocks ${name(clincher)} out.`:r&&r[3]<.12?' '+note(r):own?' A loss leaves '+name(clincher)+' at '+loss(own)+' in the playoff model.':` No other result is needed for ${name(clincher)} to get in with a win.`);
+    body=`A win is enough for ${name(clincher)} even if every other result and every tiebreak goes against ${vb(t,'it','them')}.`;
+  }else if(z[2]>=.96&&z[3]<=.15){
+    headline=`${name(z[0])} on the brink of the playoffs`;
+    dek=`Beat ${name(ids.find(id=>id!==z[0]))} and ${name(z[0])} is all but in. Lose, and the model puts ${possT(T(z[0]))} playoff chance at ${loss(z)}.`;
+    if(other&&other[3]<=.1)dek=`Beat ${name(other[0])} and ${name(z[0])} can all but book a playoff spot. The model leaves ${name(z[0])} at ${loss(z)} with a loss, and ${name(other[0])} at ${loss(other)} if ${vb(T(other[0]),'it loses','they lose')}.`;
+    body=`The model puts ${name(z[0])} at ${chance(z)} with a win${other&&swing(other)>=.32?`, while ${name(other[0])} reaches ${chance(other)} by winning`:''}.`;
+  }else{
+    headline=other&&swing(other)>=.40?`Two playoff bids hang on one game in ${H.city}`:z[2]>=.92?`${name(z[0])} can take control in ${H.city}`:`A playoff opening for ${name(z[0])}`;
+    dek=`Beat ${name(ids.find(id=>id!==z[0]))} and ${name(z[0])} can push ${vb(T(z[0]),'its','their')} playoff chances to ${chance(z)}. A loss drops that estimate to ${loss(z)}.`;
+    if(other&&swing(other)>=.40)dek=`${name(z[0])} can push its playoff chances to ${chance(z)} with a win; a loss leaves it at ${loss(z)}. ${name(other[0])} faces a swing from ${chance(other)} with a win to ${loss(other)} with a loss.`;
+    body=`The model gives ${name(z[0])} about ${Math.round(swing(z)*100)} percentage points more chance of making the playoffs with a win than with a loss.`;
+  }
+  return {kind:'playoff',priority:120,headline,dek,body,heading:titleDecider?'The division decider':'What the result means',visual:titleDecider&&!z?'race':'stakes',rows:[]};
+}
 function gotwStakesTheme(x){
   const F=x?.fx,wk=x?.wk??F?.wk;
   if(!F||!G.teams[F.a]||!G.teams[F.h])return null;
+  const late=gotwLateStakes(x);if(late)return late;
   const A=T(F.a),H=T(F.h),teams=[A,H],names=teams.map(cn),rec=F.rec||[],rank=F.rank||[];
   const parsed=rec.map(v=>typeof v==='string'&&/^\d+[–-]\d+$/.test(v)?v.split(/[–-]/).map(Number):null);
   const played=wk>1&&parsed.length===2&&parsed.every(r=>r&&r[0]+r[1]===wk-1);
@@ -23369,10 +23446,20 @@ function gotwStakesTheme(x){
   const pct=v=>v<.005?'under 1%':v>=.995?'over 99%':Math.round(v*100)+'%';
   if(played&&F.div&&Math.abs(wins[0]-wins[1])===1&&wk>=4){
     const i=wins[0]>wins[1]?0:1,j=1-i,lead=names[i],trail=names[j],undefeated=parsed[i][1]===0;
-    return out('division',
-      `${lead} ${vb(teams[i],'leads','lead')} ${trail} by one game. A ${trail} win pulls the ${F.div} rivals even on record${undefeated?' and ends the unbeaten run':''}.`,
-      `${lead} ${i?'hosts':'visits'} ${trail} at ${rec[i]} against ${rec[j]}. With a win, ${trail} would close the gap without needing another result.`,
-      F.race?.length?'race':'tape');
+    const m=(F.h2h||[]).filter(v=>v[0]===x.y&&Number.isInteger(v[1])&&v[1]<wk&&v[2]===-1&&
+      [v[4],v[5]].every(n=>Number.isInteger(n)&&n>=0)&&v[4]!==v[5]).sort((a,b)=>b[1]-a[1])[0];
+    const prev=m?(m[4]>m[5]?1:0):-1,sc=m?Math.max(m[4],m[5])+'–'+Math.min(m[4],m[5]):'';
+    const dek=undefeated
+      ? `Beat ${lead} and ${trail} can end a ${wins[i]}-game unbeaten run and catch ${lead} in the ${F.div} standings.`
+      : m&&prev===i
+        ? `${lead} won the first meeting ${sc}; ${trail} gets a rematch and a chance to erase the one-game gap in the ${F.div}.`
+        : m
+          ? `${trail} won ${sc} in Week ${m[1]}. Do it again and ${trail} pulls even with ${lead} in the ${F.div} standings.`
+          : `${lead} can put two games between the ${F.div} rivals. A ${trail} win leaves them with the same record.`;
+    return {...out('division',dek,
+      `${lead} ${i?'hosts':'visits'} ${trail} at ${rec[i]} against ${rec[j]}. A win for ${trail} closes the gap without any help elsewhere.`,
+      F.race?.length?'race':'tape'),
+      headline:undefeated?`Can ${trail} catch unbeaten ${lead}?`:m?`${trail} gets another shot at ${lead}`:`${trail} has a chance to catch ${lead}`};
   }
   if(perfectHome&&rank[0]===1&&parsed[0][1]===0&&wins[0]>=4)
     return out('unbeaten',`No. 1 ${names[0]} ${vb(A,'visits','visit')} ${names[1]} at ${rec[0]}. ${names[1]} ${vb(H,'is','are')} ${home[0]}–0 at home.`,
@@ -23390,15 +23477,43 @@ function gotwStakesTheme(x){
     const [id,,win,loss]=st[0],i=id===F.a?0:1,j=1-i,t=names[i],o=names[j],q=st.find(r=>r[0]===teams[j].id);
     const unequal=wins[0]===wins[1]&&q&&q[3]>=.8&&q[3]-loss>=.15;
     const change=[F.a,F.h].map(id=>st.find(r=>r[0]===id));
-    return out('playoff',
-      unequal?`Both are ${rec[i]}, but a loss hits differently: the model puts ${t} at ${pct(loss)} with a loss or ${pct(win)} with a win. ${o} would still be at ${pct(q[3])} with a loss.`:`The playoff model puts ${t} at ${pct(win)} with a win in this game and ${pct(loss)} with a loss.`,
+    const swing=Math.round(win*100)-Math.round(loss*100);
+    const title=loss<.35?`${t} can’t afford to slip in ${H.city}`:win>=.80?`${t} can take control of its playoff race`:`${t} has a chance to gain ground`;
+    const lens=loss<.35
+      ? `The wrong result against ${o} leaves ${t} at ${pct(loss)} to reach the playoffs in the model. Win and that jumps to ${pct(win)}.`
+      : win>=.8
+        ? `A win over ${o} would give ${t} a ${pct(win)} playoff chance in the model. A loss makes the path less certain at ${pct(loss)}.`
+        : `${t} has a ${swing}-point playoff swing riding on ${o}: ${pct(win)} with a win in the model, ${pct(loss)} with a loss.`;
+    return {...out('playoff',
+      unequal?`Both are ${rec[i]}, but a loss hits differently: the model puts ${t} at ${pct(loss)} with a loss; ${o} would still be at ${pct(q[3])}.`:lens,
       unequal?`The model puts ${t} at ${pct(win)} with a win and ${pct(loss)} with a loss. ${o} ${vb(teams[j],'has','have')} more room for a loss: ${pct(q[2])} with a win and ${pct(q[3])} with a loss.`:
-        `The result shifts ${possT(teams[i])} estimated playoff chance by about ${Math.round((win-loss)*100)} percentage points. That’s a forecast, not a clinching scenario.`,
-      'stakes',[['Playoffs with a win',...change.map(r=>r?pct(r[2]):'—')],['Playoffs with a loss',...change.map(r=>r?pct(r[3]):'—')]]);
+        `The result shifts ${possT(teams[i])} estimated playoff chance by about ${swing} percentage points. That’s a forecast, not a clinching scenario.`,
+      'stakes',[['Playoffs with a win',...change.map(r=>r?pct(r[2]):'—')],['Playoffs with a loss',...change.map(r=>r?pct(r[3]):'—')]]),headline:title};
   }
-  if(played&&parsed.every(r=>r[0]>=2&&r[1]===0))return out('unbeaten',
-    `${names[0]} and ${names[1]} are both ${rec[0]}. If there’s a winner, only that team stays unbeaten.`,
+  if(played&&parsed.every(r=>r[0]>=2&&r[1]===0)){
+    const ts=[A,H],pp=F.tape?.find(z=>z[0]==='Points per game')?.slice(1,3).map(Number),pa=F.tape?.find(z=>z[0]==='Points allowed')?.slice(1,3).map(Number);
+    if(pp?.every(Number.isFinite)&&pa?.every(Number.isFinite)){
+      const i=Number(pp[1]>pp[0]),j=1-i,off=ts[i],def=ts[j],div=F.div?' '+F.div:'';
+      const trail=F.form?.[j],last=Array.isArray(trail)?trail.at(-1):null;
+      const min=Array.isArray(trail)&&trail.length?Math.max(...trail.map(z=>z[3])):NaN;
+      const streak=wk>3&&pp[i]>=29&&pa[j]<=18&&Number.isFinite(min);
+      const tally=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+      const strongest=rank[i]===1?'No. 1 ':'';
+      const headline=streak?`Can unbeaten ${cn(def)} slow ${cn(off)}?`:`${rec[0]} meets ${rec[1]} in ${H.city}`;
+      const who=cn(off),other=cn(def),dek=streak?`${strongest}${who} ${vb(off,'averages','average')} ${tally(pp[i])} points. ${other} ${vb(def,'hasn’t','haven’t')} let anyone score more than ${min}. Can ${other} hold that line for four quarters against ${who}?`:
+        `Both${div} rivals are ${rec[0]}. ${who} ${vb(off,'is','are')} scoring ${tally(pp[i])} a game; can ${other} slow that pace after allowing just ${tally(pa[j])}?`;
+      const grounded=last&&G.teams[last[1]]?`${other} beat ${cn(T(last[1]))} ${last[2]}–${last[3]} last week. Now ${vb(def,'it faces','they face')} an offense averaging ${tally(pp[i])} points.`:`Neither side has lost through Week ${wk-1}.`;
+      return {...out('unbeaten',dek.replace('Both rivals','Both teams'),grounded,'tape'),headline};
+    }
+    return out('unbeaten',
+    `${names[0]} takes a ${rec[0]} start into ${H.city}, where ${names[1]} has yet to lose.`,
     `Neither side has lost through Week ${wk-1}. ${names[0]} ${vb(A,'takes','take')} that unbeaten record on the road this week.`,'tape');
+  }
+  if(played&&rank.length===2&&rank.every(n=>Number.isInteger(n)&&n>=1&&n<=5)&&Math.min(...rank)===1&&wins[rank.indexOf(1)]<wins[1-rank.indexOf(1)]){
+    const i=rank.indexOf(1),j=1-i;
+    return {...out('ranks',`${names[j]} ${vb(teams[j],'has','have')} the better record at ${rec[j]}. The Wire still ranks ${rec[i]} ${names[i]} first. A head-to-head win would give ${names[j]} a better argument than any ranking.`,
+      `${names[j]} enters No. ${rank[j]}, even with ${wins[j]-wins[i]===1?'one more win':(wins[j]-wins[i])+' more wins'} than ${names[i]}.`,'tape',[['Power rank',...rank.map(n=>'#'+n)]]),headline:`The better record or the No. 1 ranking?`};
+  }
   if(rank.length===2&&rank.every(n=>Number.isInteger(n)&&n>=1&&n<=5)&&Math.min(...rank)===1)
     return out('ranks',`No. ${rank[0]} ${names[0]} ${vb(A,'visits','visit')} No. ${rank[1]} ${names[1]} in a meeting of top-five teams.`,
       `The Wire ranks both teams in the top five before kickoff. Those are power rankings, not playoff seeds.`,'tape',[['Power rank',...rank.map(n=>'#'+n)]]);
@@ -23414,7 +23529,14 @@ function gotwPerformanceTheme(x,X){
   if(!X||!Number.isInteger(X.wk)||!X.A||!X.H)return null;
   const {A,H,wk,QA,QH,C}=X,teams=[A,H],name=cn;
   const joined=(metric,tid,value)=>[metric,...teams.map(t=>t.id===tid?value:'—')];
-  const blob=(kind,heading,dek,body,label,rows,note,priority)=>({kind,heading,dek,body,visual:'matchup',label,rows,note,priority});
+  const blob=(kind,heading,dek,body,label,rows,note,priority)=>{
+    const F=x.fx,r=F.rank||[],top2=r.length===2&&Math.min(...r)===1&&Math.max(...r)===2,seed=F.top==='seed1'&&A.conf===H.conf;
+    if(seed||top2){
+      const first=seed?`The ${CONF_S[A.conf]}’s top two seeds meet, and only No. 1 gets the bye.`:`No. ${r[0]} ${cn(A)} at No. ${r[1]} ${cn(H)}: the top two in the Wire’s power rankings get the same field.`;
+      return {kind,heading,headline:seed?`The race for the ${CONF_S[A.conf]} bye`:`No. 1 meets No. 2 in ${H.city}`,dek:first+' '+dek,body,visual:'matchup',label,rows,note,priority};
+    }
+    return {kind,heading,dek,body,visual:'matchup',label,rows,note,priority};
+  };
   const injury=teams.map(t=>[t,wxMissing(t.id).find(p=>p.pos==='QB')]).find(pair=>pair[1]);
   if(injury){
     const [t,p]=injury;
@@ -23422,7 +23544,8 @@ function gotwPerformanceTheme(x,X){
     const sub=replacement&&replacement.id>=0&&replacement.id!==p.id&&replacement.tid===t.id&&!out(replacement)?replacement:null;
     const availability=gw_out(p);
     const active=sub?` ${fname(sub)} is next on the depth chart.`:'';
-    return blob('qb-availability','A change at quarterback',`${fname(p)} is ${availability}. ${name(t)} has to prepare a different quarterback for this matchup.`,
+    const rival=teams.find(o=>o!==t);
+    return blob('qb-availability','A change at quarterback',sub?`${fname(p)} is ${availability}. Can ${fname(sub)} keep ${possT(t)} passing game moving against ${name(rival)}?`:`${name(rival)} won’t have to face ${fname(p)}. With the quarterback ${availability}, where do ${possT(t)} points come from?`,
       `${name(t)} will be without ${fname(p)}, who is ${availability}.${active}`,'Quarterback availability',
       [joined('Unavailable',t.id,fname(p)),...(sub?[joined('Next on depth chart',t.id,fname(sub))]:[])],'At time of filing',88);
   }
@@ -23439,9 +23562,12 @@ function gotwPerformanceTheme(x,X){
       const label=f.k==='sacks'?'Sacks per pass attempt + sack':f.k==='rush'?'Yards per carry':'Completion rate';
       const [off,def]=f.rows.map(r=>teams.find(t=>t.id===r[0]));
       const [[,oa,ob],[,da,db]]=f.rows,rate=(a,b,m=1)=>(m*a/b).toFixed(1);
-      const dek=f.k==='sacks'?`Can ${name(def)} get to the quarterback? ${name(off)} allowed sacks at a ${rate(oa,ob,100)}% rate over three games; ${name(def)} generated them at ${rate(da,db,100)}%.`:
-        f.k==='rush'?`${name(off)} ran for ${rate(oa,ob)} yards a carry over three games. ${name(def)} gave up ${rate(da,db)}. ${oa/ob>da/db?'Can the ground game hold up?':'Can the runners find more room?'}`:
-        `${fname(QA)} completed ${rate(oa,ob,100)}% of his passes over three weeks. ${fname(QH)} connected on ${rate(da,db,100)}%. Both handled most of their teams’ passing work.`;
+      const passer=off.id===A.id?QA:QH,pocket=passer?.id>=0?fname(passer):'the quarterback';
+      const high=oa/ob>=da/db,accurate=high?QA:QH,chaser=high?QH:QA;
+      const dek=f.k==='sacks'?(high?`${name(off)} gave up ${oa} sacks in three games. Can ${name(def)} turn that leaky protection into a long afternoon for ${pocket}?`:`${name(def)} piled up ${da} sacks in three games. Now the rush has to beat ${name(off)} up front after ${oa===0?'three games without a sack allowed':'just '+oa+' allowed over the same stretch'}.`):
+        f.k==='rush'?(high?`${name(off)} ${vb(off,'has','have')} been getting ${rate(oa,ob)} yards a carry. Can that ground game move ${possT(def)} defense after it allowed just ${rate(da,db)} over the last three games?`:
+        `${name(def)} ${vb(def,'has','have')} given up ${rate(da,db)} yards a carry over three games. Can ${name(off)} find those same running lanes after averaging ${rate(oa,ob)}?`):
+        `${fname(accurate)} is hitting ${Math.round(100*Math.max(oa/ob,da/db))}% of his throws over the last three games. Can ${fname(chaser)} keep pace at ${Math.round(100*Math.min(oa/ob,da/db))}%?`;
       const body=f.k==='sacks'?`In Weeks ${f.start}–${f.end}, ${name(off)} allowed ${oa} sacks on ${ob} pass attempts plus sacks. ${name(def)} recorded ${da} sacks on ${db} opponent attempts plus sacks. Scrambles aren’t included.`:
         f.k==='rush'?`The sample spans Weeks ${f.start}–${f.end}: ${name(off)} gained ${oa} yards on ${ob} carries, while opponents gained ${da} yards on ${db} carries against ${name(def)}.`:
         `From Week ${f.start} through Week ${f.end}, ${fname(QA)} went ${oa}-for-${ob} and ${fname(QH)} went ${da}-for-${db}.`;
@@ -23466,7 +23592,12 @@ function gotwPerformanceTheme(x,X){
   }
   const z=options.sort((a,b)=>b.weight-a.weight)[0];if(!z)return null;
   const opp=teams.find(t=>t!==z.t);
-  return {...blob('playmaker','A player to watch',`${fname(z.p)} put up ${z.value} ${z.unit} in Week ${wk-1}. This week ${name(opp)} gets a look at him.`,
+  const player=fname(z.p),opQB=opp.id===A.id?QA:QH,past='in Week '+(wk-1);
+  const challenge=z.unit==='sacks'?`${player} brought the quarterback down ${z.value} times ${past}. How much time can ${name(opp)} buy ${opQB?.id>=0?fname(opQB):'its passer'}?`:
+    z.unit==='interceptions'?`${player} picked off ${z.value} passes ${past}. Will ${opQB?.id>=0?fname(opQB):name(opp)} throw his way?`:
+    z.unit==='rushing yards'?`${player} ran for ${z.value} yards ${past}. Can ${name(opp)} force ${name(z.t)} to win through the air instead?`:
+    `${player} went for ${z.value} receiving yards ${past}. ${vb(opp,'Does','Do')} ${name(opp)} give him extra coverage and leave someone else open?`;
+  return {...blob('playmaker','A player to watch',challenge,
     `In Week ${wk-1}, ${fname(z.p)} recorded ${z.value} ${z.unit} for ${name(z.t)}.`,
     'Last game',[joined(fname(z.p),z.t.id,z.value+' '+z.unit)],`Week ${wk-1} · one game`,45),player:{id:z.p.id,tid:z.t.id,name:fname(z.p),pos:z.p.pos,stat:z.value+' '+z.unit,look:z.p.look?{...z.p.look}:undefined,number:z.p.jnT===z.t.id?z.p.jn:0}};
 }
@@ -23526,14 +23657,14 @@ function gotwMagazine(x,draft,support){
         if(!Number.isFinite(a)||!Number.isFinite(h))continue;
         const unit=key==='Pass yds'?'passing yards':key==='TD'?'touchdown passes':'overall rating';
         const text=key==='Overall'?`The filed quarterback ratings favor ${a===h?'neither club':name(a>h?A:H)}: ${a} for ${name(A)} and ${h} for ${name(H)}.`:
-          `Coming into this game, the featured quarterbacks had ${a.toLocaleString()} ${unit} for ${name(A)} and ${h.toLocaleString()} for ${name(H)}. The comparison shows where each passing game stood at filing.`;
+          `Coming into this game, the featured quarterbacks had ${a.toLocaleString()} ${unit} for ${name(A)} and ${h.toLocaleString()} for ${name(H)}.`;
         if(add('qbs','Under center',text,'personnel'))break;
       }
     }
   }
   // A quarterback opener is not a reason to lose the rest of the lineup.
   if(x.wk<=2&&alreadyPersonnel&&draftBeats.stars?.[1]&&F.stars?.every(rows=>rows.some(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]))){
-    const picks=sentences(draftBeats.stars[1]).filter(s=>!/quarterback(s)?/i.test(s));
+    const picks=sentences(draftBeats.stars[1]).filter(s=>!/\bquarterback(s)?\b/i.test(s));
     if(picks.length)add('stars','Away from the quarterbacks',picks.join(' '),'playmakers');
   }
   const form=F.form,beatsLeft=()=>cap-used.size;
@@ -23565,7 +23696,7 @@ function gotwMagazine(x,draft,support){
     if(book!==model&&prob>=.51)
       add('market','Where the forecasts differ',`The simulated book favors ${cn(book)} by ${spread}. The game model leans the other way, giving ${cn(model)} a ${gotwEstimatePct(prob)} chance to win outright.`,'market');
     else if(x.wk<=3&&spread<=3)
-      add('market','A tight line',`The simulated book makes ${cn(book)} a ${spread}-point favorite and sets the total at ${market.total}. The spread and total are separate forecasts.`,'market');
+      add('market','A tight line',`The simulated book makes ${cn(book)} a ${spread}-point favorite and sets the total at ${market.total}.`,'market');
   }
   const pick=F.pick;
   if(Array.isArray(pick)&&[F.a,F.h].includes(pick[0])&&pick.slice(1,3).every(Number.isFinite)){
@@ -23576,13 +23707,36 @@ function gotwMagazine(x,draft,support){
   }
   return {...x,body,lay,fx:{...F,mag:1}};
 }
-// One already-filed short preview can use frozen cards at presentation time.
-// Never write it back, re-file the week, or expand a completed/archive issue.
+// Present an already-filed upcoming issue from its frozen pregame evidence.
+// Never rewrite the save, reassess the slate, or touch a completed edition.
 function gotwPresentUpcoming(x){
-  if(x?.k!=='gotw'||x.fx?.mag||!x.fx?.prime||x.y!==G.year||
-      G.phase!=='regular'||x.wk!==G.week+1)return x;
-  const g=(G.sched[x.wk-1]||[]).find(g=>g.id===x.gid&&g.h===x.fx.h&&g.a===x.fx.a);
-  return g&&!g.played?gotwMagazine(x,null,null):x;
+  if(!gotwActiveIssue(x))return x;
+  let file=x.fx?.mag||!x.fx?.prime?x:gotwMagazine(x,null,null);
+  const late=gotwLateStakes(x);
+  if(!late?.dek||late.dek===file.dek)return file;
+  const body=[...(file.body||[])],lay=[...(file.lay||[])],visual=late.visual||'stakes';
+  // Move the old playoff-odds panel, and drop only its now redundant intro.
+  for(let i=lay.length-1;i>=0;i--){
+    if(lay[i]!==visual)continue;
+    const j=i-2;
+    if(j>=0&&/^h:/.test(lay[j])&&/^p\d+$/.test(lay[j+1])&&/playoff|changes with a win/i.test(lay[j]))
+      lay.splice(j,3);
+    else lay.splice(i,1);
+  }
+  // Old division stories could have an unrelated sack paragraph after the chart.
+  const clean=lay.filter(k=>!/^p\d+$/.test(k)||!/^.+ already has \d+ sacks for .+\. Watch whether .+ can keep the pocket clean on the road\.$/.test(body[Number(k.slice(1))]||''));
+  const copy=Array.isArray(late.body)?late.body.join(' '):late.body;
+  const at=clean[0]==='tape'?1:0;
+  if(copy){clean.splice(at,0,'h:'+late.heading,'p'+body.length,visual);body.push(copy);}
+  else clean.splice(at,0,visual);
+  // Reindex used paragraphs so read time and echoes don't include dropped copy.
+  const kept=[];
+  const mapped=clean.flatMap(k=>{
+    if(!/^p\d+$/.test(k))return [k];
+    const p=body[Number(k.slice(1))];if(!p)return [];
+    const id=kept.length;kept.push(p);return ['p'+id];
+  });
+  return {...file,h:late.headline,dek:late.dek,body:kept,lay:mapped};
 }
 
 function gotwPackage(x,C){
@@ -23595,17 +23749,39 @@ function gotwPackage(x,C){
   const historical=hx&&(['reversal','series','postseason','playoff-rematch'].includes(hx.kind)||hx.strength==='reversal'||hx.priority>=80);
   const direct=sx&&['division','unbeaten','playoff'].includes(sx.kind);
   const recentHistory=hx&&!(hx.kind==='history'&&hx.h2h?.at(-1)?.[0]<x.y-1);
-  const selected=(historical?hx:null)||(direct?sx:null)||px||(recentHistory?hx:null)||sx;
+  const selected=(sx?.priority===120?sx:null)||(historical?hx:null)||(direct?sx:null)||px||(recentHistory?hx:null)||sx;
   if(!selected?.dek){
     const legacy=gotwSubtitle(x),start=x.body[0]?.split(/(?<=[.!?])\s+/)[0]||'';
     const passers=C?.QA&&C?.QH?[C.QA,C.QH]:null;
     if(passers&&Number.isFinite(F.wp)){
       const [qa,qh]=passers;
       x.h=`${qa.l} vs. ${qh.l} in ${H.city}`;
-      x.dek=`${qa.l} and ${qh.l} face off with ${cn(H)} at ${gotwEstimatePct(F.wp)} to win in the pregame model.`;
+      // Put the actual ingredient that distinguished this game ahead of the forecast.
+      const feature=[A,H].map(t=>({t,p:C.C?.stars?.[t.id]?.sk})).filter(({t,p})=>p?.id>=0&&p.tid===t.id&&['RB','WR','TE'].includes(p.pos)&&!out(p)).sort((a,b)=>b.p.ovr-a.p.ovr)[0];
+      const opener=x.wk===1,stakes=F.div?(opener?`${cn(A)} opens on the road against ${F.div} rival ${cn(H)}.`:`A division win is on the table in the ${F.div}.`):'';
+      if(feature&&feature.p.ovr>=85){
+        const {t,p}=feature,opp=t===H?A:H;
+        const ask=p.pos==='RB'?`Can ${cn(opp)} make ${cn(t)} throw by taking away ${p.ovr}-rated back ${fname(p)}?`:
+          `How does ${cn(opp)} cover ${fname(p)}, ${possT(t)} ${p.ovr}-rated ${p.pos==='TE'?'tight end':'receiver'}, without leaving someone else open?`;
+        x.h=p.pos==='RB'?`Who stops ${p.l} in ${H.city}?`:`A coverage problem in ${H.city}`;
+        x.dek=[stakes,ask].filter(Boolean).join(' ');
+      }else{
+        const slight=Math.abs(F.wp-.5)<=.07,side=F.wp>=.5?H:A,dog=side===H?A:H,dogQB=dog===A?qa:qh;
+        x.dek=[stakes,slight?`The forecast barely separates ${cn(A)} and ${cn(H)}. Which quarterback gets the ball last: ${fname(qa)} or ${fname(qh)}?`:
+          `${cn(side)} gets the edge before kickoff. Can ${fname(dogQB)} turn a ${gotwEstimatePct(dog===H?F.wp:1-F.wp)} chance into a ${cn(dog)} win?`].filter(Boolean).join(' ');
+      }
       const L=fxLay();L.b('tape');L.h('Under center');
       L.p(`${fname(qa)} enters rated ${qa.ovr} for ${cn(A)}. ${cn(H)} counters with ${fname(qh)}, rated ${qh.ovr}.`);
-      if(F.qbs)L.b('qbs');x.body=L.body;x.lay=L.lay;F.prime={k:'opening'};return;
+      if(F.qbs)L.b('qbs');
+      if(feature&&feature.p.ovr>=85){
+        const {t,p}=feature,opp=t===H?A:H;L.h('The player behind the matchup');
+        const df=C.C?.stars?.[opp.id]?.df;
+        const detail=df?.tid===opp.id&&df.id>=0&&!out(df)?` On the other side, ${fname(df)} is a ${df.ovr}-rated ${({CB:'cornerback',S:'safety',DL:'defensive lineman',LB:'linebacker'})[df.pos]||'defender'} for ${cn(opp)}.`:'';
+        L.p(`${fname(p)} gives ${cn(t)} a ${p.ovr}-rated ${p.pos==='RB'?'runner':p.pos==='TE'?'tight end':'wide receiver'} to build around.`+detail);
+        F.spot={id:p.id,tid:p.tid,name:fname(p),pos:p.pos,stat:p.ovr+' OVR',look:p.look?{...p.look}:undefined,number:p.jnT===p.tid?p.jn:0};
+        L.b('openingStar');
+      }
+      x.body=L.body;x.lay=L.lay;F.prime={k:'opening'};return;
     }
     if(legacy&&legacy!==x.body[0])x.dek=legacy;
     else {
@@ -23652,13 +23828,11 @@ function gotwPackage(x,C){
       const last=wxRes(H.id).filter(r=>r.wk<x.wk&&r.g.h===H.id&&!r.g.neutral).at(-1);
       if(last&&last.w)extra.push(`${cn(H)} won ${vb(H,'its','their')} last home game ${last.pf}–${last.pa} against ${cn(T(last.opp))} in Week ${last.wk}.`);
     }
-    const p=C?.C?.stars?.[H.id]?.df;
-    if(p?.s?.sk>=5&&p.tid===H.id&&!p.inj?.wks&&!p.sus?.g)
-      extra.push(`${fname(p)} already has ${p.s.sk} sacks for ${cn(H)}. Watch whether ${cn(A)} can keep the pocket clean on the road.`);
+
   }
-  if(k==='playoff'){
+  if(k==='playoff'&&selected.priority!==120){
     const z=(F.st||[]).slice().sort((a,b)=>(b[2]-b[3])-(a[2]-a[3]))[0];
-    if(z&&Number.isFinite(z[1]))extra.push(`Before kickoff, the model puts ${possT(T(z[0]))} playoff chance at ${gotwEstimatePct(z[1])}. There are ${G.sched.length+1-x.wk} regular-season games left, counting this one.`);
+    if(z&&Number.isFinite(z[1]))extra.push(`Before kickoff, the model puts ${possT(T(z[0]))} playoff chance at ${gotwEstimatePct(z[1])}. ${x.wk===G.sched.length?'This is the regular-season finale.':`There are ${G.sched.length+1-x.wk} regular-season games left, counting this one.`}`);
   }
   const focus=(k==='unbeaten'||k==='playoff')&&extra.length;
   if(focus)L.p(extra.join(' '));else if(copy.length)L.p(copy[0]);
@@ -23670,9 +23844,13 @@ function gotwPackage(x,C){
     ...(selected.h2h?.length?{h2h:selected.h2h.slice(-3)}:{}),
     ...(selected.player?{player:selected.player}:{}),
     ...(selected.note?{note:selected.note}:{})};
+  // Keep the supporting detail inside its section, ahead of the visual.
+  // Independent player evidence belongs to the named personnel beat below.
+  const detail=extra.length&&!focus?extra.join(' '):copy[1]&&!focus?copy[1]:tails[0];
+  if(detail&&L.body.length)L.body[L.body.length-1]+=' '+detail;
+  else if(detail)L.p(detail);
   if(selected.h2h?.length||rows.length)L.b('prime:'+k);
   else if(selected.visual&&selected.visual!=='tape')L.b(selected.visual);
-  if(extra.length&&!focus)L.p(extra.join(' ')); else if(copy[1]&&!focus)L.p(copy[1]); else if(tails[0])L.p(tails[0]);
   if(!L.body.length)L.p(`${cn(A)} visits ${cn(H)} in Week ${x.wk}.`);
   x.body=L.body;x.lay=L.lay;
 }
@@ -23757,6 +23935,11 @@ function gotwRate(g,wk,C){
   const met=wxMeets(g.h,g.a);if(met.length){v+=2;add('again',52,{m:met[met.length-1]});}
   [H,A].forEach(t=>{const ls=gwLast(t);if(ls&&ls.w<=6&&gp>=3&&gwPct(t)>=.66){v+=3;add('turn',60,{t:t.id,lw:ls.w,ll:ls.l});}});
   if(gp>=6)[H,A].forEach(t=>{const p0=gwPct(t);if(p0<.45)v-=(.45-p0)*40;});
+  // Weigh how far *this result* moves both clubs, not just whether they are on the bubble today.
+  if(wk>=G.sched.length-2&&C.od){
+    const [high,low]=[g.h,g.a].map(id=>C.od[id]?.nextSwing||0).sort((a,b)=>b-a);
+    v+=Math.max(0,high-.26)*75+Math.max(0,low-.25)*45;
+  }
   if(g.h===G.user||g.a===G.user)v+=1;
   /* the same teams every week gets old: anyone in a recent Game of the Week counts for less */
   [g.h,g.a].forEach(id=>{for(let k=1;k<=3;k++){const tt=C.S.t[wk-k];if(tt&&tt.includes(id))v-=k===1?7:k===2?5:3;}});
@@ -25084,6 +25267,14 @@ function gotwStory(wk,P){
     fx:{...(Hy?Hy.fx:{}),field:P.field,desk:desk?{k:desk.k,key:desk.key,rows:desk.rows,unit:desk.unit}:null,a:g.a,h:g.h,gid:g.id,wk,wp:wpH,av,why,tape,form:form5,st,race:race?race.map(id=>{const t=T(id);return [id,t.w,t.l];}):null,duel:!Hy&&duel?filedDuel(...duel):null,qbs:Hy&&QA&&QH?filedDuel(QA,QH):null,
       pick:[pkT.id,sa,sh],line:bk?[line,bk.tot,bk.ml]:null,wx:[wx.k,wx.t],rank:[C.rank[g.a],C.rank[g.h]],rec:[wk1?(gwLast(A)?`${gwLast(A).w}–${gwLast(A).l}`:''):recStr(A),wk1?(gwLast(H)?`${gwLast(H).w}–${gwLast(H).l}`:''):recStr(H)],
       div:H.conf===A.conf&&H.div===A.div?divName(H):'',top:top.k}};
+  if(wk>=G.sched.length-2){
+    x.fx.seasonWeeks=G.sched.length;
+    if(st?.some(r=>r[2]-r[3]>=.5)){
+      const rem=G.sched.slice(wk-1).flat().filter(v=>!v.played&&v.id!==g.id).map(v=>[v.h,v.a]);
+      const ids=[g.a,g.h],aWin=clinchExact(rem,g.a,ids),hWin=clinchExact(rem,g.h,ids);
+      x.fx.resultLocks=Object.fromEntries(ids.filter(id=>!now?.[id]?.lock).map(id=>[id,{win:(id===g.a?aWin:hWin)[id],loss:(id===g.a?hWin:aWin)[id]}]));
+    }
+  }
   const dates=wxRes(H.id).filter(r=>r.wk<wk&&r.g.h===H.id&&!r.g.neutral);
   x.fx.home=[dates.filter(r=>r.w).length,dates.filter(r=>!r.w).length];
   const draft={body:x.body,lay:x.lay};
@@ -25508,7 +25699,8 @@ function gotwFeed(x){const F=x.fx||{};if(F.a==null||F.h==null||!G.teams[F.a]||!G
   h=h.replace(/<button data-act="team" data-v="\d+">/g,'<span class="gw-side">').replace(/<\/button>/g,'</span>');
   const flashes=[[8,22,.05],[18,70,.9],[30,12,1.8],[70,16,.35],[84,64,1.3],[92,28,2.6],[60,82,3.4],[40,88,.6]].map(([l,t,d])=>`<i class="gw-fl" style="left:${l}%;top:${t}%;animation-delay:${d}s"></i>`).join('');
   h=h.replace('<div class="gw-hero"','<div class="gw-hero gw-live"').replace('<i class="gw-hsh"></i>','<i class="gw-hsh"></i>'+flashes);
-  return `<div class="gw-feed" role="button" tabindex="0" data-act="story" data-edition="${wireIssueKey(x)}" data-v="${x.id}" aria-label="${String(x.h).replace(/"/g,'&quot;')}">${h}</div>`;}
+  const title=(gotwActiveIssue(x)&&gotwLateStakes(x)?.headline)||x.h;
+  return `<div class="gw-feed" role="button" tabindex="0" data-act="story" data-edition="${wireIssueKey(x)}" data-v="${x.id}" aria-label="${String(title).replace(/"/g,'&quot;')}">${h}</div>`;}
 // The undefeated claim and results both come from the same pregame filing.
 function gotwUnbeatenResults(x){
   const F=x.fx||{},wk=x.wk??F.wk,ids=[F.a,F.h],rec=F.rec;
@@ -25551,7 +25743,7 @@ function gotwBringUnbeatenProof(x,filing=false){
   if(existing>=0)lay[existing]='unbeatenRun';else lay.splice(first+1,0,'unbeatenRun');
   return {...x,lay};
 }
-function gotwLastGame(F,A,H){
+function gotwLastGame(F,A,H,title='Last Game'){
   const p=F.prime;
   let f=p.player;
   const recorded=v=>typeof v==='string'&&!!v.trim()&&v.trim()!=='—';
@@ -25569,7 +25761,7 @@ function gotwLastGame(F,A,H){
   const e=pressEsc,t=f.tid===A.id?A:H,link=Number.isInteger(f.id)&&!!anyP(f.id);
   const portrait=Number.isInteger(f.id)&&f.id>=0&&f.pos?faceSVG({id:f.id,tid:f.tid,pos:f.pos,look:f.look,jn:f.number||0,champPortrait:true}):faceSVG({id:-1,tid:f.tid,pos:''});
   const tag=link?'button':'div';
-  return `<figure class="fx-card gw-last-game" aria-label="Last Game" style="--tc:${fxCol(t)}"><figcaption>Last Game</figcaption><${tag} class="ax-pc gw-last-player"${link?` type="button" data-act="player" data-v="${f.id}"`:''}><span class="ax-pf" aria-hidden="true">${portrait}</span><span class="ax-pi"><b>${e(f.name)}</b><span>${e([f.pos,cn(t)].filter(Boolean).join(' · '))}</span><em>${e(f.stat)}</em></span><span class="ax-ptl" aria-hidden="true">${logoSVG(t)}</span></${tag}>${recorded(p.note)?`<p class="gw-last-note">${e(p.note)}</p>`:''}</figure>`;
+  return `<figure class="fx-card gw-last-game" aria-label="${e(title)}" style="--tc:${fxCol(t)}"><figcaption>${e(title)}</figcaption><${tag} class="ax-pc gw-last-player"${link?` type="button" data-act="player" data-v="${f.id}"`:''}><span class="ax-pf" aria-hidden="true">${portrait}</span><span class="ax-pi"><b>${e(f.name)}</b><span>${e([f.pos,cn(t)].filter(Boolean).join(' · '))}</span><em>${e(f.stat)}</em></span><span class="ax-ptl" aria-hidden="true">${logoSVG(t)}</span></${tag}>${recorded(p.note)?`<p class="gw-last-note">${e(p.note)}</p>`:''}</figure>`;
 }
 function gotwPrimeVisual(k,F,A,H,ca,ch){
   const p=F.prime;
@@ -25648,6 +25840,7 @@ function gotwLeanRematchCopy(x,s){
 }
 
 function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(H);
+  if(k==='openingStar'&&F.spot)return gotwLastGame({...F,prime:{player:F.spot}},A,H,'Matchup spotlight');
   if(k.startsWith('prime:')){
     const p=F.prime;
     if(k!=='prime:'+p?.k)return '';
