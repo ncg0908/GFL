@@ -288,6 +288,15 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .roster-group:not(:first-child){margin-top:14px}
 .roster-group+.row{border-top:0}
 /* position filters look like the game's tabs (My roster / My schedule / Morale), in a strip that still scrolls sideways */
+@media(max-width:350px){
+ .roster-player-list>.row{grid-template-columns:38px minmax(0,1fr) auto auto;gap:6px}
+ .roster-player-list>.row>.fw{width:38px;height:38px}
+ .roster-player-list>.row>.sal{min-width:48px;white-space:nowrap}
+ .roster-player-list>.row .nm{overflow-wrap:break-word}
+}
+.roster-filter-strip{display:flex;align-items:stretch;gap:4px;margin-bottom:8px}
+.roster-filter-strip>.chips{margin:0;flex:1;min-width:0;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+.roster-filter-hint{display:grid;place-items:center;cursor:pointer;flex:0 0 32px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);font-size:16px}
 .chips{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:1 0 auto;min-width:50px;border:0;background:none;border-radius:8px;padding:8px 10px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
@@ -5163,6 +5172,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(min-width:650px){#shopNotes{margin:auto}}
 @media(prefers-reduced-motion:reduce){#shopNotes[open],#shopNotes[open]::backdrop{animation:none}}
 </style>
+<style>
+/* Give historic names and context room to wrap on quarter-width layouts. */
+@media (max-width:430px){
+  .recrow .rechold>:nth-child(2),
+  .recrow .rechold>:nth-child(2) b,
+  .recrow .rechold>:nth-child(2) .nm,
+  .recrow .rechold>div>:first-child,
+  .frow[data-act="franchise"] .meta{
+    min-width:0;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;
+  }
+}
+/* Trophy archive: let both clubs share the real available card width. */
+@media (max-width:430px){
+  .gbl .gbl-r{grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,1fr);column-gap:4px}
+  .gbl .gbl-s{min-width:0;grid-template-columns:minmax(0,1fr);justify-items:center}
+  .gbl .gbl-s>small,.gbl .gbl-s>u{width:100%;white-space:normal;text-align:center;line-height:1.2}
+  .gbl .gbl-s>.badge{width:clamp(42px,14vw,56px);height:clamp(42px,14vw,56px)}
+  .gbl .gbl-m{min-width:0}
+  .gbl .gbl-m svg,.gbl .gbl-m img{max-width:100%}
+}
+
+/* Use the available height for contract talks on short phones. Keep the
+   original card layout, touch targets and scrollable secondary action. */
+@media (max-width: 380px) and (max-height: 650px) {
+  #sheetPanel:has(> .wrap > .negot) { max-height: 96dvh; }
+}
+
+</style>
 </head>
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
@@ -5486,6 +5523,21 @@ body .fa-pool .row .nm{font-size:14px}
 body .fa-pool .fa-info .meta{flex-wrap:nowrap;overflow:hidden;font-size:12px;gap:0 5px}
 body .fa-pool .fa-info .meta .fa-edge{font-size:11px;overflow:hidden;text-overflow:ellipsis}
 body .fa-pool .row>.ovr{padding-inline-end:12px;margin-left:8px}
+/* Keep the Market player name and context readable at phone widths. */
+@media(max-width:440px){
+ #main .fa-choice>.row{grid-template-columns:var(--fa-face) minmax(0,1fr) 27px 50px}
+ #main .fa-choice>.row>.ovr{padding-inline-end:0;margin-left:0;text-align:center}
+ #main .fa-choice .fa-forename{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+ #main .fa-choice .fa-init{display:none}
+ #main .fa-choice .row .nm{white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:13.5px;line-height:1.16}
+ #main .fa-choice .fa-info .meta{flex-wrap:wrap;overflow:visible;font-size:11.5px;line-height:1.15}
+ #main .fa-choice .fa-info .meta .fa-edge{overflow:visible}
+ #main .fa-choice .fa-terms.btn{padding-inline:5px;letter-spacing:0}
+}
+@media(max-width:367px){
+ #main .fa-choice>.row{grid-template-columns:var(--fa-face) minmax(0,1fr) 25px 45px}
+ #main .fa-choice .row .nm{font-size:13px}
+}
 /* Storefront: a new theme and colourway every week. */
 /* Walt's counter at the top of the shop. */
 .walt{position:relative;margin:0 0 12px;border:1px solid #2b3d52;border-radius:16px;overflow:hidden;background:#162737}
@@ -5944,6 +5996,16 @@ button.vz-r{cursor:pointer}
 .vz-dp b{font:800 15px/1.1 var(--display);overflow-wrap:anywhere}
 .vz-dp small{font:600 11px/1.25 var(--body);color:var(--muted)}
 .vz-duel .vz-dh>em{font:800 10px var(--display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* At the narrow phone size, put portraits above names so surnames have the full
+   half-column. Keep both portrait tops and rating rows aligned. */
+@media(max-width:360px){
+  .vz-duel .vz-dh{align-items:start}
+  .vz-duel .vz-dh>.vz-dp{flex-direction:column;text-align:center;gap:5px;width:100%}
+  .vz-duel .vz-dp .vz-face{width:36px;height:36px}
+  .vz-duel .vz-dp>span:last-child{width:100%}
+  .vz-duel .vz-dp b{overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis}
+  .vz-duel .vz-dh>em{padding-top:13px}
+}
 .vz-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;padding-top:4px}
 .vz-col{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:inherit;padding:0;font:inherit;min-width:0}
 .vz-col>span{position:relative;display:block;width:100%;height:76px}
@@ -28936,6 +28998,7 @@ function teamNeeds(tid){
   return res.sort((a,b)=>b.v-a.v);
 }
 
+function rosterFilterStrip(key){return `<div class="roster-filter-strip">${chips(key,true,true)}<button type="button" class="roster-filter-hint" title="Browse roster positions" aria-label="Scroll roster position filters" onclick="const c=this.previousElementSibling;c.scrollLeft=c.scrollLeft+c.clientWidth>=c.scrollWidth-2?0:c.scrollLeft+c.clientWidth-36">↔</button></div>`;}
 function chips(key,withAll=true,withPicks=false){return `<div class="chips" data-key="${key}">${(withAll?['All']:[]).concat(POS_ORDER,withPicks?['Picks']:[]).map(p=>`<button class="chip ${UI[key]===p?'on':''}" data-act="chip" data-k="${key}" data-v="${p}">${p}</button>`).join('')}</div>`;}
 
 /* ---------- roster ---------- */
@@ -28974,13 +29037,13 @@ function rosterPositionFocus(){
 function rosterCard(tid,key){
   const st=new Set(starterIds(tid));
   if(UI[key]!=='All'&&UI[key]!=='Picks'&&!POS_ORDER.includes(UI[key]))UI[key]='All';   /* Gridiron coins show in the header, not as a roster filter */
-  if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)">${badge(T(x.orig),'sm')}<div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
+  if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${rosterFilterStrip(key)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)">${badge(T(x.orig),'sm')}<div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
   const pos=UI[key],list=roster(tid).filter(p=>pos==='All'||p.pos===pos).sort((a,b)=>b.ovr-a.ovr);
   const rows=(players,showStarter=false)=>players.map(p=>playerRow(p,{meta:(showStarter&&st.has(p.id)?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')})).join('');
   const group=(title,players)=>`<h4 class="roster-group">${title}</h4>${rows(players)||`<div class="empty">No ${title.toLowerCase()}.</div>`}`;
   const content=pos==='All'?rows(list,true)||'<div class="empty">No players on this roster.</div>':
     group('Starters',list.filter(p=>st.has(p.id)))+group('Reserves',list.filter(p=>!st.has(p.id)));
-  return `<div class="card">${chips(key,true,true)}<div class="list">${content}</div></div>`;
+  return `<div class="card">${rosterFilterStrip(key)}<div class="list roster-player-list">${content}</div></div>`;
 }
 function renderTeamTab(){
   const tv=['sched','rel'].includes(UI.myTab)?UI.myTab:'team';
@@ -37940,7 +38003,20 @@ function fvDraw(now){
     if(turf)try{fvMountEdge(turf,liveGame());}catch(e){softErr('field perimeter',e);}}
   FV.pan.forEach(el=>{const turf=el.classList.contains('fl-in');
     if(turf){if(FV.sR!==sR){const ws=(120*sR).toFixed(2)+'px',hs=(14+FV_FW*sR).toFixed(2)+'px';el.style.width=ws;el.style.height=hs;el.style.bottom='auto';el.style.transformOrigin='0 0';el.style.setProperty('--s',sR+'px');}
-      el.style.transform=`translate3d(${(-left).toFixed(3)}px,${(-top).toFixed(3)}px,0) scale(${k.toFixed(5)})`;}
+      el.style.transform=`translate3d(${(-left).toFixed(3)}px,${(-top).toFixed(3)}px,0) scale(${k.toFixed(5)})`;
+      // Don't leave half a painted numeral on a sideline crop. Whole rows
+      // still follow the turf; only the label visibility changes.
+      if(FV.sR!==sR||!el._yardRows){
+        const y=el.getBoundingClientRect().top;
+        el._yardRows=[...el.querySelectorAll('.fl-nums')].map(n=>{
+          const r=n.getBoundingClientRect();return [n,(r.top-y)/k,r.height/k];
+        });
+      }
+      for(const [n,y,h] of el._yardRows){
+        const t=y*k-top,b=(y+h)*k-top;
+        const v=t<0&&b>0||b>H&&t<H?'hidden':'';
+        if(n.style.visibility!==v)n.style.visibility=v;
+      }}
     else{const ws=IW.toFixed(2)+'px';if(el.style.width!==ws)el.style.width=ws;el.style.transform=`translate3d(${(-left).toFixed(3)}px,0,0)`;}});
   FV.sR=sR;
   /* draw */
