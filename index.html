@@ -274,7 +274,7 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .tb-it.tb-player.tb-exit{position:fixed;z-index:4;pointer-events:none;animation:tb-player-out 185ms ease-out both}
 .tb-it.tb-player.tb-exit>.trade-profile{grid-template-columns:46px minmax(0,1fr) auto;width:auto}
  .tb-it.tb-player>.trade-profile .nm,.tb-it.tb-player>.trade-profile .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- @media(max-width:420px){.tb .tb-it.tb-player>.trade-profile,.tb-it.tb-player.tb-exit>.trade-profile{grid-template-columns:38px minmax(0,1fr) auto;gap:4px;padding-inline:7px}}
+
 @keyframes tb-player-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-7px) scale(.93)}}
 @media(prefers-reduced-motion:reduce){div.tb-it.tb-player.tb-exit{display:none;animation:none}}
 .tb .tb-it.tb-player>.trade-profile{grid-template-columns:46px minmax(0,1fr) auto;pointer-events:auto;width:auto}
@@ -356,6 +356,13 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .tb-it.tb-row>.row.prow{grid-template-columns:30px minmax(0,1fr) auto auto}
 .tb-it.tb-row>.row .nm,.tb-it.tb-row>.row .meta{display:block}
 .tb-it.tb-row .row>i{font-style:normal;color:var(--muted);font-size:22px;line-height:1}
+/* The position label projects 5px past the portrait. Reserve that space
+   before the name and contract, including on the detached exit card. */
+.tb-it.tb-row.tb-player>.row.trade-profile{grid-template-columns:46px minmax(0,1fr) auto;column-gap:14px}
+@media(max-width:420px){
+  .tb-it.tb-row.tb-player>.row.trade-profile{grid-template-columns:38px minmax(0,1fr) auto;column-gap:12px;padding-inline:7px}
+  .tb-it.tb-row.tb-player>.row.trade-profile>.fw{width:38px;height:38px}
+}
 .tb-empty{font-size:12.5px;color:var(--muted);padding:8px 2px}
 .tb-cap{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 .tb-cap b{font-size:13px;color:var(--ink)}
@@ -4503,12 +4510,28 @@ main:has(>.wb){padding-bottom:0}
 .gw-prime-proof .gp-value{font:825 clamp(13px,3.2vw,19px)/1.2 var(--display,sans-serif);font-variant-numeric:tabular-nums;color:#fff;overflow-wrap:anywhere;min-width:0}
 .gw-prime-proof .gp-label{font:750 10.5px/1.2 var(--body,system-ui,sans-serif);letter-spacing:.025em;color:#c6d5e1;overflow-wrap:anywhere;min-width:0}
 .gw-prime-proof .gp-note{color:#dce7ef;background:#101b26;margin:0;padding:6px 9px 8px;font:500 12px/1.3 var(--body,system-ui,sans-serif);overflow-wrap:anywhere}
-.gw-setup-tape{margin:0;padding-top:0!important;overflow:hidden}
-.gw-setup-tape figcaption{margin:0 -10px 10px;padding:9px 12px;text-align:center;background:linear-gradient(102deg,color-mix(in srgb,var(--ca) 33%,var(--panel)),color-mix(in srgb,var(--cn) 33%,var(--panel)));border-bottom:1px solid var(--line);font:800 14px/1.25 var(--display);text-transform:uppercase;letter-spacing:.13em;color:var(--ink)}
+.gw-setup-tape{margin:0;overflow:hidden}
+.gw-last-game{margin:0}
+.gw-last-game figcaption{font:800 13px/1.2 var(--display);text-transform:uppercase;letter-spacing:.1em;margin:0 0 10px;text-align:left}
+.gw-last-game .gw-last-player{padding:8px;min-height:72px;grid-template-columns:52px minmax(0,1fr);box-sizing:border-box;border-radius:9px}
+.gw-last-game .ax-pf{width:52px;height:52px}
+.gw-last-game .ax-pi em{font:800 16px/1.1 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.gw-last-game .gw-last-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .gw-setup-tape .fx-th{margin-bottom:7px}
 .gw-setup-tape .fx-tr{grid-template-columns:minmax(0,1fr) minmax(85px,1.25fr) minmax(0,1fr);padding:7px 0}
 .gw-setup-tape .fx-tr span{text-align:center;line-height:1.2}
 .gw-setup-tape .fx-tr b{font-variant-numeric:tabular-nums}
+/* The filed game trail uses native club marks and compact result chips. */
+.gw-ub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gw-ub-side{min-width:0;border-top:2px solid var(--tc);padding-top:5px}
+.gw-ub-side>.vz-club{margin-bottom:4px}
+.gw-ub-side .vz-club{max-width:100%;min-width:0}
+.gw-ub-row{width:100%;margin:3px 0 0;padding:5px 2px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:3px;align-items:center;border:0;border-radius:4px;background:color-mix(in srgb,var(--tc) 10%,var(--panel));font-size:10px;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gw-ub-row i{font-style:normal;font-weight:850;color:var(--muted)}
+.gw-ub-row.w i{color:var(--good,#59c788)}
+.gw-ub-row.l i{color:var(--bad,#f38a90)}
+.gw-ub-row span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gw-ub-row small{font-size:9px;color:var(--muted)}
 .gw-comparison .fx-th>span{align-self:center;letter-spacing:.04em;font-size:14px}
 .gw-comparison .fx-th button b{font-size:14px;letter-spacing:.02em}
 .gw-comparison .fx-tr span{font-size:11.5px;letter-spacing:.03em}
@@ -23348,9 +23371,9 @@ function gotwPerformanceTheme(x,X){
   }
   const z=options.sort((a,b)=>b.weight-a.weight)[0];if(!z)return null;
   const opp=teams.find(t=>t!==z.t);
-  return blob('playmaker','A player to watch',`${fname(z.p)} put up ${z.value} ${z.unit} in Week ${wk-1}. This week ${name(opp)} gets a look at him.`,
+  return {...blob('playmaker','A player to watch',`${fname(z.p)} put up ${z.value} ${z.unit} in Week ${wk-1}. This week ${name(opp)} gets a look at him.`,
     `In Week ${wk-1}, ${fname(z.p)} recorded ${z.value} ${z.unit} for ${name(z.t)}.`,
-    'Last game',[joined(fname(z.p),z.t.id,z.value+' '+z.unit)],`Week ${wk-1} · one game`,45);
+    'Last game',[joined(fname(z.p),z.t.id,z.value+' '+z.unit)],`Week ${wk-1} · one game`,45),player:{id:z.p.id,tid:z.t.id,name:fname(z.p),pos:z.p.pos,stat:z.value+' '+z.unit,look:z.p.look?{...z.p.look}:undefined,number:z.p.jnT===z.t.id?z.p.jn:0}};
 }
 
 // Keep the lead and its first proof. Add independent reporting beats from the
@@ -23550,6 +23573,7 @@ function gotwPackage(x,C){
     ...(selected.visual?{visual:selected.visual}:{}),
     ...(rows.length?{rows:rows.slice(0,3)}:{}),
     ...(selected.h2h?.length?{h2h:selected.h2h.slice(-3)}:{}),
+    ...(selected.player?{player:selected.player}:{}),
     ...(selected.note?{note:selected.note}:{})};
   if(selected.h2h?.length||rows.length)L.b('prime:'+k);
   else if(selected.visual&&selected.visual!=='tape')L.b(selected.visual);
@@ -24970,7 +24994,7 @@ function gotwStory(wk,P){
   const draft={body:x.body,lay:x.lay};
   gotwPackage(Object.assign(x,{y:G.year}),{A,H,wk,QA,QH,C,st});
   x.fx.setupV=1;
-  return mkStory(gotwMagazine(x,draft,Hy?.support));
+  return mkStory(gotwBringUnbeatenProof(gotwMagazine(x,draft,Hy?.support),true));
 }
 /* weeks 2-15: chosen when the week before is written up, and set at the top of that week's Wire */
 function gotwFeature(wk){
@@ -25390,6 +25414,68 @@ function gotwFeed(x){const F=x.fx||{};if(F.a==null||F.h==null||!G.teams[F.a]||!G
   const flashes=[[8,22,.05],[18,70,.9],[30,12,1.8],[70,16,.35],[84,64,1.3],[92,28,2.6],[60,82,3.4],[40,88,.6]].map(([l,t,d])=>`<i class="gw-fl" style="left:${l}%;top:${t}%;animation-delay:${d}s"></i>`).join('');
   h=h.replace('<div class="gw-hero"','<div class="gw-hero gw-live"').replace('<i class="gw-hsh"></i>','<i class="gw-hsh"></i>'+flashes);
   return `<div class="gw-feed" role="button" tabindex="0" data-act="story" data-edition="${wireIssueKey(x)}" data-v="${x.id}" aria-label="${String(x.h).replace(/"/g,'&quot;')}">${h}</div>`;}
+// The undefeated claim and results both come from the same pregame filing.
+function gotwUnbeatenResults(x){
+  const F=x.fx||{},wk=x.wk??F.wk,ids=[F.a,F.h],rec=F.rec;
+  if(F.prime?.k!=='unbeaten'||!Number.isInteger(wk)||wk<2||!Array.isArray(rec)||rec.length!==2||
+     !ids.every(id=>G.teams[id])||!Array.isArray(F.form)||F.form.length!==2)return null;
+  const parsed=rec.map(v=>typeof v==='string'&&/^\d+[–-]\d+$/.test(v)?v.split(/[–-]/).map(Number):null);
+  if(!parsed.every(a=>a&&a[0]+a[1]===wk-1)||!parsed.some(a=>a[0]&&a[1]===0))return null;
+  const columns=F.form.map((list,i)=>{
+    if(!Array.isArray(list))return [];
+    const seen=new Set();
+    return list.filter(r=>{
+      if(!Array.isArray(r)||!Number.isInteger(r[6])||r[6]<1||r[6]>=wk||seen.has(r[6])||
+         !G.teams[r[1]]||r[1]===ids[i]||!r.slice(2,4).every(v=>Number.isInteger(v)&&v>=0)||
+         ![0,1].includes(r[4])||!Number.isInteger(r[5])||![0,1].includes(r[0])||
+         (r[0]===1)!==(r[2]>r[3])||(parsed[i][1]===0&&r[2]<=r[3]))return false;
+      seen.add(r[6]);return true;
+    }).sort((a,b)=>a[6]-b[6]).slice(-3);
+  });
+  return columns.every(a=>a.length)?{columns,both:parsed.every(a=>a[1]===0)}:null;
+}
+function gotwUnbeatenCard(x,A,H){
+  const proof=gotwUnbeatenResults(x);if(!proof)return '';
+  const e=pressEsc,teamCode=t=>e(teamDisplayCode(t.abbr));
+  const sides=[A,H].map((t,i)=>{
+    const rows=proof.columns[i].map(([w,opp,pf,pa,away,gid,wk])=>{
+      const o=T(opp),r=pf===pa?'T':w?'W':'L',site=away?'at':'vs.';
+      return `<button type="button" class="gw-ub-row ${r.toLowerCase()}" data-act="game" data-v="${gid}" aria-label="${e(cn(t))}, Week ${wk}, ${site} ${e(cn(o))}: ${r} ${pf}–${pa}"><small>W${wk}</small><i aria-hidden="true">${r}</i><span>${site} ${teamCode(o)}</span><b>${pf}–${pa}</b></button>`;
+    }).join('');
+    return `<div class="gw-ub-side" style="--tc:${gwCol(t)}">${vzClub(t,cn(t))}${rows}</div>`;
+  }).join('');
+  return axCard(proof.both?'Two unbeaten runs':'The unbeaten team and its challenger','',`<div class="gw-ub-grid">${sides}</div>`,'gw-unbeaten-run');
+}
+function gotwBringUnbeatenProof(x,filing=false){
+  if(x?.k!=='gotw'||!gotwUnbeatenResults(x)||!x.lay?.length||x.lay.includes('unbeatenRun'))return x;
+  const F=x.fx;
+  if(!filing&&!(x.y===G.year&&G.phase==='regular'&&x.wk===G.week+1&&G.sched[x.wk-1]?.some(g=>!g.played&&g.id===x.gid&&g.a===F.a&&g.h===F.h)))return x;
+  const lay=x.lay.filter(k=>k!=='form');
+  const first=lay.indexOf('p0');if(first<0)return x;
+  const existing=lay.indexOf('prime:unbeaten');
+  if(existing>=0)lay[existing]='unbeatenRun';else lay.splice(first+1,0,'unbeatenRun');
+  return {...x,lay};
+}
+function gotwLastGame(F,A,H){
+  const p=F.prime;
+  let f=p.player;
+  const recorded=v=>typeof v==='string'&&!!v.trim()&&v.trim()!=='—';
+  if(!f){
+    // Already-filed cards have the exact name, stat and team column, but no mandatory player ID.
+    const r=p.rows?.find(z=>Array.isArray(z)&&recorded(z[0])&&recorded(z[1])!==recorded(z[2]));
+    if(!r)return '';
+    const side=recorded(r[1])?0:1,t=side?H:A,name=r[0],stat=r[side+1];
+    const s=(F.stars?.[side]||[]).map(z=>anyP(z[0])).filter(q=>q&&fname(q)===name);
+    const candidates=s.length?s:G.players.filter(q=>fname(q)===name);
+    const q=candidates.length===1?candidates[0]:null;
+    f={id:q?.id,tid:t.id,name,stat,pos:q?.pos,look:q?.look};
+  }
+  if(![A.id,H.id].includes(f.tid)||!recorded(f.name)||!recorded(f.stat))return '';
+  const e=pressEsc,t=f.tid===A.id?A:H,link=Number.isInteger(f.id)&&!!anyP(f.id);
+  const portrait=Number.isInteger(f.id)&&f.id>=0&&f.pos?faceSVG({id:f.id,tid:f.tid,pos:f.pos,look:f.look,jn:f.number||0,champPortrait:true}):faceSVG({id:-1,tid:f.tid,pos:''});
+  const tag=link?'button':'div';
+  return `<figure class="fx-card gw-last-game" aria-label="Last Game" style="--tc:${fxCol(t)}"><figcaption>Last Game</figcaption><${tag} class="ax-pc gw-last-player"${link?` type="button" data-act="player" data-v="${f.id}"`:''}><span class="ax-pf" aria-hidden="true">${portrait}</span><span class="ax-pi"><b>${e(f.name)}</b><span>${e([f.pos,cn(t)].filter(Boolean).join(' · '))}</span><em>${e(f.stat)}</em></span><span class="ax-ptl" aria-hidden="true">${logoSVG(t)}</span></${tag}>${recorded(p.note)?`<p class="gw-last-note">${e(p.note)}</p>`:''}</figure>`;
+}
 function gotwPrimeVisual(k,F,A,H,ca,ch){
   const p=F.prime;
   if(!p||k!=='prime:'+p.k||!A||!H||!Array.isArray(p.rows))return '';
@@ -25449,7 +25535,7 @@ function gotwSetupTape(x,F,A,H){
   const rows=gotwSetupRows(F),[ca,ch]=gwPair(A,H),e=pressEsc;
   const label={'Last season':'Last season W–L','Power rank':'Power ranking','Points per game':'Scored per game','Points allowed':'Allowed per game','Offense':'Offense rating','Defense':'Defense rating'};
   const club=t=>`<button type="button" data-act="team" data-v="${t.id}">${badge(t,'lg')}<b>${e(cn(t))}</b></button>`;
-  return `<figure class="fx-card fx-tape gw-comparison gw-setup-tape" style="--ca:${ca};--cn:${ch}"><figcaption>Tale of the Tape</figcaption>
+  return `<figure class="fx-card fx-tape gw-comparison gw-setup-tape" aria-label="Tale of the Tape" style="--ca:${ca};--cn:${ch}">
   <div class="fx-th">${club(A)}<span>at</span>${club(H)}</div>
   ${rows.map(([l,a,h,w])=>`<div class="fx-tr" role="group" aria-label="${e(label[l]||l)}: ${e(cn(A))} ${e(String(a))}; ${e(cn(H))} ${e(String(h))}"><b class="${w===1?'w':''}">${e(String(a))}</b><span>${e(label[l]||l)}</span><b class="${w===2?'w':''}">${e(String(h))}</b></div>`).join('')}</figure>`;
 }
@@ -25470,6 +25556,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
   if(k.startsWith('prime:')){
     const p=F.prime;
     if(k!=='prime:'+p?.k)return '';
+    if(p.k==='playmaker'&&p.label?.toLowerCase()==='last game')return gotwLastGame(F,A,H);
     if(p.visual==='stakes'&&F.st?.length)return gotwBlock(x,'stakes');
     if(p.visual==='race'&&F.race?.length)return gotwBlock(x,'race');
     if(p.visual==='h2h'&&Array.isArray(p.h2h)&&p.h2h.length)return gotwBlock({...x,fx:{...F,h2h:p.h2h.slice(-3)}},'h2h');
@@ -25556,6 +25643,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
         }).join(''),'vz-meet',`--ca:${ca};--ch:${ch}`);
     }
   }
+  if(k==='unbeatenRun')return gotwUnbeatenCard(x,A,H);
   if(k==='form'&&F.form&&F.form.some(f=>f.length)){
     const when=g=>g[6]??(x.y===G.year?G.sched.slice(0,F.wk-1).findIndex(w=>w.some(z=>z.id===g[5]))+1:0);
     const stamps=F.form.map(group=>group.map(when)),weeks=[...new Set(stamps.flat())].sort((a,b)=>a-b);
@@ -26904,6 +26992,7 @@ function fxBody(x){
     const round=driveRound(x);
     if(round)return round;
   }
+  x=gotwBringUnbeatenProof(x);
   const {lay,returnPreviewCopy}=wirePlan(x);
   // Decide at assembly time, after optional paragraphs and quotes resolve. A
   // missing paragraph must not strand a heading in a saved edition or text export.
