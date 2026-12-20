@@ -8791,7 +8791,7 @@ function pbPass(f,dp,c,I,boot){const F=PB_OF[f],P=F.p;if(boot)return F.gun?(R()<
    (more often the more aware he is). Awareness also lets him spot a disguised pressure */
 function pbCheck(cn,cv,qbA){const fit=PB_FIT[cn][cv];if(fit>-.25||cn==='bot'||cn==='rol')return [cn,0];
   if(R()>clamp((qbA-62)/55,0,.62))return [cn,0];
-  const d=PB_PASS[cn].d,alt=Object.keys(PB_PASS).filter(k=>PB_PASS[k].d===d&&!PB_PASS[k].pa&&k!=='bot'&&k!=='rol');let best=cn,bv=fit;for(const k of alt){const v=PB_FIT[k][cv]+R()*.25;if(v>bv){bv=v;best=k;}}return [best,best!==cn?1:0];}
+  const d=PB_PASS[cn].d,alt=Object.keys(PB_PASS).filter(k=>!PB_PASS[k].manual&&PB_PASS[k].d===d&&!PB_PASS[k].pa&&k!=='bot'&&k!=='rol');let best=cn,bv=fit;for(const k of alt){const v=PB_FIT[k][cv]+R()*.25;if(v>bv){bv=v;best=k;}}return [best,best!==cn?1:0];}
 /* each concept's routes for the two outside receivers, the slot (or second tight end), the tight end and the back:
    kind:depth (yards). block stays in, fake carries out a play-action fake and then blocks, stalk blocks a corner */
 const PB_RT={sl:['slant:6','slant:6','slant:5','flat:2','block'],stk:['go:20','hitch:6','flat:2','stick:5','swing:0'],qo:['out:5','out:5','seam:14','flat:2','block'],
@@ -8977,6 +8977,214 @@ const CoachPlaybook = (() => {
   return Object.freeze({families,pick});
 })();
 
+/* Coordinator alternatives belong only to the user-called offense. The
+   automatic coach still draws from the four unmodified stock packages. */
+const COACH_MANUAL_OFF=(()=>{
+  const concepts={
+    q_spot:["Spot","stk","s",0.76,[0.7,1.25,1.5,0.95,0.6],["corner:13","hitch:5","stick:6","flat:3","slant:4"],0],
+    q_snag:["Snag","stk","s",0.78,[0.7,1,1.55,1.05,0.6],["corner:14","slant:5","curl:5","flat:2","block"],0],
+    q_spacing:["Spacing","htc","s",0.77,[0.95,0.95,1.2,1.45,0.7],["hitch:4","curl:6","stick:5","hitch:6","flat:2"],0],
+    q_pivot:["Pivot","msh","s",0.84,[0.85,1.15,1.55,0.65,0.3],["go:19","curl:7","comeback:5","in:6","block"],0],
+    q_drags:["Under Cross","msh","s",0.87,[0.75,1.25,1.4,1.35,0.45],["post:16","drag:3","in:7","drag:5","check:2"],0],
+    q_angle:["HB Angle","swg","s",0.83,[0.8,0.8,0.85,1.1,2.7],["go:17","curl:7","flat:3","stick:6","in:6"],0],
+    d_doublepost:["Double Post","go","d",1.12,[1.5,1.45,0.85,0.55,0.2],["post:24","post:18","drag:3","block","check:2"],0],
+    d_scissors:["Post-Corner Scissors","vrt","d",1.1,[1.3,1,1.55,0.65,0.15],["go:24","post:21","corner:20","flat:4","check:2"],0],
+    d_seams:["Twin Seams","vrt","d",1.11,[0.9,0.95,1.55,1.6,0.12],["go:25","comeback:13","seam:24","seam:19","block"],0],
+    d_wheel:["Post-Wheel","mil","d",1.12,[1.65,0.75,0.7,0.7,1.45],["post:22","dig:14","flat:3","block","wheel:22"],0],
+    d_sail:["Deep Sail","fld","d",1.08,[1.3,1.2,1.35,0.75,0.2],["go:27","cross:18","out:19","flat:4","check:2"],0],
+    d_corners:["Double Corners","smh","d",1.11,[1.45,1.4,1.05,0.75,0.2],["corner:22","corner:19","seam:23","hitch:7","check:2"],0],
+    d_over:["Deep Over","pax","d",1.09,[1.7,0.88,0.9,1.35,0.15],["cross:22","go:26","seam:20","cross:16","block"],0],
+    d_flag:["Deep Flag","smh","d",1.12,[1.55,1.1,0.73,1.3,0.14],["corner:26","go:24","out:10","seam:17","block"],0],
+    d_switch:["Switch Verticals","vrt","d",1.06,[1.5,0.95,1.5,0.92,0.14],["seam:25","go:25","wheel:21","dig:14","check:2"],0],
+    d_dagger:["Dagger","mil","d",1.1,[1.5,1.1,1.35,1,0.13],["dig:19","go:22","seam:24","drag:4","block"],0],
+    d_levels:["Deep Levels","dig","d",1.09,[1.45,1,0.9,1.45,0.15],["in:20","post:23","dig:13","cross:17","check:2"],0],
+    pa_yankee:["Play-Fake Yankee","pst","d",1.19,[1.6,1.4,0.4,0.85,0.1],["post:28","cross:21","block","flat:4","fake"],1],
+    pa_leak:["Play-Fake TE Leak","bot","m",1.07,[0.75,0.85,0.5,2,0.15],["post:21","go:23","block","flat:7","fake"],1],
+    pa_seam:["Play-Fake Seam","pax","d",1.12,[0.85,1.1,1.35,1.65,0.15],["curl:11","go:25","seam:20","seam:23","fake"],1],
+    pa_sail:["Play-Fake Sail","fld","m",1.09,[1.1,1.25,0.6,1.4,0.2],["go:23","out:15","block","flat:5","fake"],1],
+    pa_pop:["Play-Fake Pop","stk","s",0.91,[0.65,0.7,1.25,1.7,0.11],["slant:6","block","stick:5","seam:8","fake"],1],
+    pa_wheel:["Play-Fake Wheel","pax","d",1.15,[1.15,1.2,1.5,0.75,0.13],["post:21","dig:16","wheel:23","flat:3","fake"],1],
+    pa_smash:["Play-Fake Smash","smh","m",1.03,[1.25,1.15,1.3,0.85,0.13],["hitch:6","corner:18","corner:16","in:9","fake"],1],
+    pa_glance:["Play-Fake Glance","sl","s",0.92,[1.65,0.85,1.25,0.65,0.13],["slant:7","hitch:6","slant:5","block","fake"],1],
+    pa_corner:["Play-Fake Corner","smh","m",1.1,[1.25,1.1,1.2,1.4,0.15],["corner:18","post:21","out:9","corner:14","fake"],1],
+    pa_dagger:["Play-Fake Dagger","mil","d",1.16,[1.65,1.35,0.5,1.1,0.14],["dig:19","go:26","block","seam:20","fake"],1],
+    pa_delay:["Play-Fake TE Delay","bot","m",1.1,[0.8,1.25,1.1,1.7,0.14],["go:19","cross:16","curl:8","drag:6","fake"],1],
+  };
+  for(const [key,[l,fit,d,pr,w,routes,pa]] of Object.entries(concepts)){
+    PB_PASS[key]=Object.freeze({l,d,w,pr,pa,manual:1});
+    PB_FIT[key]=PB_FIT[fit];
+    PB_RT[key]=Object.freeze(routes);
+  }
+  const extra={
+    inside_run:[
+      ["g11","iz","Doubles Inside Zone"],
+      ["i21","pow","I-Form Lead Power"],
+      ["sb11","div","Singleback Dive"],
+      ["jum","snk","Goal-Line QB Sneak"],
+      ["i21","trp","I-Form Guard Trap"],
+      ["pis","ctr","Pistol Counter"],
+      ["g10","drw","Spread RB Draw"],
+      ["g11","qdr","Doubles QB Draw"],
+      ["sb13","iz","Ace Heavy Inside Zone"],
+      ["i22","ctr","Heavy I Counter"],
+      ["g12","trp","Twin TE Guard Trap"]],
+    outside_run:[
+      ["g11t","oz","Trips Outside Zone"],
+      ["g12","oz","Twin TE Outside Zone"],
+      ["pis","oz","Pistol Outside Zone"],
+      ["sb12","tos","Singleback Twin TE Toss"],
+      ["i22","tos","Heavy I Toss"],
+      ["sb11","swp","Singleback Sweep"],
+      ["g11t","swp","Trips Sweep"],
+      ["i22","swp","Heavy I Sweep"],
+      ["off21","str","Strong I Stretch"],
+      ["g12","str","Twin TE Stretch"],
+      ["sb13","str","Ace Heavy Stretch"]],
+    quick_pass:[
+      ["g11t","drv","Trips Drive"],
+      ["g11","htc","Doubles Curl-Flat"],
+      ["g12","scr","Twin TE RB Screen"],
+      ["g11t","bub","Trips Bubble Screen"],
+      ["g11","swg","Doubles RB Swing"],
+      ["emp","q_spot","Empty Spot"],
+      ["g11t","q_snag","Trips Snag"],
+      ["g12","q_spacing","Twin TE Spacing"],
+      ["g10","q_pivot","Spread Pivot"],
+      ["g11","q_drags","Doubles Under Cross"],
+      ["sb11","q_angle","Singleback Angle"]],
+    deep_pass:[
+      ["g11","d_doublepost","Doubles Double Post"],
+      ["g11t","d_scissors","Trips Post-Corner Scissors"],
+      ["g12","d_seams","Twin TE Seam Shot"],
+      ["g11","d_wheel","Doubles Post-Wheel"],
+      ["g11t","d_sail","Trips Deep Sail"],
+      ["g10","d_corners","Spread Double Corners"],
+      ["g12","d_over","Twin TE Deep Over"],
+      ["sb11","d_flag","Singleback Deep Flag"],
+      ["g11","d_switch","Doubles Switch Verticals"],
+      ["g11t","d_dagger","Trips Dagger"],
+      ["g12","d_levels","Twin TE Deep Levels"]],
+    play_action:[
+      ["i21","pa_yankee","I-Form Yankee Shot"],
+      ["i22","pa_leak","Heavy I TE Leak"],
+      ["g12","pa_seam","Shotgun Twin TE Seam Fake"],
+      ["off21","pa_sail","Strong I Play-Fake Sail"],
+      ["sb13","pa_pop","Ace Heavy Pop Pass"],
+      ["g11t","pa_wheel","Trips Play-Fake Wheel"],
+      ["g11","pa_smash","Doubles Play-Fake Smash"],
+      ["pis","pa_glance","Pistol Play-Fake Glance"],
+      ["sb12","pa_corner","Singleback Twin TE Corner"],
+      ["i21","pa_dagger","I-Form Play-Fake Dagger"],
+      ["g12","pa_delay","Shotgun Twin TE Delay"]],
+  };
+  return Object.freeze(Object.fromEntries(Object.entries(extra).map(([family,rows])=>{
+    const old=CoachPlaybook.families[family];
+    return [family,Object.freeze([...old,...rows.map(([f,c,name],i)=>Object.freeze({
+      id:family+'_'+(old.length+i+1),family,name,f,c}))])];
+  })));
+})();
+function coachPickManualOff(key,rng,togo=Infinity,toGoal=Infinity){
+  const book=COACH_MANUAL_OFF[key];
+  if(!book)return CoachPlaybook.pick(key,rng);
+  // A sneak is a short-yardage or goal-line package, not a general inside run.
+  const rows=key==='inside_run'&&togo>2&&toGoal>2?book.filter(row=>row.c!=='snk'):book;
+  return rows[Math.max(0,Math.min(rows.length-1,Math.floor(rng()*rows.length)))];
+}
+
+/* Manual defensive calls only. The existing four-entry stock pool is retained for CPU and automatic choices. */
+const COACH_MANUAL_DEF=Object.freeze(Object.fromEntries([
+  ["run_stuff",[
+    ["Bear Plug","bear","c3","0"],
+    ["Goal-Line One","gl","c1","0"],
+    ["4-3 Cover Three Box","f43","c3","0"],
+    ["3-4 Cover One Stack","f34","c1","0"],
+    ["Bear Cover One Front","bear","c1","0"],
+    ["Goal-Line Zero","gl","c0","0"],
+    ["Goal-Line Three Deep","gl","c3","0"],
+    ["4-3 Zero Box","f43","c0","0"],
+    ["3-4 Zero Stack","f34","c0","0"],
+    ["Bear Zero Front","bear","c0","0"],
+    ["Nickel Zero Box","nik","c0","0"],
+    ["3-3-5 Zero Stack","f335","c0","0"],
+    ["4-3 Cover One Box","f43","c1","0"],
+    ["3-4 Cover Three Stack","f34","c3","0"],
+    ["3-3-5 Cover Three Stack","f335","c3","0"],
+  ]],
+  ["edge_contain",[
+    ["4-3 Cover Two Force","f43","c2","0"],
+    ["Nickel Cover Two Force","nik","c2","0"],
+    ["3-4 Quarters Force","f34","c4","0"],
+    ["3-3-5 Cover Six Force","f335","c6","0"],
+    ["4-3 Quarters Force","f43","c4","0"],
+    ["3-4 Cover Two Force","f34","c2","0"],
+    ["Bear Cover Two Force","bear","c2","0"],
+    ["Nickel Cover Three Force","nik","c3","0"],
+    ["Nickel Quarters Force","nik","c4","0"],
+    ["3-3-5 Quarters Force","f335","c4","0"],
+    ["4-3 Cover Six Force","f43","c6","0"],
+    ["3-4 Cover Six Force","f34","c6","0"],
+    ["Bear Quarters Force","bear","c4","0"],
+    ["Bear Cover Six Force","bear","c6","0"],
+    ["Goal-Line Cover Two Edge","gl","c2","0"],
+  ]],
+  ["blitz",[
+    ["3-4 Cover One Dog","f34","c1","lb"],
+    ["Nickel Cover Three Slot Fire","nik","c3","nb"],
+    ["3-3-5 Cover Three Safety Fire","f335","c3","sf"],
+    ["Bear Zero Pressure","bear","c0","zr"],
+    ["4-3 Cover Three Dog","f43","c3","lb"],
+    ["Bear Cover One Dog","bear","c1","lb"],
+    ["Nickel Cover One Slot Fire","nik","c1","nb"],
+    ["Dime Cover Three Slot Fire","dim","c3","nb"],
+    ["3-3-5 Cover One Dog","f335","c1","lb"],
+    ["4-3 Cover Three Safety Fire","f43","c3","sf"],
+    ["3-4 Cover Three Safety Fire","f34","c3","sf"],
+    ["Goal-Line Zero Pressure","gl","c0","zr"],
+    ["Nickel Zero Pressure","nik","c0","zr"],
+    ["3-3-5 Zero Pressure","f335","c0","zr"],
+    ["Dime Zero Pressure","dim","c0","zr"],
+  ]],
+  ["man_press",[
+    ["Nickel Press One","nik","c1","0"],
+    ["Dime Two-Man Trail","dim","c2m","0"],
+    ["4-3 Press One Pressure","f43","c1","lb"],
+    ["3-3-5 Two-Man Trail","f335","c2m","0"],
+    ["Dime Press One","dim","c1","0"],
+    ["3-3-5 Press One","f335","c1","0"],
+    ["Nickel Two-Man Trail","nik","c2m","0"],
+    ["4-3 Two-Man Trail","f43","c2m","0"],
+    ["3-4 Two-Man Trail","f34","c2m","0"],
+    ["Dime Press Zero","dim","c0","0"],
+    ["Dime Press One Slot Pressure","dim","c1","nb"],
+    ["3-3-5 Press One Slot Pressure","f335","c1","nb"],
+    ["4-3 Zero Double Pressure","f43","c0","zr"],
+    ["3-4 Zero Double Pressure","f34","c0","zr"],
+    ["Nickel Cover Two-Man Sim","nik","c2m","sim"],
+  ]],
+  ["zone_shell",[
+    ["Dime Quarters","dim","c4","0"],
+    ["Nickel Cover Six","nik","c6","0"],
+    ["3-3-5 Cover Two","f335","c2","0"],
+    ["Dime Cover Three","dim","c3","0"],
+    ["Dime Cover Two","dim","c2","0"],
+    ["Dime Cover Six","dim","c6","0"],
+    ["Dime Match","dim","mt","0"],
+    ["Nickel Match","nik","mt","0"],
+    ["3-3-5 Match","f335","mt","0"],
+    ["4-3 Match","f43","mt","0"],
+    ["3-4 Match","f34","mt","0"],
+    ["Bear Match","bear","mt","0"],
+    ["3-3-5 Cover Two Sim","f335","c2","sim"],
+    ["Nickel Cover Six Sim","nik","c6","sim"],
+    ["Dime Quarters Sim","dim","c4","sim"],
+  ]],
+ ].map(([family,rows])=>[family,Object.freeze(rows.map(([name,fr,cv,bz],i)=>Object.freeze({id:family+'_'+(i+1),family,name,fr,cv,bz})))])));
+function coachPickManualDef(family,rng,toGoal=Infinity){
+  const book=COACH_MANUAL_DEF[family];
+  if(!book)return CoachPlaybook.pick(family,rng);
+  const rows=toGoal<=5?book:book.filter(x=>x.fr!=='gl');
+  return rows[Math.min(rows.length-1,Math.floor(rng()*rows.length))];
+}
 /* Positive numbers favor the offense; every family has two strengths, two weaknesses and a neutral. */
 const COACH_OFF=['inside_run','outside_run','quick_pass','deep_pass','play_action'];
 const COACH_DEF=['run_stuff','edge_contain','blitz','man_press','zone_shell'];
@@ -9428,8 +9636,8 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
     const userO=sides[pos].tid===G.user, userD=sides[1-pos].tid===G.user;
     if(!(userO&&(cbOffKeys.includes(call)||call==='kick'||call==='punt')||userD&&cbDefKeys.includes(call)))call=null;
     let cbOff=null,cbDef=null,edgeValue=0;
-    if(call&&userO)cbOff=CoachPlaybook.pick(call,R);
-    if(call&&userD)cbDef=CoachPlaybook.pick(call,R);
+    if(call&&userO)cbOff=coachPickManualOff(call,R,togo,100-yl);
+    if(call&&userD)cbDef=coachPickManualDef(call,R,100-yl);
     const pre={q,clk,pos,down,togo,yl};
     deltas=[]; scoring=false; inPlay=true; MXU.length=0;
     const kj=koJust;
@@ -30469,7 +30677,8 @@ function fvStage(S,g,i){
      // Keep an unblocked edge rusher moving beyond the QB's outside shoulder.
      const edge=side*(run&&Math.sign(open)===side?Math.max(5.6,Math.abs(open)+2.4):5.65);
      for(const [t,x,y] of [[.48,-.02,mix(a.v,edge,.63)],[1.05,-2.22,edge],[1.64,-4.53,edge*.92],[2.28,-6.3,edge*.54]]){
-       if(t>end||t>read+.71)break;adjust(t,x,y);start=t;
+       // Once the handoff is readable, don't route a free edge rusher farther into the empty pocket.
+       if(t>end||t>read+(fieldRun?.18:.71))break;adjust(t,x,y);start=t;
      }
    }else if(!drop){
      const key=Math.min(end-.18,arriving?breakT:Infinity,run?read+.13:1.28);
@@ -30542,13 +30751,29 @@ function fvStage(S,g,i){
          // A missed wrap has an approach, one committed step, a recovery
          // and a renewed chase. It is never an instruction to back away.
          if(!arriving&&!bite&&gap<1.65&&left>.48&&t>catchT+.26){
-           bite=true;skidUntil=t+.46;
-           const near=Math.max(.01,gap);
-           skidX=x+(now[0]-x)/near*1.55;skidY=y+(now[1]-y)/near*1.55;
-           if(!S.mv.some(m=>m.kind==='down'&&Math.abs(m.t0/sc-t-.10)<.73))
+           bite=true;
+           // If somebody just missed, this defender stays in pursuit.
+           // Never give him the same skid without its visible tackle attempt.
+           const otherMiss=S.mv.some(m=>m.kind==='down'&&Math.abs(m.t0/sc-t-.10)<.73);
+           const across=(u-x)*vx+(v-y)*vy;
+           if(!otherMiss&&across>=0){
+             skidUntil=t+.30;
+             const near=Math.max(.01,Math.hypot(u-x,v-y));
+             skidX=x+(u-x)/near*1.25;skidY=y+(v-y)/near*1.25;
              S.mv.push({kind:'down',missedWrap:true,a,t0:(t+.10)*sc,t1:(t+.54)*sc});
+           }
          }
          if(t<skidUntil){u=skidX;v=skidY;}
+       }
+       // On a secured in-bounds catch, keep help lanes until an open
+       // defender would actually run away from the available shoulder.
+       if(flight&&!inc&&!out&&!air&&!arriving&&t>catchT+.31&&away<9){
+         const h=clamp(away/(speed+Math.hypot(rx,ry)),.08,.55);
+         const px=now[0]+rx*h,py=now[1]+ry*h,dx=px-x,dy=py-y;
+         if((u-x)*dx+(v-y)*dy<0&&Math.hypot(dx,dy)>1.5&&!O.some(o=>o!==car&&dist(at(o,t),[x,y])<1.7)){
+           const lane=Math.sign(y-py)||flank;
+           u=px;v=py+lane*clamp(away*.14,.65,1.15);
+         }
        }
        if(arriving){
          const reach=dist([x,y],[stopX,stopY])/speed;
@@ -30617,6 +30842,9 @@ function fvStage(S,g,i){
  // Give a near miss an approach and an exit. Pick one side of the track
  // for the whole crossing, easing back before the actual contact cue.
  if(!run&&!escape&&!inc&&!sack&&end-catchT>.44)for(const a of coverD){
+   // The credited finisher already has a pursuit and a contact anchor.
+   // Bending him away to depict a near-miss creates a fake late reversal.
+   if(a===hit)continue;
    let near=null;
    for(let t=catchT;t<end-.34;t+=.065){
      const r=at(car,t),d=at(a,t),gap=dist(d,r);
@@ -30711,6 +30939,15 @@ function fvReadFinish(S){
    const lo=a.tm===S.ot?Math.max(1,count-8):count+1;
    for(let n=finish-1;n>=lo;n--)cap(out[n+1],out[n]);
    for(let n=lo;n<finish;n++)cap(out[n-1],out[n]);
+   // The final bridge key is fixed for the pass/next segment. If the
+   // release-shell splice cannot reach it continuously even after both
+   // passes, keep the original solved approach, not a last-frame jump.
+   let reachable=true;
+   for(let n=Math.max(1,lo);n<=finish;n++){
+     const x=out[n-1],y=out[n],allowed=10.48*(y.t-x.t)/U;
+     if(Math.hypot(y.x-x.x,y.y-x.y)>allowed*1.05+.01){reachable=false;break;}
+   }
+   if(!reachable)continue;
    a.k=out.concat(prev.slice(finish+1));
    if(/oL|dL/.test(a.key))continue;
    // Leave ordinary route cuts alone. A change of roughly a third
@@ -31421,20 +31658,25 @@ function fvJarredLoose(S){
  S.fx.push({a:w,t});S.jarredHit=true;
 }
 function fvRouteSupport(S){
- const p=S.p;
- if(!S.rt||S.staged!=='pass'||!p||p.nul||p.m?.ff!=null||p.m?.fl||!p.d?.some(x=>x[1]==='cmp'))return;
- const ball=S.ball,thr=ball.find(b=>b.sp==='thr'),carry=thr&&ball.find(b=>b.a&&b.k==='h'&&b.a.tm===S.ot&&Math.abs(thr.t1-b.t0)<1);
+ const p=S.p,scr=S.staged==='scramble'&&!!p?.m?.scr;
+ if(!S.rt||!p||p.nul||p.m?.ff!=null||p.m?.fl||!scr&&(S.staged!=='pass'||!p.d?.some(x=>x[1]==='cmp')))return;
+ const ball=S.ball,thr=ball.find(b=>b.sp==='thr');
+ const carry=scr?ball.findLast(b=>b.a&&b.k==='h'&&!b.down&&b.a.tm===S.ot&&/oQB$/.test(b.a.key)):
+   thr&&ball.find(b=>b.a&&b.k==='h'&&b.a.tm===S.ot&&Math.abs(thr.t1-b.t0)<1);
  if(!carry)return;
  const U=1000/FV_RTK,step=.05*U,car=carry.a,end=carry.t1,at=(a,t)=>fvAt(a.k,t),gap=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
  if(end-carry.t0<1.15*U)return;
  for(const a of S.act){
-   if(a===car||a.tm!==S.ot||a.protect||!/o(W\d+|TE\d*|RB\d*)$/.test(a.key)||S.mv.some(m=>m.a===a)||S.fx.some(f=>f.a===a))continue;
+   if(a===car||a.tm!==S.ot||a.protect||scr&&/oRB/.test(a.key)||!/o(W\d+|TE\d*|RB\d*)$/.test(a.key)||S.mv.some(m=>m.a===a)||S.fx.some(f=>f.a===a))continue;
    const others=S.act.filter(b=>b!==a),opp=others.filter(b=>b.tm!==a.tm);
-   let t=carry.t0+.46*U;
+   let t=carry.t0+(scr?.24:.46)*U;
    // Do not pull someone out of a real block, or start him before the catch.
    for(;t+.55*U<end;t+=.10*U){
      const q=at(a,t),old=at(a,t-.35*U),mid=at(a,t-.17*U),c=at(car,t),c0=at(car,t-.35*U);
-     if(gap(old,mid)+gap(mid,q)<.31&&gap(c,c0)>1.25&&gap(q,c)<35&&opp.every(b=>gap(q,at(b,t))>2.35))break;
+     // When the QB commits to a scramble, the vacated pass route should
+     // not end in a long standstill. Before that read, the route remains as drawn.
+     const released=!scr||gap(q,at(a,t+.23*U))<.28;
+     if(released&&gap(old,mid)+gap(mid,q)<.31&&gap(c,c0)>1.25&&gap(q,c)<35&&opp.every(b=>gap(q,at(b,t))>2.35))break;
    }
    if(t+.55*U>=end)continue;
    const start=t,pre=at(a,t-.10*U),o=at(a,t),keys=a.k.filter(k=>k.t<t-.01);
@@ -31445,8 +31687,8 @@ function fvRouteSupport(S){
    // possession and heading only; the ending spot is not a target.
    while(t<S.dur-.001){
      const d=Math.min(step,S.dur-t),dt=d/U,live=t<end,c=at(car,Math.min(t,end)),prev=at(car,Math.max(carry.t0,Math.min(t,end)-.22*U));
-     let tx=c[0]+(c[0]-prev[0])*1.5+S.dir*2.7,ty=clamp(c[1]+flank*3.3+(c[1]-prev[1])*.55,1,FV_FW-1);
-     const dx=tx-x,dy=ty-y,h=Math.hypot(dx,dy)||1,pace=live?Math.min(7.15,h*1.2):0;
+     let tx=c[0]+(c[0]-prev[0])*1.5+S.dir*2.7,ty=clamp(c[1]+flank*(scr?5.0:3.3)+(c[1]-prev[1])*.55,1,FV_FW-1);
+     const dx=tx-x,dy=ty-y,h=Math.hypot(dx,dy)||1,pace=live?Math.min(scr?4.6:7.15,h*1.2):0;
      let wx=pace*dx/h,wy=pace*dy/h;
      if(live)for(const b of others){
        const v=at(b,t+d),ax=x-v[0],ay=y-v[1],g=Math.hypot(ax,ay);
@@ -31619,6 +31861,9 @@ function fvReturnShoulder(S){
    }
    if(!near)continue;
    const m=near.t,t0=Math.max(tr.start,m-.30*U),t1=Math.min(tr.end,m+.38*U);
+   // A staged fall is already a missed pursuit. Don't apply an upright
+   // shoulder sidestep through the fall or yank the grounded player away.
+   if(S.mv?.some(v=>v.a===a&&v.kind==='down'&&v.t0<t1&&v.t1>t0))continue;
    const start=get(a,t0),path=get(car,t0),end=get(a,t1),goal=get(car,t1);
    const lateral=start[1]-path[1],after=end[1]-goal[1];
    // Use that pursuer's approach side when he's within a stride; prefer
@@ -34212,17 +34457,23 @@ function fvPursuitFix(S,g,i){
     /* 2. the man credited with the stop: if he was running away from the runner OR left well behind at contact, reassign cleanly to a defender who can genuinely close at full speed (never put the carrier in slow-motion) */
     if(T&&hit&&(flagged(T)!=null||dist(fvAt(T.k,hit.t),fvAt(car.k,hit.t))>2.2)){
       let best=null,bg=1e9;let tc=hit.t;
-      for(const a of defs){if(downs.includes(a)||!fvSwapOK(S,T,a)||!fvTradeOK(S,g,i,T,a))continue;if(engagedOf(a,sg.t0,tc))continue;const done=redone.has(a),r=done?{fn:t=>fvAt(a.k,t),tS:sg.t0,missT:1}:simulate(a,react(a),tc,true,false);const gap=dist(r.fn(tc),fvAt(car.k,tc));
-        const score=gap+(r.missT!=null?.25:0);if(score<bg){bg=score;best={a,r};}}
+      /* A body already shown missing and still on the ground cannot make the
+         stop. Project fresh candidates as tacklers, not as scripted misses. */
+      const downAt=(a,t)=>(S.mv||[]).some(m=>m.a===a&&m.kind==='down'&&m.t0<=t&&m.t1>=t);
+      for(const a of defs){
+        if(downs.includes(a)||downAt(a,tc)||!fvSwapOK(S,T,a)||!fvTradeOK(S,g,i,T,a)||engagedOf(a,sg.t0,tc))continue;
+        const r=redone.has(a)?{fn:t=>fvAt(a.k,t),tS:sg.t0}:simulate(a,react(a),tc,false,false);
+        const gap=dist(r.fn(tc),fvAt(car.k,tc));if(gap<bg){bg=gap;best={a,r};}
+      }
       if(best){let T2=best.a;const pl=fvActPl(S,T);
         if(T2!==T){const pT=pl,p2=fvActPl(S,T2);fvRename(S,T,p2);fvRename(S,T2,pT);fvTraded(S,T,T2);}
         hit.a=T2;
-        if(!redone.has(T2)){const r2=simulate(T2,react(T2),tc,true,true);apply(T2,r2);}
+        if(!redone.has(T2))apply(T2,best.r);
         {const gapNow=dist(fvAt(T2.k,tc),fvAt(car.k,tc));
           /* pick any defender who can reach cEnd at full sprint on a clean angle; never slow down the ball carrier */
           if(gapNow>2.0){const cEnd=fvAt(car.k,tc);let pick=null;
             for(const pass of [0,1]){
-              for(const a of defs){if(downs.includes(a)||engagedOf(a,sg.t0,tc))continue;
+              for(const a of defs){if(downs.includes(a)||downAt(a,tc)||engagedOf(a,sg.t0,tc))continue;
                 if(pass===0&&(!fvSwapOK(S,T2,a)||!fvTradeOK(S,g,i,T2,a)))continue;
                 const top=fvTop(fvActPl(S,a)),ta=react(a);if(ta>=tc-rs(300))continue;
                 const p0=fvAt(a.k,ta),need=dist(p0,cEnd)/(top*1.0),have=(tc-ta)*K/1000;if(need>have*1.04)continue;
