@@ -5199,6 +5199,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #cashCount{min-width:4.35ch;text-align:center}
 @media(max-width:400px){.top .wrap{--tm-gap:4px}}
 @media(max-width:355px){.top .gmWallet button{padding-inline:1px}}
+/* Keep the four numbers on one baseline; give the money column a separate shoulder. */
+.top .topStats{display:grid;grid-template-columns:repeat(3,max-content) max-content;align-items:center;justify-content:end;gap:clamp(7px,1.8vw,16px);flex:none}
+.top .topStats .gmWallet{display:contents}
+.top .topStats .topMetric{min-width:25px;padding-inline:0}
+.top .topStats .topCap{border-inline-start:1px solid var(--line);padding-inline-start:clamp(7px,1.5vw,13px);justify-items:end;text-align:end}
+.top .topStats .topMetricLabel{white-space:nowrap}
+.top .topStats .topCap .topMetricLabel{justify-self:end}
+.top .topStats .topCap .num{text-align:end}
+@media(max-width:400px){
+  .top .topStats{gap:clamp(5px,1.45vw,7px)}
+  .top .topStats .topCap{padding-inline-start:6px}
+}
+@media(max-width:355px){
+  .top .topStats .topMetric .num{font-size:14px}
+  .top .topStats .topMetric{min-width:21px}
+  .top .topStats #cashCount{min-width:3ch}
+  .top .wrap .tname{font-size:14px}
+  .top .wrap .tsub{font-size:10px}
+}
 @keyframes coinSpin{50%{transform:scale(1.4) rotateY(180deg)}100%{transform:rotateY(360deg)}}
 @media(max-width:370px){.top .eyebrow,.top .caproom .eyebrow{font-size:9px;letter-spacing:.025em}.top .tname{font-size:14px}.top .tsub{font-size:10px}.top .hbtn .badge{width:25px;height:25px}.top .wrap{gap:4px}.cashTop{padding:0}}
 .cxShop .cxGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -18844,7 +18863,7 @@ function wireArticle(x){
 function storySheet(s){
   const x=wireIssueForTap(s.id,s.edition);
   if(!x)return '';
-  let file=x.k==='awards'?{...x,body:x.body?.map(wireHonorsTimeline)}:x;
+  let file=x.k==='awards'?{...x,body:x.body?.map(wireHonorsTimeline)}:x.k==='gotw'?gotwPresentUpcoming(x):x;
   // Keep the dated callback in the lede, not a second telling of the same high.
   if(x.k==='perf'&&x.body?.some(p=>p.startsWith('His previous high this season was '))){
     const note=wireTry(()=>storyEcho(x));
@@ -18862,7 +18881,7 @@ function storySheet(s){
     }
   }
   const ab=storyEchoBody(x,wireTry(()=>wireArticle(file)));
-  const desk=pressDeskStyle(x),minutes=read(x),q=x.quotes||[];
+  const desk=pressDeskStyle(x),minutes=read(file),q=x.quotes||[];
   const view=`<header class="ar-front ${desk}">${wireDateline(x)}<h2 class="ar-h">${x.h}</h2><p class="ar-dek">${x.k==='porecap'&&ab.includes('data-result=')?x.body[0]:fxDek(x)||''}</p>
     <div class="ar-by"><span>By <b>${pressEsc(x.by||'The Wire')}</b> · Gridiron Wire</span><time datetime="PT${minutes}M">${minutes} min read</time></div></header>
     ${ab?`<div class="ar-body wfx press-body ${desk}">${noAdjQ(ab)}</div>`:`<div class="ar-body press-body ${desk}">${qWeave(paraMerge(x.body),q)}</div>`}
@@ -22347,7 +22366,7 @@ function renderInner2(){
   $('top').hidden=false;$('tabs').hidden=false;document.body.classList.add('hastop');
   const t=T(G.user),room=capRoom(G.user);
   setHTML($('top'),`<div class="wrap"><button class="hbtn" data-act="admin" aria-label="Front office menu">${badge(t)}</button><div class="tt"><div class="tname">${t.city} ${t.name}</div><div class="tsub">${phaseLabel()}${['regular','playoffs','done'].includes(G.phase)?` · ${t.w}–${t.l}`:''}</div></div>
-    ${walletTop(t)}<div class="caproom tovr topMetric"><div class="eyebrow topMetricLabel">OVR</div><div class="num">${Math.round(teamRatings(G.user).ovr)}</div></div><div class="caproom topMetric"><div class="eyebrow topMetricLabel">CAP</div><div class="num ${room<0?'neg':''}">${money(room)}</div></div></div><div class="hash"></div>`);
+    <div class="topStats" role="group" aria-label="Team balances">${walletTop(t)}<div class="caproom tovr topMetric"><div class="eyebrow topMetricLabel">OVR</div><div class="num">${Math.round(teamRatings(G.user).ovr)}</div></div><div class="caproom topMetric topCap"><div class="eyebrow topMetricLabel">Cap Room</div><div class="num ${room<0?'neg':''}">${money(room)}</div></div></div></div><div class="hash"></div>`);
   const alert=!!rosterIssue(G.phase==='final');
   setHTML($('tabs'),`<div class="wrap">${['history','league','home','team','market'].map(k=>`<button class="tab ${UI.tab===k?'on':''}" data-act="tab" data-v="${k}" aria-label="${k}"${UI.tab===k?' aria-current="page"':''}>${ICONS[k]}${k}${k==='team'&&alert?'<span class="dot"></span>':''}</button>`).join('')}</div>`);
   const m=({home:renderHome,team:renderTeamTab,league:renderLeague,market:renderMarketTab,history:renderHistory}[UI.tab]||renderHome)();
@@ -23271,6 +23290,120 @@ function gotwPerformanceTheme(x,X){
   return blob('playmaker','A player to watch',`${fname(z.p)} put up ${z.value} ${z.unit} in Week ${wk-1}. This week ${name(opp)} gets a look at him.`,
     `In Week ${wk-1}, ${fname(z.p)} recorded ${z.value} ${z.unit} for ${name(z.t)}.`,
     'Last game',[joined(fname(z.p),z.t.id,z.value+' '+z.unit)],`Week ${wk-1} · one game`,45);
+}
+
+// Keep the lead and its first proof. Add independent reporting beats from the
+// same filing snapshot, not the current roster or a newly simulated forecast.
+function gotwMagazine(x,draft,support){
+  const F=x.fx||{},k=F.prime?.k||'opening',A=T(F.a),H=T(F.h);
+  if(!A||!H||F.mag)return x;
+  const body=[...(x.body||[])],lay=[...(x.lay||[])],used=new Set(lay.filter(z=>!/^p\d+$|^h:/.test(z)));
+  const seen=new Set();
+  const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const sentences=s=>typeof s==='string'?s.split(/(?<=[.!?])\s+(?=[A-Z“‘])/).map(v=>v.trim()).filter(Boolean):[];
+  [x.dek,...body].forEach(s=>sentences(s).forEach(t=>seen.add(normalize(t))));
+  const draftBeats={};
+  let head='',p='';
+  for(const token of draft?.lay||[]){
+    if(token.startsWith('h:')){head=token.slice(2);p='';}
+    else if(/^p\d+$/.test(token))p=draft.body?.[Number(token.slice(1))];
+    else if(p){draftBeats[token]=[head,p];p='';}
+  }
+  for(const [v,hs,text] of support||[])if(v&&text)draftBeats[v]=[hs[0],text];
+  const added=new Set();
+  const cap=6;
+  const add=(v,title,copy,group)=>{
+    if(!copy||used.size>=cap||body.length>=6||used.has(v)||added.has(group))return false;
+    const sack=n=>({three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10'}[n]||n);
+    const sackKey=s=>/([A-Z][\p{L}’'-]+) (?:in protection: [^.!?]*? has |already has |has |recorded )(\w+) sacks/u.exec(s);
+    const oldSacks=[x.dek,...body].flatMap(sentences).map(sackKey).filter(Boolean);
+    const clean=sentences(copy).filter(t=>{const n=sackKey(t);return !seen.has(normalize(t))&&(!n||!oldSacks.some(m=>m[1]===n[1]&&sack(m[2])===sack(n[2])));}).slice(0,3).join(' ');
+    if(!clean||clean.length<27)return false;
+    for(const s of sentences(clean))seen.add(normalize(s));
+    lay.push('h:'+title,'p'+body.length,v);
+    body.push(clean);used.add(v);added.add(group);return true;
+  };
+  const found=(v,h)=>draftBeats[v]?.[1]?add(v,h,draftBeats[v][1],v==='qbs'||v==='stars'?'personnel':v):false;
+  const hist=['history','series','reversal','postseason','rematch','playoff-rematch'].includes(k);
+  const alreadyPersonnel=used.has('qbs')||used.has('stars')||['qb-availability','qb-form'].includes(k);
+  const missing=(F.out||[]).flat().length>0;
+  // Headlines about personnel don't need a second table of the same players.
+  if(missing&&k!=='qb-availability'&&!used.has('line')&&!used.has('injuries')){
+    const src=draftBeats.injuries?.[1]||draftBeats.line?.[1];
+    if(src){
+      const lines=sentences(src).filter(s=>/\b(out with|out for|will be without|suspended|questionable)\b/i.test(s));
+      if(lines.length)add('injuries','Who is out',lines.join(' '),'availability');
+    }
+  }
+  if(!alreadyPersonnel){
+    const q=F.qbs,validStars=F.stars?.length===2&&F.stars.every(a=>a?.length>0);
+    // Prefer trench/playmaker evidence after historically or table-driven leads.
+    if(!(['pass-rush','run-matchup','playmaker'].includes(k))&&validStars&&found('stars','The players who can swing it')){}
+    else if(q&&found('qbs','The quarterbacks')){}
+    else if(q&&Array.isArray(q[2])&&Array.isArray(q[3])){
+      const left=q[2],right=q[3],name=cn;
+      for(const key of ['Pass yds','TD','Overall']){
+        const a=left.find(r=>r[0]===key)?.[1],h=right.find(r=>r[0]===key)?.[1];
+        if(!Number.isFinite(a)||!Number.isFinite(h))continue;
+        const unit=key==='Pass yds'?'passing yards':key==='TD'?'touchdown passes':'overall rating';
+        const text=key==='Overall'?`The filed quarterback ratings favor ${a===h?'neither club':name(a>h?A:H)}: ${a} for ${name(A)} and ${h} for ${name(H)}.`:
+          `Coming into this game, the featured quarterbacks had ${a.toLocaleString()} ${unit} for ${name(A)} and ${h.toLocaleString()} for ${name(H)}. The comparison shows where each passing game stood at filing.`;
+        if(add('qbs','Under center',text,'personnel'))break;
+      }
+    }
+  }
+  // A quarterback opener is not a reason to lose the rest of the lineup.
+  if(x.wk<=2&&alreadyPersonnel&&draftBeats.stars?.[1]&&F.stars?.every(rows=>rows.some(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]))){
+    const picks=sentences(draftBeats.stars[1]).filter(s=>!/quarterback(s)?/i.test(s));
+    if(picks.length)add('stars','Away from the quarterbacks',picks.join(' '),'playmakers');
+  }
+  const form=F.form,beatsLeft=()=>cap-used.size;
+  const stakeRows=(F.st||[]).filter(r=>[F.a,F.h].includes(r[0])&&r.slice(1,4).length===3&&r.slice(1,4).every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+  const stake=stakeRows.slice().sort((a,b)=>(b[2]-b[3])-(a[2]-a[3]))[0];
+  if(k!=='playoff'&&stake&&stake[2]-stake[3]>=.20&&beatsLeft()>1){
+    const [,n,w,l]=stake,t=T(stake[0]);
+    add('stakes','The playoff picture',`The model gives ${cn(t)} a ${gotwEstimatePct(n)} playoff chance before kickoff. That rises to ${gotwEstimatePct(w)} with a win or falls to ${gotwEstimatePct(l)} with a loss.`,'context');
+  }
+  if(!added.has('context')&&beatsLeft()>1){
+    if(!hist&&F.prime?.visual!=='h2h'&&x.wk>1&&F.h2h?.some(e=>e[0]===x.y&&e[1]<x.wk)&&draftBeats.h2h?.[1])
+      add('h2h','The last meeting',draftBeats.h2h[1],'context');
+    if(!added.has('context')&&!['form','unbeaten','home'].includes(k)&&Array.isArray(form)&&form.length===2&&form.every(r=>r?.length>=1)){
+      const summaries=form.map((rows,i)=>{
+        const w=rows.filter(r=>r[0]===1).length,last=rows.at(-1),net=rows.reduce((n,r)=>n+Number(r[2])-Number(r[3]),0);
+        if(!last||!G.teams[last[1]]||!Number.isFinite(net))return '';
+        const t=i?H:A;
+        if(rows.length===1&&last[2]!==last[3])return `${cn(t)} ${last[0]===1?'beat':'lost to'} ${cn(T(last[1]))} ${Math.max(last[2],last[3])}–${Math.min(last[2],last[3])} in the opener.`;
+        return `${cn(t)} went ${w}–${rows.length-w} over ${vb(t,'its','their')} last ${rows.length}, ${net===0?'even on points':(net>0?'outscoring opponents by ':'getting outscored by ')+Math.abs(net)}.`;
+      }).filter(Boolean);
+      if(summaries.length===2)add('form','How they got here',summaries.join(' '),'context');
+    }
+  }
+  // A real market disagreement earns space, independently of the prediction.
+  const market=wireFiledMarket(F),wp=F.wp,tag=typeof F.line?.[0]==='string'?F.line[0].match(/^(\S+)\s+[−-](\d+(?:\.\d+)?)$/):null;
+  const book=tag?[A,H].find(t=>[t.abbr,teamDisplayCode(t.abbr)].includes(tag[1])):null;
+  if(beatsLeft()>1&&market&&Number.isFinite(wp)&&book){
+    const model=wp>=.5?H:A,prob=Math.max(wp,1-wp),spread=Number(tag[2]);
+    if(book!==model&&prob>=.51)
+      add('market','Where the forecasts differ',`The simulated book favors ${cn(book)} by ${spread}. The game model leans the other way, giving ${cn(model)} a ${gotwEstimatePct(prob)} chance to win outright.`,'market');
+    else if(x.wk<=3&&spread<=3)
+      add('market','A tight line',`The simulated book makes ${cn(book)} a ${spread}-point favorite and sets the total at ${market.total}. The spread and total are separate forecasts.`,'market');
+  }
+  const pick=F.pick;
+  if(Array.isArray(pick)&&[F.a,F.h].includes(pick[0])&&pick.slice(1,3).every(Number.isFinite)){
+    const win=pick[0]===F.a?A:H,other=win===A?H:A,[hi,lo]=win===A?[pick[1],pick[2]]:[pick[2],pick[1]];
+    const src=draftBeats.pick?.[1],why=sentences(src).filter(t=>!/^Our call:|win outright|covers? in our forecast|the same winner|That is our winner too|That is our pick too|The model gives/i.test(t)&&(!hist||!/(first meeting|last meeting|Week \d+ win|win in Week)/i.test(t))&&(!added.has('market')||!/(book|spread|taking the points)/i.test(t)));
+    const bridge=why[0]||`The Wire projects ${hi+lo} total points, with ${cn(win)} by ${hi-lo}. `;
+    add('pick','The Wire’s call',`${bridge} ${cn(win)} ${hi}, ${cn(other)} ${lo}.`,'forecast');
+  }
+  return {...x,body,lay,fx:{...F,mag:1}};
+}
+// One already-filed short preview can use frozen cards at presentation time.
+// Never write it back, re-file the week, or expand a completed/archive issue.
+function gotwPresentUpcoming(x){
+  if(x?.k!=='gotw'||x.fx?.mag||!x.fx?.prime||x.y!==G.year||
+      G.phase!=='regular'||x.wk!==G.week+1)return x;
+  const g=(G.sched[x.wk-1]||[]).find(g=>g.id===x.gid&&g.h===x.fx.h&&g.a===x.fx.a);
+  return g&&!g.played?gotwMagazine(x,null,null):x;
 }
 
 function gotwPackage(x,C){
@@ -24306,7 +24439,7 @@ function gotwHype(X){
   if(X.field?.count>1){const runner=X.field.runner,near=X.field.close&&runner?" · Narrowly ahead of "+cn(T(runner.a))+" at "+cn(T(runner.h)):"";dek="The Wire’s pick from "+X.field.count+" games"+near;}
   else if(!post&&gp>=2&&gwPct(A)!==gwPct(H)){const ahead=gwPct(A)>gwPct(H)?A:H,behind=other(ahead);
     if(rk(behind)<rk(ahead))dek=`${start(ahead)} own${vb(ahead,'s','')} the better record; ${fmt(behind)} rank${vb(behind,'s','')} higher on the power board.`;}
-  return {body:L.body,lay:L.lay,fx,dek,headline};
+  return {body:L.body,lay:L.lay,fx,dek,headline,support:mid};
 }
 // Take a copy of the price used in the writer's arithmetic. No later quote, roster
 // edit, game result or reopened save may silently move a published spread or total.
@@ -24773,8 +24906,9 @@ function gotwStory(wk,P){
       div:H.conf===A.conf&&H.div===A.div?divName(H):'',top:top.k}};
   const dates=wxRes(H.id).filter(r=>r.wk<wk&&r.g.h===H.id&&!r.g.neutral);
   x.fx.home=[dates.filter(r=>r.w).length,dates.filter(r=>!r.w).length];
+  const draft={body:x.body,lay:x.lay};
   gotwPackage(Object.assign(x,{y:G.year}),{A,H,wk,QA,QH,C,st});
-  return mkStory(x);
+  return mkStory(gotwMagazine(x,draft,Hy?.support));
 }
 /* weeks 2-15: chosen when the week before is written up, and set at the top of that week's Wire */
 function gotwFeature(wk){
@@ -25205,6 +25339,7 @@ function gotwPrimeVisual(k,F,A,H,ca,ch){
   const club=t=>`<button class="gp-team" type="button" data-act="team" data-v="${t.id}" aria-label="${e(cn(t))}"><span aria-hidden="true">${badge(t,'sm')}</span><span aria-hidden="true">${code(t)}</span></button>`;
   return `<figure class="fx-card gw-prime-proof" style="--ca:${ca};--ch:${ch}" aria-label="${e(title)}"><figcaption class="gp-title">${e(title)}</figcaption><div class="gp-teams">${club(A)}<span class="gp-at" aria-hidden="true">at</span>${club(H)}</div>${rows.map(([l,a,h])=>`<div class="gp-row" aria-label="${e(l)}: ${e(cn(A))} ${e(a)}; ${e(cn(H))} ${e(h)}" role="group"><b class="gp-value" aria-hidden="true">${e(a)}</b><span class="gp-label" aria-hidden="true">${e(l)}</span><b class="gp-value" aria-hidden="true">${e(h)}</b></div>`).join('')}${typeof p.note==='string'&&p.note.trim()?`<p class="gp-note">${e(p.note)}</p>`:''}</figure>`;
 }
+function magStars(F,lay,i){const a=F.stars[i];return F.mag&&lay?.includes('qbs')?a.filter(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]):a;}
 function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(H);
   if(k.startsWith('prime:')){
     const p=F.prime;
@@ -25240,7 +25375,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
   if(k==='stars'&&F.stars?.length===2){
     const col=(t,rows,i)=>`<div class="gw-pw" style="--tc:${i?ch:ca}">${vzClub(t,cn(t))}${rows.map(([id,line,hot])=>{const p=anyP(id);if(!p)return '';
       return `<button type="button" class="gw-pp" data-act="player" data-v="${p.id}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${p.pos} · ${line}</small>${hot?'<em>Hot</em>':''}</span></button>`;}).join('')}</div>`;
-    return axCard('Players to watch','',`<div class="gw-pws">${col(A,F.stars[0],0)}${col(H,F.stars[1],1)}</div>`,'gw-stars');}
+    return axCard('Players to watch','',`<div class="gw-pws">${col(A,magStars(F,x.lay,0),0)}${col(H,magStars(F,x.lay,1),1)}</div>`,'gw-stars');}
   if(k==='line'||k==='market'||k==='injuries'){const tl=[];
     if(market)tl.push(['Spread',market.spread],['Total',market.total]);
     if(F.vote!=null){const fv=F.vote>=50?H:A;tl.push(F.vote===50?['Fan vote','Even split','50% each']:['Fans pick',teamDisplayCode(fv.abbr),`${F.vote>=50?F.vote:100-F.vote}%`]);}
