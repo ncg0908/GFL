@@ -199,6 +199,9 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .btn{min-height:44px;font:800 15px var(--display);letter-spacing:.06em;text-transform:uppercase;border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:var(--surface2);flex:1 1 auto;transition:transform .08s,background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s}
 .btn:active{transform:scale(.98)}
+.sim-confirm{display:grid;place-items:center}
+.sim-confirm>span{grid-area:1/1}
+.sim-confirm>span[aria-hidden="true"]{visibility:hidden}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .btn.danger{background:var(--loss);color:#FFFFFF;border-color:transparent}
 .btn.sm{min-height:34px;padding:6px 12px;font-size:13.5px;flex:none}
@@ -873,7 +876,6 @@ to{transform:translateY(60%);opacity:0}}
 .fr-log .yt{padding-left:10px;text-wrap:pretty}
 .fr-log .fr-share{display:block;position:relative;margin:5px auto 0;max-width:90px;height:5px;background:var(--line);border-radius:4px;overflow:hidden}
 .fr-log .fr-share i{height:100%;display:block;background:var(--tp)}
-.fr-log .fr-share::after{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:var(--surface)}
 .fr-log .fr-sub{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:2px}
 .fr-log .fr-champ .fr-share i{background:var(--gold)}
 .fr-log .fr-champ td{background:color-mix(in srgb,var(--gold) 6%,transparent)}
@@ -2786,11 +2788,7 @@ html,button,[data-act]{touch-action:manipulation}
 .sheet-panel:has(.sk){border-block-start:1px solid #34485c;border-radius:24px 24px 0 0;padding-block:clamp(8px,1.65svh,16px) calc(clamp(7px,1.8svh,18px) + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 115% 75% at 13% 0%,#223956 0%,transparent 73%),linear-gradient(155deg,#162638,#101923 72%);color:#f2f7fd}
 .sheet-panel:has(.sk)>.wrap{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
 .sk{display:grid;gap:clamp(5px,1svh,10px);font-variant-numeric:tabular-nums}
-.sk-hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:clamp(5px,2vw,12px);align-items:center}
-.sk-title{min-width:0;display:grid;gap:2px}
 .sk .eyebrow{color:#a9bdd1;font-size:clamp(9px,2.85vw,12px);line-height:1;text-align:inherit}
-.sk-title .eyebrow{color:#a8cfff;letter-spacing:.16em}
-.sk-hd h2{margin:0;font:900 clamp(22px,6.9vw,34px)/.96 var(--display);text-transform:uppercase}
 .sk-sum{display:flex;gap:clamp(3px,1vw,8px)}
 .sk-sum>div{display:grid;justify-items:center;gap:3px;padding:5px clamp(5px,1.8vw,10px);border:1px solid #3a5369;border-radius:9px;background:#0d1a29}
 .sk-sum>div:first-child{border-color:#5986b1;background:linear-gradient(160deg,#203d61,#14283f)}
@@ -2822,12 +2820,9 @@ html,button,[data-act]{touch-action:manipulation}
 .sk-max{color:var(--skill);border:1px solid #395165;background:#142337}
 @media(max-height:640px){.sk-note{padding-top:3px}.sk-a{min-height:55px;padding-block:4px}.sk-pip{margin-block:3px}.sk-a .btn,.sk-max{gap:1px}}
 @media(min-width:580px) and (max-height:640px){.sk-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sk-a{grid-template-columns:minmax(0,1fr) 58px}.sk-ah{font-size:16px}.sk-a .btn,.sk-max{font-size:16px}}
-@media(min-width:350px){.sk-hd h2{font-size:clamp(22px,6vw,34px);text-wrap:nowrap}}
 @media(max-height:520px) and (max-width:579px){
  #sheet .sheet-panel:has(.sk){max-height:calc(100% - 25px);padding-block:5px calc(5px + env(safe-area-inset-bottom,0px))}
  .sk,.sk-list{gap:3px}
- .sk-title .eyebrow{display:none}
- .sk-hd h2{font-size:23px;line-height:.91}
  .sk-note{padding-top:2px}
  .sk-a{min-height:50px;gap:5px;grid-template-columns:minmax(0,1fr) 56px;padding-block:2px}
  .sk-glyph{width:1.3em;height:1.3em}
@@ -5327,16 +5322,17 @@ body .fa-pool .row>.ovr{padding-inline-end:12px;margin-left:8px}
 .walt .wSteam path{animation:wSteam 2.8s ease-in-out infinite}
 .walt .wSteam path+path{animation-delay:1.4s}
 .walt .wSign text+text{animation:wNeon 6s infinite}
-.walt .wHead{transform-box:fill-box;transform-origin:50% 100%}
-.walt.talk .wHead{animation:wNod .55s ease-in-out 3}
-.walt.talk.mood-wow .wHead{animation:wHop .5s ease-out 3}
+.walt .wKeeper{transform-box:view-box;transform-origin:32px 54px;animation:wKeeperIdle 7.8s ease-in-out infinite}
+.walt.talk .wKeeper{animation:wNod .62s ease-in-out 2,wKeeperIdle 7.8s 1.24s ease-in-out infinite}
+.walt .pIdle{transform-box:view-box;transform-origin:11px 55px;animation:wPicklesIdle 9.4s 1.7s ease-in-out infinite}
 .walt.talk .waltSay{animation:wPop .35s cubic-bezier(.2,1.4,.4,1) both}
 .walt.talk .waltSay p{animation:wLine .45s ease-out both;animation-delay:calc(.3s + var(--i) * .6s)}
 @keyframes wBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes wSteam{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
 @keyframes wNeon{0%,40%,44%,100%{opacity:1}42%{opacity:.45}}
-@keyframes wNod{50%{transform:rotate(-3deg) translateY(1px)}}
-@keyframes wHop{40%{transform:translateY(-5px)}}
+@keyframes wNod{48%{transform:rotate(-1.6deg) scaleY(.989)}}
+@keyframes wKeeperIdle{0%,30%,40%,100%{transform:none}35%{transform:rotate(.8deg) scaleY(.988)}}
+@keyframes wPicklesIdle{0%,42%,53%,100%{transform:none}48%{transform:rotate(-1.1deg) scaleY(1.027)}}
 @keyframes wPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
 @keyframes wLine{from{opacity:0;transform:translateY(4px)}}
 /* Limited drop story covers: a spotlight reveal. */
@@ -6009,20 +6005,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .shopScreen .cxShop .cxGrid:not(.ltdTop) .packRating{margin-bottom:1px;font-size:11px}
  .shopScreen .cxShop .cxGrid:not(.ltdTop) .cxShow .cxPrice{height:23px}
 }
-/* Manager credential and skill ledger */
+/* Skill ledger */
 #sheet .sheet-panel:has(.sk){padding:0 0 env(safe-area-inset-bottom,0px);height:min(91dvh,810px);max-height:calc(100% - 10px);overflow:hidden;background:linear-gradient(#172739,#0a121e 55%);border:1px solid #42566d;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -15px 60px #0008}
 #sheet .sheet-panel:has(.sk)>.wrap{height:100%;padding:0;max-width:560px}
-#sheet .sk{container:manager / size;flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:16% 8% minmax(0,1fr) 5%;gap:0}
-.sk .sk-hd{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:23% minmax(0,1fr);padding:0 3% 0 1%;gap:1.8%;border-bottom:1px solid #ffffff32;background:linear-gradient(110deg,color-mix(in srgb,var(--club) 50%,#142236),#152538 64%,#0e1a2b)}
-.sk-hd:before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 17%,#fff2 17% 20%,transparent 20% 21%,#fff2 21% 21.5%,transparent 21.5%),radial-gradient(#fff3 .7px,transparent 1px) 0 0/5px 5px;mask-image:linear-gradient(90deg,#000,transparent 62%)}
-.sk-photo{align-self:end;display:flex;justify-content:center;min-height:0;height:96%}
-.sk-photo svg{height:100%;width:auto;flex:none;filter:drop-shadow(0 2px 4px #0006)}
-.sk-photo svg>rect:first-child{fill:none}
-.sk-hd .sk-title{position:relative;gap:clamp(3px,.8cqh,7px)}
-.sk-hd .sk-title .eyebrow{color:#c1d6ec;font-size:clamp(9px,2.7cqw,13px);letter-spacing:.15em}
-.sk-hd .sk-title h2{font-size:clamp(17px,5.6cqw,31px);line-height:1.04;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
-.sk-team{display:flex;align-items:center;gap:5px;font:650 clamp(11px,3.4cqw,17px)/1.1 var(--display);color:#e0e8f3}
-.sk-team .badge{width:1.45em;height:1.45em;flex:none}
+#sheet .sk{container:manager / size;flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:9% minmax(0,1fr) 5%;gap:0}
 .sk-bank{display:flex;align-items:center;gap:2%;padding:0 4%;font:700 clamp(11px,3.25cqw,16px)/1 var(--display);color:#c0cfe1;background:linear-gradient(100deg,#1a3553,#101c2b);border-bottom:1px solid #35455c;text-transform:uppercase}
 .sk-bank>svg{width:1.65em;filter:drop-shadow(0 0 6px #439dff77)}
 .sk-bank h3{font-size:1.36em;font-weight:850;color:#f0f6ff;margin-right:auto}
@@ -6060,7 +6046,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .sk .sk-ah{font-size:15px}
  .sk .sk-pip{margin:3px 0}
  .sk .sk-fx{font-size:11px}
- .sk-hd .sk-title h2{font-size:5cqw}
 }
 @container manager (height < 480px){
  .sk .sk-list{gap:3px;padding-top:4px}
@@ -6079,8 +6064,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .shopScreen .offMarket .waltWindow .waltScene{max-height:min(27vw,135px)}
 .sk .sk-ah b{letter-spacing:0}
 .sk .sk-ah .sk-rt{gap:.14em}
-.sk .sk-hd .sk-title h2{font-size:clamp(16px,5.2cqw,28px)}
-.sk .sk-team{font-size:clamp(11px,3.35cqw,16px)}
 .sk .sk-fx strong{color:var(--skill)}
 .sk .sk-fx b{font-family:var(--display);font-size:1.07em}
 .shopScreen .ltdHero .ltdCopy strong{font-size:min(5.2cqw,calc(var(--shop-hero-h)*.245))}
@@ -6108,12 +6091,37 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .shopScreen .cxShop{--shop-walt-h:min(16.4cqh,117px);--shop-hero-h:min(16cqh,122px)}
 .shopScreen .waltWindow{mask-image:none;background:#101a29;border-right:1px solid #41546a}
 .shopScreen .waltWindow .waltScene{width:100%;height:100%;max-height:none}
+.waltScene .wWide{display:none}
+@media(min-width:768px) and (pointer:fine) and (hover:hover){
+ .shopScreen .waltWindow .waltScene{width:auto;aspect-ratio:1;overflow:visible}
+ .shopScreen .waltScene .wWide{display:inline}
+}
 .shopScreen .walt .waltSay{padding-left:10px}
+/* Keep at least the key recommendation visible in compact shop layouts. */
+@media(pointer:fine) and (hover:hover){
+ .shopScreen .walt .waltSay:has(.waltAdvice){display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ .shopScreen .walt .waltSay small{flex:none}
+ .shopScreen .walt .waltSay .waltAdvice:last-of-type:not(:first-of-type){display:-webkit-box;order:1;flex:none;-webkit-line-clamp:1;margin:0;color:#fff1cd;animation-delay:.35s}
+ .shopScreen .walt .waltSay .waltGreeting{order:2;min-height:0;-webkit-line-clamp:1;margin:0;animation-delay:.5s}
+}
+@media(pointer:fine) and (hover:hover){
+ @container store (height < 375px){
+  .shopScreen .walt .waltSay:has(.waltAdvice) .waltGreeting{display:none}
+ }
+}
+@media(pointer:coarse), (hover:none){
+ @container store (height < 560px){
+  .shopScreen .walt .waltSay:has(.waltAdvice){display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .shopScreen .walt .waltSay small{flex:none}
+  .shopScreen .walt .waltSay .waltGreeting{min-height:0;margin:0;-webkit-line-clamp:1}
+  .shopScreen .walt .waltSay .waltAdvice:last-of-type:not(:first-of-type){display:-webkit-box;flex:none;-webkit-line-clamp:1;margin:0;color:#fff1cd}
+ }
+}
 .sk .sk-award,.sk-award span{display:inline-flex;align-items:center;gap:4px}
 .sk .sk-award strong{color:#dceeff;font:800 1.28em/1 var(--display)}
 .sk-award svg{width:1.25em;height:1.35em}
 #sheet .sheet-panel:has(.sk){max-height:calc(100% - 44px)}
-.sk .sk-hd{touch-action:pan-x}
+.sk .sk-bank{touch-action:pan-x}
 .gpShop .gpBar,.gpLine{display:flex;align-items:center;gap:7px;min-height:clamp(32px,7.5cqh,48px);padding:3px 11px;background:linear-gradient(115deg,#1f334b,#101c2c);border:1px solid #384e68;border-radius:10px;font:700 clamp(13px,3.7vw,17px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--c,#f4f7ff)}
 .gpBar span:last-child,.gpLine span:last-child{margin-left:auto;color:#bbcee3;font-size:.88em;text-align:right}
 .gpBar .badge{height:1.55em;width:1.55em}
@@ -6253,6 +6261,25 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .stockShelf .stockSlot{display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) clamp(45px,32cqh,70px);min-width:0;min-height:0;gap:0;padding:0;align-items:stretch;isolation:isolate;font-family:var(--display);text-transform:uppercase}
 .stockArt{display:grid;grid-template:100% / 100%;place-items:end center;min-height:0;container:merch / size;position:relative;background:radial-gradient(ellipse at center bottom,color-mix(in srgb,var(--b) 60%,transparent),transparent 72%),radial-gradient(ellipse at center top,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%)}
 .stockArt:before{content:"";position:absolute;top:1px;left:20%;width:60%;height:2px;border-radius:4px;background:color-mix(in srgb,var(--c) 60%,white);box-shadow:0 1px 6px var(--c),0 4px 18px var(--b)}
+/* A sleepy display light and a few dust motes, painted behind the merchandise. */
+@media (prefers-reduced-motion:no-preference){
+ .stockShelf .cxShow.stockSlot{--lamp-offset:0s}
+ .stockShelf .cxShow.stockSlot:nth-child(2){--lamp-offset:-4.7s}
+ .stockShelf .cxShow.stockSlot:nth-child(3){--lamp-offset:-9.1s}
+ .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(1){--lamp-offset:-12.6s}
+ .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(2){--lamp-offset:-1.9s}
+ .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(3){--lamp-offset:-7.4s}
+ .stockShelf .cxShow .stockArt:before{animation:stockLamp 16s ease-in-out var(--lamp-offset) infinite}
+ @keyframes stockLamp{0%,28%,31%,72%,76%,100%{opacity:1}29.2%{opacity:.76}74%{opacity:.88}}
+ .stockLightDust{position:absolute;inset:6% 17% 30%;z-index:0;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 24% 26%,#fff8 0 .7px,transparent 1.35px),
+   radial-gradient(circle at 69% 15%,var(--c) 0 .65px,transparent 1.3px),
+   radial-gradient(circle at 49% 69%,#fff8 0 .62px,transparent 1.18px),
+   radial-gradient(circle at 79% 50%,#fff7 0 .66px,transparent 1.2px);
+  animation:stockDust 12s linear var(--lamp-offset) infinite}
+ @keyframes stockDust{0%,100%{opacity:0;transform:translate(-3px,5px)}24%{opacity:.27}68%{opacity:.18}96%{opacity:0;transform:translate(5px,-7px)}}
+}
+@media (prefers-reduced-motion:reduce){.stockLightDust{display:none}}
 .stockArt:after{content:"";position:absolute;inset:auto 0 0;height:16%;background:radial-gradient(ellipse 48% 37% at 50% 62%,#030918 10%,#03091899 58%,transparent),radial-gradient(ellipse at center,color-mix(in srgb,var(--c) 65%,transparent),transparent 70%),linear-gradient(#142133,#62788e);z-index:-1}
 .stockSlot:first-child .stockArt:after{clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
 .stockSlot:last-child .stockArt:after{clip-path:polygon(0 0,85% 0,100% 100%,0 100%)}
@@ -6559,7 +6586,7 @@ function planAdvice(g){
  const options=activePackIds.map(i=>({q:packs[i],...planMatch(g,packs[i]),price:marketPrice(G,packs[i])})).sort((a,b)=>b.gap-a.gap);
  const pick=options.find(v=>v.price<=wallet(G.user)&&v.gap>=2);
  if(!pick)return options[0].gap<2?'No big mismatch this week. I’d save those coins for a tougher game.':'Keep earning coins. You can play without a boost.';
- return pick.opp.abbr+' '+pick.q.against.toLowerCase()+' rates '+pick.theirs+' against your '+pick.ours+'. I’d take '+pick.q.name+'.';
+ return 'I’d take '+pick.q.name+'. '+pick.opp.abbr+' '+pick.q.against.toLowerCase()+' rates '+pick.theirs+' against your '+pick.ours+'.';
 }
 // Store the purchase on its fixture. Neither permanent ratings nor any other game can inherit it.
 function equipPlan(t,id,price,gid){
@@ -6974,7 +7001,7 @@ function waltLine(w,seed,k,o){
 function waltTalk(){
  const w=waltVisit(),closed=shopClosed(),st=waltStage(),key=G.year+':'+(st??G.phase);
  const pulls=(G.packPulls||[]).filter(e=>e&&e.teamId===G.user).length,me=T(G.user);
- const sig=[key,G.lastGame,pulls,waltBoosts().length,(G.tx||[]).filter(t=>t.a===G.user||t.b===G.user||t.tid===G.user).length,me.w,me.l,G.draft?.idx,'plans',planGame()?.gamePlan?.id].join('|');
+ const sig=[key,G.lastGame,pulls,waltBoosts().length,(G.tx||[]).filter(t=>t.a===G.user||t.b===G.user||t.tid===G.user).length,me.w,me.l,G.draft?.idx,'plans2',planGame()?.gamePlan?.id].join('|');
  const prev=w.say;
  if(prev&&prev.sig===sig&&Array.isArray(prev.lines))return {mood:prev.mood,lines:prev.lines,first:w.first};
  // A redo inside the same visit takes back the lines it is replacing, so they don't count as said.
@@ -7009,7 +7036,7 @@ function picklesAtCounter(){
  const paw=x=>`<g transform="translate(${x} 55)"><path d="M-3 .6Q-3-3 0-3T3 .6Q3 2 0 2T-3 .6" fill="#fff1d6" stroke="#793d28" stroke-width=".5"/><path d="M-1 1.8V.1M1 1.8V.1" stroke="#c58d64" stroke-width=".43"/></g>`;
  return `<g class="pickles" transform="translate(1 0)">
  <ellipse cx="11" cy="56.3" rx="10" ry="1.7" fill="#060f1c" opacity=".7"/>
- <path d="M3 54Q3 44 11 44Q19 44 19 54Z" fill="#dc6e23"/>
+ <g class="pIdle"><path d="M3 54Q3 44 11 44Q19 44 19 54Z" fill="#dc6e23"/>
  <path d="M6 49L11 55 16 49" fill="#fff0ce"/>
  <path fill="#36b8ad" d="M4 48L11 50 18 48 17 51 11 52 5 51Z"/>
  <circle cx="11" cy="52.3" r="1.45" fill="#ffda76" stroke="#754124" stroke-width=".4"/>
@@ -7023,7 +7050,7 @@ function picklesAtCounter(){
  <path d="M9.4 45.4H12.6L11 47Z" fill="#8a3932"/>
  <path d="M8.6 47.6Q10 48.4 11 46.8Q12 48.4 13.4 47.6" stroke="#562c20" stroke-width=".49" fill="none"/>
  <path d="M7 46.5L0 45M7 47.3L.2 48.5M15 46.5L22 45M15 47.3L22 48.5" stroke="#fff5db" stroke-width=".43"/>
- ${paw(5.5)}${paw(16.5)}</g>`;
+ ${paw(5.5)}${paw(16.5)}</g></g>`;
 }
 function waltScene(mood,closed){
  const look={faceSeed:173,si:1,hair:16,hc:10,shape:1,beard:4,glasses:2,mood:({happy:0,wow:3,sad:4,calm:2})[mood]??2,shopkeeper:true};
@@ -7032,25 +7059,33 @@ function waltScene(mood,closed){
  function box(x,y,q,r=0){
   return `<g transform="translate(${x} ${y}) rotate(${r})"><path fill="#060e1c" stroke="${q.c}" stroke-width=".35" d="M0 0H7V10H0Z"/><path fill="${q.b}" d="M0 1H7V7L0 9Z"/><path fill="${q.c}" fill-rule="evenodd" transform="translate(1 1.3) scale(.05)" d="${q.path}"/><path stroke="#ffefd0" stroke-width=".45" d="M0 .5H7M0 9.5H7M1 7.7H6"/></g>`;
  }
+ // Continue the wooden shelf rails and pack displays beyond the square portrait.
+ // On wide desktop only, the window clips the extensions, not the characters.
+ const wings=[-1,1].map(side=>`<g transform="translate(${side*64} 0)">
+ <rect width="64" height="64" fill="#0b1523"/>
+ <g opacity="${closed?.2:.68}">${[0,1,2].map(i=>`<g transform="translate(0 ${i*15})">${[3,13,24,34,45,55].map((x,j)=>box(x,7,stock[(i+j+(side>0?3:0))%stock.length],(j%3-1)*4)).join('')}<path fill="#334966" d="M0 17H64V19H0Z"/><path stroke="#8adfff" stroke-width=".65" d="M0 17H64"/></g>`).join('')}</g>
+ <path fill="#253446" d="M0 0H64V4H0Z"/><path stroke="url(#wGold)" stroke-width="1" d="M0 4H64"/>
+ <path fill="url(#wDesk)" d="M0 54H64V64H0Z"/><path stroke="url(#wGold)" stroke-width="1" d="M0 55H64M0 63H64"/>
+ </g>`).join('');
  const shelves=[0,1,2].map(i=>`<g transform="translate(0 ${i*15})">${box(1,7,stock[i])}${box(9,7,stock[5-i])}${box(48,7,stock[3-i])}${box(56,7,stock[i+2])}<path fill="#334966" d="M0 17H64V19H0Z"/><path stroke="#8adfff" stroke-width=".65" d="M0 17H64"/></g>`).join('');
  return `<svg class="waltScene" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs><linearGradient id="wDesk" x2="0" y2="1"><stop stop-color="#41546d"/><stop offset="1" stop-color="#101c2d"/></linearGradient>
  <linearGradient id="wGold"><stop stop-color="#b2752e"/><stop offset=".4" stop-color="#ffedac"/><stop offset="1" stop-color="#cc8b37"/></linearGradient>
  <radialGradient id="wHalo"><stop stop-color="#4e84a3"/><stop offset="1" stop-color="#0b1626"/></radialGradient></defs>
- <rect width="64" height="64" fill="#0b1523"/>
+ <g class="wWide">${wings}</g><rect width="64" height="64" fill="#0b1523"/>
  <g opacity="${closed ? .2 : .68}">${shelves}</g>
  <path fill="url(#wHalo)" d="M15 0H49V54H15Z"/>
  <path stroke="#52687d" stroke-width="1" d="M15 0V52M49 0V52"/>
  <path fill="#253446" d="M0 0H64V4H0Z"/><path stroke="url(#wGold)" stroke-width="1" d="M0 4H64"/>
  <path fill="#ffdd96" opacity=".12" d="M4 4H12L19 22H-4ZM52 4H60L68 22H45Z"/>
  <path stroke="#fff7ce" d="M3 4H12M52 4H61"/>
- <g class="wHead">${head}</g>
+ <g class="wKeeper">${head}
  <path fill="#652537" d="M1 60L3 51Q4 48 10 46L23.5 41L32 46L40.5 41L55 46Q61 48 62 54L63 60Z"/>
  <path fill="#9a4050" d="M4 50L8 47L22 42L16 47ZM43 42L56 47L60 51L48 46Z"/>
  <path fill="#411e32" d="M9 49L15 57L13 60H9ZM54 49L50 59H58ZM20 43L32 59L44 43L32 47Z"/>
  <path fill="#ebedf1" d="M23 40L32 45L41 40L32 55Z"/><path fill="#a5b5cb" d="M23 40L32 45L28 48ZM41 40L32 45L36 48Z"/>
  <path fill="#18283e" d="M27 44L32 46L37 44V49L32 47L27 49Z"/><path fill="#efc66c" d="M31 45H33V48H31Z"/>
- <rect x="42" y="49" width="9" height="4" rx=".6" fill="url(#wGold)"/><path fill="#492a24" d="M43 50H50V51H43ZM43 51.5H47V52H43Z"/>
+ <rect x="42" y="49" width="9" height="4" rx=".6" fill="url(#wGold)"/><path fill="#492a24" d="M43 50H50V51H43ZM43 51.5H47V52H43Z"/></g>
  <path fill="url(#wDesk)" d="M0 54H64V64H0Z"/><path stroke="url(#wGold)" stroke-width="1" d="M0 55H64M0 63H64"/>
  ${closed?'<rect x="15" y="53" width="34" height="10" rx="1" fill="#862539"/><text x="32" y="60.5" text-anchor="middle" font-size="7" font-weight="bold" fill="white">CLOSED</text>':picklesAtCounter()+box(52,47,stock[4],-5)+ '<path fill="url(#wGold)" d="M32 55.6L33 58L36 58L33.7 59.7L34.5 62.3L32 60.7L29.5 62.3L30.3 59.7L28 58H31ZM18 57H27L28 58H19ZM46 57H37L36 58H45ZM21 59H28L29 60H22ZM43 59H36L35 60H42Z"/>'}
  </svg>`;
@@ -7060,7 +7095,7 @@ function waltCounter(){
  const t=waltTalk(),closed=shopClosed(),m=marketWeek(G),q=m?m.best.q:packs[32];
  const key=G.year+':'+marketStage(G),fresh=UI.waltSeen!==key;
  UI.waltSeen=key;
- return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p style="--i:${i}">${l}</p>`).join('')}</div></section>`;
+ return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p class="${i===0?'waltGreeting':'waltAdvice'}" style="--i:${i}">${l}</p>`).join('')}</div></section>`;
 }
 function initCoins(){
  if(!G.coinEra){
@@ -7300,7 +7335,7 @@ function shopHTML(){
   const q=packs[i],price=marketPrice(G,q),row=mkt?.rows.find(r=>r.i===i),move=row?mktPct(price,row.prev):0;
   const active=on===q,best=!on&&mkt?.best.i===i&&row?.vsList<0;
   return `<button class="cxShow stockSlot" data-act="viewPack" data-v="${i}" style="${hues(q)}" aria-label="${q.name}, ${q.unit}, ${q.premiumOdds}% rare or better, ${active?'equipped':price+' coins'}">
-   <span class="stockArt">${foil(q).repeat(3)}${best?'<small>Best buy</small>':''}</span>
+   <span class="stockArt">${foil(q).repeat(3)}<span class="stockLightDust" aria-hidden="true"></span>${best?'<small>Best buy</small>':''}</span>
    <span class="stockLabel"><b>${q.name}</b><span>${q.unit}</span><strong>${active?'✓ EQUIPPED':gold(price)+(move?mktMove(move):'')}</strong></span>
   </button>`;
  }
@@ -10883,7 +10918,7 @@ function skGlyph(k){
 }
 function skillSheet(){
   const g=userGM();if(!g)return '';
-  const S=skState(g),n=skUnspent(g),c=userCtr(),club=G.user>=0?T(G.user):null;
+  const S=skState(g),n=skUnspent(g),c=userCtr();
   const rows=SK_AREAS.map(([k,l],idx)=>{
     const lv=S.lv[k]||0,q=skCanBuy(g,k),cost=skCost(k,lv),v=skRating(g,k);
     const buy=cost==null?`<span class="sk-max">Max</span>`:`<button class="btn${q.ok?' primary':''}" data-act="skBuy" data-v="${k}" aria-label="Raise ${l} to ${skRatingAt(lv+1)} for ${plz(cost,'skill point')}"${q.ok?'':' disabled'}><span class="raise">Upgrade</span><span class="sk-price">${skStar()}${cost}</span></button>`;
@@ -10895,11 +10930,7 @@ function skillSheet(){
        return `<div>${label} <b>${values.replace(' → ',' <i>→</i> <strong>')}${values.includes('→')?'</strong>':''}</b></div>`;
       }).join('')}</div></div>${buy}</div>`;
   }).join('');
-  return `<section class="sk" aria-label="GM skill points" style="--club:${club?teamPop(club):'#79bfff'}">
-    <div class="sk-hd" aria-label="Swipe down to close">
-    <div class="sk-photo">${faceSVG(gmFaceObj(g))}</div>
-    <div class="sk-title"><span class="eyebrow">General manager</span><h2>${pressEsc(gmName(g))}</h2><span class="sk-team">${club?badge(club)+pressEsc(club.city+' '+club.name):'Free agent'}</span></div>
-    </div>
+  return `<section class="sk" aria-label="GM skill points">
     <div class="sk-bank" aria-live="polite">${skStar()}<h3>Skill points</h3><span><b>${n}</b> Available</span><span><b>${S.sp}</b> Spent</span></div>
     <div class="sk-list">${rows}</div>
     <p class="sk-note">Points never expire${c&&ctrEnd(c)>G.year?`<span class="sk-award"><strong>+${c.pts||0}</strong><span role="img" aria-label="skill points">${skStar()}</span> next offseason</span>`:''}</p></section>`;
@@ -22361,7 +22392,7 @@ function renderHome(){
   const t=T(G.user);let h='';
   if(G.phase==='regular'){
     const g=userGame(G.sched[G.week]);
-    h+=muCard(g,`Week ${G.week+1} of ${G.sched.length}`,`<div class="btns"><button class="btn primary" data-act="watch" style="flex-basis:100%">Live Game Experience</button><button class="btn" data-act="play">Quick sim</button><button class="btn${UI.cfm==='simReg'?' cfm':''}" data-act="simReg">${cfmL('simReg','Sim to playoffs')}</button></div>`);
+    h+=muCard(g,`Week ${G.week+1} of ${G.sched.length}`,`<div class="btns"><button class="btn primary" data-act="watch" style="flex-basis:100%">Live Game Experience</button><button class="btn" data-act="play">Quick sim</button><button class="btn sim-confirm${UI.cfm==='simReg'?' cfm':''}" data-act="simReg"><span aria-hidden="${UI.cfm==='simReg'}">Sim to playoffs</span><span aria-hidden="${UI.cfm!=='simReg'}">Confirm</span></button></div>`);
     h+=lastResultCard()+homeTabs();
   }else if(G.phase==='playoffs'||G.phase==='done'){
     const P=G.po,alive=G.phase==='playoffs'&&P.rounds[P.round].some(g=>g.h===G.user||g.a===G.user);
@@ -27806,7 +27837,9 @@ function renderMarket(){
 }
 
 /* ---------- sheets ---------- */
-function openSheet(o){if(UI.live&&UI.live.playing)liveFreeze(UI.live);if(UI.sheet){const pn=$('sheetPanel');UI.sheet.scroll=pn?pn.scrollTop:0;UI.sheetStack.push(UI.sheet);}UI.sheet=o;}
+let faOfferCloseT=null;
+function cancelFaOfferClose(){clearTimeout(faOfferCloseT);faOfferCloseT=null;}
+function openSheet(o){cancelFaOfferClose();if(UI.live&&UI.live.playing)liveFreeze(UI.live);if(UI.sheet){const pn=$('sheetPanel');UI.sheet.scroll=pn?pn.scrollTop:0;UI.sheetStack.push(UI.sheet);}UI.sheet=o;}
 let sheetCloseT=null,sheetSwapT=null;
 /* the front-office menu's third choice: Retire from league, which asks once, then ends your career and plays the wrap-up */
 function retireBtn(){const g=userGM();if(!g)return '';const last=(g.age||0)>=GM_RET_AGE-1;
@@ -38290,7 +38323,7 @@ function handleNavigationAction(a,v,k,el,id){
     case 'bkTab':if(UI.sheet)UI.sheet.bt=v;break;
     case 'bkSide':if(UI.sheet)UI.sheet.ps=+v;break;
     case 'team':UI.teamPos='All';openSheet({type:'team',id});break;
-    case 'close':UI.sheetBack=!!(UI.sheet&&UI.sheetStack.length);UI.sheet=UI.sheetStack.pop()||null;break;
+    case 'close':cancelFaOfferClose();UI.sheetBack=!!(UI.sheet&&UI.sheetStack.length);UI.sheet=UI.sheetStack.pop()||null;break;
   }
   return true;
 }
@@ -38337,11 +38370,20 @@ function runActionPress(a,v,k,el){
   if(a==='startGo'&&G.user==null&&el&&el.isConnected){if(el.__go)return;el.__go=1;el.classList.add('st-press');const sp=el.closest('.st-splash');if(sp)sp.classList.add('st-leave');
     setTimeout(()=>act('startGo',v,k,null),520);return;}
   /* an offer from the player sheet: the button presses in and gets a check, then the sheet closes by itself (taking the offer back leaves it open) */
-  if(a==='faOffer'&&el&&el.isConnected&&G.phase==='fa'&&G.fae){if(el.__go)return;const id=+v,mine=()=>{const o=G.fae.offers.find(z=>z.tid===G.user&&z.pid===id);return o?o.amt+'|'+o.yrs:'';},b4=mine();
+  if(a==='faOffer'&&el&&el.isConnected&&G.phase==='fa'&&G.fae?.stage==='offer'){
+    if(el.__go)return;
+    const league=G,sheet=UI.sheet,id=+v,tid=G.user,
+      mine=()=>{const o=G.fae?.offers?.find(z=>z.tid===tid&&z.pid===id);return o?o.amt+'|'+o.yrs:'';},b4=mine();
     act('faOffer',v,k,null);const now=mine();
-    if(now&&now!==b4&&UI.sheet?.type==='player'&&+UI.sheet.id===id){
+    if(now!==b4)cancelFaOfferClose();
+    if(now&&now!==b4&&UI.sheet===sheet&&sheet?.type==='player'&&+sheet.id===id){
       el.classList.remove('sent');void el.offsetWidth;el.classList.add('sent');
       clearTimeout(el._sentT);el._sentT=setTimeout(()=>el.classList.remove('sent'),520);
+      faOfferCloseT=setTimeout(()=>{
+        faOfferCloseT=null;
+        if(G===league&&G.user===tid&&UI.sheet===sheet&&G.phase==='fa'&&
+           G.fae?.stage==='offer'&&mine()===now)act('close');
+      },1000);
     }else el.classList.remove('sent');
     return;}
   if(el&&BUSY_ACTS.has(a)&&el.isConnected){
@@ -38782,10 +38824,10 @@ function onGameChange({target}){
 }
 
 function bindGameControls(){
-  // The GM sheet can be dismissed by sliding the portrait header down or tapping outside.
+  // The skill sheet can be dismissed by sliding the point summary down or tapping outside.
   let gmDrag=null;
   document.addEventListener('pointerdown',e=>{
-    const header=e.target.closest?.('#sheetPanel .sk-hd');
+    const header=e.target.closest?.('#sheetPanel .sk-bank');
     if(header&&e.isPrimary&&e.button===0){
       gmDrag={id:e.pointerId,x:e.clientX,y:e.clientY,header};
       try{header.setPointerCapture(e.pointerId)}catch{}
