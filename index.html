@@ -2347,6 +2347,29 @@ to{opacity:1;transform:none}}
 .aw-sk{font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--po-gold)}
 .aw-sn{font-family:var(--display);font-weight:800;font-size:19px;text-transform:uppercase}
 .aw-sl{font-size:12.5px;color:var(--po-mute)}
+/* Finale: an honors program, not five full award-reveal cards. At normal
+   phone sizes this fits the safe viewport; at exceptional zoom it can still flow. */
+#aw:has(.aw-final-stage){overscroll-behavior:contain}
+.aw-final-stage{position:relative;z-index:1;width:min(100%,560px);min-height:100%;margin:auto;padding:clamp(10px,2.5dvh,26px) max(14px,env(safe-area-inset-right,0px)) clamp(10px,2.5dvh,26px) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:center;gap:clamp(7px,1.6dvh,16px)}
+.aw-final-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;border-block:1px solid #8c683b;padding:7px 10px;background:linear-gradient(110deg,#5a1528,#2a0d18 75%);box-shadow:0 6px 28px #0005}
+.aw-final-head .aw-tr{width:clamp(26px,8vw,45px);height:auto;filter:drop-shadow(0 0 6px #ffce5c55)}
+.aw-final-head p{margin:0;color:#f6d990;font:750 clamp(10px,2.7vw,13px)/1.2 var(--display);text-transform:uppercase;letter-spacing:.13em}
+.aw-final-head h1{margin:2px 0 0;color:#fff2d4;font:850 clamp(23px,7vw,40px)/.98 var(--display);text-transform:uppercase}
+.aw-final-list{margin:0;padding:0;list-style:none;display:grid;gap:clamp(3px,.9dvh,8px)}
+.aw-final-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;width:100%;min-height:clamp(49px,8dvh,77px);padding:4px 8px;text-align:left;color:#f6ecdb;border:1px solid #6b4e2c;border-inline-start:3px solid #b28949;border-radius:8px;background:linear-gradient(105deg,#281b12,#150f0c);font:inherit}
+.aw-final-row:focus-visible,.aw-final-next:focus-visible{outline:2px solid #fff2b7;outline-offset:2px}
+.aw-final-row .aw-tux{width:clamp(34px,9.5vw,53px);height:clamp(34px,9.5vw,53px)}
+.aw-final-row .aw-tux svg{width:100%;height:100%;display:block}
+.aw-final-copy{display:grid;gap:1px;min-width:0}
+.aw-final-award{color:#f0cc84;font:750 clamp(10px,2.9vw,13px)/1.08 var(--display);letter-spacing:.035em;text-transform:uppercase}
+.aw-final-name{font:800 clamp(15px,4.6vw,24px)/1.06 var(--display);overflow-wrap:anywhere}
+.aw-final-meta{color:#d0c0a8;font:650 11px/1 var(--display);letter-spacing:.06em}
+.aw-final-ovr{display:grid;justify-items:center;line-height:1;font-variant-numeric:tabular-nums}
+.aw-final-ovr strong{font:800 clamp(18px,5.75vw,28px)/1 var(--display)}
+.aw-final-ovr small{color:#dcc89c;font:750 9px/1 var(--display);letter-spacing:.08em}
+.aw-final-next.btn{margin:0;min-height:44px;font-size:clamp(15px,4.3vw,19px);text-align:center}
+@media(max-height:600px){.aw-final-stage{gap:8px}.aw-final-meta{display:none}}
+
 .needs{margin-top:12px}
 .needs-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
 .need{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);text-align:left;min-width:0}
@@ -6271,7 +6294,24 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 #aw .aw-ovr-side .aw-ov .sdw{display:contents}
 #aw .aw-ovr-side .aw-ov .sdl{position:absolute;left:100%;top:.05em;margin:0;font-size:11px;line-height:1;vertical-align:baseline;letter-spacing:0}
 #aw .aw-ovr-side .aw-rating small{font-size:10px;letter-spacing:.12em;text-indent:.12em}
-#aw .aw-ovr-side .aw-pop{position:absolute;left:auto;right:0;top:auto;bottom:-2px;font-size:11px}
+/* Old and new marks overlap in the same slot; the scouting arrow follows
+   the upper-right flip, independently of the centered numeral and label. */
+#aw .aw-rating-roll{display:grid;grid-template-columns:minmax(0,1fr)}
+#aw .aw-rating-roll>.aw-ov{grid-area:1/1}
+#aw .aw-rating-roll .aw-ov-old{animation:awRatingOld .85s ease both}
+#aw .aw-rating-roll .aw-ov-new{animation:awRatingNew .85s ease both}
+#aw .aw-rating-roll .aw-ov-old .sdl{transform-origin:0 45%;animation:awDeltaOld .85s ease both}
+#aw .aw-rating-roll .aw-ov-new .sdl{transform-origin:0 45%;animation:awDeltaNew .85s ease both}
+@keyframes awRatingOld{0%,28%{opacity:1}45%,100%{opacity:0}}
+@keyframes awRatingNew{0%,44%{opacity:0}68%,100%{opacity:1}}
+@keyframes awDeltaOld{0%,28%{transform:none}45%,100%{transform:perspective(60px) rotateX(85deg) translateY(-2px)}}
+@keyframes awDeltaNew{0%,44%{transform:perspective(60px) rotateX(-85deg) translateY(2px)}
+  68%{transform:perspective(60px) rotateX(9deg);filter:brightness(1.6)}
+  100%{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){
+  #aw .aw-rating-roll .aw-ov-old{display:none}
+  #aw .aw-rating-roll .aw-ov-new,#aw .aw-rating-roll .aw-ov-new .sdl{animation:none}
+}
 @media(max-width:410px){
  #aw .aw-c{padding-inline:8px;gap:8px}
  #aw .aw-c .aw-tux{width:clamp(40px,13vw,52px);height:clamp(40px,13vw,52px)}
@@ -37831,23 +37871,37 @@ function renderAwards(){
   const rating=(p,o)=>`<span class="aw-rating"><span class="aw-ov">${ovrS(p,o)}</span><small>OVR</small></span>`;
   const face=c=>`<span class="aw-tux">${tuxSVG(pm.get(c.pid)||{id:c.pid,tid:c.tid,pos:c.pos,age:28})}</span>`;
   if(done){
-    el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-stage">${awMarquee()}<div class="aw-title">Your winners</div><div class="aw-sub">The ${G.year} class of honorees</div>
-      <div class="aw-sum">${A.list.map(a=>{const c=a.c.find(x=>x.pid===a.win);return c?`<div class="aw-sr" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0"><div class="aw-sk">${uniqSVG(TROPHY)}${AWARD_DEFS.find(d=>d[0]===a.k)[1]}</div><div class="aw-sn aw-fit"><span class="aw-nm"><span>${c.n}</span></span> ${(()=>{const o=c.ovr??(pm.get(c.pid)||{}).ovr;return o!=null?`<span class="aw-ovr ${ovrCls(pm.get(c.pid)?pm.get(c.pid).ovr:o)}">${rating(pm.get(c.pid),pm.get(c.pid)?pm.get(c.pid).ovr:o)}</span>`:'';})()}</div><div class="aw-sl">${c.pos} · ${T(c.tid).city} ${T(c.tid).name}${(()=>{const q=pm.get(c.pid);return q&&q.hb&&q.hb[0]===G.year&&q.hb[1]>0?`</div><div class="aw-sl"><b class="aw-hb">+${q.hb[1]} from honors</b>`:'';})()}</div></div>${badge(T(c.tid),'sm')}</div>`:'';}).join('')}</div>
-      ${hofClass(G.year).length?`<button class="btn aw-btn" data-act="hofOpen">Hall of Fame class of ${G.year}</button>`:`<button class="btn aw-btn" data-act="awFinish">On to the ${CUP}</button>`}</div>`;
-    fitHonors(el);return;
+    const hof=hofClass(G.year).length>0;
+    const winners=A.list.map(a=>{
+      const c=a.c.find(x=>x.pid===a.win),title=AWARD_DEFS.find(d=>d[0]===a.k)?.[1]||a.k;
+      const p=c?pm.get(c.pid):null,t=c?T(c.tid):null,o=p?.ovr??c?.ovr;
+      return `<li><${p?'button type="button" data-act="player" data-v="'+c.pid+'"':'div'} class="aw-final-row">
+        ${c?face(c):'<span class="aw-tux" aria-hidden="true"></span>'}
+        <span class="aw-final-copy"><span class="aw-final-award">${pressEsc(title)}</span><b class="aw-final-name">${pressEsc(c?.n||'Not awarded')}</b>${c&&t?`<small class="aw-final-meta">${pressEsc(c.pos+' · '+t.abbr)}</small>`:''}</span>
+        ${o!=null?`<span class="aw-final-ovr ${ovrCls(o)}"><strong>${o}</strong><small>OVR</small></span>`:''}</${p?'button':'div'}></li>`;
+    }).join('');
+    el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-final-stage"><header class="aw-final-head">${uniqSVG(TROPHY)}<div><p>Gridiron Honors · ${G.year}</p><h1>Your winners</h1></div></header>
+      <ul class="aw-final-list" aria-label="Award winners">${winners}</ul>
+      <button type="button" class="btn aw-btn aw-final-next" data-act="${hof?'hofOpen':'awFinish'}">Continue to ${hof?'the Hall of Fame':'the '+CUP}</button></div>`;
+    el.scrollTop=0;el.querySelector('.aw-final-next')?.focus({preventScroll:true});return;
   }
-  const a=A.list[i],title=AWARD_DEFS.find(d=>d[0]===a.k)[1],hitN=awBonus(a,'nom'),hitW=UI.awRev?awBonus(a,'win'):[];
-  const pop=pid=>{const h=hitW.find(x=>x.pid===pid)||hitN.find(x=>x.pid===pid);return h?`<span class="aw-pop${hitW.length&&hitW[0].pid===pid?' w':''}">+${h.v}</span>`:'';};
+  const a=A.list[i],title=AWARD_DEFS.find(d=>d[0]===a.k)[1],hadNom=a.bn,hadWin=a.bw,
+    hitN=awBonus(a,'nom'),hitW=UI.awRev?awBonus(a,'win'):[];
+  if(hadNom!==a.bn||hadWin!==a.bw)saveSoon();
+  const awarded=new Map();
+  [...hitN,...hitW].forEach(({pid,v})=>awarded.set(pid,(awarded.get(pid)||0)+v));
+  const nomineeRating=(pl,o,gain)=>{
+    if(!pl||!gain||moCalm())return rating(pl,o);
+    const prior=o-gain,pre={sd:(pl.sd||0)-gain};
+    return `<span class="aw-rating"><span class="aw-rating-roll"><span class="aw-ov aw-ov-old ${ovrCls(prior)}" aria-hidden="true">${ovrS(pre,prior)}</span><span class="aw-ov aw-ov-new">${ovrS(pl,o)}</span></span><small>OVR</small></span>`;
+  };
   el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-beam"></div><div class="aw-stage">${awMarquee()}<div class="aw-top"><span class="aw-eb">Award ${i+1} of ${A.list.length}</span><button class="link aw-skip" data-act="awSkip">Skip to winners</button></div>
     <div class="aw-tw">${uniqSVG(TROPHY)}<div class="aw-title">${title}</div></div><div class="aw-sub">${UI.awRev?'Winner: '+(a.c.find(c=>c.pid===a.win)?.n||'not awarded'):'Meet the finalists'}</div>
     <div class="aw-cands" id="awCands"><div class="aw-spot" id="awSpot"></div>
-    ${a.c.map((c,j)=>`<div class="aw-c ${UI.awRev?(c.pid===a.win?'won':'lost'):''}" data-j="${j}" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0;flex:1"><div class="aw-cn"><span class="aw-pos">${c.pos}</span><span class="aw-nm"><span>${c.n}</span></span></div><div class="aw-cl">${c.line}</div><div class="aw-cw">${c.why}</div></div>${(()=>{const pl=pm.get(c.pid),o=pl?pl.ovr:c.ovr;if(o==null)return '';const h=hitW.find(x=>x.pid===c.pid)||hitN.find(x=>x.pid===c.pid);
-      if(!h||!pl)return `<span class="aw-ovr aw-ovr-side ${ovrCls(o)}">${rating(pl,o)}</span>`;
-      /* show the pre-boost number and badge first; swapped to the boosted values as the pop lands */
-      const pre={...pl,ovr:o-h.v,sd:(pl.sd||0)-h.v};return `<span class="aw-ovr aw-ovr-side ${ovrCls(o-h.v)} boost" data-to="${encodeURIComponent(ovrS(pl,o))}" data-cls="${ovrCls(o)}" data-at="${hitW.some(x=>x.pid===c.pid)?1100:700}">${rating(pre,o-h.v)}${pop(c.pid)}</span>`;})()}${badge(T(c.tid),'sm')}${c.pid===a.win&&UI.awRev?'<span class="aw-rib">Winner</span>':''}</div>`).join('')||'<div class="aw-cl">No eligible players this season.</div>'}</div>
+    ${a.c.map((c,j)=>`<div class="aw-c ${UI.awRev?(c.pid===a.win?'won':'lost'):''}" data-j="${j}" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0;flex:1"><div class="aw-cn"><span class="aw-pos">${c.pos}</span><span class="aw-nm"><span>${c.n}</span></span></div><div class="aw-cl">${c.line}</div><div class="aw-cw">${c.why}</div></div>${(()=>{const pl=pm.get(c.pid),o=pl?pl.ovr:c.ovr;
+      return o==null?'':`<span class="aw-ovr aw-ovr-side ${ovrCls(o)}">${nomineeRating(pl,o,awarded.get(c.pid))}</span>`;})()}${badge(T(c.tid),'sm')}${c.pid===a.win&&UI.awRev?'<span class="aw-rib">Winner</span>':''}</div>`).join('')||'<div class="aw-cl">No eligible players this season.</div>'}</div>
     ${UI.awRev?`<button class="btn aw-btn" data-act="awNext">${i+1<A.list.length?'Next award':'See all winners'}</button>`:`<div class="aw-env"><span class="aw-envb"></span><span class="aw-envc"><i class="aw-envl">${gflLogo()}</i></span><span class="aw-envp"></span><span class="aw-envf"></span><span class="aw-seal"></span></div><button class="btn aw-btn" data-act="awReveal" id="awRevealBtn">Open the envelope</button>`}</div>`;
   fitHonors(el);
-  el.querySelectorAll('.aw-ovr[data-to]').forEach(x=>setTimeout(()=>{const v=x.querySelector('.aw-ov');if(!v)return;v.innerHTML=decodeURIComponent(x.dataset.to);x.className=x.className.replace(/\bq\d\b/,x.dataset.cls);x.classList.add('landed');},+x.dataset.at));
   if(UI.awRev){const j=a.c.findIndex(c=>c.pid===a.win);requestAnimationFrame(()=>placeSpot(j,false));}
 }
 function placeSpot(j,anim){
