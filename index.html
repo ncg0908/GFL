@@ -287,6 +287,7 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .roster-group{margin:0;padding:6px 2px 4px;background:none;color:var(--ink);font:800 17px/1.1 var(--display);text-transform:uppercase;letter-spacing:.05em}
 .roster-group:not(:first-child){margin-top:14px}
 .roster-group+.row{border-top:0}
+.poshd+.roster-group{margin-top:0}
 /* position filters look like the game's tabs (My roster / My schedule / Morale), in a strip that still scrolls sideways */
 @media(max-width:350px){
  .roster-player-list>.row{grid-template-columns:38px minmax(0,1fr) auto auto;gap:6px}
@@ -29223,15 +29224,17 @@ function rosterPositionFocus(){
   const x=sel.getBoundingClientRect().left-strip.getBoundingClientRect().left;
   if(x<0||x+sel.offsetWidth>strip.clientWidth)strip.scrollLeft+=x+(sel.offsetWidth-strip.clientWidth)/2;
 }
-function rosterCard(tid,key){
+function lineupRows(tid,pos,row){
   const st=new Set(starterIds(tid));
+  const list=roster(tid).filter(p=>pos==='All'||p.pos===pos).sort((a,b)=>b.ovr-a.ovr);
+  const group=(title,players)=>`<h4 class="roster-group">${title}</h4>${players.map(p=>row(p,false)).join('')||`<div class="empty">No ${title.toLowerCase()}.</div>`}`;
+  return pos==='All'?list.map(p=>row(p,st.has(p.id))).join('')||'<div class="empty">No players on this roster.</div>':
+    group('Starters',list.filter(p=>st.has(p.id)))+group('Reserves',list.filter(p=>!st.has(p.id)));
+}
+function rosterCard(tid,key){
   if(UI[key]!=='All'&&UI[key]!=='Picks'&&!POS_ORDER.includes(UI[key]))UI[key]='All';   /* Gridiron coins show in the header, not as a roster filter */
   if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)">${badge(T(x.orig),'sm')}<div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
-  const pos=UI[key],list=roster(tid).filter(p=>pos==='All'||p.pos===pos).sort((a,b)=>b.ovr-a.ovr);
-  const rows=(players,showStarter=false)=>players.map(p=>playerRow(p,{meta:(showStarter&&st.has(p.id)?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')})).join('');
-  const group=(title,players)=>`<h4 class="roster-group">${title}</h4>${rows(players)||`<div class="empty">No ${title.toLowerCase()}.</div>`}`;
-  const content=pos==='All'?rows(list,true)||'<div class="empty">No players on this roster.</div>':
-    group('Starters',list.filter(p=>st.has(p.id)))+group('Reserves',list.filter(p=>!st.has(p.id)));
+  const content=lineupRows(tid,UI[key],(p,isStarter)=>playerRow(p,{meta:(isStarter?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')}));
   return `<div class="card">${chips(key,true,true)}<div class="list roster-player-list">${content}</div></div>`;
 }
 function renderTeamTab(){
@@ -29364,14 +29367,13 @@ function renderTrade(){
   if(UI.trade.tid==null||UI.trade.tid===G.user)UI.trade.tid=ais[0].id;
   UI.trade.mineP=UI.trade.mineP||[];UI.trade.theirsP=UI.trade.theirsP||[];
   const ai=T(UI.trade.tid),e=evalTrade(),mode=aiTradeMode(ai.id),tk=side=>side==='mine'?'tposM':'tposT';
-  const sideHTML=(tid,side)=>{const f=UI[tk(side)]||(UI[tk(side)]='All');return chips(tk(side),true,true)+(f==='Picks'?`<div class="list">${picks(tid,side)}</div>`:`<div class="list">${list(tid,side)||'<div class="empty">No players at this position.</div>'}</div>${f==='All'?`<div class="tier">Draft picks</div><div class="list">${picks(tid,side)}</div>`:''}`);};
+  const sideHTML=(tid,side)=>{const f=UI[tk(side)]||(UI[tk(side)]='All');return chips(tk(side),true,true)+(f==='Picks'?`<div class="list">${picks(tid,side)}</div>`:`<div class="list">${side==='mine'&&f!=='All'?posHd(f):''}${list(tid,side)}</div>${f==='All'?`<div class="tier">Draft picks</div><div class="list">${picks(tid,side)}</div>`:''}`);};
   const pmT=new Map(G.players.map(p=>[p.id,p])),posHd=pos=>{const h=healthyAt(G.user,pos),outN=UI.trade.mine.map(id=>pmT.get(id)).filter(p=>p&&p.pos===pos&&!out(p)).length,inN=UI.trade.theirs.map(id=>pmT.get(id)).filter(p=>p&&p.pos===pos&&!out(p)).length,after=h-outN+inN;
     return `<div class="poshd"><b>${pos}</b><span>${h} healthy${outN||inN?` · ${after} after trade`:''}</span></div>`;};
   const picks=(tid,side)=>picksOf(tid).map(pk=>pickRow(pk,side)).join('')||'<div class="empty">No picks.</div>';
-  const list=(tid,side)=>{let last=null;return roster(tid).filter(p=>(UI[tk(side)]==='All'||p.pos===UI[tk(side)])).sort((a,b)=>b.ovr-a.ovr).map(p=>{const on=UI.trade[side].includes(p.id);
-    const hd=side==='mine'&&UI[tk(side)]!=='All'&&p.pos!==last?(last=p.pos,posHd(p.pos)):'';
+  const list=(tid,side)=>lineupRows(tid,UI[tk(side)],(p,isStarter)=>{const on=UI.trade[side].includes(p.id);
     const tn=tradedNow(p);
-    return hd+`<div class="row trade-player">${`<input type="checkbox" class="trade-check sel" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Include ${pressEsc(fname(p))} in trade" ${on?'checked':''} ${tn&&!on?'disabled':''}>`}<button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile"${tn?' style="opacity:.5"':''}>${ph(p)}<div style="min-width:0"><div class="nm">${fname(p)}</div>${tn?`<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">TRADED THIS SEASON</span></div>`:''}${p.req&&!tn?'<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">WANTS OUT</span></div>':''}<div class="meta">${tn?'':statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}</div></div><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button></div>`;}).join('');}
+    return `<div class="row trade-player">${`<input type="checkbox" class="trade-check sel" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Include ${pressEsc(fname(p))} in trade" ${on?'checked':''} ${tn&&!on?'disabled':''}>`}<button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile"${tn?' style="opacity:.5"':''}>${ph(p)}<div style="min-width:0"><div class="nm">${fname(p)}</div>${tn?`<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">TRADED THIS SEASON</span></div>`:''}${p.req&&!tn?'<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">WANTS OUT</span></div>':''}<div class="meta">${tn?'':statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}${isStarter?' · Starter':''}</div></div><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button></div>`;});
 
   const U=T(G.user),qb=x=>x>=1?1:x>=.9?2:x>=.75?3:x>=.6?4:x>=.4?5:6;
   // This measures progress toward the asking price, not a random chance.
