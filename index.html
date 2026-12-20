@@ -2529,6 +2529,7 @@ span.coinFigure>.cxGold i{flex:none;min-width:14px;min-height:14px}
 .ax-ta2 .coinFigure,.row .coinFigure{font-size:18px}
 .pkb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--surface);font-family:var(--display);font-weight:800;font-size:13px}
 .pkb.big{width:40px;height:40px;font-size:16px}
+.pkb.tx-pick-origin{background:var(--tx-origin);color:var(--tx-origin-ink)}
 .prow{grid-template-columns:24px 30px minmax(0,1fr) auto}
 .jo-board .jo-compare .coinFigure{font-size:clamp(12px,3.6vw,15px)}
 .jo-board .jo-compare .coinFigure>.cxGold{gap:3px}
@@ -20032,6 +20033,7 @@ function goToDraft(){
   }
   const pros=(G.dclass&&G.dclass.y===G.year&&G.dclass.pros&&G.dclass.pros.length)?G.dclass.pros:genDraftClass();G.dclass=null;
   G.draft={order:slots.map(s=>s.own),orig:slots.map(s=>s.orig),idx:0,pros,log:[]};UI.boardRd=null;G.phase='draft';
+  rememberTradePickNumbers();
   G.teams.forEach(t=>{if(t.id!==G.user)try{trimRoster(t.id,RMAX+14-G.draft.order.filter(x=>x===t.id).length);}catch(e){softErr('trimRoster',e);}});   /* room for the rookies, and for draft-day trades */
   // Retain the four positions shown on the needs board before the first selection.
   G.draft.openNeeds=Object.fromEntries(G.teams.map(t=>[t.id,winNeeds(t.id).slice(0,4).map(n=>n.pos)]));
@@ -20639,6 +20641,7 @@ function kickoff(){
   try{aiAbsorb();}catch(e){softErr('aiAbsorb',e);}
   G.teams.forEach(t=>{if(t.id!==G.user)aiManage(t.id);t.w=t.l=t.pf=t.pa=0;});
   G.players.forEach(p=>{p.s=blankStats();delete p.stm;});
+  rememberTradePickNumbers();  // old Final Roster saves still retain the locked draft board
   G.sched=G.nextSched||makeSchedule();delete G.nextSched;G.recaps=[];G.prevPower=null;G.week=0;G.phase='regular';G.po=null;G.champ=G.runnerUp=null;G.draft=null;G.lastGame=null;G.offNews=[];G.offQuick=[];G.wkEv=[];G.wkEvW=G.year+'|0';
   addNews(`The ${G.year} season is underway.`);
   try{cached(()=>relTick('kick'));}catch(e){softErr('relTick',e);}
@@ -21205,10 +21208,43 @@ function tradeBundle(side){
   const picks=(side.dp||[]).map(id=>G.picks.find(p=>p.id===id)).filter(Boolean);
   return {pl:players,dp:picks};
 }
+// Transaction descriptions identify a slot by its original franchise,
+// never by its current owner. Old ledgers encoded that identity in the label.
+function tradePickOrigin(k,sender){
+  if(Number.isInteger(k.orig)&&G.teams[k.orig])return k.orig;
+  const m=String(k.lbl||'').match(/^(\d+) Round (\d+)(?: \(via ([A-Z0-9]+)\))?$/);
+  if(!m||+m[1]!==k.y||+m[2]!==k.rd)return null;
+  return m[3]?G.teams.find(t=>t.abbr===m[3])?.id??null:G.teams[sender]?sender:null;
+}
+function tradePickOverall(k,orig){
+  const N=G.teams.length,base=(k.rd-1)*N;
+  if(!Number.isInteger(k.y)||!Number.isInteger(k.rd)||k.rd<1||k.rd>ROUNDS)return null;
+  const hasOrigin=orig!=null&&!!G.teams[orig];
+  if(hasOrigin&&k.y===G.year&&['draft','final'].includes(G.phase)&&G.draft?.orig?.length===N*ROUNDS){
+    const at=G.draft.orig.slice(base,base+N).indexOf(orig);
+    if(at>=0)return base+at+1;
+  }
+  if(Number.isInteger(k.n)&&k.n>base&&k.n<=base+N)return k.n;
+  if(hasOrigin&&ordKnown()&&k.y===draftYear()){
+    const seeded=G.po?.seeds?.flat().includes(orig);
+    if(!seeded&&(G.phase==='done'||G.lot?.y!==k.y||!G.lot.ord?.includes(orig)))return null;
+    const at=draftOrd().indexOf(orig);
+    return at<0?null:base+at+1;
+  }
+  return null;
+}
+function rememberTradePickNumbers(){
+  if(!['draft','final'].includes(G.phase)||!G.draft?.orig)return;
+  for(const t of G.tx||[])if(t.k==='trade')for(const [pack,sender] of [[t.ga,t.a],[t.gb,t.b]])for(const k of pack?.dp||[]){
+    if(k.y!==G.year)continue;
+    const orig=tradePickOrigin(k,sender),n=tradePickOverall(k,orig);
+    if(n!=null){k.n=n;if(orig!=null)k.orig=orig;}
+  }
+}
 function describeTradeBundle(side){
   return {
     pl:side.pl.map(p=>({id:p.id,n:fname(p),pos:p.pos,ovr:p.ovr,age:p.age})),
-    dp:side.dp.map(p=>{const pick={lbl:pickLbl(p),rd:p.rd,y:p.y},n=pickNo(p);if(n!=null)pick.n=n;return pick;})
+    dp:side.dp.map(p=>{const pick={lbl:pickLbl(p),rd:p.rd,y:p.y,orig:p.orig},n=tradePickOverall(p,p.orig);if(n!=null)pick.n=n;return pick;})
   };
 }
 function transferTradeBundle(side,from,to){
@@ -29137,13 +29173,19 @@ function txView(){
     <div class="chips" data-key="txf">${[['all','All'],['trade','Trades'],['sign','Signings'],['release','Releases']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="txf" data-v="${k}">${l}</button>`).join('')}</div>
     ${L.length?`<div class="list">${L.slice(0,UI.txAll?400:60).map(x=>`<button class="txr" data-act="${x.k==='trade'?'txOpen':'player'}" data-v="${x.k==='trade'?x.id:x.pid}"><span class="txl">${x.k==='trade'?badge(T(x.a),'sm')+badge(T(x.b),'sm'):badge(T(x.tid),'sm')}</span><div style="min-width:0"><div class="eyebrow">${when(x)} · ${x.k==='trade'?'Trade':x.k==='sign'?'Signing':'Release'}</div><div class="txt">${x.k==='trade'?coinCopy(x.txt):x.txt}</div></div></button>`).join('')}</div>${L.length>60?`<button class="link" data-act="txAll">${UI.txAll?'Show fewer':'Show all'}</button>`:''}`:'<div class="empty">No transactions yet.</div>'}</div>`;
 }
+function txPickRow(k,sender){
+  const orig=tradePickOrigin(k,sender),team=orig==null?null:G.teams[orig],n=tradePickOverall(k,orig);
+  const c=/^#[0-9a-f]{6}$/i.test(team?.color||'')?team.color:null;
+  const accent=c?` style="--tx-origin:${c};--tx-origin-ink:${lumOf(c)>.179?"#000":"#fff"}"`:'';
+  return `<div class="row tx-pick" style="grid-template-columns:46px minmax(0,1fr)"><span class="pkb big${c?' tx-pick-origin':''}"${accent} title="${team?pressEsc(cn(team)+' original pick'):'Draft pick'}">R${k.rd}</span><div><div class="nm">${pressEsc(k.lbl||`${k.y} Round ${k.rd}`)}${n==null?'':` · No. ${n} overall`}</div></div></div>`;
+}
 function txSheet(s){
   const x=(G.tx||[]).find(y=>y.id===s.id);if(!x||x.k!=='trade')return '';
   const pm=new Map(G.players.map(p=>[p.id,p]));
-  const side=(tid,got)=>`<div class="card"><div class="card-h"><span class="tteam">${badge(T(tid))}<h3>${cn(T(tid))} ${tv(cn(T(tid)),'gets')}</h3></span></div><div class="list">
+  const side=(tid,got,sender)=>`<div class="card"><div class="card-h"><span class="tteam">${badge(T(tid))}<h3>${cn(T(tid))} ${tv(cn(T(tid)),'gets')}</h3></span></div><div class="list">
     ${got.pl.map(q=>{const p=pm.get(q.id);return `<button class="row" ${p?`data-act="player" data-v="${q.id}"`:''} style="grid-template-columns:46px minmax(0,1fr) auto">${ph(wireUniform(p||{id:q.id,pos:q.pos,age:q.age,tid:null},tid))}<div style="min-width:0"><div class="nm">${q.n}</div><div class="meta">${q.pos} · age ${q.age} at the trade</div></div><span class="ovr ${ovrCls(q.ovr)}">${ovrS(q)}</span></button>`;}).join('')}
-    ${(got.dp||[]).map(k=>`<div class="row" style="grid-template-columns:46px minmax(0,1fr)"><span class="pkb big">R${k.rd}</span><div class="nm">${k.lbl}</div></div>`).join('')}${(got.pk||[]).map(k=>`<div class="row" style="grid-template-columns:minmax(0,1fr)"><div class="nm">${coinInline(k)}</div></div>`).join('')}${!got.pl.length&&!(got.dp||[]).length&&!(got.pk||[]).length?'<div class="empty">Nothing</div>':''}</div></div>`;
-  return `<div class="eyebrow">Trade · ${x.y}${x.ph==='regular'?' · Week '+x.wk:''}</div><h2>${cn(T(x.a))} – ${cn(T(x.b))}</h2>${side(x.a,x.gb)}${side(x.b,x.ga)}`;
+    ${(got.dp||[]).map(k=>txPickRow(k,sender)).join('')}${(got.pk||[]).map(k=>`<div class="row" style="grid-template-columns:minmax(0,1fr)"><div class="nm">${coinInline(k)}</div></div>`).join('')}${!got.pl.length&&!(got.dp||[]).length&&!(got.pk||[]).length?'<div class="empty">Nothing</div>':''}</div></div>`;
+  return `<div class="eyebrow">Trade · ${x.y}${x.ph==='regular'?' · Week '+x.wk:''}</div><h2>${cn(T(x.a))} – ${cn(T(x.b))}</h2>${side(x.a,x.gb,x.b)}${side(x.b,x.ga,x.a)}`;
 }
 
 /* ---------- market ---------- */
