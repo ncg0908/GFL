@@ -8652,10 +8652,14 @@ const rushV=p=>p.pos==='DL'?Math.max(av(p,'pmv'),av(p,'fmv'))*.45+Math.min(av(p,
 // uses an emergency returner; preserve roster order for equal ratings and never
 // assign the same man to two lanes on that unit.
 function bestReturner(healthy){
- let natural=null,other=null,nBest=-Infinity,oBest=-Infinity;
- for(const p of healthy){if(!p||p.id<0)continue;const n=['RB','WR','CB','S'].includes(p.pos),v=av(p,'ret');
-   if(n){if(v>nBest){natural=p;nBest=v;}}else if(v>oBest){other=p;oBest=v;}}
- return natural||other;
+ const eligible=healthy.filter(p=>p&&p.id>=0);
+ const natural=eligible.filter(p=>['RB','WR','CB','S'].includes(p.pos));
+ let best=null,score=-Infinity;
+ for(const p of natural.length?natural:eligible){
+   const v=av(p,'ret');
+   if(v>score){best=p;score=v;}
+ }
+ return best;
 }
 // Directional placement narrows the runner's usable field. Use the same signed
 // skill in field position and the filmed landing lane; no new outcome RNG.
@@ -8765,7 +8769,7 @@ const feR2=x=>Math.round(x*100)/100;
    yards): many draws from the distribution, sorted, and the one at u. Same distribution, now ordered by the field */
 function feQ(samp,u,key){const N=121,a=[];for(let i=0;i<N;i++)a.push(samp());a.sort(key?(x,y)=>x[key]-y[key]:(x,y)=>x-y);return a[Math.min(N-1,Math.floor(u*N))];}
 /* the read: each option's open-ness against his defender (a Gumbel draw); he throws to the best open-ness weighed by trust */
-function feGum(W){const g=W.map(()=>-Math.log(-Math.log(Math.min(1-1e-12,Math.max(1e-12,R())))));let bi=0,bv=-1e9;W.forEach((w,i)=>{const v=Math.log(Math.max(w,1e-9))+g[i];if(v>bv){bv=v;bi=i;}});return {i:bi,g};}
+function feGum(W,eligible){const g=W.map(()=>-Math.log(-Math.log(Math.min(1-1e-12,Math.max(1e-12,R())))));let bi=0,bv=-1e9;eligible.forEach(i=>{const v=Math.log(Math.max(W[i],1e-9))+g[i];if(v>bv){bv=v;bi=i;}});return {i:bi,g};}
 /* the pocket race: each rusher beats his block after a time with a constant chance per moment (his rate set by how good a
    rusher he is against his blocker), never before about 0.85 s. The rates are scaled so that the chance of anyone
    winning before the ball comes out is exactly the play's pressure odds */
@@ -8913,6 +8917,25 @@ const PB_RT={sl:['slant:6','slant:6','slant:5','flat:2','block'],stk:['go:20','h
   smh:['hitch:5','hitch:5','corner:13','seam:12','check:2'],crl:['comeback:14','comeback:14','seam:15','curl:8','block'],crs:['go:20','go:20','cross:7','drag:2','check:2'],
   pax:['post:17','cross:12','cross:10','flat:3','fake'],bot:['go:18','cross:13','flat:3','drag:4','fake'],rol:['go:18','out:9','flat:3','curl:7','block'],
   vrt:['go:22','go:22','seam:20','seam:18','check:2'],pst:['post:20','go:24','dig:14','block','fake'],go:['go:24','go:24','curl:10','block','block'],mil:['post:18','go:22','dig:14','block','check:2']};
+// Resolve personnel and pickup adjustments once for both official reads and field routes.
+function pbRouteSpec(route,slot,fbOn,te2On,empty,blitz){
+  let x=route||'block';
+  if(slot===2&&fbOn&&!/block|fake/.test(x))x='flat:2';
+  if(slot===2&&te2On&&/drag|cross|slant/.test(x))x='stick:5';
+  if(slot===4&&blitz&&!/screen|swing|fake/.test(x))x='block';
+  if(slot===4&&empty&&/block|fake|check|swing|screen/.test(x))x='slant:5';
+  return x;
+}
+function pbReadSlots(c,f,bz,tg){
+  const routes=PB_RT[c],p=PB_OF[f]?.p,blitz=bz!=='0'&&bz!=='sim',idx=[];
+  for(let i=0;i<tg.length;i++){
+    const spec=pbRouteSpec(routes?.[i],i,['21','22','23'].includes(p),p==='12'||p==='13',f==='emp',blitz);
+    if(!/^(block|fake|stalk)$/.test(spec)&&PB_PASS[c].w[i]>0)idx.push(i);
+  }
+  // In a depleted lineup a stand-in can run his assigned route. Never invent a route for a blocker.
+  const active=idx.filter(i=>tg[i]?.id>=0);
+  return active.length?active:idx;
+}
 const pbStr=(f,c,d)=>`${f}.${c}.${d.fr}.${d.cv}.${d.bz}`;
 /* read back a play's call (older plays have none) */
 function pbOf(p){const s=p&&p.m&&p.m.pc;if(!s)return null;const a=s.split('.');return {f:a[0],c:a[1],fr:a[2],cv:a[3],bz:a[4],ck:a[5]==='a'};}
@@ -9510,7 +9533,7 @@ function simGameCore(g,playoff,st){
     let kf=null,kfDecl=null;
     if(!g.asg&&ret>=8&&R()<clamp(.032+ret*.0007,.032,.085)){
       const retSide=R()<.72,F=Math.round(c0+ret*(.25+.6*R())),SR=sides[retSide?recv:1-recv].r.st1;
-      const pl=fpick(retSide?[...SR.S,...SR.CB,...SR.LB]:[...SR.LB,...SR.S],(x,i)=>1);
+      const pl=fpick(retSide?[...SR.S,...SR.CB,...SR.LB].filter(p=>p&&p.id!==rt.id):[...SR.LB,...SR.S],(x,i)=>1);
       if(pl&&F>=4&&F<=96){const what=retSide?(R()<.7?'illegal block in the back':'holding'):'holding',sd=retSide?recv:1-recv;
         if(retSide){const y=Math.min(10,Math.floor(F/2));kf={F,y,pl,what,sd,yl:F-y,run:F-c0};}
         else{const y=Math.min(10,Math.floor((100-F)/2));
@@ -9874,7 +9897,8 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           meta={pb:{by:b.by.id,rec:b.rec.id,k:0,dy:b.dy,lane:b.lane,s:b.s,ret,td:td?1:0}};inv.push([b.by,.5]);
           if(td){txt=`${possN(pname(pu))} punt is BLOCKED by ${pname(b.by)} — scooped up by ${pname(b.rec)}`;turnover(100-b.s);retTD={s:pos,p:b.rec,y:b.s,k:'blocked punt'};}
           else{txt=`${possN(pname(pu))} punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}${ret>0?`, returned ${ret}`:''}`;turnover(100-b.s+ret);
-            const cv2=[...S.OL,S.RB[0],S.TE[0],pu].filter(x=>x&&x.id>=0);if(ret>0&&cv2.length)add(wpick(cv2,cv2.map(x=>Math.pow((av(x,'spd')*.5+av(x,'str')*.5)/65,2))),'tk',1);}}}
+            const cv2=[...S.OL,S.RB[0],S.TE[0],pu].filter(x=>x&&x.id>=0);if(ret>0&&cv2.length)add(wpick(cv2,cv2.map(x=>Math.pow((av(x,'spd')*.5+av(x,'str')*.5)/65,2))),'tk',1);}}
+        meta.pb.snapT=b.snapT;}
       // An inside-20 ends short of the 20, not on it. Credit the
       // unpenalized return endpoint, before enforcement yards are added.
       else if(cbOff&&sh&&land>=100){txt=pname(pu)+' shanks the punt into the end zone, touchback';add(pu,'pnY',100-yl);mx(pu,'pnL',100-yl);turnover(20);}
@@ -9895,7 +9919,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           const c=100-land;add(rt,'prt',1);inv.push([rt,1]);
           /* a foul during the return: the return team's block in the back or hold (10 yards from the spot of the foul),
              or the coverage team's hold (accepted when it improves on the return, otherwise declined) */
-          const rf=!ikDecl&&!g.asg&&rr>=5&&R()<clamp(.032+rr*.0009,.032,.08)?(()=>{const retSide=R()<.72,F=Math.round(c+Math.min(rr,95-c)*(.25+.6*R())),pl=fpick(retSide?[...DS.S,...DS.CB,...DS.LB]:[...S.LB,...S.S],()=>1);return pl&&F>=4&&F<=96?{F,pl,retSide,what:retSide?(R()<.7?'illegal block in the back':'holding'):'holding',sd:retSide?1-pos:pos}:null;})():null;
+          const rf=!ikDecl&&!g.asg&&rr>=5&&R()<clamp(.032+rr*.0009,.032,.08)?(()=>{const retSide=R()<.72,F=Math.round(c+Math.min(rr,95-c)*(.25+.6*R())),pl=fpick(retSide?[...DS.S,...DS.CB,...DS.LB].filter(p=>p&&p.id!==rt.id):[...S.LB,...S.S],()=>1);return pl&&F>=4&&F<=96?{F,pl,retSide,what:retSide?(R()<.7?'illegal block in the back':'holding'):'holding',sd:retSide?1-pos:pos}:null;})():null;
           if(rf&&rf.retSide&&c+rr>=100)rr=Math.min(rr,98-c);
           if(!(rf&&rf.retSide)&&(c+rr>=100||(brk&&R()<clamp(.2+(rv-80)*.008-cov*.004,.06,.4)))){add(rt,'prY',100-c);add(rt,'prT',1);txt=`${pname(pu)} punts ${net} yards, fielded by ${pname(rt)}`;turnover(c);retTD={s:pos,p:rt,y:100-c,k:'punt'};}
           else{
@@ -10083,12 +10107,13 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           /* corners and safeties: man and zone skills, speed and burst to recover deep, press and quick feet short, recognition and awareness in between.
              Linebackers covering a back or tight end: zone drops, recognition and awareness, the speed to carry him */
           const Cv0=x=>x.pos==='LB'?(dp==='d'?rel(x,'spd')*.5+rel(x,'zcv')*.35+rel(x,'acc')*.15:dp==='s'?rel(x,'zcv')*.3+rel(x,'prc')*.2+rel(x,'awr')*.3+rel(x,'spd')*.1+rel(x,'agi')*.1:rel(x,'zcv')*.4+rel(x,'prc')*.2+rel(x,'awr')*.25+rel(x,'spd')*.15)
-            :dp==='d'?rel(x,'spd')*.32+rel(x,'acc')*.1+rel(x,'mcv')*.33+rel(x,'zcv')*.25:dp==='s'?rel(x,'mcv')*.3+rel(x,'prs')*.2+rel(x,'zcv')*.25+rel(x,'agi')*.15+rel(x,'acc')*.1:rel(x,'mcv')*.33+rel(x,'zcv')*.33+rel(x,'prc')*.24+rel(x,'awr')*.1;
+            :dp==='d'?rel(x,'spd')*.32+rel(x,'acc')*.1+rel(x,'mcv')*.33+rel(x,'zcv')*.25:dp==='s'?rel(x,'mcv')*.3+rel(x,x.pos==='S'?'prc':'prs')*.2+rel(x,'zcv')*.25+rel(x,'agi')*.15+rel(x,'acc')*.1:rel(x,'mcv')*.33+rel(x,'zcv')*.33+rel(x,'prc')*.24+rel(x,'awr')*.1;
           /* at the line: a receiver's release against a corner's jam (press skill and strength) */
           const Rv=x=>{if(snapBoost)return Rv0(x);const k=x.id+dp;let v=RVM.get(k);if(v==null){v=Rv0(x);RVM.set(k,v);}return v;},Cv=x=>{if(snapBoost)return Cv0(x);const k=x.id+dp;let v=CVM.get(k);if(v==null){v=Cv0(x);CVM.set(k,v);}return v;};
           const jamF=(x,c)=>c.pos==='CB'?(rel(x,'rls')-(rel(c,'prs')*.8+rel(c,'str')*.2))*.35:0;
           /* the read: an aware quarterback works to the receiver who has beaten his man; a poor reader locks onto his first look.
              A back who catches the ball well is a real option, more so as the outlet under pressure */
+          const readsForCall=pbReadSlots(pcn,pf,pd.bz,tg);
           const mus=tg.map((x,i)=>{const c=cvOf(i);return Rv(x)-Cv(c)+jamF(x,c);}),edge=mus.map((v,i)=>v-(tg[i].ovr-cvOf(i).ovr)),mm=edge.reduce((a,b)=>a+b,0)/edge.length,rk=clamp((qv('awr')-58)*.0025,0,.1)*(hur?.5:1);
           // A passer who still has a pocket can run if the routes stay covered.
           // Check all eligible reads, not a future throw result. The same rule
@@ -10096,7 +10121,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           const mobility=av(qb,'spd')*.45+av(qb,'acc')*.35+av(qb,'agi')*.20;
           if(!hur&&!FR0.v?.press&&mobility>75){
             let best=-Infinity,reads=0;
-            for(let i=0;i<tg.length;i++)if(tg[i]?.id>=0&&tw[i]>0&&PC.w[i]>0){
+            for(const i of readsForCall)if(tg[i]?.id>=0&&tw[i]>0){
               best=Math.max(best,mus[i]);reads++;
             }
             const leadScr=dp==='s'?.57:dp==='d'?1:.8;
@@ -10105,7 +10130,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
             }
           }
           const rbW=tg[4]&&tg[4].id>=0?Math.exp(clamp((av(tg[4],'cth')-tg[4].ovr)*.04,-.6,.6))*(hur?1.6:1):1;
-          const fs=tg.map(fit),fm=fs.reduce((a,b)=>a+b,0)/fs.length,TWv=capW(tw.map((x,i)=>x*roleW[i]*PC.w[i]*Math.exp(clamp((fs[i]-fm)*.45,-.45,.45))*Math.exp(clamp((edge[i]-mm)*rk,-.6,.6))*(i===4?rbW:1)),.29),FG=FE?feGum(TWv):null,t=FG?tg[FG.i]:wpick(tg,TWv),ti=tg.indexOf(t),cv=cvOf(ti);
+          const fs=tg.map(fit),fm=fs.reduce((a,b)=>a+b,0)/fs.length,TWv=capW(tw.map((x,i)=>x*roleW[i]*PC.w[i]*Math.exp(clamp((fs[i]-fm)*.45,-.45,.45))*Math.exp(clamp((edge[i]-mm)*rk,-.6,.6))*(i===4?rbW:1)),.29),FG=FE?feGum(TWv,readsForCall):null,ti=FG?FG.i:wpick(readsForCall,readsForCall.map(i=>TWv[i])),t=tg[ti],cv=cvOf(ti);
           if(FG){FE.o.g=FG.g.map(x=>Math.round(x*10)/10);FE.o.ti=FG.i;}
           const mu=mus[ti],cvq=Cv(cv)-72;
           /* when he is covered, it comes down to the catch in traffic (or the spectacular one deep) */
@@ -36167,8 +36192,7 @@ function fvBuild(g,i,ko,pp){
     if(cover.get(O.W[2])===D.N&&D.N.u<2)cover.set(O.W[2],D.S[1]);
     /* (the playbook) routes as called: kind and depth for each man, run at his own route speed, with a real break */
     const RTS=PCF&&PB_RT[pcn]?PB_RT[pcn]:null,rcv5=[O.W[0],O.W[1],O.W[2],O.TE,O.RB];
-    const spec=a=>{if(!RTS)return null;let x=RTS[rcv5.indexOf(a)]||'block';if(a===O.W[2]&&fbOn&&!/block|fake/.test(x))x='flat:2';if(a===O.W[2]&&te2On&&/drag|cross|slant/.test(x))x='stick:5';
-      if(a===O.RB&&(bz||S.bzX.length)&&!/screen|swing|fake/.test(x))x='block';if(a===O.RB&&emp&&/block|fake|check|swing|screen/.test(x))x='slant:5';return x;};
+    const spec=a=>{if(!RTS)return null;const i=rcv5.indexOf(a);return pbRouteSpec(RTS[i],i,fbOn,te2On,emp,!!(bz||S.bzX.length));};
     const inwOf=a=>a.v>0?-1:1,vClamp=v=>clamp(v,2.6-by,FV_FW-2.6-by);
     /* the shape of a route to depth d from where he lines up: the points he runs through, and whether he settles in a spot */
     const geo=(kind,d,a)=>{const v0=a.v,iw=inwOf(a),u0=a.u;let P,sit=false;
