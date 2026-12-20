@@ -4488,6 +4488,12 @@ main:has(>.wb){padding-bottom:0}
 .gw-prime-proof .gp-value{font:825 clamp(13px,3.2vw,19px)/1.2 var(--display,sans-serif);font-variant-numeric:tabular-nums;color:#fff;overflow-wrap:anywhere;min-width:0}
 .gw-prime-proof .gp-label{font:750 10.5px/1.2 var(--body,system-ui,sans-serif);letter-spacing:.025em;color:#c6d5e1;overflow-wrap:anywhere;min-width:0}
 .gw-prime-proof .gp-note{color:#dce7ef;background:#101b26;margin:0;padding:6px 9px 8px;font:500 12px/1.3 var(--body,system-ui,sans-serif);overflow-wrap:anywhere}
+.gw-setup-tape{margin:0;padding-top:0!important;overflow:hidden}
+.gw-setup-tape figcaption{margin:0 -10px 10px;padding:9px 12px;text-align:center;background:linear-gradient(102deg,color-mix(in srgb,var(--ca) 33%,var(--panel)),color-mix(in srgb,var(--cn) 33%,var(--panel)));border-bottom:1px solid var(--line);font:800 14px/1.25 var(--display);text-transform:uppercase;letter-spacing:.13em;color:var(--ink)}
+.gw-setup-tape .fx-th{margin-bottom:7px}
+.gw-setup-tape .fx-tr{grid-template-columns:minmax(0,1fr) minmax(85px,1.25fr) minmax(0,1fr);padding:7px 0}
+.gw-setup-tape .fx-tr span{text-align:center;line-height:1.2}
+.gw-setup-tape .fx-tr b{font-variant-numeric:tabular-nums}
 .gw-comparison .fx-th>span{align-self:center;letter-spacing:.04em;font-size:14px}
 .gw-comparison .fx-th button b{font-size:14px;letter-spacing:.02em}
 .gw-comparison .fx-tr span{font-size:11.5px;letter-spacing:.03em}
@@ -5200,7 +5206,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(max-width:400px){.top .wrap{--tm-gap:4px}}
 @media(max-width:355px){.top .gmWallet button{padding-inline:1px}}
 /* Keep the four numbers on one baseline; give the money column a separate shoulder. */
-.top .topStats{display:grid;grid-template-columns:repeat(3,max-content) max-content;align-items:center;justify-content:end;gap:clamp(7px,1.8vw,16px);flex:none}
+.top .topStats{display:grid;--top-stat-gap:clamp(7px,1.8vw,16px);grid-template-columns:repeat(2,max-content) max-content;align-items:center;justify-content:end;gap:var(--top-stat-gap);flex:none}
+.top .topRosterLink{display:grid;grid-template-columns:repeat(2,max-content);align-items:center;gap:var(--top-stat-gap);min-height:44px;padding:0;border:0;border-radius:6px;background:none;color:inherit}
+.top .topRosterLink:focus-visible{outline-color:var(--ink);outline-offset:2px}
+@media(hover:hover){.top .topRosterLink:hover{background:var(--surface2)}.top .topRosterLink:hover .topMetricLabel{text-decoration:underline;text-underline-offset:2px}}
 .top .topStats .gmWallet{display:contents}
 .top .topStats .topMetric{min-width:25px;padding-inline:0}
 .top .topStats .topCap{border-inline-start:1px solid var(--line);padding-inline-start:clamp(7px,1.5vw,13px);justify-items:end;text-align:end}
@@ -5208,7 +5217,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .top .topStats .topCap .topMetricLabel{justify-self:end}
 .top .topStats .topCap .num{text-align:end}
 @media(max-width:400px){
-  .top .topStats{gap:clamp(5px,1.45vw,7px)}
+  .top .topStats{--top-stat-gap:clamp(5px,1.45vw,7px)}
   .top .topStats .topCap{padding-inline-start:6px}
 }
 @media(max-width:355px){
@@ -22364,9 +22373,9 @@ function renderInner2(){
   if(G.jobs){renderJobs();return;}
   if(G.back){renderBack();return;}
   $('top').hidden=false;$('tabs').hidden=false;document.body.classList.add('hastop');
-  const t=T(G.user),room=capRoom(G.user);
+  const t=T(G.user),room=capRoom(G.user),ovr=Math.round(teamRatings(G.user).ovr),capLabel=money(room);
   setHTML($('top'),`<div class="wrap"><button class="hbtn" data-act="admin" aria-label="Front office menu">${badge(t)}</button><div class="tt"><div class="tname">${t.city} ${t.name}</div><div class="tsub">${phaseLabel()}${['regular','playoffs','done'].includes(G.phase)?` · ${t.w}–${t.l}`:''}</div></div>
-    <div class="topStats" role="group" aria-label="Team balances">${walletTop(t)}<div class="caproom tovr topMetric"><div class="eyebrow topMetricLabel">OVR</div><div class="num">${Math.round(teamRatings(G.user).ovr)}</div></div><div class="caproom topMetric topCap"><div class="eyebrow topMetricLabel">Cap Room</div><div class="num ${room<0?'neg':''}">${money(room)}</div></div></div></div><div class="hash"></div>`);
+    <div class="topStats" role="group" aria-label="Team balances">${walletTop(t)}<button type="button" class="topRosterLink" data-act="myRoster" aria-controls="main" aria-label="Open My Roster, team OVR ${ovr}, cap room ${capLabel}" ${UI.sheet?'disabled':''}><span class="caproom tovr topMetric"><span class="eyebrow topMetricLabel">OVR</span><span class="num">${ovr}</span></span><span class="caproom topMetric topCap"><span class="eyebrow topMetricLabel">Cap Room</span><span class="num ${room<0?'neg':''}">${capLabel}</span></span></button></div></div><div class="hash"></div>`);
   const alert=!!rosterIssue(G.phase==='final');
   setHTML($('tabs'),`<div class="wrap">${['history','league','home','team','market'].map(k=>`<button class="tab ${UI.tab===k?'on':''}" data-act="tab" data-v="${k}" aria-label="${k}"${UI.tab===k?' aria-current="page"':''}>${ICONS[k]}${k}${k==='team'&&alert?'<span class="dot"></span>':''}</button>`).join('')}</div>`);
   const m=({home:renderHome,team:renderTeamTab,league:renderLeague,market:renderMarketTab,history:renderHistory}[UI.tab]||renderHome)();
@@ -24908,6 +24917,7 @@ function gotwStory(wk,P){
   x.fx.home=[dates.filter(r=>r.w).length,dates.filter(r=>!r.w).length];
   const draft={body:x.body,lay:x.lay};
   gotwPackage(Object.assign(x,{y:G.year}),{A,H,wk,QA,QH,C,st});
+  x.fx.setupV=1;
   return mkStory(gotwMagazine(x,draft,Hy?.support));
 }
 /* weeks 2-15: chosen when the week before is written up, and set at the top of that week's Wire */
@@ -25340,6 +25350,70 @@ function gotwPrimeVisual(k,F,A,H,ca,ch){
   return `<figure class="fx-card gw-prime-proof" style="--ca:${ca};--ch:${ch}" aria-label="${e(title)}"><figcaption class="gp-title">${e(title)}</figcaption><div class="gp-teams">${club(A)}<span class="gp-at" aria-hidden="true">at</span>${club(H)}</div>${rows.map(([l,a,h])=>`<div class="gp-row" aria-label="${e(l)}: ${e(cn(A))} ${e(a)}; ${e(cn(H))} ${e(h)}" role="group"><b class="gp-value" aria-hidden="true">${e(a)}</b><span class="gp-label" aria-hidden="true">${e(l)}</span><b class="gp-value" aria-hidden="true">${e(h)}</b></div>`).join('')}${typeof p.note==='string'&&p.note.trim()?`<p class="gp-note">${e(p.note)}</p>`:''}</figure>`;
 }
 function magStars(F,lay,i){const a=F.stars[i];return F.mag&&lay?.includes('qbs')?a.filter(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]):a;}
+// No live standings, lines, rosters or results are used in this feature.
+function gotwActiveIssue(x){
+  const F=x?.fx;
+  return !!(F&&x.k==='gotw'&&x.y===G.year&&G.phase==='regular'&&x.wk===G.week+1&&
+    G.sched[x.wk-1]?.some(g=>!g.played&&g.id===x.gid&&F.a===g.a&&F.h===g.h));
+}
+function gotwSetupEnabled(x){return !!(x.fx?.setupV||gotwActiveIssue(x));}
+function gotwSetupRows(F){
+  const valid=v=>typeof v==='string'&&v.trim()&&v!=='—'||typeof v==='number'&&Number.isFinite(v);
+  const rows=Array.isArray(F.tape)?F.tape.filter(r=>Array.isArray(r)&&valid(r[1])&&valid(r[2])):[];
+  const keep=new Set(['Record','Last season','Power rank','Points per game','Points allowed','Offense','Defense']);
+  if(rows.some(r=>r[0]==='Points per game')&&rows.some(r=>r[0]==='Points allowed')){
+    keep.delete('Offense');keep.delete('Defense');
+  }
+  return rows.filter(r=>keep.has(r[0])).slice(0,5);
+}
+function gotwSetupCopy(x){
+  const F=x.fx||{},A=T(F.a),H=T(F.h),nm=t=>DUPC[t.city]?'the '+cn(t):cn(t);
+  const rows=gotwSetupRows(F);
+  const get=k=>rows.find(r=>r[0]===k)?.slice(1,3);
+  const nums=k=>{const r=get(k);return r?.every(v=>v!==''&&Number.isFinite(Number(v)))?r.map(Number):null;};
+  const scored=nums('Points per game'),allowed=nums('Points allowed');
+  if(scored&&allowed){
+    const ppg=v=>v.toFixed(1),iedge=scored[0]>=scored[1]?0:1,dedge=allowed[0]<=allowed[1]?0:1;
+    const by=i=>i?H:A,verb=t=>vb(t,'has','have');
+    if(Math.abs(scored[0]-scored[1])<=3&&Math.abs(allowed[0]-allowed[1])>=4){
+      const t=by(dedge),o=by(1-dedge);
+      return `The offenses have scored at a similar pace, but the defenses have not. ${cn(t)} ${verb(t)} allowed ${ppg(allowed[dedge])} points per game to ${ppg(allowed[1-dedge])} for ${cn(o)}. Can ${cn(o)} keep it close if the scoring pace slows?`;
+    }
+    const t=by(iedge),o=by(1-iedge),record=get('Record'),tied=record&&record[0]===record[1];
+    if(Math.abs(scored[0]-scored[1])>=3&&!x.dek?.includes(ppg(scored[iedge])))
+      return `${tied?`Both teams are ${record[0]}, but `:'The scoring edge belongs to '}${cn(t)} ${tied?vb(t,'has scored','have scored'):'at'} ${ppg(scored[iedge])} points a game to ${ppg(scored[1-iedge])} for ${cn(o)}. Can ${nm(o)} finish drives often enough to keep up?`;
+    return `${cn(by(dedge))} ${verb(by(dedge))} allowed ${ppg(allowed[dedge])} points per game entering this one. Watch whether ${cn(by(1-dedge))} can sustain drives against that defense without having to chase the score.`;
+  }
+  const offense=nums('Offense'),defense=nums('Defense'),previous=get('Last season');
+  if(offense&&defense){
+    const i=offense[0]-defense[1]>=offense[1]-defense[0]?0:1,t=i?H:A,o=i?A:H;
+    return `${cn(t)} ${vb(t,'brings','bring')} an offense rated ${offense[i]} against ${possT(o)} defense, rated ${defense[1-i]}. ${previous?`Last season, ${cn(A)} went ${previous[0]} and ${cn(H)} went ${previous[1]}.`:'Watch whether that offense can stay out of long-yardage situations.'}`;
+  }
+  const rec=get('Record'),rank=get('Power rank');
+  if(rec&&rank)return `${cn(A)} (${rec[0]}) carries the Wire’s ${rank[0]} power ranking on the road against ${nm(H)} (${rec[1]}, ranked ${rank[1]}). Watch which side can dictate the game early.`;
+  return '';
+}
+function gotwSetupTape(x,F,A,H){
+  const rows=gotwSetupRows(F),[ca,ch]=gwPair(A,H),e=pressEsc;
+  const label={'Last season':'Last season W–L','Power rank':'Power ranking','Points per game':'Scored per game','Points allowed':'Allowed per game','Offense':'Offense rating','Defense':'Defense rating'};
+  const club=t=>`<button type="button" data-act="team" data-v="${t.id}">${badge(t,'lg')}<b>${e(cn(t))}</b></button>`;
+  return `<figure class="fx-card fx-tape gw-comparison gw-setup-tape" style="--ca:${ca};--cn:${ch}"><figcaption>Tale of the Tape</figcaption>
+  <div class="fx-th">${club(A)}<span>at</span>${club(H)}</div>
+  ${rows.map(([l,a,h,w])=>`<div class="fx-tr" role="group" aria-label="${e(label[l]||l)}: ${e(cn(A))} ${e(String(a))}; ${e(cn(H))} ${e(String(h))}"><b class="${w===1?'w':''}">${e(String(a))}</b><span>${e(label[l]||l)}</span><b class="${w===2?'w':''}">${e(String(h))}</b></div>`).join('')}</figure>`;
+}
+function gotwLeanRematchCopy(x,s){
+  if(!['series','reversal','postseason','rematch','playoff-rematch','history'].includes(x.fx?.prime?.k))return s;
+  // The matchup card already shows the venue. Remove only stock closing lines.
+  const venue=/Now the teams meet in the regular season, with [^.!?]+ at home\./i;
+  if(venue.test(s)){
+    const rows=x.fx.prime?.h2h||x.fx.h2h||[];
+    const prior=rows.slice().reverse().find(r=>r[0]<x.y&&r[2]>=0&&Number.isInteger(r[4])&&Number.isInteger(r[5]));
+    const gap=prior?Math.abs(prior[4]-prior[5]):0,loser=prior?T(prior[4]>prior[5]?x.fx.a:x.fx.h):null;
+    return s.replace(venue,gap&&loser?(gap<=8?`That playoff game was decided by ${plz(gap,'point')}. Which side can create more separation this time?`:`The playoff margin was ${plz(gap,'point')}. For ${cn(loser)}, look for a tighter game before talk of payback.`):'').trim();
+  }
+  return s.replace(/ (?:The next test is whether [^.!?]+ (?:can win the matchup in [^.!?]+|can repeat it at home)|[^.!?]+ gets another shot in [^.!?]+|This time they meet in [^.!?]+)\.$/i,'');
+}
+
 function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(F.h),ca=gwCol(A),ch=gwCol(H);
   if(k.startsWith('prime:')){
     const p=F.prime;
@@ -25406,6 +25480,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
       }).join(''),'vz-std');
   }
   if(k==='tape'&&F.tape){
+    if(gotwSetupEnabled(x)&&gotwSetupRows(F).length)return gotwSetupTape(x,F,A,H);
     const focus=F.prime?.k;
     const lens={
       rank:['Power rank'],ranks:['Power rank'],home:[],unbeaten:['Power rank'],division:['Power rank'],rivalry:[],history:[],rematch:[],reunion:[],revenge:[],
@@ -26682,10 +26757,13 @@ function wirePlan(x){
     lay.unshift('h:'+(lay.includes('h:'+title)?'The story':title));
   }
   const returnPreviewCopy=new Map();
-  if(x.k==='gotw'&&x.fx){let head='',at=-1,copy='';
+  if(x.k==='gotw'&&x.fx){
+    const setup=gotwSetupEnabled(x);
+    if(setup){const t=lay.indexOf('tape'),line=gotwSetupCopy(x);if(t===1&&line)lay.splice(t,0,'copy:'+line);}
+    let head='',at=-1,copy='';
     for(let i=0;i<lay.length;i++){const key=lay[i];
       if(key.startsWith('h:')){head=key.slice(2);at=i;copy='';continue;}
-      if(/^p\d+$/.test(key)){copy+=' '+(B[+key.slice(1)]||'');continue;}
+      if(/^p\d+$/.test(key)){const p=B[+key.slice(1)]||'';copy+=' '+p;const trimmed=setup?gotwLeanRematchCopy(x,p):p;if(trimmed!==p)returnPreviewCopy.set(key,trimmed);continue;}
       if(key==='duel'&&(/^(Under center|The quarterbacks)$/i.test(head)||/the quarterbacks|under center|quarterback blinks first/i.test(copy)||/ vs\. /i.test(head))){
         lay[i]='legacyQbs:'+i;returnPreviewCopy.set(lay[i],{qbs:gwFiledQbs(x,head+' '+copy)});}
       if(key==='form'&&/^(How Week \d+ went|The first meeting|Week \d+, revisited|The first time)$/i.test(head))lay[i]='meeting';
@@ -29119,6 +29197,7 @@ document.addEventListener('keydown',e=>{
 function renderSheet(){
   if(!UI.sheet)UI.sheetStack=[];
   const s=UI.sheet,el=$('sheet'),panel=$('sheetPanel');
+  const rosterLink=$('top')?.querySelector('.topRosterLink');if(rosterLink)rosterLink.disabled=!!s;
   if(!panel._ae){panel._ae=1;panel.addEventListener('animationend',e=>{if(e.target===panel&&!panel.classList.contains('out'))settleSVG(panel);});}
   if(!s){
     // A second dismissal can arrive during the child-to-parent transition.
@@ -39507,7 +39586,7 @@ window.addEventListener('pagehide',saveOnLeave);
 /* taps that only open or flip a sheet: nothing on the page beneath changes */
 const SHEET_ACTS=new Set(['asgSide','player','team','game','story','book','txOpen','gm','franchise','gameTab','boxTeam','bkTab','bkSide','ptab']);
 /* taps that only move around the app: no league data changes, so there is nothing to save */
-const VIEW_ACTS=new Set([...SHEET_ACTS,'noop','close','hofMore','awView','tab','homeTab','seg','teamTab','myTab','mkt','faTab','histView','recScope','hofPos','awK','chip','tview','tside','txf','offTab','scor','inactAll','frAll','faAll','ybyAll','txAll','admin','menuContinue','wrapNav','wrapSkip','wrapAgain','retireAsk','retireNo']);
+const VIEW_ACTS=new Set([...SHEET_ACTS,'noop','close','hofMore','awView','tab','myRoster','homeTab','seg','teamTab','myTab','mkt','faTab','histView','recScope','hofPos','awK','chip','tview','tside','txf','offTab','scor','inactAll','frAll','faAll','ybyAll','txAll','admin','menuContinue','wrapNav','wrapSkip','wrapAgain','retireAsk','retireNo']);
 /* heavy taps (simulating a week, a round, a whole season): show the press first, then do the work, so the button never feels dead */
 const BUSY_ACTS=new Set(['play','watch','playRound','watchRound','simToPick','kickoff','startOff','faDone','autoDraft']);
 function handleCareerAction(a,v,k,el,id){
@@ -39695,7 +39774,11 @@ function handleTradeAction(a,v,k,el,id){
 }
 function handleNavigationAction(a,v,k,el,id){
   switch(a){
-    case 'tab':if(v===UI.tab&&!UI.sheet){try{window.scrollTo({top:0,behavior:'smooth'});document.body.scrollTo({top:0,behavior:'smooth'});}catch(e){/* harmless: smooth scrolling is cosmetic */}return;}   /* already here: no redraw, so the story carousel keeps its place */
+    case 'myRoster':
+      UI.myTab='team';
+      v='team';
+      // Use the same tab navigation and scroll behavior as the Team button.
+    case 'tab':if(a==='tab'&&v===UI.tab&&!UI.sheet){try{window.scrollTo({top:0,behavior:'smooth'});document.body.scrollTo({top:0,behavior:'smooth'});}catch(e){/* harmless: smooth scrolling is cosmetic */}return;}   /* already here: no redraw, so the story carousel keeps its place */
       UI.tab=v;UI.sheet=null;UI.sheetStack=[];window.scrollTo(0,0);break;
     case 'asgRosters':openSheet({type:'asg'});break;
     case 'asgSide':UI.asgSide=+v;break;
@@ -39752,7 +39835,7 @@ registerActionGroup(handleHonorsAction,'coverOpen coverClose coverYear awView aw
 registerActionGroup(handleBroadcastAction,'replay liveSpeed liveReplay livePause liveSkip liveClose liveTab liveTeam liveCoachAuto liveCoachCall');
 registerActionGroup(handlePersonnelAction,'dtab fixRoster skills skBuy letgo negOpen extOpen negSubmit optEx negReset faOffer faSubmit faDone faAll release releaseNo releaseYes');
 registerActionGroup(handleTradeAction,'deadlineGo offer ask tradeWith tgl tglp tview txf txAll txOpen getOffers offAccept offDecline offCounter propose clearTrade tside');
-registerActionGroup(handleNavigationAction,'tab asgRosters asgSide histView stConf inact myTab relV homeTab gameTab faTab inactAll boardRd prosAll ptab mkt franchise gm offTab teamTab story scor frAll ybyAll recScope boxTeam chip seg player game drTab book bkTab bkSide team close');
+registerActionGroup(handleNavigationAction,'tab myRoster asgRosters asgSide histView stConf inact myTab relV homeTab gameTab faTab inactAll boardRd prosAll ptab mkt franchise gm offTab teamTab story scor frAll ybyAll recScope boxTeam chip seg player game drTab book bkTab bkSide team close');
 /* A press animation or confirmation can consume a tap before it reaches a
    domain action. Calling without an element deliberately bypasses animation. */
 // Watch and Quick Sim advance the same calendar. Lock the pending press
@@ -39879,6 +39962,7 @@ function act(a,v,k,el){
   // The opaque broadcast owns the active season transaction. Ignore stale
   // background keyboard/button events, while permitting broadcast views.
   if(coachCareer&&!COACH_LIVE_ACTIONS.has(a))return;
+  if(a==='myRoster'&&(!G||G.user==null||G.user<0||UI.menu||UI.sheet||UI.live||advancePending||sbRun||$('top')?.hidden||document.querySelector('.pg-ov:not(.out)')))return;
   const lotteryAction=LOTTERY_ACTS.has(a);
   if(lotPending()!==lotteryAction)return;  /* no background actions during the lottery; ignore stale lottery taps after it */
   if(!runActionPress(a,v,k,el))return;
