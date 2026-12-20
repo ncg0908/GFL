@@ -2529,7 +2529,7 @@ span.coinFigure>.cxGold i{flex:none;min-width:14px;min-height:14px}
 .ax-ta2 .coinFigure,.row .coinFigure{font-size:18px}
 .pkb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--surface);font-family:var(--display);font-weight:800;font-size:13px}
 .pkb.big{width:40px;height:40px;font-size:16px}
-.pkb.tx-pick-origin{background:var(--tx-origin);color:var(--tx-origin-ink)}
+.row.tx-pick{grid-template-columns:30px minmax(0,1fr)}
 .prow{grid-template-columns:24px 30px minmax(0,1fr) auto}
 .jo-board .jo-compare .coinFigure{font-size:clamp(12px,3.6vw,15px)}
 .jo-board .jo-compare .coinFigure>.cxGold{gap:3px}
@@ -29175,9 +29175,9 @@ function txView(){
 }
 function txPickRow(k,sender){
   const orig=tradePickOrigin(k,sender),team=orig==null?null:G.teams[orig],n=tradePickOverall(k,orig);
-  const c=/^#[0-9a-f]{6}$/i.test(team?.color||'')?team.color:null;
-  const accent=c?` style="--tx-origin:${c};--tx-origin-ink:${lumOf(c)>.179?"#000":"#fff"}"`:'';
-  return `<div class="row tx-pick" style="grid-template-columns:46px minmax(0,1fr)"><span class="pkb big${c?' tx-pick-origin':''}"${accent} title="${team?pressEsc(cn(team)+' original pick'):'Draft pick'}">R${k.rd}</span><div><div class="nm">${pressEsc(k.lbl||`${k.y} Round ${k.rd}`)}${n==null?'':` · No. ${n} overall`}</div></div></div>`;
+  const logo=team?badge(team,"sm"):`<span class="pkb">R${pressEsc(String(k.rd))}</span>`;
+  const meta=[team&&orig!==sender?"Via "+team.city:"",n!=null?`Pick No. ${n}`:""].filter(Boolean).join(" · ");
+  return `<div class="row prow tx-pick">${logo}<div style="min-width:0"><div class="nm">${pressEsc(`${k.y} Round ${k.rd}`)}</div>${meta?`<div class="meta">${pressEsc(meta)}</div>`:""}</div></div>`;
 }
 function txSheet(s){
   const x=(G.tx||[]).find(y=>y.id===s.id);if(!x||x.k!=='trade')return '';
