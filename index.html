@@ -2066,9 +2066,16 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .pg-sim .st-tk{height:clamp(34px,10vh,76px);animation:none}
 .pg-sim .st-tk.tka{top:calc(env(safe-area-inset-top) + clamp(12px,14vh,160px))}
 .pg-sim .st-tk.tkb{bottom:calc(env(safe-area-inset-bottom) + clamp(12px,14vh,160px))}
-.pg-sim .st-tk.tka .st-tr,.pg-sim .st-tk.tkb .st-tr{animation-name:pgTeamRail;animation-duration:22s}
-@keyframes pgTeamRail{from{transform:translateX(0)}to{transform:translateX(-33.333333%)}}
-.pg-sim .st-tl{width:clamp(34px,9vh,68px);height:clamp(34px,9vh,68px);opacity:.75}
+.pg-sim .st-tk{-webkit-mask-image:none;mask-image:none;contain:paint}
+.pg-sim .st-tk::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c121a,transparent 12%,transparent 88%,#0c121a)}
+.pg-sim .st-tk.tkb::after{background:linear-gradient(90deg,#080d13,transparent 12%,transparent 88%,#080d13)}
+.pg-sim .st-tk.tka .st-tr{animation:pgAGCRail 22s linear infinite}
+.pg-sim .st-tk.tkb .st-tr{animation:pgNGCRail 22s linear infinite}
+/* Two identical groups: -50% is exactly one full repeat, including the last gap. */
+@keyframes pgAGCRail{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes pgNGCRail{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+.pg-sim .st-tl{width:clamp(34px,9vh,68px);height:clamp(34px,9vh,68px);opacity:.68;filter:none}
+.pg-sim .st-tl img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-height:430px){
   .pg-sim .st-tk.tka{top:calc(env(safe-area-inset-top) + 6px)}
   .pg-sim .st-tk.tkb{bottom:calc(env(safe-area-inset-bottom) + 6px)}
@@ -2369,6 +2376,19 @@ to{opacity:1;transform:none}}
 .aw-final-ovr small{color:#dcc89c;font:750 9px/1 var(--display);letter-spacing:.08em}
 .aw-final-next.btn{margin:0;min-height:44px;font-size:clamp(15px,4.3vw,19px);text-align:center}
 @media(max-height:600px){.aw-final-stage{gap:8px}.aw-final-meta{display:none}}
+/* Winners' gallery: use the available safe height, with an antique-gold masthead. */
+#aw:has(.aw-final-stage){background:radial-gradient(ellipse at 50% 0%,#251b12 0%,#100e0c 37%,#080807 83%)!important}
+.aw-final-stage{--final-room:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:100%;min-height:0;justify-content:space-between;gap:clamp(7px,1.2dvh,13px);padding-block:clamp(10px,2dvh,20px);width:min(100%,570px)}
+.aw-final-head{grid-template-columns:auto minmax(0,1fr);gap:clamp(9px,3vw,16px);padding:5px 9px;border-block:1px solid #8f6c3b;background:radial-gradient(ellipse at 22% 0%,#3a2a17,#15120e 72%);box-shadow:inset 0 1px #eac07416,0 4px 14px #0006}
+.aw-final-mark{display:grid;place-items:center;width:clamp(49px,14vw,83px);height:clamp(49px,14vw,83px);flex:none}
+.aw-final-mark svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 5px #e6b05744)}
+.aw-final-head p{color:#d9b97d;letter-spacing:.14em}.aw-final-head h1{color:#fff1d1;font-size:clamp(25px,8vw,45px);margin-top:3px}
+.aw-final-list{flex:1 1 0;min-height:0;align-content:stretch;grid-auto-rows:minmax(min-content,1fr);gap:clamp(4px,.9dvh,8px);margin:0}
+.aw-final-row{height:100%;min-height:clamp(48px,calc((var(--final-room) - 213px) / 5),122px);column-gap:clamp(6px,2vw,12px);padding:4px clamp(6px,2.2vw,13px);border:1px solid #675137;border-inline-start:2px solid #bd965d;background:linear-gradient(103deg,#292017,#171613 60%,#121210);box-shadow:inset 0 1px #e7bc7010}
+.aw-final-row .aw-tux{width:clamp(32px,9.3vw,57px);height:clamp(32px,9.3vw,57px)}
+.aw-final-award{color:#e0be82}.aw-final-name{color:#fbefdb}.aw-final-data{display:grid;grid-template-columns:clamp(20px,6.5vw,36px) minmax(22px,auto) clamp(19px,5.2vw,31px);align-items:center;column-gap:3px}.aw-final-team{width:100%;min-width:0;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}.aw-final-team .badge{width:100%;height:100%;min-width:0;max-width:100%}.aw-final-team :is(svg,img){display:block;width:100%;height:100%;object-fit:contain}.aw-final-ovr{grid-column:2}.aw-final-delta{grid-column:3;justify-self:end;white-space:nowrap;font:800 clamp(10px,2.8vw,13px)/1 var(--display);color:#ded1ba}.aw-final-delta.sdu{color:#7fdaa0}.aw-final-delta.sdd{color:#ff9184}
+#aw .aw-final-next{margin:0;background:linear-gradient(#efc77f,#b48b48);color:#1e140b;border:1px solid #f8db9a;box-shadow:inset 0 1px #ffedc0,0 4px 12px #0007}
+@media(max-height:600px){.aw-final-mark{width:48px;height:48px}.aw-final-row{padding-block:3px}.aw-final-name{font-size:clamp(14px,4.4vw,20px)}}
 
 .needs{margin-top:12px}
 .needs-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
@@ -21954,6 +21974,14 @@ function renderInner2(){
 /* a long single word (a long surname) drops the name a size so it stays whole on the credential */
 const gmLong=v=>String(v||'').split(/\s+/).some(w=>w.length>10);
 /* The home splash and playoff sim share the same conference logo rails. */
+/* Reuse the home team art as plain images so the simulation does not drive
+   a masked/filter-heavy SVG track while running each weekly batch. */
+function playoffTicker(c,dir){
+  const teams=G.teams.filter(t=>t.conf===c);if(!teams.length)return '';
+  const group=`<div class="st-tg">${teams.map(t=>{const url=teamLogoURL(t.abbr);
+    return `<span class="st-tl">${url?`<img src="${url}" alt="" draggable="false">`:''}</span>`;}).join('')}</div>`;
+  return `<div class="st-tk ${dir}" aria-hidden="true"><div class="st-tr">${group}${group}</div></div>`;
+}
 function conferenceTicker(c,dir,copies=5){
   const teams=(G.teams||[]).filter(x=>x.conf===c);if(!teams.length)return '';
   const group=()=>`<div class="st-tg">${teams.map(x=>`<span class="st-tl">${logoSVG(x)}</span>`).join('')}</div>`;
@@ -37874,13 +37902,18 @@ function renderAwards(){
     const hof=hofClass(G.year).length>0;
     const winners=A.list.map(a=>{
       const c=a.c.find(x=>x.pid===a.win),title=AWARD_DEFS.find(d=>d[0]===a.k)?.[1]||a.k;
-      const p=c?pm.get(c.pid):null,t=c?T(c.tid):null,o=p?.ovr??c?.ovr;
+      const p=c?pm.get(c.pid):null,t=c?T(c.tid):null,o=p?.ovr??c?.ovr,d=Number.isFinite(p?.sd)?p.sd:0;
+      // The same signed season trend shown elsewhere already includes every
+      // award boost actually applied; don't add win/nomination bonuses again.
+      const dText=d?(d>0?'+':'−')+Math.abs(d):'';
       return `<li><${p?'button type="button" data-act="player" data-v="'+c.pid+'"':'div'} class="aw-final-row">
         ${c?face(c):'<span class="aw-tux" aria-hidden="true"></span>'}
         <span class="aw-final-copy"><span class="aw-final-award">${pressEsc(title)}</span><b class="aw-final-name">${pressEsc(c?.n||'Not awarded')}</b>${c&&t?`<small class="aw-final-meta">${pressEsc(c.pos+' · '+t.abbr)}</small>`:''}</span>
-        ${o!=null?`<span class="aw-final-ovr ${ovrCls(o)}"><strong>${o}</strong><small>OVR</small></span>`:''}</${p?'button':'div'}></li>`;
+        <span class="aw-final-data">${t?`<span class="aw-final-team" aria-hidden="true">${badge(t,'sm')}</span>`:''}
+          ${o!=null?`<span class="aw-final-ovr ${ovrCls(o)}"><strong>${o}</strong><small>OVR</small></span>`:''}
+          ${dText?`<span class="aw-final-delta ${d>0?'sdu':'sdd'}" aria-label="Season overall change: ${d>0?'plus':'minus'} ${Math.abs(d)}">${dText}</span>`:''}</span></${p?'button':'div'}></li>`;
     }).join('');
-    el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-final-stage"><header class="aw-final-head">${uniqSVG(TROPHY)}<div><p>Gridiron Honors · ${G.year}</p><h1>Your winners</h1></div></header>
+    el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-final-stage"><header class="aw-final-head"><span class="aw-final-mark" aria-hidden="true">${honorsLogo()}</span><div><p>Gridiron Honors · ${G.year}</p><h1>Your winners</h1></div></header>
       <ul class="aw-final-list" aria-label="Award winners">${winners}</ul>
       <button type="button" class="btn aw-btn aw-final-next" data-act="${hof?'hofOpen':'awFinish'}">Continue to ${hof?'the Hall of Fame':'the '+CUP}</button></div>`;
     el.scrollTop=0;el.querySelector('.aw-final-next')?.focus({preventScroll:true});return;
@@ -38531,7 +38564,7 @@ function runActionPress(a,v,k,el){
   }
   if(a==='simReg'&&el){
     const N=G.sched.length,w0=G.week,me=T(G.user),ov=document.createElement('div');ov.className='pg-ov pg-sim';ov.setAttribute('role','status');
-    ov.innerHTML=`${conferenceTicker(0,'tka',3)}${conferenceTicker(1,'tkb',3)}<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="transform:translateX(${(w0/N*100-100).toFixed(1)}%)"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
+    ov.innerHTML=`${playoffTicker(0,'tka')}${playoffTicker(1,'tkb')}<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="transform:translateX(${(w0/N*100-100).toFixed(1)}%)"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
     document.body.appendChild(ov);let n=0;
     const done=()=>{saveSoon();render();requestAnimationFrame(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),320);});};
     const step=()=>{try{if(G.phase!=='regular'||n++>=20||playWeek()===false){done();return;}}catch(e){softErr('playWeek',e);done();return;}
