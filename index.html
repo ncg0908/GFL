@@ -6374,8 +6374,8 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 #sheet .sheet-panel:has(.sk){max-height:calc(100% - 44px)}
 /* Keep the skill ledger aligned to the app, even on a wide desktop. */
 #sheet .sheet-panel:has(.sk){width:min(100%,640px);margin-inline:auto}
-.sk .sk-bank{touch-action:pan-x;padding-inline:4% 2%}
-.sk-bank .sk-close{flex:none;width:44px;height:44px;border:0;background:none;color:#c7daed;border-radius:8px}
+.sk .sk-bank{touch-action:pan-x;padding-inline:4% 0}
+.sk-bank .sk-close{flex:none;width:44px;height:44px;margin-inline-start:calc(-1.2cqw);padding-inline-start:9px;justify-items:start;border:0;background:none;color:#c7daed;border-radius:8px}
 .sk-bank .sk-close:hover{background:#bcdfff17;color:#fff}
 .sk-bank .sk-close:focus-visible{outline-offset:-3px}
 .gpShop .gpBar,.gpLine{display:flex;align-items:center;gap:7px;min-height:clamp(32px,7.5cqh,48px);padding:3px 11px;background:linear-gradient(115deg,#1f334b,#101c2c);border:1px solid #384e68;border-radius:10px;font:700 clamp(13px,3.7vw,17px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--c,#f4f7ff)}
