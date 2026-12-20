@@ -29175,7 +29175,8 @@ function txView(){
 }
 function txPickRow(k,sender){
   const orig=tradePickOrigin(k,sender),team=orig==null?null:G.teams[orig],n=tradePickOverall(k,orig);
-  const logo=team?badge(team,"sm"):`<span class="pkb">R${pressEsc(String(k.rd))}</span>`;
+  const senderTeam=G.teams[sender];
+  const logo=senderTeam?badge(senderTeam,"sm"):`<span class="pkb">R${pressEsc(String(k.rd))}</span>`;
   const meta=[team&&orig!==sender?"Via "+team.city:"",n!=null?`Pick No. ${n}`:""].filter(Boolean).join(" · ");
   return `<div class="row prow tx-pick">${logo}<div style="min-width:0"><div class="nm">${pressEsc(`${k.y} Round ${k.rd}`)}</div>${meta?`<div class="meta">${pressEsc(meta)}</div>`:""}</div></div>`;
 }
