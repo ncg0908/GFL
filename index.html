@@ -1307,6 +1307,12 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
  max-height:clamp(62px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 238px - 8*44px),206px);
  transition:none
 }
+/* Reserve more of a modern phone's screen for the action. The call sheet
+   still fits the remaining area; compact phones keep the original budget. */
+@media (min-width:361px) and (max-width:600px) and (min-height:665px) and (pointer:coarse){
+ #live .fld{max-height:clamp(62px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 214px - 8*44px),206px)}
+}
+
 #live #lvBody:has(.cc-sheet){min-height:0;overflow:hidden;container-type:size}
 #live #lvBody:has(.cc-sheet)>.wrap{height:100%;box-sizing:border-box;padding-block:2px 4px}
 #live .cc-sheet{
@@ -2821,15 +2827,17 @@ html,body,*{scrollbar-width:none}
 .lr-intro{font-size:13.5px;color:var(--muted);margin:12px 4px 0;line-height:1.4}
 .lr-ml{padding:4px 14px;margin-top:10px}
 .lr-mr{display:grid;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:12px 0;text-align:left;font:inherit;cursor:pointer}.lr-mr:last-child{border-bottom:0}
-.lr-mi{display:grid;grid-template-columns:46px minmax(0,1fr) max-content minmax(37px,max-content);gap:clamp(8px,2.4vw,15px);align-items:center;min-width:0}
+.lr-mi{display:grid;grid-template-columns:46px minmax(0,1fr) 58px 42px;gap:clamp(8px,2.4vw,15px);align-items:center;min-width:0}
 .lr-name{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
-.lr-term{display:grid;text-align:center;gap:2px;color:var(--muted);font:700 11px/1.1 var(--display);white-space:nowrap}
-.lr-term b{font:800 14px/1.1 var(--display);color:var(--ink)}
-.lr-term small{text-transform:uppercase;letter-spacing:.08em;font-size:9px}
-.lr-mi .ovr{justify-self:end;padding-inline-end:16px}
+.lr-term,.lr-mi .ovr{display:grid;grid-template-rows:23px 10px;gap:3px;align-items:end;justify-items:center;line-height:1}
+.lr-term{padding-inline-end:7px;border-inline-end:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.lr-term b{font:800 14px/1 var(--display);color:var(--ink);padding-block-end:1px}
+.lr-term small,.lr-mi .ovr::after{text-transform:uppercase;font:700 9px/1 var(--display);letter-spacing:.1em;margin:0}
+.lr-term b:only-child{grid-row:1/-1;align-self:center;padding:0}
+.lr-mi .ovr{min-width:0;padding-inline-end:10px}
 .lr-mr .mo2-top{margin:0;min-width:0;padding:4px 0 0;gap:8px}
 .lr-mr .mo2-top .mo2-n{font-variant-numeric:tabular-nums}
-@media(max-width:355px){.lr-mi{grid-template-columns:42px minmax(0,1fr) max-content minmax(34px,max-content)}.lr-mi .fw{width:42px;height:42px}.lr-name{font-size:14px}}
+@media(max-width:355px){.lr-mi{grid-template-columns:42px minmax(0,1fr) 52px 40px}.lr-mi .fw{width:42px;height:42px}.lr-name{font-size:14px}}
 /* frameless logos (e.g. sun rays) touch the viewBox edge: never clip their outline */
 .welc-lg svg,.badge.logo svg,.sx-lg svg{overflow:visible}
 .fly{position:fixed;z-index:60;pointer-events:none;overflow:hidden;border-radius:10px}
@@ -37890,7 +37898,11 @@ function fvDraw(now){
   if(L.freeze)now=L.freeze.now;
   const sc=FV.scene,ctx=FV.ctx,W=FV.W,H=FV.H,dpr=FV.dpr,cam=FV.cam;
   const dtF=clamp(now-(FV.lastT||now),0,80);FV.lastT=now;
-  let tx,ty,tz,more=false;
+  const sMin=Math.max(W/(120+2*FV_END),H/(FV_FW+2*FV_APRON)),sBase=Math.max(sMin,(H-14)/FV_VY);
+  // Keep a meaningful close shot even when a phone gives the field a shallow viewport.
+  const frameYards=clamp(62+(W-420)*.075,62,86);
+  const sT=Math.max(sMin,Math.min(H/18,Math.max(sBase,W/frameYards,(H-14)/27)));
+  let tx,ty,tz,lookY=0,more=false;
   const acts=[];let ball=null,S=null,t=0,te=0,bt=0;
   if(sc){
     S=sc.S;bt=Math.max(0,now-sc.t0);const k=sc.ms/(S.rt?S.rdur:S.dur);te=sc.set?0:S.rt?S.inv(bt/k):bt/k;t=sc.set?0:Math.min(te,S.dur);
@@ -37934,6 +37946,18 @@ function fvDraw(now){
       const h=clamp((dt-420)/860,0,1);
       if(wide>0)tz=Math.min(tz,S.z0-.79*wide*(1-h*h*(3-2*h)));
     }
+    // Anticipate the next beat of a live pass, run, or return, never the
+    // eventual result. Limit the lead so the pocket and nearby coverage stay visible.
+    if(!sc.set&&!S.bad&&!S.focusKick&&ball&&t<ball.seg?.t1&&(!ball.a||!ball.seg.quiet)){
+      const ms=ball.seg.sp==='boot'?240:185;
+      const ahead=Math.min(ball.seg.t1-.01,S.rt?S.inv(S.fwd(t)+ms):t+ms);
+      const next=ahead>t?fvBall(S,ahead,ahead):null;
+      if(next&&next.seg===ball.seg){
+        if(!ball.a)tx=ball.x+clamp((next.x-ball.x)*.8,-8,8)+lead*.42;
+        else tx+=clamp((next.x-ball.x)*.64,-4,4);
+        lookY=clamp((next.y-ball.y)*.65,-5,5);
+      }
+    }
     if(S.krScore&&ball?.a){const f=clamp((t-S.ball[2].t0)*FV_RTK/1500,0,1);tz=FV_ZW+(1.86-FV_ZW)*f*f*(3-2*f);}
     if(S.bad&&cam.ok){tx=cam.x;tz=cam.z;}   /* a play that could not be built: hold the camera where it is, never cut to the whole field */
     /* a kickoff: the kicking team keeps possession on the score bug until a returner has the ball in his hands */
@@ -37974,20 +37998,21 @@ function fvDraw(now){
     // Hold steady between the hashes. Follow a sweep out to the numbers;
     // the wider kick camera stays centered to keep both sidelines in view.
     const off=by-FV_FW/2,wide=clamp((FV_Z-tz)/(FV_Z-FV_ZW),0,1);
-    const aim=by+Math.sign(off)*5*fvEase((Math.abs(off)-6)/12);
-    const d=aim-cam.y,slack=2.75*(1-fvEase((Math.abs(off)-5)/11));
+    const aim=by+lookY-(ball?.h||0)*.55/Math.max(sT,1);
+    const d=aim-cam.y,slack=1.3*(1-fvEase((Math.abs(off)-4)/10));
     ty=cam.ok?cam.y+Math.sign(d)*Math.max(0,Math.abs(d)-slack):by;
     ty+=(FV_FW/2-ty)*wide;}
   if(!cam.ok){cam.x=tx;cam.y=ty;cam.z=tz;cam.ok=1;}
   {// At 3x a sideline pass can cross the screen before the normal follow
     // catches up. Use the scene's real playback rate, including re-timing.
     const pace=sc&&!sc.set&&S.rt?clamp(S.rdur/sc.ms,1,3):1;
-    const kx=1-Math.exp(-dtF/(sc&&!sc.set?170:260)),kz=1-Math.exp(-dtF/320),ky=1-Math.exp(-dtF*pace/(sc&&!sc.set?315:475));
+    const kx=1-Math.exp(-dtF*pace/(sc&&!sc.set?138:260)),kz=1-Math.exp(-dtF*pace/320),ky=1-Math.exp(-dtF*pace/(sc&&!sc.set?175:350));
     cam.x+=(tx-cam.x)*kx;cam.y+=(ty-cam.y)*ky;cam.z+=(tz-cam.z)*kz;
     if(Math.abs(tx-cam.x)>.02||Math.abs(ty-cam.y)>.02||Math.abs(tz-cam.z)>.002)more=true;else{cam.x=tx;cam.y=ty;cam.z=tz;}}
   // The playing rectangle is unchanged. Only the camera's travel extends
   // into the clearance lanes, cropped to the artwork on all four sides.
-  const sMin=Math.max(W/(120+2*FV_END),H/(FV_FW+2*FV_APRON)),sT=Math.max(sMin,(H-14)/FV_VY),sc2=clamp(sT*cam.z/FV_Z,sMin,sT*1.25),sR=Math.round(sT*100)/100,k=sc2/sR,m=7*k,
+  const tight=fvEase((cam.z-FV_ZW)/(FV_Z-FV_ZW));
+  const sc2=clamp((sBase+(sT-sBase)*tight)*cam.z/FV_Z,sMin,sT*1.25),sR=Math.round(sT*100)/100,k=sc2/sR,m=7*k,
     IW=120*sc2,FH=2*m+FV_FW*sc2;
   // The old crop ended before a wide field goal had faded. Allow for the
   // projected ball beyond the upright without changing the field of play.
@@ -38033,7 +38058,7 @@ function fvDraw(now){
       fvWeather(c,W,H,now,wxk,0,wxGeo);
     }finally{c.restore();}
   }}
-  const r=clamp(sc2*.68,2.8,4.9);   /* a man is about a yard and a half across, whatever the zoom */
+  const r=clamp(sc2*.68,2.8,5.6);   /* a man is about a yard and a half across, whatever the zoom */
   const dot=(x,y,tm,al)=>{const c=FV.col[tm];ctx.globalAlpha=al*.26;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x+.5,y+1.3,r*.92,0,6.283);ctx.fill();   /* a round shadow: nothing about a player is ever drawn out of round */
     ctx.globalAlpha=al;ctx.fillStyle=c.fill;ctx.beginPath();ctx.arc(x,y,r-c.lw/2,0,6.283);ctx.fill();ctx.lineWidth=c.lw;ctx.strokeStyle=c.ring;ctx.stroke();
     if(c.core){ctx.fillStyle=c.core;ctx.beginPath();ctx.arc(x,y,r*.3,0,6.283);ctx.fill();}};
@@ -38112,7 +38137,7 @@ function fvDraw(now){
       ctx.globalAlpha=seg.mute?.75:1;ctx.strokeStyle=seg.mute?'#FFFFFF':'#FFD83A';ctx.lineWidth=seg.mute?1.4:2;ctx.beginPath();ctx.arc(bx,byy,r+2.4,0,6.283);ctx.stroke();
     }
     /* the football itself: small, on the turf or in the air with its shadow under it */
-    const upK=ball.up!=null&&!ball.a?ball.up:0,onTee=!!(ball.seg&&ball.seg.tee&&!ball.a),held=!!ball.a,s=1+Math.max(ball.h/55,upK*.35),hl=held&&!!ball.seg.hold,hlF=hl?fvEase((t-ball.seg.t0)/Math.max(1,ball.seg.pl||1)):0;
+    const upK=ball.up!=null&&!ball.a?ball.up:0,onTee=!!(ball.seg&&ball.seg.tee&&!ball.a),held=!!ball.a,s=1+.12*tight+Math.max(ball.h/55,upK*.35),hl=held&&!!ball.seg.hold,hlF=hl?fvEase((t-ball.seg.t0)/Math.max(1,ball.seg.pl||1)):0;
     /* ball security: a carrier with poor carrying skill holds it loosely, away from his body; and a catch that is not clean is juggled */
     // Only plays snapped to a QB: leave true kicks and their perspective alone.
     const dock=S?.rt&&seg&&S.ball[0]?.sp==='snap'&&S.ball[1]?.a?.key.endsWith('oQB')&&!S.kick&&!S.fgk;
