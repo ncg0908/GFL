@@ -2904,9 +2904,7 @@ html,button,[data-act]{touch-action:manipulation}
 .sk-sum>div:first-child{border-color:#5986b1;background:linear-gradient(160deg,#203d61,#14283f)}
 .sk-sum b,.sk-price{display:flex;align-items:center;justify-content:center;gap:3px;font:800 clamp(16px,5vw,22px)/1 var(--display)}
 .sk-sum svg,.sk-price svg{flex:none;width:14px;height:15px}
-.sk-close{display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;border:1px solid #3a5065;border-radius:12px;background:#122233;color:#e2efff}
-.sk-close svg{width:17px;height:17px}
-.sk-close:focus-visible,.sk-a .btn:focus-visible{outline-color:#bddeff;outline-offset:2px}
+.sk-a .btn:focus-visible{outline-color:#bddeff;outline-offset:2px}
 .sk-note,.sk-fx{margin:0;color:#c5d3e1;font-size:clamp(12px,3.25vw,14px);line-height:1.2;overflow-wrap:anywhere}
 .sk-note{padding:5px 0 0;border-top:1px solid #3a5065}
 .sk-fx strong{color:#eef5fd;font-weight:700}
@@ -6374,10 +6372,7 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 #sheet .sheet-panel:has(.sk){max-height:calc(100% - 44px)}
 /* Keep the skill ledger aligned to the app, even on a wide desktop. */
 #sheet .sheet-panel:has(.sk){width:min(100%,640px);margin-inline:auto}
-.sk .sk-bank{touch-action:pan-x;padding-inline:4% 0}
-.sk-bank .sk-close{flex:none;width:44px;height:44px;margin-inline-start:calc(-1.2cqw);padding-inline-start:9px;justify-items:start;border:0;background:none;color:#c7daed;border-radius:8px}
-.sk-bank .sk-close:hover{background:#bcdfff17;color:#fff}
-.sk-bank .sk-close:focus-visible{outline-offset:-3px}
+.sk .sk-bank{touch-action:pan-x}
 .gpShop .gpBar,.gpLine{display:flex;align-items:center;gap:7px;min-height:clamp(32px,7.5cqh,48px);padding:3px 11px;background:linear-gradient(115deg,#1f334b,#101c2c);border:1px solid #384e68;border-radius:10px;font:700 clamp(13px,3.7vw,17px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--c,#f4f7ff)}
 .gpBar span:last-child,.gpLine span:last-child{margin-left:auto;color:#bbcee3;font-size:.88em;text-align:right}
 .gpBar .badge{height:1.55em;width:1.55em}
@@ -11572,7 +11567,7 @@ function skillSheet(){
       }).join('')}</div></div>${buy}</div>`;
   }).join('');
   return `<section class="sk" aria-label="GM skill points">
-    <div class="sk-bank" aria-live="polite">${skStar()}<h3>Skill points</h3><span><b>${n}</b> Available</span><span><b>${S.sp}</b> Spent</span><button class="sk-close" data-act="close" aria-label="Close skill points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button></div>
+    <div class="sk-bank" aria-live="polite">${skStar()}<h3>Skill points</h3><span><b>${n}</b> Available</span><span><b>${S.sp}</b> Spent</span></div>
     <div class="sk-list">${rows}</div>
     <p class="sk-note">Points never expire${c&&ctrEnd(c)>G.year?`<span class="sk-award"><strong>+${c.pts||0}</strong><span role="img" aria-label="skill points">${skStar()}</span> next offseason</span>`:''}</p></section>`;
 }
