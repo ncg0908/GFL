@@ -6360,30 +6360,14 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
  .shopScreen .waltScene .wWide{display:inline}
 }
 .shopScreen .walt .waltSay{padding-left:10px}
-/* Keep the fixed counter preview and make the unclipped dialogue available on touch. */
-.shopScreen .walt .waltSay small{padding-right:48px}
-.shopScreen .waltRead{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:0 3px;border:0;border-radius:4px;background:none;color:#ffe198;font:800 10px/1.2 var(--body);letter-spacing:.03em;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.shopScreen .waltRead:focus-visible{outline:2px solid #ffe198;outline-offset:-2px}
-#shopNotes[data-note="walt"] .shopNotesBody p{margin:8px 0 0;padding:0;border:0;color:#e2ebf4;font:500 15px/1.5 var(--body);overflow-wrap:anywhere}
-/* Keep at least the key recommendation visible in compact shop layouts. */
-@media(pointer:fine) and (hover:hover){
- .shopScreen .walt .waltSay:has(.waltAdvice){display:flex;flex-direction:column;min-height:0;overflow:hidden}
- .shopScreen .walt .waltSay small{flex:none}
- .shopScreen .walt .waltSay .waltAdvice:last-of-type:not(:first-of-type){display:-webkit-box;order:1;flex:none;-webkit-line-clamp:1;margin:0;color:#fff1cd;animation-delay:.35s}
- .shopScreen .walt .waltSay .waltGreeting{order:2;min-height:0;-webkit-line-clamp:1;margin:0;animation-delay:.5s}
-}
-@media(pointer:fine) and (hover:hover){
- @container store (height < 375px){
-  .shopScreen .walt .waltSay:has(.waltAdvice) .waltGreeting{display:none}
- }
-}
-@media(pointer:coarse), (hover:none){
- @container store (height < 560px){
-  .shopScreen .walt .waltSay:has(.waltAdvice){display:flex;flex-direction:column;min-height:0;overflow:hidden}
-  .shopScreen .walt .waltSay small{flex:none}
-  .shopScreen .walt .waltSay .waltGreeting{min-height:0;margin:0;-webkit-line-clamp:1}
-  .shopScreen .walt .waltSay .waltAdvice:last-of-type:not(:first-of-type){display:-webkit-box;flex:none;-webkit-line-clamp:1;margin:0;color:#fff1cd}
- }
+/* Walt’s complete note reads as one paragraph, even in the shorter shop. */
+.shopScreen .cxShop .walt{min-height:78px}
+.shopScreen .walt .waltSay{max-height:none;margin-right:0;padding:4px 10px}
+.shopScreen .walt .waltSay p.waltNote:first-of-type:last-of-type{display:block;-webkit-line-clamp:unset;overflow:visible;margin:0;font-weight:600;line-height:1.22}
+.shopScreen .waltNote span{color:#fff1cd}
+@container store (height < 530px){
+ .shopScreen .walt .waltSay small{font-size:10px;margin-bottom:2px}
+ .shopScreen .walt .waltSay p.waltNote:first-of-type:last-of-type{font-size:11px}
 }
 .sk .sk-award,.sk-award span{display:inline-flex;align-items:center;gap:4px}
 .sk .sk-award strong{color:#dceeff;font:800 1.28em/1 var(--display)}
@@ -6918,12 +6902,13 @@ function planWhen(q){
 }
 function planAdvice(g){
  const on=planFor(g);
- if(wonBoost(g))return boostLabel(g)+'.';
- if(on)return on.name+' is set. You get +'+on.peak+' for '+on.unit.toLowerCase()+' '+planWhen(on)+'.';
+ const won=wonBoost(g);
+ if(won)return won.name+' is ready for this game.';
+ if(on)return on.name+' is set for +'+on.peak+' '+on.unit.toLowerCase()+' '+planWhen(on)+'.';
  const options=activePackIds.map(i=>({q:packs[i],...planMatch(g,packs[i]),price:marketPrice(G,packs[i])})).sort((a,b)=>b.gap-a.gap);
  const pick=options.find(v=>v.price<=wallet(G.user)&&v.gap>=2);
- if(!pick)return options[0].gap<2?'No big mismatch this week. I’d save those coins for a tougher game.':'Keep earning coins. You can play without a boost.';
- return 'I’d take '+pick.q.name+'. '+pick.opp.abbr+' '+pick.q.against.toLowerCase()+' rates '+pick.theirs+' against your '+pick.ours+'.';
+ if(!pick)return options[0].gap<2?'I’d save your coins this week.':'You can play this one without a boost.';
+ return 'I’d take '+pick.q.name+' against '+pick.opp.abbr+'’s '+pick.theirs+'-rated '+pick.q.against.toLowerCase()+'.';
 }
 // Store the purchase on its fixture. Neither permanent ratings nor any other game can inherit it.
 function equipPlan(t,id,price,gid){
@@ -7062,20 +7047,15 @@ function shopNotesOpen(e){
  const b=e.target.closest?.('[data-shop-notes]');
  if(!b||document.getElementById('shopNotes'))return;
  const note=b.dataset.shopNotes;
- if(note!=='earn'&&note!=='walt')return;
+ if(note!=='earn')return;
 
  const d=document.createElement('dialog');
  d.id='shopNotes';d.dataset.note=note;
  d.setAttribute('aria-labelledby','shopNotesTitle');
  d.innerHTML='<header><h2 id="shopNotesTitle" tabindex="-1" autofocus></h2></header><div class="shopNotesBody" tabindex="0" role="region" aria-label="Coin rewards"></div><form method="dialog"><button class="earnDone" type="submit">Done</button></form>';
  const body=d.querySelector('.shopNotesBody');
- d.querySelector('h2').textContent=note==='walt'?'Walt at the counter':'Earn Gridiron coins';
- if(note==='walt'){
-  body.setAttribute('aria-label','Walt’s full message');
-  for(const line of b.parentElement.querySelectorAll('p')){
-   const quote=document.createElement('p');quote.textContent=line.textContent;body.append(quote);
-  }
- }else body.innerHTML=b.nextElementSibling.innerHTML;
+ d.querySelector('h2').textContent='Earn Gridiron coins';
+ body.innerHTML=b.nextElementSibling.innerHTML;
  d.addEventListener('close',()=>{d.remove();if(b.isConnected)b.focus({preventScroll:true});},{once:true});
  d.addEventListener('click',event=>{if(event.target===d){const r=d.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)d.close();}});
  document.body.append(d);d.showModal();
@@ -7114,6 +7094,12 @@ function waltVisit(){
  return w;
 }
 const waltFill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
+function waltSentence(template,o){
+ const first=template.replace(/\bNo\. /g,'No.\u00a0').match(/^.*?(?:[.!?]+(?= |$)|$)/)[0].replace(/\u00a0/g,' ');
+ const filled=waltFill(first,o);
+ // Keep the rating advice readable even with a very long custom GM name.
+ return filled.length>58?waltFill(first,{...o,n:'Coach'}):filled;
+}
 // The user's active Booster pulls this season, newest last. Adapt here if the boost record changes shape.
 function waltBoosts(){
  const b=boostNow();
@@ -7158,7 +7144,7 @@ function waltMilestone(lg){
  return best;
 }
 const WALT_LINES={
- intro:['Well, look who it is. You must be {n}, running {city}. Name’s Walt.','A new face! You’re {n}, right? I’m Walt. Pull up a stool.','Welcome in, {n}. I’m Walt, and that orange furball is Pickles.'],
+ intro:['I’m Walt, and this is Pickles.','Welcome in, {n}, I’m Walt.','Pickles and I saved you a seat, {n}.'],
  gap:['There you are, {n}! Thought you forgot about old Walt.','{n}! Haven’t seen you in a while. {rec} now, huh?','Look who wandered back in. {city} is {rec}, {n}.','Long time, {n}! Pickles kept your stool warm.'],
  champ:['{n}! Champions! The {city} pennant stays in my window all year.','I cried into my coffee at the end of that Bowl, {n}. Champions!','Champions, {n}! I told everybody {city} had it. Well, most everybody.','A ring for {city}! I’m buying the doughnuts this week, {n}.'],
  runnerUp:['One game short, {n}. Still the best season I’ve seen from {city} in years.','Second in the whole league, {n}. That Bowl loss stings, but hold your head up.','So close, {n}. I’ll keep the radio tuned to {city} next year too.'],
@@ -7171,7 +7157,7 @@ const WALT_LINES={
  final:['Last stop before the new season, {n}. Need anything for the roster?','Final roster week, {n}. I can smell opening day from here.','Camp’s almost over, {n}. How’s {city} looking?'],
  wk1:['Opening week, {n}! I’ve been dusting boxes since the Bowl.','New season, {n}, and I’ve got my lucky cardigan on.','Week 1, {n}! Every club is undefeated today. Enjoy it.'],
  hot:['{k} wins in a row, {n}! Folks keep asking me if {city} is for real.','That’s {k} straight, {n}. I haven’t changed my socks since it started.','{k} in a row! Pickles even woke up for the last one.','{city} has won {k} straight. Don’t you dare jinx it, {n}.'],
- cold:['{k} losses in a row. Hang in there, {n}. I’ve seen worse turn around.','Rough stretch, {n}. {k} straight. I’ll put the kettle on.','{k} in a row is a lot, {n}. One win fixes a lot of moods.','Every streak ends, {n}. {k} straight just means a win is due.'],
+ cold:['Hang in there after {k} straight losses.','Rough stretch with {k} straight losses, {n}.','One win can turn this around, {n}.','Every streak ends, {n}.'],
  upset:['Nobody gave {city} a chance against {opp}, {n}. {score}!','You knocked off {opp}, {n}! The regulars still can’t believe it.','{opp} was supposed to win that one. Ha! {score}, {n}.'],
  bigW:['{score} over {opp}? I was yelling at my little radio, {n}.','What a beating! {score} over {opp}. I’d frame that box score.','{n}! {score} over {opp}. Pickles slept right through it.','Sixty minutes of fun against {opp}. {score}, {n}!'],
  closeW:['Whew, {score} over {opp}. My heart can’t take games like that, {n}.','That {opp} game came down to the wire. I had to sit down.','{score} over {opp}. I chewed through a whole pencil, {n}.'],
@@ -7340,13 +7326,13 @@ function waltTopics(w,closed){
 // One line for a topic: seeded by the visit so a reload says the same thing, skipping lines he said recently.
 function waltLine(w,seed,k,o){
  const arr=WALT_LINES[k],r=seeded(waltHash(seed+'|'+k+'|'+Object.values(o).join('|'))),start=Math.floor(r()*arr.length);
- for(let j=0;j<arr.length;j++){const i=(start+j)%arr.length,id=k+':'+i;if(!w.said.includes(id))return {id,s:waltFill(arr[i],o)};}
- return {id:k+':'+start,s:waltFill(arr[start],o)};
+ for(let j=0;j<arr.length;j++){const i=(start+j)%arr.length,id=k+':'+i;if(!w.said.includes(id))return {id,s:waltSentence(arr[i],o)};}
+ return {id:k+':'+start,s:waltSentence(arr[start],o)};
 }
 function waltTalk(){
  const w=waltVisit(),closed=shopClosed(),st=waltStage(),key=G.year+':'+(st??G.phase);
  const pulls=(G.packPulls||[]).filter(e=>e&&e.teamId===G.user).length,me=T(G.user);
- const sig=[key,G.lastGame,pulls,waltBoosts().length,(G.tx||[]).filter(t=>t.a===G.user||t.b===G.user||t.tid===G.user).length,me.w,me.l,G.draft?.idx,'plans2',planGame()?.gamePlan?.id].join('|');
+ const sig=[key,G.lastGame,pulls,waltBoosts().length,(G.tx||[]).filter(t=>t.a===G.user||t.b===G.user||t.tid===G.user).length,me.w,me.l,G.draft?.idx,'walt-inline1',planGame()?.gamePlan?.id].join('|');
  const prev=w.say;
  if(prev&&prev.sig===sig&&Array.isArray(prev.lines))return {mood:prev.mood,lines:prev.lines,first:w.first};
  // A redo inside the same visit takes back the lines it is replacing, so they don't count as said.
@@ -7360,7 +7346,7 @@ function waltTalk(){
  const fam=k=>WALT_FAM[k]||k,rest=C.filter(c=>c!==first&&fam(c.k)!==fam(first.k)),shop=rest.find(c=>c.g==='shop'),team=rest.find(c=>c.g==='team');
  const second=shop&&(!team||shop.score+15>=team.score)?shop:team;
  const picked=[first,second].filter(Boolean);
- if(!picked.length)picked.push({k:'flavor',o:{},mood:'calm'});
+ if(!picked.length)picked.push({k:'flavor',o:{n:'Coach'},mood:'calm'});
  const said=picked.map(c=>waltLine(w,c.g==='shop'?seed+'|'+sig:seed,c.k,c.o));
  let mood=picked[0].mood||'calm';if(picked[1]?.mood==='wow'&&mood!=='sad')mood='wow';
  // Say the GM's name once per bubble.
@@ -7368,7 +7354,7 @@ function waltTalk(){
  const lines=said.map(x=>x.s);
  const next=planGame();
  if(next)lines.splice(1,lines.length,planAdvice(next));
- else if(!closed)lines.splice(1,lines.length,'Check the odds now. You can spin before your next regular-season game.');
+ else if(!closed)lines.splice(1,lines.length,'You can spin before your next game.');
  const ids=said.map(x=>x.id),tks=picked.map(c=>c.k);
  w.said=[...w.said,...ids].slice(-24);w.tk=[...w.tk,...tks].slice(-8);w.bn=waltBoosts().length;
  w.say={key,sig,ids,tks,mood,lines,bn0,lg:G.lastGame??null};
@@ -7440,7 +7426,7 @@ function waltCounter(){
  const t=waltTalk(),closed=shopClosed(),m=marketWeek(G),q=m?m.best.q:packs[32];
  const key=G.year+':'+marketStage(G),fresh=UI.waltSeen!==key;
  UI.waltSeen=key;
- return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p class="${i===0?'waltGreeting':'waltAdvice'}" style="--i:${i}">${l}</p>`).join('')}<button class="waltRead" type="button" data-shop-notes="walt" aria-haspopup="dialog" aria-label="Read Walt’s full message">Read</button></div></section>`;
+ return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.length?`<p class="waltNote" style="--i:0">${t.lines[0]}${t.lines[1]?` <span>${t.lines[1]}</span>`:''}</p>`:''}</div></section>`;
 }
 function initCoins(){
  if(!G.coinEra){
