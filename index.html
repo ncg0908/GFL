@@ -753,6 +753,8 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .welc-ct{display:flex;justify-content:center;gap:10px;margin-top:16px}
 .welc-ct div{min-width:96px;padding:9px 12px 8px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14)}
 .welc-ct b{display:block;font:800 30px/1 var(--display)}
+.welc-ct .on b{display:flex;justify-content:center;align-items:center;gap:5px}
+.welc-ct .on svg{width:.66em;height:.72em;flex:none}
 .welc-ct span{display:block;font:700 11px var(--display);letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-top:3px}
 .welc-cx{font-size:13.5px;line-height:1.45;opacity:.88;margin-top:10px}
 /* Keep the terms and dismissal hint inside short screens. Allow larger
@@ -1020,8 +1022,7 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .hall-stats span{display:block;margin-top:3px;font:700 10.5px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--hm)}
 .hall-open{position:relative;margin:14px 0 0;font:700 13px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--hg)}
 .hall-empty{margin:6px 8px 4px;text-align:center;color:var(--hm);font-size:14px}
-.hall .hall-chips{margin:0 -12px 2px;padding:4px 12px 8px}
-.hall .hall-chips{background:rgba(255,255,255,.04);border-color:rgba(227,188,98,.3)}
+.hall .hall-chips{margin:0 -12px 2px;padding:4px 12px 8px;scroll-padding-inline:12px;background:none;border:0}
 .hall .hall-chips .chip,body.dnight .hall .hall-chips .chip{background:none;color:#D9CFB8}
 .hall .hall-chips .chip.on,body.dnight .hall .hall-chips .chip.on{background:linear-gradient(#F3D58A,#B98A2E);color:#2B1D08}
 .hall-cls{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
@@ -1641,9 +1642,12 @@ body.sbon .sheet{z-index:80}
 /* black-tie awards night */
 #aw{background:radial-gradient(ellipse at 50% 0%,#3A2A12 0%,#120D08 38%,#06070A 80%)!important;color:#F4ECDC}
 #aw .aw-stage{position:relative;z-index:1}
-#aw .aw-curt{position:fixed;top:0;bottom:0;width:13%;z-index:0;pointer-events:none;background:repeating-linear-gradient(90deg,#4A0A12 0 9px,#7A1420 9px 15px,#5A0D16 15px 22px);box-shadow:inset -10px 0 18px rgba(0,0,0,.6)}
-#aw .aw-curt.l{left:0;border-bottom-right-radius:40% 12%}
-#aw .aw-curt.r{right:0;transform:scaleX(-1);border-bottom-right-radius:40% 12%}
+#aw .aw-curt{position:fixed;top:-2px;bottom:-4px;width:calc(13% + 18px);transform-origin:50% 0;z-index:0;pointer-events:none;background:repeating-linear-gradient(90deg,#4A0A12 0 9px,#7A1420 9px 15px,#5A0D16 15px 22px);box-shadow:inset -10px 0 18px rgba(0,0,0,.6)}
+#aw .aw-curt.l{left:-18px;animation:awCurtainLeft 7.5s ease-in-out infinite alternate}
+#aw .aw-curt.r{right:-18px;transform:scaleX(-1);animation:awCurtainRight 8.5s ease-in-out infinite alternate}
+@keyframes awCurtainLeft{from{transform:skewX(-.42deg)}to{transform:skewX(.42deg)}}
+@keyframes awCurtainRight{from{transform:scaleX(-1) skewX(-.35deg)}to{transform:scaleX(-1) skewX(.42deg)}}
+@media(prefers-reduced-motion:reduce){#aw .aw-curt.l,#aw .aw-curt.r{animation:none}}
 #aw .aw-beam{position:fixed;left:50%;top:-10%;width:140%;height:90%;transform:translateX(-50%);z-index:0;pointer-events:none;background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,232,170,.10) 172deg,rgba(255,240,200,.16) 180deg,rgba(255,232,170,.10) 188deg,transparent 200deg);animation:beam 6s ease-in-out infinite alternate}
 @keyframes beam{0%{transform:translateX(-52%) rotate(-3deg)}
 100%{transform:translateX(-48%) rotate(3deg)}}
@@ -4096,12 +4100,14 @@ main:has(>.wb){padding-bottom:0}
 .wb-ch b{font:800 14px var(--display);letter-spacing:.03em;text-transform:uppercase;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-ch small{font-size:10.5px;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-ch .wb-mvp{opacity:.75}
-.wb-tbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.wb-tb{position:relative;display:flex;flex-direction:column;align-items:center;padding:7px 2px 6px;border-radius:12px;color:var(--k);background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));min-width:0}
-.wb-rk{position:absolute;top:4px;left:6px;font:800 11px var(--display);opacity:.85}
-.wb-tbl{width:32px;height:32px;margin-top:6px}
-.wb-tb b{font:800 13px var(--display);letter-spacing:.04em;margin-top:2px}.wb-tb em{font:800 20px/1 var(--display);font-style:normal}
-.wb-tb small{font-size:10px;opacity:.85;white-space:nowrap}
+.wb-tbs{display:grid;gap:6px}
+.wb-tb{display:grid;grid-template-columns:30px 30px minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:7px 10px;border-radius:12px;color:var(--k);background:linear-gradient(110deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));min-width:0}
+.wb-rk{grid-row:span 2;font:800 15px var(--display);opacity:.88;text-align:center}
+.wb-tbl{grid-row:span 2;width:30px;height:30px}
+.wb-tb b{font:800 16px/1 var(--display);letter-spacing:.04em}
+.wb-tb em{font:800 19px/1 var(--display);font-style:normal}
+.wb-tb em span{font-size:11px;letter-spacing:.06em;opacity:.88}
+.wb-tb small{grid-column:3/-1;font-size:11px;opacity:.88}
 .wb-kv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .wb-kv div{padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:2px;color:#FFFFFF}
 .wb-kv .a{background:linear-gradient(160deg,#1F8A5B,#0F5A3A)}.wb-kv .b{background:linear-gradient(160deg,#3A5BD9,#24368F)}
@@ -6255,6 +6261,9 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 #aw .aw-cn .aw-nm,#aw .aw-fit .aw-nm{display:block;min-width:0;flex:1 1 0;order:0;white-space:nowrap;overflow:hidden;overflow-wrap:normal;line-height:1.16}
 #aw .aw-nm>span{display:inline-block;transform-origin:left center}
 #aw .aw-fit .aw-ovr{flex:none}
+#aw .aw-rating{display:inline-grid;justify-items:center;gap:2px;line-height:1;vertical-align:middle}
+#aw .aw-rating .aw-ov{font:800 clamp(21px,4vw,28px)/1 var(--display);font-variant-numeric:tabular-nums}
+#aw .aw-rating small{font:800 10px/1 var(--display);letter-spacing:.09em;color:#fff}
 @media(max-width:410px){
  #aw .aw-c{padding-inline:8px;gap:8px}
  #aw .aw-c .aw-tux{width:clamp(40px,13vw,52px);height:clamp(40px,13vw,52px)}
@@ -21126,7 +21135,7 @@ function coverArt(p,t,plain,poseOv,lookRight,helmetOff=false){
 }
 function faceSVG(p,head){
   const jersey=p.coverInk||(p.tid!=null&&p.tid>=0&&G.teams[p.tid]?G.teams[p.tid].color:'#6B7682');
-  const key=p.id+'|'+p.tid+'|'+jersey+'|'+p.pos+(p.pos!=='GM'&&p.id>=0&&!head?'|'+jerseyNum(p):'')+(head?'|h':'')+(p.pos==='GM'?'|g'+p.age:'')+(p.look?'|'+JSON.stringify(p.look):'');
+  const key=p.id+'|'+p.tid+'|'+jersey+'|'+p.pos+(p.pos!=='GM'&&p.id>=0&&!head?'|'+jerseyNum(p):'')+(head?'|h':'')+(p.beachPortrait?'|beach':'')+(p.pos==='GM'?'|g'+p.age:'')+(p.look?'|'+JSON.stringify(p.look):'');
   if(faceCache.has(key))return faceCache.get(key);
   if(p.id<0){const v=`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="var(--surface2)"/><path d="M8 64C10 52 20 47 32 47S54 52 56 64Z" fill="var(--line)"/><ellipse cx="32" cy="30" rx="12" ry="14" fill="var(--line)"/></svg>`;return v;}
   const gm=p.pos==='GM',L=p.look||{},id=gm?(L.faceSeed??p.id):p.id;
@@ -21242,7 +21251,7 @@ function faceSVG(p,head){
     face+=path('#777a83','M25 94L32 86L46 82L50 84L54 82L68 86L75 94L59 93L50 89L41 93Z')+path('#f7f5e9','M24 92L34 84L47 82L50 84L53 82L66 84L76 92L64 91L55 88L50 87L45 88L36 91Z')+pair(path('#d6d7d9','M24 92L34 84L44 83L34 88L39 87Z'));
     face+=pair(stroke('#fff3dc',1.1,'M20 56Q27 48 39 53')+stroke(sd,1.3,'M22 74L31 76M31 80L25 86'));
   }
-  const art=grp(transform,back)+neck;
+  const art=grp(transform,back)+(p.beachPortrait?'':neck);
   const clothes=head?'':gm?(()=>{
     const sr=seeded(id*31+7),su=GM_SUITS[L.su??Math.floor(sr()*GM_SUITS.length)];
     const tie=G.teams[p.tid]?.color||['#a42a38','#244c92','#a26b30','#216251'][Math.floor(sr()*4)];
@@ -21421,7 +21430,7 @@ function mainTeam(p){const c={};(p.hist||[]).forEach(h=>{c[h.t]=(c[h.t]||0)+1;})
 function hofConsider(ret){
   G.hof=G.hof||[];const cm=champAbbrs();
   ret.filter(p=>(p.hist||[]).length).map(p=>({p,sc:hofScore(p,cm)})).filter(x=>x.sc>=HOF_LINE).sort((a,b)=>b.sc-a.sc).forEach(({p,sc})=>{
-    const tid=mainTeam(p),snap=JSON.parse(JSON.stringify({id:p.id,f:p.f,l:p.l,pos:p.pos,age:p.age,ovr:p.ovr,jn:p.jn,hist:p.hist,car:p.car,aw:p.aw||[],org:p.org}));
+    const tid=mainTeam(p),snap=JSON.parse(JSON.stringify({id:p.id,f:p.f,l:p.l,pos:p.pos,age:p.age,ovr:p.ovr,jn:p.jn,hist:p.hist,car:p.car,aw:p.aw||[],org:p.org,look:p.look}));
     snap.tid=tid;G.hof.push({p:snap,y:G.year,sc:Math.round(sc),rings:ringsOf(p,cm),peak:Math.max(p.ovr,...p.hist.map(h=>h.o||0)),y0:p.hist[0].y,y1:p.hist[p.hist.length-1].y,unv:false});
     addNews(`${p.pos} ${fname(p)} retired as a future Hall of Famer.`);});
 }
@@ -21433,7 +21442,7 @@ function hofHighlights(h){const p=h.p,c=p.car||{},aw={};(p.aw||[]).forEach(a=>aw
   st.forEach(([k,l])=>{if(c[k])bits.push(`${Math.round(c[k]).toLocaleString()} ${l}`);});
   if(!bits.length)bits.push(`Peak ${h.peak} OVR`);return bits.join(' · ');}
 const STATUE_POSES={QB:['throw','victory','hips','throw'],RB:['stiff','cradle','victory'],WR:['stiff','victory','cradle','point'],TE:['stiff','cradle','flex'],OL:['flex','hips','arms'],DL:['flex','hips','arms','point'],LB:['flex','point','hips','arms'],CB:['point','cradle','flex','arms'],S:['point','flex','hips','cradle'],K:['hold','hips','victory'],P:['hold','hips','arms']};
-function statueSVG(h){const t=h.p.tid!=null&&G.teams[h.p.tid]?T(h.p.tid):{color:'#555',c2:'#AAA'},ps=STATUE_POSES[h.p.pos]||['flex'];return coverArt(h.p,t,true,ps[Math.floor(seeded(h.p.id*17+3)()*ps.length)]);}
+function statueSVG(h,helmetOff=false){const t=h.p.tid!=null&&G.teams[h.p.tid]?T(h.p.tid):{color:'#555',c2:'#AAA'},ps=STATUE_POSES[h.p.pos]||['flex'];return coverArt(h.p,t,true,ps[Math.floor(seeded(h.p.id*17+3)()*ps.length)],undefined,helmetOff);}
 function hofGoats(){const L=(G.hof||[]).filter(h=>h.unv),g={},n={};L.forEach(h=>{const k=h.p.pos,c=g[k];n[k]=(n[k]||0)+1;if(!c||hofRank(h)>hofRank(c))g[k]=h;});for(const k in g)if(n[k]<2)delete g[k];return g;}
 const hofRank=h=>(h.sc||0)+(h.peak||0)*.01;
 function hallLaurel(){let o='';for(let i=0;i<9;i++){const d=252-i*14,a=d*Math.PI/180,x=60+36*Math.cos(a),y=42-36*Math.sin(a),r=Math.atan2(Math.cos(a),Math.sin(a))*180/Math.PI+(i%2?34:-30),k=i>6?.8:1;o+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(9*k).toFixed(1)}" ry="${(3.3*k).toFixed(1)}" transform="rotate(${r.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;}
@@ -21448,7 +21457,7 @@ function hofTab(){
     const sub=gm?`GM · ${h.tids.map(x=>G.teams[x]?T(x).abbr:'').filter(Boolean).join(', ')} · ${h.y0}–${h.y1}`:`${h.p.pos} · ${h.p.tid!=null&&G.teams[h.p.tid]?T(h.p.tid).city:'—'} · ${h.y0}–${h.y1}`;
     return `<button class="hx${o.big?' big':''}${gm?' gm':''}${goat?' goat':''}" data-act="${gm?'gm':'player'}" data-v="${gm?h.gid:h.p.id}"><span class="hx-niche">${o.rank?`<em class="hx-rk">No. ${o.rank}</em>`:''}${gm?`<span class="hx-frame">${faceSVG(gmFaceObj(g))}</span>`:`<span class="hx-st">${statueSVG(h)}</span><i class="hx-ped"></i>`}</span><span class="hx-plq">${goat?'<span class="hx-goat">🐐 GOAT</span>':''}<b>${gm?gmName(g):fname(h.p)}</b><small>${sub}${o.cls?` · Class of ${h.y}`:''}</small><small class="hx-hl">${gm?gmHofLine(h):hofHighlights(h)}</small></span></button>`;};
   const grid=(A,o)=>{const m=A.length,fb=o.lead||m%2===1,lb=(m-(fb?1:0))%2===1;return `<div class="hall-grid">${A.map((h,i)=>tile(h,{big:(i===0&&fb)||(i===m-1&&lb),rank:o.rank?i+1:0,cls:o.cls})).join('')}</div>`;};
-  const chips=`<div class="chips hall-chips" data-key="hofPos">${['ALL',...POS_ORDER,'GM'].map(k=>`<button class="chip ${hp===k?'on':''}" data-act="hofPos" data-v="${k}">${k==='ALL'?'All':k}</button>`).join('')}</div>`;
+  const chips=`<div class="chips hall-chips" data-key="hofPos">${['ALL',...POS_ORDER,'GM'].map(k=>`<button class="chip ${hp===k?'on':''}" data-act="hofPos" data-v="${k}" aria-pressed="${hp===k}">${k==='ALL'?'All':k}</button>`).join('')}</div>`;
   const wing=(t,s)=>`<div class="hall-cls"><i></i><span>${t}${s?`<small>${s}</small>`:''}</span><i></i></div>`;
   let body;
   /* a long league has decades of classes: show the newest few, the rest one tap away; each class skips layout until it scrolls into view */
@@ -21479,7 +21488,7 @@ function hofStage(el,A){
   const t=h.p.tid!=null&&G.teams[h.p.tid]?T(h.p.tid):null;
   el.innerHTML=`<div class="aw-stage"><div class="aw-top"><span class="aw-eb">Hall of Fame · Class of ${G.year}${cls.length>1?` · ${i+1} of ${cls.length}`:''}</span></div>
     <div class="aw-title">${UI.hofRev?fname(h.p):'Enshrinement'}</div><div class="aw-sub">${UI.hofRev?`${posW(h.p.pos)}${t?' · most seasons with '+cn(t):''} · ${h.y0}–${h.y1}`:'The class is ready to be unveiled'}</div>
-    <div class="hofstage ${UI.hofRev?'rev':''}"><div class="hofspot"></div><div class="hofstat">${statueSVG(h)}</div><div class="hofped"><span>${UI.hofRev?fname(h.p).toUpperCase():'?'}</span></div>
+    <div class="hofstage ${UI.hofRev?'rev':''}"><div class="hofspot"></div><div class="hofstat">${statueSVG(h,true)}</div><div class="hofped"><span>${UI.hofRev?fname(h.p).toUpperCase():'?'}</span></div>
       <svg class="hofcloth" viewBox="0 0 200 260" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hcl" x1="0" x2="1"><stop offset="0" stop-color="#5E0E16"/><stop offset=".25" stop-color="#9B1B26"/><stop offset=".5" stop-color="#6E111B"/><stop offset=".75" stop-color="#A82231"/><stop offset="1" stop-color="#5A0C14"/></linearGradient></defs>
         <path d="M100 4C60 6 34 22 26 60L8 250Q60 262 100 254Q140 262 192 250L174 60C166 22 140 6 100 4Z" fill="url(#hcl)"/>
         <path d="M70 30L52 250M100 20V255M130 30L148 250" stroke="#3E070D" stroke-opacity=".45" stroke-width="3" fill="none"/>
@@ -22025,7 +22034,7 @@ function renderWelcome(){let el=$('welc');
   // A dark secondary (e.g. Tampa Bay) can disappear against the tinted card.
   const accent=t.c2&&lumOf(t.c2)+.05>=3*(lumOf(shade(t.color,.7))+.05)?t.c2:'#FFFFFF';
   el.innerHTML=`<div class="welc-c" style="--tc:${t.color};--tc2:${accent}"><div class="welc-lg">${logoSVG(t)}</div><div class="welc-eb">${UI.welcome==='ext'?'Contract extended':'Welcome to the front office'}</div><div class="welc-h">${UI.welcome==='ext'?'You are staying with the':'You are now the general manager of the'} <b>${t.city} ${t.name}</b></div>${(()=>{const c=userCtr();if(!c)return '';const end=ctrEnd(c);
-    return `<div class="welc-ct"><div><b>${c.yrs}</b><span>${c.yrs===1?'season':'seasons'}</span></div><div class="on"><b>${c.pts||0}</b><span>skill points a season</span></div></div><div class="welc-cx">Your contract runs through the ${end} season, and nobody can let you go before then. Tap the blue star to upgrade your GM. Unspent points never expire.</div>`;})()}<div class="welc-tap">Tap anywhere to continue</div></div>`;
+    return `<div class="welc-ct"><div><b>${c.yrs}</b><span>${c.yrs===1?'season':'seasons'}</span></div><div class="on" role="group" aria-label="${plz(c.pts||0,'skill point')} a season"><b aria-hidden="true">${c.pts||0}${skStar()}</b><span aria-hidden="true">a season</span></div></div><div class="welc-cx">Your contract runs through the ${end} season, and nobody can let you go before then. Tap the blue star to upgrade your GM. Unspent points never expire.</div>`;})()}<div class="welc-tap">Tap anywhere to continue</div></div>`;
   document.body.appendChild(el);el.focus({preventScroll:true});}
 
 /* ---------- you won the Gridiron Bowl: the celebration ----------
@@ -22137,9 +22146,9 @@ function beachSVG(g,ring){
   /* the same skin the portrait uses, so head, neck, hands and legs all match */
   const L=g.look||{},si=L.si!=null?L.si%SKIN.length:Math.floor(seeded(g.id)()*SKIN.length),skin=L.si!=null?SKIN[si]:shade(SKIN[si],.95+seeded(g.id*7919+11)()*.1),sd=shade(skin,.86);
   const sh=['#E4572E','#2A9D8F','#3A6EA5','#E9A23B','#8E5BB5'][g.id%5],shD=shade(sh,.8),wood='#8A6B45',woodD='#6E5435';
-  const head=faceSVG({id:g.id,tid:null,pos:'GM',age:g.age,look:g.look},true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
-  /* He sits facing us in a low beach chair. The portrait is drawn at 1:1 inside the scene (x 118, y 92), so its own neck ends at y≈141
-     between x 141.5 and 158.5: the open collar and shoulders are built to meet it there. Legs are drawn first and the shorts overlap the knees. */
+  const head=faceSVG({id:g.id,tid:null,pos:'GM',age:g.age,look:g.look,beachPortrait:true},true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+  /* Keep the same face at 1:1. The beach has its own short neck under the
+     jaw and a raised collar, rather than overlaying the stock portrait neck. */
   const person=`<g transform="translate(6 0)">
     <ellipse cx="150" cy="229" rx="50" ry="5" fill="#000000" opacity=".12"/>
     <g stroke="${woodD}" stroke-width="5" stroke-linecap="round"><path d="M118 132V222"/><path d="M182 132V222"/></g>
@@ -22149,14 +22158,15 @@ function beachSVG(g,ring){
     <ellipse cx="135" cy="225.5" rx="10" ry="4.6" fill="${skin}"/><ellipse cx="165" cy="225.5" rx="10" ry="4.6" fill="${skin}"/>
     <g fill="none" stroke="#1D2730" stroke-width="1.6" stroke-linecap="round"><path d="M126 229.5h18M156 229.5h18"/><path d="M129 226.5L135 222L141 226.5M159 226.5L165 222L171 226.5"/></g>
     <path d="M126 183H174L178 203Q178 210 171 210H156Q153 210 152 206L150 196L148 206Q147 210 144 210H129Q122 210 122 203Z" fill="#27496D"/><path d="M150 186V196" stroke="#1B3550" stroke-width="1.5" stroke-linecap="round"/>
-    <path d="M141 140L150 154L159 140Z" fill="${sd}"/>
-    <path d="M141 140Q131 141 127 146Q123 151 124 160L127 190H173L176 160Q177 151 173 146Q169 141 159 140L150 154Z" fill="${sh}"/>
-    <path d="M141 140L150 154L143.5 151.5L138.5 143Z" fill="${shD}"/><path d="M159 140L150 154L156.5 151.5L161.5 143Z" fill="${shD}"/>
-    <path d="M150 154V190" stroke="${shD}" stroke-width="1.4"/><g fill="#FFFFFF" opacity=".85"><circle cx="135" cy="160" r="2.2"/><circle cx="141" cy="176" r="2.2"/><circle cx="131" cy="181" r="2"/><circle cx="162" cy="164" r="2.2"/><circle cx="168" cy="178" r="2.2"/><circle cx="158" cy="183" r="2"/></g>
+    <defs><linearGradient id="bcNeck" x2="0" y2="1"><stop stop-color="${shade(skin,.71)}"/><stop offset=".73" stop-color="${sd}"/><stop offset="1" stop-color="${skin}"/></linearGradient></defs>
+    <path class="bc-neck" d="M142 132H158L158.5 138Q159 141 161 142L150 148L139 142Q141 141 141.5 138Z" fill="url(#bcNeck)"/>
+    <path d="M141 139Q131 140 127 146Q123 151 124 160L127 190H173L176 160Q177 151 173 146Q169 140 159 139L150 147Z" fill="${sh}"/>
+    <path d="M141 139L150 147L143.5 147L138.5 142Z" fill="${shD}"/><path d="M159 139L150 147L156.5 147L161.5 142Z" fill="${shD}"/>
+    <path d="M150 147V190" stroke="${shD}" stroke-width="1.4"/><g fill="#FFFFFF" opacity=".85"><circle cx="135" cy="160" r="2.2"/><circle cx="141" cy="176" r="2.2"/><circle cx="131" cy="181" r="2"/><circle cx="162" cy="164" r="2.2"/><circle cx="168" cy="178" r="2.2"/><circle cx="158" cy="183" r="2"/></g>
     <path d="M128 150L120 170" stroke="${sh}" stroke-width="12" stroke-linecap="round"/><path d="M172 150L180 170" stroke="${sh}" stroke-width="12" stroke-linecap="round"/>
     <path d="M119.5 171L130 192" stroke="${skin}" stroke-width="8" stroke-linecap="round"/><path d="M180.5 171L170 192" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
     <circle cx="131" cy="193" r="5.2" fill="${skin}"/><circle cx="169" cy="193" r="5.2" fill="${skin}"/>
-    <svg x="118" y="92" width="64" height="64" viewBox="0 0 64 64" overflow="visible">${head}</svg>
+    <svg x="118" y="93" width="64" height="64" viewBox="0 0 64 64" overflow="visible">${head}</svg>
   </g>`;
   return `<svg viewBox="0 0 360 236" preserveAspectRatio="xMidYMax slice" role="img" aria-label="You, on a beach"><defs><linearGradient id="bcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC6F2"/><stop offset="1" stop-color="#DDF2FB"/></linearGradient><linearGradient id="bcSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F8FC4"/><stop offset="1" stop-color="#58C2DC"/></linearGradient></defs>
     <rect width="360" height="236" fill="url(#bcSky)"/>
@@ -22185,8 +22195,11 @@ function renderBack(){
   const dyn=Object.entries(titles).sort((a,b)=>b[1]-a[1])[0],nCh=Object.keys(titles).length;
   const champs=yrs.map(y=>{const h=hist(y);if(!h||!tm(h.champ))return '';const c=tm(h.champ),m=aw(y,'mvp');
     return `<div class="wb-ch" style="${tc(c)}"><span class="wb-chy">${y}</span><span class="wb-chl">${logoSVG(c)}</span><b>${c.name}</b><small>over ${tm(h.ru)?tm(h.ru).abbr:'—'}${h.sc?` · ${h.sc}`:''}</small>${m?`<small class="wb-mvp">MVP ${short(m.n)}</small>`:''}</div>`;}).join('');
-  const pr=powerRank(),top=pr.slice(0,5).map((x,i)=>{const o=Math.round(teamRatings(x.id).ovr);
-    return `<div class="wb-tb" style="${tc(x)}"><span class="wb-rk">${i+1}</span><span class="wb-tbl">${logoSVG(x)}</span><b>${x.abbr}</b><em>${o}</em><small>${x.w}–${x.l}${titles[x.id]?` · ${'★'.repeat(Math.min(3,titles[x.id]))}`:''}</small></div>`;}).join('');
+  // The comeback occurs in the next offseason. Never use reset/live W–L or an older season in place of the last one.
+  const lastYear=G.year-1;
+  const top=G.teams.map(x=>({x,ovr:teamRatings(x.id).ovr})).sort((a,b)=>b.ovr-a.ovr||a.x.id-b.x.id).slice(0,5).map(({x,ovr},i)=>{
+    const h=(x.hist||[]).find(h=>h.y===lastYear&&Number.isFinite(h.w)&&Number.isFinite(h.l));
+    return `<div class="wb-tb" style="${tc(x)}"><span class="wb-rk">#${i+1}</span><span class="wb-tbl">${logoSVG(x)}</span><b>${x.abbr}</b><em>${Math.round(ovr)} <span>OVR</span></em><small>${lastYear} · ${h?`${h.w}–${h.l}`:'No record available'}</small></div>`;}).join('');
   const newGM=G.teams.filter(x=>{const g=gmOf(x.id);return g&&!g.user&&g.y0>=B.y0;}).length;
   const stars=G.players.filter(p=>p.tid!=null&&p.pos!=='K'&&p.pos!=='P').sort((a,b)=>b.ovr-a.ovr).slice(0,6).map(p=>{const nw=p.org&&p.org.t==='pack'&&p.org.y>=B.y0,mine=p.tid===G.user,pt=tm(p.tid);
     return `<div class="wb-pl" style="${pt?tc(pt):''}"><div class="wb-plt">${ph(p)}<span class="ovr ${ovrCls(p.ovr)}">${p.ovr}</span></div><b>${fname(p)}</b><small>${p.pos} · ${abbr(p.tid)} · Age ${p.age}${mine?' · <i class="wb-tag">Yours</i>':nw?` · <i class="wb-tag">Pulled ${p.org.y}</i>`:''}</small></div>`;}).join('');
@@ -28171,7 +28184,7 @@ function playerSheet(s){
     :p.yrs>0?[[`${money(p.salary)} / yr`,'Salary'],[`${p.yrs} ${p.yrs===1?'yr':'yrs'} left`,'Contract'],[pfDead?money(r2(pfDead)):'None','Dead cap']]
     :[[`${money(p.salary)} / yr`,'Salary'],['Expiring','Contract']];
   return `<div class="pf-top" style="--tp:${team?teamPop(team):'#8A94A2'}"><span class="pf-ph">${ph(p,'xl')}</span><div class="pf-id">${team?`<div class="ps-tm" style="--tp:${teamPop(team)}">${badge(team)}<span><small>${team.city}</small><b>${team.name}</b></span></div>`:`<div class="eyebrow">${prospect?`${G.year} draft prospect`:'Free agent'}</div>`}<h2 class="ps-nm" style="--n:${fname(p).length}">${fname(p)}</h2>${awardChips(p)}</div>
-      <div class="pf-ovr"><b class="${prospect?'':ovrCls(p.ovr)}">${prospect?p.lo+'–'+p.hi:ovrS(p)}</b><span class="eyebrow">${prospect?'Scouted':'Overall'}</span>${prospect?'':boostChip(p)}</div></div>
+      <div class="pf-ovr"><b class="${prospect?'':ovrCls(p.ovr)}">${prospect?p.lo+'–'+p.hi:ovrS(p)}</b><span class="eyebrow">${prospect?'Scouted OVR':'Overall'}</span>${prospect?'':boostChip(p)}</div></div>
     ${prospect||!boostOf(p)?'':`<div class="pf-boost">Plays at <b>${p.ovr+boostOf(p)} OVR</b> in games this season with a +${boostOf(p)} Booster. It's temporary, not development, and ends after the ${G.year} season.</div>`}
     <div class="pf-meta">${(()=>{const t=`Age <b>${p.age}</b> · <b>${pfHt}</b> · <b>${pfA.wt}</b> lb${pfDr?` · ${pfDr}`:prospect?` · <b>${G.year}</b> prospect`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${prospect?'':(()=>{const v=hofOdds(p),pc=Math.round(v*100);return `<span class="pf-hof" style="--v:${Math.max(2,pc)}">Hall of Fame<span class="hofr"><i>${v>=1?'✓':v<.01?'&lt;1':v>.99?'&gt;99':pc}<small>${v>=1?'':'%'}</small></i></span></span>`;})()}</div>
     <div class="pf-ct c${pfCells.length}">${pfCells.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
@@ -37806,10 +37819,11 @@ function renderAwards(){
   if(!el.hidden&&el.dataset.k===key)return;
   honorObserver?.disconnect();el.dataset.k=key;el.hidden=false;
   const pm=new Map(G.players.map(p=>[p.id,p]));
+  const rating=(p,o)=>`<span class="aw-rating"><span class="aw-ov">${ovrS(p,o)}</span><small>OVR</small></span>`;
   const face=c=>`<span class="aw-tux">${tuxSVG(pm.get(c.pid)||{id:c.pid,tid:c.tid,pos:c.pos,age:28})}</span>`;
   if(done){
     el.innerHTML=`<div class="aw-curt l"></div><div class="aw-curt r"></div><div class="aw-stage">${awMarquee()}<div class="aw-title">Your winners</div><div class="aw-sub">The ${G.year} class of honorees</div>
-      <div class="aw-sum">${A.list.map(a=>{const c=a.c.find(x=>x.pid===a.win);return c?`<div class="aw-sr" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0"><div class="aw-sk">${uniqSVG(TROPHY)}${AWARD_DEFS.find(d=>d[0]===a.k)[1]}</div><div class="aw-sn aw-fit"><span class="aw-nm"><span>${c.n}</span></span> ${(()=>{const o=c.ovr??(pm.get(c.pid)||{}).ovr;return o!=null?`<span class="aw-ovr ${ovrCls(pm.get(c.pid)?pm.get(c.pid).ovr:o)}">${ovrS(pm.get(c.pid),pm.get(c.pid)?pm.get(c.pid).ovr:o)}</span>`:'';})()}</div><div class="aw-sl">${c.pos} · ${T(c.tid).city} ${T(c.tid).name}${(()=>{const q=pm.get(c.pid);return q&&q.hb&&q.hb[0]===G.year&&q.hb[1]>0?`</div><div class="aw-sl"><b class="aw-hb">+${q.hb[1]} from honors</b>`:'';})()}</div></div>${badge(T(c.tid),'sm')}</div>`:'';}).join('')}</div>
+      <div class="aw-sum">${A.list.map(a=>{const c=a.c.find(x=>x.pid===a.win);return c?`<div class="aw-sr" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0"><div class="aw-sk">${uniqSVG(TROPHY)}${AWARD_DEFS.find(d=>d[0]===a.k)[1]}</div><div class="aw-sn aw-fit"><span class="aw-nm"><span>${c.n}</span></span> ${(()=>{const o=c.ovr??(pm.get(c.pid)||{}).ovr;return o!=null?`<span class="aw-ovr ${ovrCls(pm.get(c.pid)?pm.get(c.pid).ovr:o)}">${rating(pm.get(c.pid),pm.get(c.pid)?pm.get(c.pid).ovr:o)}</span>`:'';})()}</div><div class="aw-sl">${c.pos} · ${T(c.tid).city} ${T(c.tid).name}${(()=>{const q=pm.get(c.pid);return q&&q.hb&&q.hb[0]===G.year&&q.hb[1]>0?`</div><div class="aw-sl"><b class="aw-hb">+${q.hb[1]} from honors</b>`:'';})()}</div></div>${badge(T(c.tid),'sm')}</div>`:'';}).join('')}</div>
       ${hofClass(G.year).length?`<button class="btn aw-btn" data-act="hofOpen">Hall of Fame class of ${G.year}</button>`:`<button class="btn aw-btn" data-act="awFinish">On to the ${CUP}</button>`}</div>`;
     fitHonors(el);return;
   }
@@ -37819,9 +37833,9 @@ function renderAwards(){
     <div class="aw-tw">${uniqSVG(TROPHY)}<div class="aw-title">${title}</div></div><div class="aw-sub">${UI.awRev?'Winner: '+(a.c.find(c=>c.pid===a.win)?.n||'not awarded'):'Meet the finalists'}</div>
     <div class="aw-cands" id="awCands"><div class="aw-spot" id="awSpot"></div>
     ${a.c.map((c,j)=>`<div class="aw-c ${UI.awRev?(c.pid===a.win?'won':'lost'):''}" data-j="${j}" ${pm.get(c.pid)?`data-act="player" data-v="${c.pid}" role="button" tabindex="0" style="cursor:pointer"`:''}>${face(c)}<div style="min-width:0;flex:1"><div class="aw-cn"><span class="aw-pos">${c.pos}</span><span class="aw-nm"><span>${c.n}</span></span>${(()=>{const pl=pm.get(c.pid),o=pl?pl.ovr:c.ovr;if(o==null)return '';const h=hitW.find(x=>x.pid===c.pid)||hitN.find(x=>x.pid===c.pid);
-      if(!h||!pl)return `<span class="aw-ovr ${ovrCls(o)}">${ovrS(pl,o)}</span>`;
+      if(!h||!pl)return `<span class="aw-ovr ${ovrCls(o)}">${rating(pl,o)}</span>`;
       /* show the pre-boost number and badge first; swapped to the boosted values as the pop lands */
-      const pre={...pl,ovr:o-h.v,sd:(pl.sd||0)-h.v};return `<span class="aw-ovr ${ovrCls(o-h.v)} boost" data-to="${encodeURIComponent(ovrS(pl,o))}" data-cls="${ovrCls(o)}" data-at="${hitW.some(x=>x.pid===c.pid)?1100:700}"><span class="aw-ov">${ovrS(pre,o-h.v)}</span>${pop(c.pid)}</span>`;})()}</div><div class="aw-cl">${c.line}</div><div class="aw-cw">${c.why}</div></div>${badge(T(c.tid),'sm')}${c.pid===a.win&&UI.awRev?'<span class="aw-rib">Winner</span>':''}</div>`).join('')||'<div class="aw-cl">No eligible players this season.</div>'}</div>
+      const pre={...pl,ovr:o-h.v,sd:(pl.sd||0)-h.v};return `<span class="aw-ovr ${ovrCls(o-h.v)} boost" data-to="${encodeURIComponent(ovrS(pl,o))}" data-cls="${ovrCls(o)}" data-at="${hitW.some(x=>x.pid===c.pid)?1100:700}">${rating(pre,o-h.v)}${pop(c.pid)}</span>`;})()}</div><div class="aw-cl">${c.line}</div><div class="aw-cw">${c.why}</div></div>${badge(T(c.tid),'sm')}${c.pid===a.win&&UI.awRev?'<span class="aw-rib">Winner</span>':''}</div>`).join('')||'<div class="aw-cl">No eligible players this season.</div>'}</div>
     ${UI.awRev?`<button class="btn aw-btn" data-act="awNext">${i+1<A.list.length?'Next award':'See all winners'}</button>`:`<div class="aw-env"><span class="aw-envb"></span><span class="aw-envc"><i class="aw-envl">${gflLogo()}</i></span><span class="aw-envp"></span><span class="aw-envf"></span><span class="aw-seal"></span></div><button class="btn aw-btn" data-act="awReveal" id="awRevealBtn">Open the envelope</button>`}</div>`;
   fitHonors(el);
   el.querySelectorAll('.aw-ovr[data-to]').forEach(x=>setTimeout(()=>{const v=x.querySelector('.aw-ov');if(!v)return;v.innerHTML=decodeURIComponent(x.dataset.to);x.className=x.className.replace(/\bq\d\b/,x.dataset.cls);x.classList.add('landed');},+x.dataset.at));
