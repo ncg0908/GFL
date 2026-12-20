@@ -2057,6 +2057,22 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .pg-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(28,40,52,.94),rgba(6,9,13,.97));color:#F4F1E8;animation:pgin .18s ease-out both;padding:24px}
 .pg-ov.out{opacity:0;transition:opacity .28s ease}
 .pg-ov.pg-sim{background:radial-gradient(ellipse at 50% 30%,#1C2834,#06090D 75%)}   /* sim to playoffs: a solid screen, the home tab is not seen behind it */
+.pg-sim{overflow:hidden}
+.pg-sim .pg-c{position:relative;z-index:1}
+.pg-sim .st-tk{height:clamp(34px,10vh,76px);animation:none}
+.pg-sim .st-tk.tka{top:calc(env(safe-area-inset-top) + clamp(12px,14vh,160px))}
+.pg-sim .st-tk.tkb{bottom:calc(env(safe-area-inset-bottom) + clamp(12px,14vh,160px))}
+.pg-sim .st-tk.tka .st-tr,.pg-sim .st-tk.tkb .st-tr{animation-name:pgTeamRail;animation-duration:22s}
+@keyframes pgTeamRail{from{transform:translateX(0)}to{transform:translateX(-33.333333%)}}
+.pg-sim .st-tl{width:clamp(34px,9vh,68px);height:clamp(34px,9vh,68px);opacity:.75}
+@media(max-height:430px){
+  .pg-sim .st-tk.tka{top:calc(env(safe-area-inset-top) + 6px)}
+  .pg-sim .st-tk.tkb{bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  .pg-sim .st-tk{height:34px}.pg-sim .st-tl{width:32px;height:32px}
+  .pg-ov.pg-sim .pg-c{gap:8px}
+}
+@media(max-height:220px){.pg-sim .st-tk{display:none}}
+@media(prefers-reduced-motion:reduce){.pg-sim .pg-bar i{transition:none}}
 .pg-sim .pg-mr{gap:12px;line-height:1}.pg-sim .pg-mr b{font-weight:800}
 .pg-sim .pg-mr .pg-lg{width:36px;height:36px;display:block}.pg-sim .pg-mr .pg-lg svg{width:100%;height:100%}
 .pg-sim .pg-mr>i{width:2px;height:26px;border-radius:1px;background:var(--c);opacity:1}
@@ -5789,6 +5805,17 @@ button.vz-r{cursor:pointer}
 .vz-pc.bye>b{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .vz-pc.ld>b{font-size:18px}
 .vz-pc.ld>small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Bowl comparisons are separate editorial figures, not one ruled scorecard. */
+.vz-tape .vz-tth{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 8px}
+.vz-tape .vz-tth button{width:100%;min-height:44px;flex-direction:row;justify-content:center;gap:6px}
+.vz-tape .vz-tth b{font-size:clamp(11px,3.4vw,15px);letter-spacing:.01em;overflow-wrap:anywhere}
+.vz-tape .vz-tth .badge{width:25px;height:25px;flex:none}
+.vz-tape .vz-tr{grid-template-columns:minmax(0,1fr) minmax(64px,26%) minmax(0,1fr);border:0;gap:4px;padding:6px 2px;border-radius:7px}
+.vz-tape .vz-tr:nth-of-type(odd){background:color-mix(in srgb,var(--line) 38%,transparent)}
+.vz-tape .vz-tr>span:not(.vz-pc){font-size:10px;letter-spacing:.02em;text-transform:none}
+.vz-tape .vz-tr>b{padding-inline:3px}
+.vz-tape .vz-pc{width:100%}
+.vz-tape .vz-pc.ld>small{display:block;white-space:normal;overflow-wrap:anywhere}
 .vz-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
 .vz-rt strong{font:800 28px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right}
 .vz-rt strong small{display:block;font:600 10.5px/1.2 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
@@ -6261,16 +6288,26 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .stockShelf .stockSlot{display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) clamp(45px,32cqh,70px);min-width:0;min-height:0;gap:0;padding:0;align-items:stretch;isolation:isolate;font-family:var(--display);text-transform:uppercase}
 .stockArt{display:grid;grid-template:100% / 100%;place-items:end center;min-height:0;container:merch / size;position:relative;background:radial-gradient(ellipse at center bottom,color-mix(in srgb,var(--b) 60%,transparent),transparent 72%),radial-gradient(ellipse at center top,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%)}
 .stockArt:before{content:"";position:absolute;top:1px;left:20%;width:60%;height:2px;border-radius:4px;background:color-mix(in srgb,var(--c) 60%,white);box-shadow:0 1px 6px var(--c),0 4px 18px var(--b)}
-/* A sleepy display light and a few dust motes, painted behind the merchandise. */
+/* The little LEDs sputter out of step. Only the lamps and their local glow dim. */
 @media (prefers-reduced-motion:no-preference){
- .stockShelf .cxShow.stockSlot{--lamp-offset:0s}
- .stockShelf .cxShow.stockSlot:nth-child(2){--lamp-offset:-4.7s}
- .stockShelf .cxShow.stockSlot:nth-child(3){--lamp-offset:-9.1s}
- .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(1){--lamp-offset:-12.6s}
- .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(2){--lamp-offset:-1.9s}
- .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(3){--lamp-offset:-7.4s}
- .stockShelf .cxShow .stockArt:before{animation:stockLamp 16s ease-in-out var(--lamp-offset) infinite}
- @keyframes stockLamp{0%,28%,31%,72%,76%,100%{opacity:1}29.2%{opacity:.76}74%{opacity:.88}}
+ .stockShelf .cxShow.stockSlot{--lamp-offset:0s;--lamp-time:16.3s}
+ .stockShelf .cxShow.stockSlot:nth-child(2){--lamp-offset:-5.2s;--lamp-time:18.2s}
+ .stockShelf .cxShow.stockSlot:nth-child(3){--lamp-offset:-11.7s;--lamp-time:15.4s}
+ .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(1){--lamp-offset:-9.1s;--lamp-time:19.7s}
+ .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(2){--lamp-offset:-2.6s;--lamp-time:13.8s}
+ .stockShelf:nth-child(2) .cxShow.stockSlot:nth-child(3){--lamp-offset:-15.4s;--lamp-time:17.4s}
+ .stockShelf .cxShow .stockArt:before{
+  box-shadow:0 0 5px var(--c),0 3px 11px color-mix(in srgb,var(--c) 56%,transparent),0 5px 19px var(--b);
+  animation:stockLamp var(--lamp-time) ease-in-out var(--lamp-offset) infinite
+ }
+ @keyframes stockLamp{
+  0%,1.4%,7%,20%,37%,53%,71%,83%,100%{opacity:1}
+  2.8%{opacity:.43}4.2%{opacity:.91}5.3%{opacity:.65}
+  23.7%{opacity:.81}27%{opacity:.97}
+  41%{opacity:.55}42.7%{opacity:.94}44.1%{opacity:.73}
+  63%{opacity:.89}
+  86.8%{opacity:.60}88.5%{opacity:.88}90.9%{opacity:.77}
+ }
  .stockLightDust{position:absolute;inset:6% 17% 30%;z-index:0;pointer-events:none;opacity:0;
   background:radial-gradient(circle at 24% 26%,#fff8 0 .7px,transparent 1.35px),
    radial-gradient(circle at 69% 15%,var(--c) 0 .65px,transparent 1.3px),
@@ -21858,16 +21895,18 @@ function renderInner2(){
 }
 /* a long single word (a long surname) drops the name a size so it stays whole on the credential */
 const gmLong=v=>String(v||'').split(/\s+/).some(w=>w.length>10);
+/* The home splash and playoff sim share the same conference logo rails. */
+function conferenceTicker(c,dir,copies=5){
+  const teams=(G.teams||[]).filter(x=>x.conf===c);if(!teams.length)return '';
+  const group=()=>`<div class="st-tg">${teams.map(x=>`<span class="st-tl">${logoSVG(x)}</span>`).join('')}</div>`;
+  return `<div class="st-tk ${dir}" aria-hidden="true"><div class="st-tr">${Array.from({length:copies},group).join('')}</div></div>`;
+}
 function renderStart(){cached(()=>{
   $('top').hidden=true;$('tabs').hidden=true;document.body.classList.remove('hastop');
   if(!UI.startGo){const has=G.user!=null,t=has&&G.user>=0?T(G.user):null,me=userGM();
-    /* two tickers of team logos fill the top and bottom of the screen: AGC up top running right to left, NGC below running left to right */
-    const tk=(c,dir)=>{const L=(G.teams||[]).filter(x=>x.conf===c);if(!L.length)return '';
-      const grp=()=>`<div class="st-tg">${L.map(x=>`<span class="st-tl">${logoSVG(x)}</span>`).join('')}</div>`;
-      return `<div class="st-tk ${dir}" aria-hidden="true"><div class="st-tr">${Array.from({length:5},grp).join('')}</div></div>`;};
     if(has&&UI.confirmFresh){
       const importing=UI.confirmFresh==='import';
-      $('main').innerHTML=`<div class="wrap"><div class="st-splash st-guard">${tk(0,'tka')}${tk(1,'tkb')}<div class="st-glow"></div>
+      $('main').innerHTML=`<div class="wrap"><div class="st-splash st-guard">${conferenceTicker(0,'tka')}${conferenceTicker(1,'tkb')}<div class="st-glow"></div>
         <section class="st-warn ask-in" aria-labelledby="stDecision" aria-describedby="stRisk">
           <h1 id="stDecision" tabindex="-1" aria-describedby="stRisk">${importing?'Import a save?':'Start a new dynasty?'}</h1>
           <div class="st-career">${t&&!G.retired?badge(t):gflLogo()}<div><b id="stCareerName"></b><small id="stCareerWhen"></small></div></div>
@@ -21879,7 +21918,7 @@ function renderStart(){cached(()=>{
       $('stCareerWhen').textContent=G.retired?'Retired '+G.retired.y:phaseLabel()||G.year;
       $('stDecision').focus({preventScroll:true});return;
     }
-    $('main').innerHTML=`<div class="wrap"><div class="st-splash">${tk(0,'tka')}${tk(1,'tkb')}<div class="st-glow"></div><div class="st-logo">${gflLogo()}</div>
+    $('main').innerHTML=`<div class="wrap"><div class="st-splash">${conferenceTicker(0,'tka')}${conferenceTicker(1,'tkb')}<div class="st-glow"></div><div class="st-logo">${gflLogo()}</div>
       <h1 class="st-h">Gridiron Football League</h1>
       ${has&&G.retired?(()=>{const g=gmById(G.retired.gid);return `<button class="btn primary st-go st-cont" data-act="menuContinue"><span>Career wrap-up<small>${g?gmName(g)+' · ':''}Retired ${G.retired.y}</small></span></button>`;})():has?(t?`<button class="btn primary st-go st-cont" data-act="menuContinue" style="--tc:${t.color}">${badge(t,'sm')}<span>Continue dynasty<small>${t.city} ${t.name} · ${G.year}</small></span></button>`:`<button class="btn primary st-go st-cont" data-act="menuContinue"><span>Continue career<small>${me?gmName(me)+' · ':''}Between jobs · ${G.year}</small></span></button>`):''}
       <button class="btn ${has?'':'primary'} st-go ${has?'st-sec':''}" data-act="startGo">Start ${has?'a new':'your'} dynasty</button>
@@ -22797,7 +22836,7 @@ function sdLens(x,k){
     }
     return filmGraphic(d);
   }
-  if(k==='sd:path'&&d.path?.length===2)return vzBowlTape(x);
+  if(k==='sd:path'&&d.path?.length===2)return vzBowlTape(x,'path');
   if(k==='sd:mt'&&d.games?.length){
     const t=G.teams[d.tid]?T(d.tid):null;if(!t)return '';
     const vals=d.games.map(g=>g[2]).filter(Number.isFinite);if(!vals.length)return '';
@@ -25536,6 +25575,17 @@ function wirePlan(x){
       }
     }
   }
+  if(x.k==='gbpreview'&&Array.isArray(x.fx?.tape)){
+    const tape=lay.indexOf('tape');
+    if(tape>=0){
+      // The matchup read comes first, the path follows the road copy, and the
+      // player leaders sit with the on-field analysis. Apply to saved editions too.
+      const first=lay.findIndex(k=>/^p\d+$/.test(k)&&B[+k.slice(1)]);
+      lay[tape]='bowlLeaders';
+      if(first>=0&&first<tape)lay.splice(first+1,0,'bowlTape');
+      else lay.splice(tape,0,'bowlTape');
+    }
+  }
   return {lay,returnPreviewCopy};
 }
 
@@ -25544,6 +25594,8 @@ function wireFeaturePart(x,k,returnPreviewCopy){
     if(k.startsWith('legacyQbs:')){const qbs=returnPreviewCopy.get(k)?.qbs;return qbs?gotwBlock({...x,fx:{...x.fx,qbs}},'qbs'):'';}
     if(k.startsWith('copy:'))return `<p>${pressEsc(k.slice(5))}</p>`;
     if(returnPreviewCopy.has(k))return '<p>'+returnPreviewCopy.get(k)+'</p>';
+    if(x.k==='gbpreview'&&k==='bowlTape')return vzBowlTape(x,'tape');
+    if(x.k==='gbpreview'&&k==='bowlLeaders')return vzBowlTape(x,'leaders');
     if(k==='roundOdds')return fxBlock(x,'alive').replace(/<div class="fx-eb"><span>[^<]*<\/span><\/div>/,'');
     if(k==='previewTitle'){const [id,seed,p]=x.fx.odds[0];return '<p>'+cn(T(id))+' enters as a No. '+seed+' seed with a projected '+fxPct(p)+' chance of winning the '+CUP+'.</p>';}
     if(k==='previewPanel'){
@@ -26041,17 +26093,19 @@ function axRoad(t){
   const foot=champ&&years.length?`<div class="vz-foot">${years.length===1?`The first ${CUP} title for ${cn(t)}.`:`Title No. ${years.length} for ${cn(t)}: ${years.join(', ')}.`}</div>`:'';
   return axCard(champ?'Road to the title':'Playoff run','',`<div class="vz-rt">${vzClub(t,[sd?`No. ${sd} seed`:'',recStr(t)+' regular season'].filter(Boolean).join(' · '))}<strong>${w}–${l}<small>Playoffs</small></strong></div>${items.join('')}${foot}`,'vz-rd',`--tc:${fxCol(t)}`);
 }
-/* Gridiron Bowl preview: the tale of the tape. The two finalists side by side: the regular-season numbers frozen
-   in the story, each playoff win with its score, and while the playoffs are on, each club's season leaders. */
-function vzBowlTape(x){
+/* Independent Bowl-preview figures; each carries its own team labels. */
+function vzBowlTape(x,part){
   const F=x.fx||{},d=F.desk||{};if(F.a==null||F.n==null||!G.teams[F.a]||!G.teams[F.n])return '';
   const A=T(F.a),N=T(F.n),[ca,ch]=gwPair(A,N),byId=new Map(allGames().map(g=>[g.id,g]));
-  const head=`<div class="vz-tth"><button data-act="team" data-v="${A.id}">${badge(A,'lg')}<b>${cn(A)}</b></button><em>vs</em><button data-act="team" data-v="${N.id}">${badge(N,'lg')}<b>${cn(N)}</b></button></div>`;
+  const head=`<div class="vz-tth">${[A,N].map(t=>`<button type="button" data-act="team" data-v="${t.id}" aria-label="${pressEsc(cn(t))}">${badge(t,'sm')}<b>${pressEsc(cn(t))}</b></button>`).join('')}</div>`;
+  const card=(title,body)=>body?axCard(title,'',head+body,'vz-tape vz-bowl-'+part,`--ca:${ca};--ch:${ch}`):'';
   const row=(a,n,lab,w)=>`<div class="vz-tr"><b class="${w===1?'w':''}" style="--c:var(--ca)">${a}</b><span>${lab}</span><b class="${w===2?'w':''}" style="--c:var(--ch)">${n}</b></div>`;
-  const LAB={'Record':'Record','Seed':'Seed','Points per game':'Scored / game','Points allowed':'Allowed / game','Titles':'Titles'};
-  const tape=(F.tape||[]).filter(r=>LAB[r[0]]&&!(r[0]==='Titles'&&!r[1]&&!r[2])).map(([l,a,n,w])=>row(a,n,LAB[l],w)).join('');
-  let path='';
-  if(d.path?.length===2){
+  if(part==='tape'){
+    const LAB={'Points per game':'Scored / game','Points allowed':'Allowed / game','Offense':'Offense rating','Defense':'Defense rating','Overall':'Overall rating'};
+    const tape=F.tape.map(([l,a,n,w])=>row(a,n,LAB[l]||l,w)).join('');
+    return card('Tale of the tape',tape);
+  }
+  if(part==='path'&&d.path?.length===2){
     const games=[A,N].map(t=>(d.path.find(z=>z[0]===t.id)||[t.id,[]])[1]);
     const cell=(t,list,name,first)=>{
       const gm=list.find(z=>z[3]===name);
@@ -26064,19 +26118,18 @@ function vzBowlTape(x){
       return g?.played?`<button type="button" class="vz-pc" data-act="game" data-v="${id}" aria-label="${pressEsc(title)}">${inner}</button>`:`<span class="vz-pc" aria-label="${pressEsc(title)}">${inner}</span>`;
     };
     const total=games.map(L=>L.reduce((s,z)=>s+(z[2]||0),0));
-    path=`<div class="vz-sub">Playoff path</div>`+['Wild card','Divisional','Conf. title'].map((name,i)=>`<div class="vz-tr">${cell(A,games[0],name,!i)}<span>${name}</span>${cell(N,games[1],name,!i)}</div>`).join('')+
-      row('+'+total[0],'+'+total[1],'Win margin',total[0]>total[1]?1:total[1]>total[0]?2:0);
+    const path=['Wild card','Divisional','Conf. title'].map((name,i)=>`<div class="vz-tr">${cell(A,games[0],name,!i)}<span>${name}</span>${cell(N,games[1],name,!i)}</div>`).join('')+
+      row('+'+total[0],'+'+total[1],'Total win margin',total[0]>total[1]?1:total[1]>total[0]?2:0);
+    return card('Playoff path',path);
   }
-  let leaders='';
-  if(x.y===G.year&&['playoffs','done'].includes(G.phase)){
+  if(part==='leaders'&&x.y===G.year&&['playoffs','done'].includes(G.phase)){
     const STAT=[['pY','Passing yds'],['rY','Rushing yds'],['cY','Receiving yds'],['sk','Sacks']];
     const top=(t,k)=>roster(t.id).filter(p=>p.s&&(p.s[k]||0)>0).sort((a,b)=>(b.s[k]||0)-(a.s[k]||0))[0];
     const cell=(p,k)=>p?`<button type="button" class="vz-pc ld" data-act="player" data-v="${p.id}"><b>${(p.s[k]||0).toLocaleString()}</b><small>${pressEsc(fname(p))}</small></button>`:'<span class="vz-pc bye"><b>–</b></span>';
     const L=STAT.map(([k,lab])=>{const a=top(A,k),n=top(N,k);return a||n?`<div class="vz-tr">${cell(a,k)}<span>${lab}</span>${cell(n,k)}</div>`:'';}).join('');
-    if(L)leaders=`<div class="vz-sub">Regular-season leaders</div>`+L;
+    return card('Regular-season leaders',L);
   }
-  if(!tape&&!path)return '';
-  return axCard('Tale of the tape','',head+tape+path+leaders,'vz-tape',`--ca:${ca};--ch:${ch}`);
+  return '';
 }
 /* ===================== storylines in pictures =====================
    A tracked storyline (a quarterback's return, an award race by week, a slide, a two-game series, a GM on the hot
@@ -38401,7 +38454,7 @@ function runActionPress(a,v,k,el){
   }
   if(a==='simReg'&&el){
     const N=G.sched.length,w0=G.week,me=T(G.user),ov=document.createElement('div');ov.className='pg-ov pg-sim';ov.setAttribute('role','status');
-    ov.innerHTML=`<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="transform:translateX(${(w0/N*100-100).toFixed(1)}%)"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
+    ov.innerHTML=`${conferenceTicker(0,'tka',3)}${conferenceTicker(1,'tkb',3)}<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="transform:translateX(${(w0/N*100-100).toFixed(1)}%)"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
     document.body.appendChild(ov);let n=0;
     const done=()=>{saveSoon();render();requestAnimationFrame(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),320);});};
     const step=()=>{try{if(G.phase!=='regular'||n++>=20||playWeek()===false){done();return;}}catch(e){softErr('playWeek',e);done();return;}
