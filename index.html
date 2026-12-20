@@ -19215,7 +19215,7 @@ function negLike(p,amt,yrs){
 }
 const negChance=l=>Math.pow(clamp((l-.9)/.1,0,1),1.6);
 const negMood=c=>c>=.99?'Ready to sign':c>=.7?'Interested':c>=.35?'Considering it':c>0?'Unhappy':'Insulted';
-function afterResign(){if(G.jobs)return;if(G.phase==='resign'&&!roster(G.user).some(p=>p.yrs<=0)){startFA();UI.sheet=null;}}
+function afterResign(){if(G.jobs||lotPending())return;if(G.phase==='resign'&&!roster(G.user).some(p=>p.yrs<=0)){startFA();UI.sheet=null;}}
 /* the talks are settled: the sheet stays up long enough to show the result beside his name, then closes itself */
 let negT=null;
 function negDone(S,ok,fa,N){S.done={ok,fa,N};S.msg='';clearTimeout(negT);
@@ -19529,16 +19529,20 @@ function aiPick(tradeChecked=false){
 }
 function simToUserPick(){while(G.phase==='draft'&&G.draft.order[G.draft.idx]!==G.user)aiPick();}
 function autoDraftAll(){while(G.phase==='draft')aiPick();}
-function renderLottery(){let el=$('lot');const L=G.lot,show=UI.lotShow;
-  /* Job decisions take precedence; their input gate does not accept lottery controls. */
-  if(G.jobs||!show||!L||L.y!==show.y||G.phase!=='resign'){if(el)lotStop(el),el.remove();return;}
-  if(el)return;
-  el=document.createElement('div');el.id='lot';el.className='lt';document.body.appendChild(el);el.__tm=[];
-  lotOddsView(el);}
+/* The drawn order is saved immediately. Only the interactive offseason queues its presentation.
+   Old saves without a pending flag never replay an already-finished lottery. */
+const LOTTERY_ACTS=new Set(['lotGo','lotSkip','lotDone']);
+function lotPending(){return !!G&&!UI.menu&&!G.retired&&G.user!=null&&G.phase==='resign'&&G.lot?.y===G.year&&G.lot.pending===true;}
+function renderLottery(){let el=$('lot');
+  if(el&&(!lotPending()||el.__draw!==G.lot)){lotStop(el);el.remove();el=null;}
+  if(el||!lotPending())return;
+  el=document.createElement('div');el.id='lot';el.className='lt';el.__draw=G.lot;el.__tm=[];
+  el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Draft lottery');
+  document.body.appendChild(el);lotOddsView(el);}
 function lotStop(el){(el.__tm||[]).forEach(clearTimeout);el.__tm=[];}
 function lotAt(el,ms,f){el.__tm.push(setTimeout(()=>{if(el.isConnected)f();},ms));}
 /* one button, top right: Start before the draw, Skip during it, Continue once it is over */
-function lotBtn(el,mode){const b=el.querySelector('.lt-skip');if(!b)return;b.style.removeProperty('--tu');b.style.removeProperty('--tui');if(mode!=='skip'&&G.user>=0&&G.teams[G.user]){const c=teamPop(T(G.user));b.style.setProperty('--tu',c);b.style.setProperty('--tui',lumOf(c)>.3?'#10141A':'#FFFFFF');}b.dataset.act=mode==='go'?'lotGo':mode==='done'?'lotDone':'lotSkip';b.textContent=mode==='go'?'Start':mode==='done'?'Continue':'Skip';b.classList.toggle('go',mode!=='skip');}
+function lotBtn(el,mode){const b=el.querySelector('.lt-skip');if(!b)return;b.style.removeProperty('--tu');b.style.removeProperty('--tui');if(mode!=='skip'&&G.user>=0&&G.teams[G.user]){const c=teamPop(T(G.user));b.style.setProperty('--tu',c);b.style.setProperty('--tui',lumOf(c)>.3?'#10141A':'#FFFFFF');}b.dataset.act=mode==='go'?'lotGo':mode==='done'?'lotDone':'lotSkip';b.textContent=mode==='go'?'Start':mode==='done'?'Continue':'Skip';b.classList.toggle('go',mode!=='skip');b.focus({preventScroll:true});}
 function lotHead(sub){return `<div class="lt-beam a"></div><div class="lt-beam b"></div><button class="lt-skip" data-act="lotSkip">Skip</button>
   <div class="lt-in"><div class="lt-hd"><div class="lg">${gflLogo()}</div><small>${G.year} GFL</small><h1>Draft Lottery</h1><p>${sub}</p></div>`;}
 function lotOddsView(el){const L=G.lot,n=L.pre.length;
@@ -21706,7 +21710,7 @@ function moCount(e,a,b){a=String(a);b=String(b);
   requestAnimationFrame(step);}
 /* the page scrolls only when nothing covers it: one rule, worked out from what is actually open, instead of each overlay setting and clearing it */
 function bodyLockSync(){try{const vis=id=>{const e=$(id);return !!e&&!e.hidden;},sh=$('sheet'),sheetOpen=!!sh&&!sh.hidden&&!sh.classList.contains('closing');
-  document.body.style.overflow=sheetOpen||!!UI.live||!!(sbRun&&!sbRun.closing)||vis('aw')||vis('cov')?'hidden':'';}catch(e){softErr('contains',e);}}
+  document.body.style.overflow=sheetOpen||!!UI.live||!!(sbRun&&!sbRun.closing)||vis('aw')||vis('cov')||vis('lot')?'hidden':'';}catch(e){softErr('contains',e);}}
 function renderInner(){return cached(renderInner2);}
 function applyTeamTheme(){
   const root=document.documentElement;if(!G||G.user==null||!G.teams[G.user]){['--accent','--accent-ink','--accent-soft','--po-acc','--po-acc-ink','--board-round-ink','--draft-soft-fill'].forEach(k=>root.style.removeProperty(k));delete root.dataset.acc;return;}
@@ -21789,6 +21793,12 @@ if(typeof MutationObserver!=='undefined'&&typeof document!=='undefined'){let q=f
 function renderInner2(){
   if(UI.menu||G.user==null||G.user<0||G.jobs||G.back||G.retired)resetCashRoll();
   applyTeamTheme();
+  if(lotPending()){
+    /* Don't paint or focus the contract decision (or the no-offer screen) underneath the draw. */
+    $('top').hidden=true;$('tabs').hidden=true;document.body.classList.remove('hastop');
+    setHTML($('main'),'');UI.sheet=null;renderSheet();renderLottery();return;
+  }
+  if($('lot'))renderLottery();
   if(G.user==null||UI.menu){if(UI.sheet)UI.sheet=null;renderSheet();renderStart();return;}
   if(G.retired){renderWrap();return;}   /* you retired: the league stops at your career wrap-up (career-wrap.js) */
   if(G.user<0){renderAway();return;}
@@ -21810,7 +21820,7 @@ function renderInner2(){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(sync);});UI.topSync=sync;}
   if(UI.topSync)requestAnimationFrame(UI.topSync);rollWhenVisible();resumePull(t);
   if(UI.tab==='league'&&UI.league==='standings')requestAnimationFrame(fitStandings);
-  renderSheet();updateNeg();renderLive();renderAwards();renderCover();renderWelcome();renderChamp();renderSpin();renderLottery();bgSync();orbTick();
+  renderSheet();updateNeg();renderLive();renderAwards();renderCover();renderWelcome();renderChamp();renderSpin();bgSync();orbTick();
   if((UI.poAnim!=null||UI.poFresh)&&UI.tab==='home'&&!UI.live&&(G.phase==='playoffs'||G.phase==='done')){
     setTimeout(()=>{UI.poAnim=null;UI.poFresh=false;},60);
   }
@@ -21939,6 +21949,7 @@ function randTeam(){if(UI.spinning)return;
   })();
 }
 function renderWelcome(){let el=$('welc');
+  if(G.contractWelcome?.y===G.year&&G.contractWelcome.tid===G.user)UI.welcome=G.contractWelcome.kind;
   if(!UI.welcome||G.user==null||G.user<0||!G.teams[G.user]){if(el)el.remove();return;}
   if(el)return;const t=T(G.user);el=document.createElement('div');el.id='welc';el.className='welc';el.dataset.act='welcomeClose';el.tabIndex=0;el.setAttribute('role','button');
   // A dark secondary (e.g. Tampa Bay) can disappear against the tinted card.
@@ -22280,7 +22291,7 @@ function renderJobs(){
     if(!V&&was!=null){const c=document.querySelector(`.${UI.jobViaCompare?'jo-compare':'jo-card'}[data-v="${was}"]`);if(c){const anchor=c.closest('.jo-board')||c;window.scrollTo(0,Math.max(0,anchor.getBoundingClientRect().top+window.scrollY-90));if(UI.jobViaCompare)c.focus({preventScroll:true});}}}
   UI._joV=V?V.tid:null;
   {const w=document.getElementById('welc');if(w)w.remove();}
-  renderSheet();renderLottery();
+  renderSheet();
 }
 
 /* ---------- home ---------- */
@@ -22350,7 +22361,7 @@ function renderHome(){
   const t=T(G.user);let h='';
   if(G.phase==='regular'){
     const g=userGame(G.sched[G.week]);
-    h+=muCard(g,`Week ${G.week+1} of ${G.sched.length}`,`<div class="btns"><button class="btn primary" data-act="watch" style="flex-basis:100%">Live Game Experience</button><button class="btn" data-act="play">Quick sim</button><button class="btn" data-act="simReg">Sim to playoffs</button></div>`);
+    h+=muCard(g,`Week ${G.week+1} of ${G.sched.length}`,`<div class="btns"><button class="btn primary" data-act="watch" style="flex-basis:100%">Live Game Experience</button><button class="btn" data-act="play">Quick sim</button><button class="btn${UI.cfm==='simReg'?' cfm':''}" data-act="simReg">${cfmL('simReg','Sim to playoffs')}</button></div>`);
     h+=lastResultCard()+homeTabs();
   }else if(G.phase==='playoffs'||G.phase==='done'){
     const P=G.po,alive=G.phase==='playoffs'&&P.rounds[P.round].some(g=>g.h===G.user||g.a===G.user);
@@ -38064,13 +38075,13 @@ function handleCareerAction(a,v,k,el,id){
     case 'pickTeam':if(UI.spinning)break;UI.slotWin=null;UI.slotSel=null;G.user=id;try{hireUserGM(id);careerMigrate();}catch(e){softErr('hireUserGM',e);}G.news=[];addNews(`Hired as general manager of the ${T(id).city} ${T(id).name}.`);UI.tab='home';UI.welcome=true;UI.startGo=false;break;
     case 'startGo':if(G.user!=null){UI.confirmFresh=true;break;}UI.startGo=true;break;
     case 'freshNo':{const from=UI.confirmFresh==='import'?'importSave':'startGo';UI.confirmFresh=false;render();document.querySelector(`.st-splash [data-act="${from}"]`)?.focus({preventScroll:true});return;}
-    case 'freshYes':{UI.confirmFresh=false;resetSaveWriter();try{if(!slotUnchanged())return;localStorage.removeItem(KEY);autosavePriorBytes=null;}catch(e){/* Private browsing may disable storage. */}clearTimers();Object.assign(UI,{trade:{tid:null,mine:[],theirs:[],mineP:[],theirsP:[]},offCache:{},offMemo:[],sheet:null,sheetStack:[],tab:'home',live:null,awOpen:false,menu:false,startGo:true,gmDone:false,jobPool:null,jobView:null,slotWin:null,slotSel:null,lotShow:null,coverOpen:false,welcome:false,poAnim:null,poMoment:null,poFresh:false});generateLeague();window.scrollTo(0,0);break;}
-    case 'toMenu':clearTimers();Object.assign(UI,{sheet:null,sheetStack:[],live:null,awOpen:false,coverOpen:false,lotShow:null,dLive:false,menu:true,startGo:false,confirmFresh:false,welcome:false});window.scrollTo(0,0);break;
+    case 'freshYes':{UI.confirmFresh=false;resetSaveWriter();try{if(!slotUnchanged())return;localStorage.removeItem(KEY);autosavePriorBytes=null;}catch(e){/* Private browsing may disable storage. */}clearTimers();Object.assign(UI,{trade:{tid:null,mine:[],theirs:[],mineP:[],theirsP:[]},offCache:{},offMemo:[],sheet:null,sheetStack:[],tab:'home',live:null,awOpen:false,menu:false,startGo:true,gmDone:false,jobPool:null,jobView:null,slotWin:null,slotSel:null,coverOpen:false,welcome:false,poAnim:null,poMoment:null,poFresh:false});generateLeague();window.scrollTo(0,0);break;}
+    case 'toMenu':clearTimers();Object.assign(UI,{sheet:null,sheetStack:[],live:null,awOpen:false,coverOpen:false,dLive:false,menu:true,startGo:false,confirmFresh:false,welcome:false});window.scrollTo(0,0);break;
     case 'menuContinue':UI.menu=false;UI.tab='home';window.scrollTo(0,0);break;
     case 'randTeam':randTeam();return;
-    case 'welcomeClose':UI.welcome=false;break;
+    case 'welcomeClose':UI.welcome=false;if(G.contractWelcome){delete G.contractWelcome;saveSoon();}break;
     case 'jobView':if(id!=null)UI.jobViaCompare=!!el?.classList.contains('jo-compare');UI.jobView=id;UI.cfm=null;window.scrollTo(0,0);break;
-    case 'jobSign':{if(!G.jobs||!armed('js'+id))break;const k=jobsSign(id);if(!k)break;UI.jobView=null;UI._joK=null;UI._joV=null;UI.welcome=k==='stay'?'ext':true;UI.sheet=null;UI.sheetStack=[];try{ensureMock();}catch(e){softErr('ensureMock',e);}afterResign();window.scrollTo(0,0);break;}
+    case 'jobSign':{if(!G.jobs||!armed('js'+id))break;const k=jobsSign(id);if(!k)break;UI.jobView=null;UI._joK=null;UI._joV=null;UI.welcome=k==='stay'?'ext':true;G.contractWelcome={y:G.year,tid:G.user,kind:UI.welcome};UI.sheet=null;UI.sheetStack=[];try{ensureMock();}catch(e){softErr('ensureMock',e);}afterResign();window.scrollTo(0,0);break;}
     case 'jobWalk':{if(!G.jobs||!armed('jw'))break;jobsWalk();UI.jobView=null;UI._joK=null;UI._joV=null;UI.sheet=null;UI.sheetStack=[];UI.tab='home';window.scrollTo(0,0);break;}
     case 'gmSet':{UI._gmPop=1;const n={si:SKIN.length,hc:HAIRC.length,su:GM_SUITS.length}[k];if(n)UI.gmLook[k]=clamp(+v|0,0,n-1);break;}
     case 'gmRand':{UI._gmPop=1;const L=UI.gmLook,q=n=>Math.floor(Math.random()*n);L.si=q(SKIN.length);L.hair=q(GM_HAIRS);L.faceSeed=100000+q(800000);L.shape=q(7);L.glasses=q(4);L.mood=q(6);L.hc=q(HAIRC.length);L.beard=GM_BEARDS[q(GM_BEARDS.length)][0];L.su=q(GM_SUITS.length);UI.gmAge=32+q(22);break;}
@@ -38081,7 +38092,7 @@ function handleCareerAction(a,v,k,el,id){
     /* Retire from league: asks once, then the career wrap-up */
     case 'retireAsk':UI.retAsk=true;break;
     case 'retireNo':UI.retAsk=false;break;
-    case 'retireYes':{UI.retAsk=false;if(!retireUser('vol'))break;clearTimers();Object.assign(UI,{sheet:null,sheetStack:[],live:null,awOpen:false,coverOpen:false,lotShow:null,dLive:false,wrapI:0});save();window.scrollTo(0,0);break;}
+    case 'retireYes':{UI.retAsk=false;if(!retireUser('vol'))break;clearTimers();Object.assign(UI,{sheet:null,sheetStack:[],live:null,awOpen:false,coverOpen:false,dLive:false,wrapI:0});save();window.scrollTo(0,0);break;}
     case 'wrapNav':{const n=UI.wrapN||1,j=(UI.wrapI||0)+(+v||0);UI.wrapI=clamp(j,0,n-1);break;}
     case 'wrapSkip':UI.wrapI=Math.max(0,(UI.wrapN||1)-1);break;
     case 'wrapAgain':UI.wrapI=0;break;
@@ -38120,8 +38131,11 @@ function handleSeasonAction(a,v,k,el,id){
     case 'playRound':{if(G.phase!=='playoffs'||!G.po||!G.po.rounds[G.po.round]||awardsPending())break;if(poBlocked())break;const r=G.po.rounds[G.po.round],tt=RNAMES[G.po.round];playRound();sbOpen(r,tt);break;}
     case 'lotGo':{const el=$('lot');if(el)lotRun(el);}return;
     case 'lotSkip':{const el=$('lot');if(el)lotFinal(el,false);}return;
-    case 'lotDone':UI.lotShow=null;{const el=$('lot');if(el){lotStop(el);el.remove();}}break;
-    case 'startOff':if(G.phase!=='done')break;UI.poAnim=null;UI.poMoment=null;UI.poFresh=false;startOffseason();if(G.lot&&G.lot.y===G.year)UI.lotShow={y:G.year};if(G.user<0){UI.sheet=null;UI.sheetStack=[];UI.tab='home';window.scrollTo(0,0);break;}try{ensureMock();}catch(e){softErr('ensureMock',e);}afterResign();window.scrollTo(0,0);break;
+    case 'lotDone':{
+      const el=$('lot');if(el?.querySelector('.lt-skip')?.dataset.act!=='lotDone')return;
+      delete G.lot.pending;lotStop(el);el.remove();if(G.user>=0)afterResign();window.scrollTo(0,0);break;
+    }
+    case 'startOff':if(G.phase!=='done')break;UI.poAnim=null;UI.poMoment=null;UI.poFresh=false;startOffseason();if(!G.retired&&G.lot?.y===G.year)G.lot.pending=true;if(G.user<0){UI.sheet=null;UI.sheetStack=[];UI.tab='home';window.scrollTo(0,0);break;}try{ensureMock();}catch(e){softErr('ensureMock',e);}afterResign();window.scrollTo(0,0);break;
     case 'draft':if(G.phase==='draft'&&G.draft&&G.draft.order[G.draft.idx]===G.user){draftPlayer(G.user,id);if(UI.sheet){UI.sheet=null;UI.sheetStack=[];}if(G.phase==='draft')showPick();}break;   /* from his card: the card closes so you see the pick come in */
     case 'simToPick':if(G.phase!=='draft')break;clearTimeout(draftTimer);UI.dLive=false;UI.dReveal=null;UI.dTrade=null;simToUserPick();break;
     case 'autoDraft':if(!armed('ad'))break;clearTimeout(draftTimer);UI.dLive=false;UI.dTrade=null;autoDraftAll();break;
@@ -38337,8 +38351,13 @@ function runActionPress(a,v,k,el){
       ov.innerHTML=`<div class="pg-c"><div class="pg-k">Week ${G.week+1} · ${H.city}</div><div class="pg-m"><span class="pg-t" style="--c:${A.color}">${A.abbr}<b></b></span><i>at</i><span class="pg-t" style="--c:${H.color}">${H.abbr}<b></b></span></div><div class="pg-l"></div><div class="pg-k">Heading to kickoff</div></div>`;document.body.appendChild(ov);}}catch(e){ov=null;}
     requestAnimationFrame(()=>setTimeout(()=>{advancePending=false;el.classList.remove('is-busy');try{if(G===league&&!UI.menu)act(a,v,k,null);}finally{if(ov){const o=ov;requestAnimationFrame(()=>{o.classList.add('out');setTimeout(()=>o.remove(),320);});}}},ov?60:16));return;}
   /* sim to playoffs: one week at a time behind a progress card, so the screen never freezes and you can see the season go by */
-  if(a==='simReg'&&el&&document.querySelector('.pg-ov'))return;
-  if(a==='simReg'&&el&&el.isConnected&&G.phase==='regular'&&!document.querySelector('.pg-ov')){
+  if(a==='simReg'){
+    if(G?.phase!=='regular'||UI.menu||G.user==null||G.user<0||G.retired||G.jobs||
+       advancePending||UI.live||sbRun||document.querySelector('.pg-ov')||(el&&!el.isConnected))return;
+    /* Arm before either sim path: the first tap must never advance a week. */
+    if(!armed('simReg')){render();document.querySelector('[data-act="simReg"]')?.focus({preventScroll:true});return;}
+  }
+  if(a==='simReg'&&el){
     const N=G.sched.length,w0=G.week,me=T(G.user),ov=document.createElement('div');ov.className='pg-ov pg-sim';ov.setAttribute('role','status');
     ov.innerHTML=`<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="transform:translateX(${(w0/N*100-100).toFixed(1)}%)"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
     document.body.appendChild(ov);let n=0;
@@ -38410,11 +38429,13 @@ function act(a,v,k,el){
   // The opaque broadcast owns the active season transaction. Ignore stale
   // background keyboard/button events, while permitting broadcast views.
   if(coachCareer&&!COACH_LIVE_ACTIONS.has(a))return;
+  const lotteryAction=LOTTERY_ACTS.has(a);
+  if(lotPending()!==lotteryAction)return;  /* no background actions during the lottery; ignore stale lottery taps after it */
   if(!runActionPress(a,v,k,el))return;
   const liveWas=!!UI.live;
   if(G&&G.retired&&!UI.menu&&!WRAP_ACTS.has(a))return;   /* retired: only the wrap-up and the main menu */
-  if(G&&G.user===-1&&!UI.menu&&!AWAY_ACTS.has(a))return;   /* out of work: no league to look at, just the phone */
-  if(G&&G.jobs&&G.user>=0&&!UI.menu&&!AWAY_ACTS.has(a)&&!JOB_ACTS.has(a))return;   /* Job offers: decide first */
+  if(G&&G.user===-1&&!UI.menu&&!lotteryAction&&!AWAY_ACTS.has(a))return;   /* out of work: no league to look at, just the phone */
+  if(G&&G.jobs&&G.user>=0&&!UI.menu&&!lotteryAction&&!AWAY_ACTS.has(a)&&!JOB_ACTS.has(a))return;   /* Job offers: decide first */
   const id=v!=null&&v!==''?+v:null;if(UI.cfm&&a!=='faSubmit'&&a!=='autoDraft'&&a!=='awayTake'&&a!=='awayWait'&&a!=='jobSign'&&a!=='jobWalk'){UI.cfm=null;clearTimeout(cfmTimer);}
   if(['viewPack','rip','inkCard','boostDone','planBack'].includes(a))return shopAction(a,id,k);
   const handler=ACTION_ROUTES.get(a);
