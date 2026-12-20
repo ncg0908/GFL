@@ -7490,7 +7490,7 @@ const foil=planFoil;
 const foilTier=v=>v>=88?['Mythic','#fff693','#e67914']:v>=80?['Elite','#ffb7fe','#8f32e6']:v>=70?['Rare','#81f7ff','#1556e0']:['Core','#c4ff9b','#038a72'];
 function playerFoil(p){
  const q=packs[p.org.pack],tier=foilTier(p.ovr);
- const stats=POS_ATTR[p.pos].slice(0,3).map(([k,label])=>`<span><b>${AT(p)[k]}</b>${label}</span>`).join('');
+ const stats=POS_ATTR[p.pos].slice(0,3).sort((a,b)=>a[1].localeCompare(b[1],'en')).map(([k,label])=>`<span><b>${AT(p)[k]}</b>${label}</span>`).join('');
  return `<div class="cxPlayer" style="--c:${tier[1]};--b:${tier[2]}"><div class="cxPortrait"><em>${p.ovr}<small>${p.pos}</small></em><i>${crest(q)}</i>${faceSVG(p)}</div><div class="cxName"><small>${tier[0]} &nbsp; / &nbsp; ${q.name}</small><strong style="font-size:${Math.min(11,(143-p.f.length*5.4)/p.l.length)}cqw"><sub>${p.f}</sub>${p.l}</strong></div><div class="cxStats">${stats}</div><div class="cxFoot">GFL &nbsp; • &nbsp; ${p.org.y} &nbsp; / &nbsp; #${p.id}</div></div>`;
 }
 const packTermText=n=>n+' year'+(n===1?'':'s');
@@ -8300,7 +8300,7 @@ const talentDrift=()=>(G.ovrNow??leagueOvr())-(G.ovrBase||64.4)-2.5*clamp((G.yea
 function resetCaches(){
   _sideC.clear();   /* keyed by game id, and a new league numbers its games from 1 again */
   GIQ_C=null;lgODc=null;PO_ODDS={k:null};SMC={k:null};_oxY=null;asgOvrC=null;_gdC=null;WX_CAP=null;MO_LAST=null;MO_SEEN=null;MOR_CTX.n=-1;
-  tghC.clear();ATC.clear();GM_LEAN.clear();ORG_LEAN.clear();FV_LU.clear();PCV_SEEN.clear();SEG_LAST.clear();_popC.clear();_faPr.clear();_faF.clear();faceCache.clear();
+  ATC.clear();GM_LEAN.clear();ORG_LEAN.clear();FV_LU.clear();PCV_SEEN.clear();SEG_LAST.clear();_popC.clear();_faPr.clear();_faF.clear();faceCache.clear();
   if(FV){if(FV.sc)FV.sc.clear();FV.gid=-1;FV.pm=null;FV.pmA=null;FV.pmN=0;FV.col=null;FV.colG=-1;FV.est=null;FV.estG=-1;}   /* the field's caches are keyed by game id and player id, which a new league reuses */
 }
 function clearTimers(){
@@ -8314,7 +8314,7 @@ function clearTimers(){
 }
 function generateLeague(){
   resetCaches();
-  G={v:1,capV:2,payV:1,nid:1,gid:1,year:2026,user:null,teams:TEAMS.map((_,i)=>mkTeam(i)),fr:{},
+  G={v:1,capV:2,payV:1,atrV:2,nid:1,gid:1,year:2026,user:null,teams:TEAMS.map((_,i)=>mkTeam(i)),fr:{},
     players:[],news:[],rec:{game:{},season:{}},legends:[],recStart:2026,awards:{},phase:'regular',week:0,sched:[],po:null,champ:null,runnerUp:null,lastGame:null,history:[]};
   /* the talent regulator settles a league about 3.6 points above its base (about 68.5 across ~55-man rosters).
      This league starts settled, so the base is that settled value and the ramp is already complete */
@@ -8393,8 +8393,8 @@ const out=p=>!!((p.inj&&p.inj.wks>0)||(p.sus&&p.sus.g>0));
 const INJ_TYPES=[[1,['ankle sprain','bruised ribs','shoulder stinger','hamstring tightness','concussion']],[3,['hamstring strain','knee sprain','groin strain','rib fracture','concussion']],
   [6,['high ankle sprain','MCL sprain','broken hand','hamstring tear','shoulder separation']],[12,['broken collarbone','meniscus tear','broken fibula','Lisfranc sprain']],[99,['torn ACL','torn Achilles','broken leg','torn pectoral']]];
 const SUSP=[['violating the league\'s substance-abuse policy',[2,3,4]],['violating the personal conduct policy',[2,3,4,6]],['a performance-enhancing drug violation',[4,6]],['an illegal hit on a defenseless player',[1,2],1],['repeated unsportsmanlike conduct',[1,2]],['an off-field arrest',[3,4,6,8]],['an off-field arrest',[3,4,6,8]]];
-const tghC=new Map();
-const tghOf=p=>{const k=p.id*100+p.age;if(!tghC.has(k)){if(tghC.size>4000)tghC.clear();tghC.set(k,toughness(p));}return tghC.get(k);};
+// Injury risk reads the same game-day Toughness shown on the player.
+const tghOf=p=>av(p,'tgh');
 function injure(p,fresh){
   const wks=wpick([1,2,3,4,6,8,12,99],[34,24,14,9,7,5,3,4]),t=pick(INJ_TYPES.find(x=>wks<=x[0])[1]);
   p.inj={t,wks,y:G.year,fresh:!!fresh};
@@ -8426,7 +8426,9 @@ const statusLine=p=>p.inj&&p.inj.wks>0?`Injured: ${p.inj.t}, ${p.inj.wks>=99?'ou
 /* ===================== attributes ===================== */
 /* Position-specific ratings (unique per position) and universal trait weights (all 7 traits for every position).
    For each position, sum(POS_ATTR weights) + sum(TRAIT_W weights) === 1.00. */
-const POS_ATTR={
+// Keep the original seeded draw order and age-centering weights: a schema addition
+// must not change an existing player's hands, speed, height, weight, etc.
+const GENERATION_SKILLS={
   QB:[['thp','Throw power',.17],['sac','Short accuracy',.15],['mac','Medium accuracy',.15],['dac','Deep accuracy',.13],['pkt','Pocket presence',.09],['awr','Awareness',.09],['tor','Throw on the run',.07]],
   RB:[['bcv','Ball-carrier vision',.15],['btk','Break tackle',.13],['elu','Elusiveness',.12],['car','Carrying',.11],['cth','Catching',.07],['pbk','Pass block',.06]],
   WR:[['rte','Route running',.19],['cth','Catching',.17],['rls','Release',.09],['cit','Catch in traffic',.09],['spc','Spectacular catch',.07]],
@@ -8438,6 +8440,33 @@ const POS_ATTR={
   S:[['zcv','Zone coverage',.18],['prc','Play recognition',.15],['tak','Tackling',.13],['mcv','Man coverage',.10],['hpw','Hit power',.08],['awr','Awareness',.07],['cth','Ball skills',.05]],
   K:[['kac','Kick accuracy',.42],['kpw','Kick power',.40],['awr','Composure',.08]],
   P:[['kpw','Kick power',.44],['kac','Kick accuracy',.38],['awr','Composure',.08]]};
+// Only OVR valuation changes below; legacy rating generation above stays frozen.
+const SKILL_REWEIGHT={
+ QB:{thp:.16,sac:.145,mac:.145,pkt:.08},
+ RB:{bcv:.13,btk:.11,elu:.10,car:.095,cth:.06,pbk:.055},
+ WR:{rte:.155,cth:.145,rls:.075,cit:.075,spc:.06},
+ TE:{cth:.155,rbk:.135,rte:.12,cit:.10},
+ DL:{bsh:.155,pmv:.14,fmv:.12,pur:.075,tak:.075},
+ LB:{tak:.14,prc:.13,pur:.11,zcv:.095,bsh:.08,hpw:.055},
+ CB:{mcv:.155,zcv:.125,prs:.075,prc:.07,cth:.06},
+ S:{zcv:.165,prc:.135,tak:.115,mcv:.095,hpw:.075},
+ K:{kpw:.37,kac:.40},P:{kpw:.39,kac:.35}
+};
+const EXTRA_SKILLS={
+ QB:[['car','Carrying',.03]],RB:[['awr','Awareness',.045],['rte','Route running',.045]],
+ WR:[['awr','Awareness',.065],['rbk','Run blocking',.035]],TE:[['rls','Release',.05]],
+ DL:[['awr','Awareness',.035],['prc','Play recognition',.045],['hpw','Hit power',.045]],
+ LB:[['cth','Ball skills',.035],['mcv','Man coverage',.055]],CB:[['awr','Awareness',.055],['tak','Tackling',.06]],
+ S:[['pur','Pursuit',.055]],K:[['kop','Kickoff placement',.05]],P:[['hng','Hang time',.08]]
+};
+const POS_ATTR=Object.fromEntries(Object.entries(GENERATION_SKILLS).map(([pos,skills])=>[pos,[
+ ...skills.map(([k,l,w])=>[k,l,SKILL_REWEIGHT[pos]?.[k]??w]),...(EXTRA_SKILLS[pos]||[])
+]]));
+// Role-limited skills use realistic raw ranges in matchups; OVR measures the
+// deviation from the position's expectation, just like RB pass blocking.
+const ROLE_BASE={QB:{car:[63,.55]},RB:{rte:[65,.75]},WR:{rbk:[59,.60]},LB:{cth:[62,.60]},CB:{tak:[64,.75]}};
+const roleExp=(pos,k,base)=>{const spec=ROLE_BASE[pos]?.[k];return spec?spec[0]+(base-70)*spec[1]:null;};
+const SKILL_SEED={awr:1013,car:2017,rte:3011,rbk:4003,rls:5003,prc:6007,hpw:7001,cth:8009,mcv:9001,tak:10007,pur:11003,kop:12007,hng:13001};
 const TRAIT_W={
   QB:{spd:.04,acc:.02,agi:.025,str:.015,tgh:.025,dsc:.02,ret:.005},
   RB:{spd:.13,acc:.08,agi:.055,str:.03,tgh:.03,dsc:.015,ret:.02},
@@ -8476,7 +8505,7 @@ function traitExp(pos,k,bOvr,age){
     if(k==='str')return 64;
   }
   if(core&&core.has(k)){
-    const S1=[...POS_ATTR[pos].filter(x=>!(pos==='RB'&&x[0]==='pbk')),...PHYS.filter(([pk])=>core.has(pk)).map(([pk,pl])=>[pk,pl,TW[pk]||0])];
+    const S1=[...GENERATION_SKILLS[pos].filter(x=>!(pos==='RB'&&x[0]==='pbk')),...PHYS.filter(([pk])=>core.has(pk)).map(([pk,pl])=>[pk,pl,TW[pk]||0])];
     const sw=S1.reduce((s,x)=>s+x[2],0)||1,am=S1.reduce((s,x)=>s+attrAgeOff(x[0],age)*x[2],0)/sw;
     return bOvr+attrAgeOff(k,age)-am;
   }
@@ -8487,7 +8516,7 @@ function attrs(p,ovr){
   /* 1:1 talent-scaled attributes (position skills excluding RB pass-block + core physical traits for this position).
      Deterministic age curve is mean-neutralized across 1:1 attributes so aging reshapes profile without double-penalizing OVR,
      while individual random rolls are preserved so strong/weak skills and traits genuinely move p.ovr. */
-  const S1=[...L.filter(x=>!(pos==='RB'&&x[0]==='pbk')),...PHYS.filter(([k])=>core.has(k)).map(([k,l])=>[k,l,TW[k]||0])];
+  const S1=[...GENERATION_SKILLS[pos].filter(x=>!(pos==='RB'&&x[0]==='pbk')),...PHYS.filter(([k])=>core.has(k)).map(([k,l])=>[k,l,TW[k]||0])];
   const raw=S1.map(([k,l,w])=>({k,l,w,o:(r()-.5)*18+(r()-.5)*6,ao:attrAgeOff(k,p.age)}));
   const sw=raw.reduce((s,a)=>s+a.w,0)||1,ageMean=raw.reduce((s,a)=>s+a.ao*a.w,0)/sw;
   const list=raw.map(a=>({k:a.k,l:a.l,w:a.w,v:clamp(Math.round(bOvr+a.o+a.ao-ageMean),25,99)}));
@@ -8517,13 +8546,20 @@ function attrs(p,ovr){
     ext.push({k:'dsc',l:'Discipline',v:clamp(Math.round(70+(pos==='K'||pos==='P'?6:0)+clamp(p.age-22,0,10)*1.1+d0*15),35,99)});
     ext.push({k:'ret',l:'Returning',v:clamp(Math.round(get('spd')*.45+get('agi')*.3+get('acc')*.25-12+r0*13-(RET_PEN[pos]??12)),25,99)});
     if(pos==='RB'){const pbkDef=L.find(x=>x[0]==='pbk');list.push({k:'pbk',l:'Pass block',w:pbkDef?pbkDef[2]:.06,v:clamp(Math.round(58+(bOvr-70)*.35+(get('str')-66)*.35+clamp(p.age-24,-2,6)*.8+b0*13),30,95)});}}
+  // Independent per-key draws: adding a skill cannot shift a legacy draw, another
+  // skill, the world RNG, or a player's frame. Existing saves need no reroll.
+  const weights=SKILL_REWEIGHT[pos]; if(weights)for(const a of list){if(weights[a.k]!=null)a.w=weights[a.k];}
+  for(const [k,l,w] of EXTRA_SKILLS[pos]||[]){
+    const roll=seeded(p.id*47+SKILL_SEED[k]),center=roleExp(pos,k,bOvr)??bOvr;
+    list.push({k,l,w,v:clamp(Math.round(center+attrAgeOff(k,p.age)+(roll()-.5)*18+(roll()-.5)*6),25,99)});
+  }
   return {list,phys,ext,ht,wt};
 }
 function calcOvrFromAttrs(pos,age,bOvr,A){
   const L=POS_ATTR[pos],TW=TRAIT_W[pos],core=CORE_TRAIT[pos];
   if(!L||!TW)return clamp(Math.round(bOvr),35,99);
   let sum=0;
-  L.forEach(([k,,w])=>{const v=A[k]??bOvr;const eff=(pos==='RB'&&k==='pbk')?bOvr+(v-traitExp(pos,k,bOvr,age)):v;sum+=eff*w;});
+  L.forEach(([k,,w])=>{const v=A[k]??bOvr;const exp=pos==='RB'&&k==='pbk'?traitExp(pos,k,bOvr,age):roleExp(pos,k,bOvr);sum+=(exp==null?v:bOvr+v-exp)*w;});
   Object.entries(TW).forEach(([k,w])=>{const v=A[k]??bOvr;const eff=core&&core.has(k)?v:bOvr+(v-traitExp(pos,k,bOvr,age));sum+=eff*w;});
   return clamp(Math.round(sum),35,99);
 }
@@ -8556,15 +8592,16 @@ function shiftOvr(p,d){
 /* an attribute on the same scale as the player's overall: listed position skills and core physical tools already are;
    position-bounded traits are measured against what is normal for the position, so the sim can weigh a fast lineman or a strong corner without shifting league averages */
 function rel(p,k){if(!p||p.id<0)return av(p,k);const raw=snapValue(p,k,AT(p)[k]);if(raw==null)return p.ovr;const v=raw,pos=p.pos,core=CORE_TRAIT[pos];
+  const exp=roleExp(pos,k,p.bOvr??p.ovr);if(exp!=null)return p.ovr+v-exp;
   if((POS_ATTR[pos]||[]).some(x=>x[0]===k)&&!(pos==='RB'&&k==='pbk'))return v;
   if(core&&core.has(k))return v;
   if(k==='tgh'||k==='dsc'||k==='ret'||(pos==='RB'&&k==='pbk'))return p.ovr+(v-traitExp(pos,k,p.bOvr??p.ovr,p.age));
   const e=pos==='QB'&&(k==='spd'||k==='agi'||k==='acc')?72:pos==='QB'&&k==='str'?64:((PHYS_BASE[pos]||{})[k]??70)+(p.ovr-70)*.25;return p.ovr+(v-e);}
-const ATTR_S={thp:'Arm',sac:'Short acc',mac:'Mid acc',dac:'Deep acc',tor:'On the run',pkt:'Pocket',awr:'Awareness',car:'Carrying',bcv:'Vision',btk:'Break tkl',elu:'Elusive',cth:'Catching',rte:'Routes',rls:'Release',cit:'Traffic',spc:'Spectacular',rbk:'Run block',pbk:'Pass block',ibk:'Impact blk',pmv:'Power',fmv:'Finesse',bsh:'Shed',pur:'Pursuit',tak:'Tackling',prc:'Play rec',zcv:'Zone',hpw:'Hit power',mcv:'Man',prs:'Press',kpw:'Kick power',kac:'Accuracy'};
+const ATTR_S={thp:'Arm',sac:'Short acc',mac:'Mid acc',dac:'Deep acc',tor:'On the run',pkt:'Pocket',awr:'Awareness',car:'Carrying',bcv:'Vision',btk:'Break tkl',elu:'Elusive',cth:'Catching',rte:'Routes',rls:'Release',cit:'Traffic',spc:'Spectacular',rbk:'Run block',pbk:'Pass block',ibk:'Impact blk',pmv:'Power',fmv:'Finesse',bsh:'Shed',pur:'Pursuit',tak:'Tackling',prc:'Play rec',zcv:'Zone',hpw:'Hit power',mcv:'Man',prs:'Press',kpw:'Kick power',kac:'Accuracy',kop:'Kickoff aim',hng:'Hang time'};
 const TRAIT_S={spd:'Speed',acc:'Accel',agi:'Agility',str:'Strength',tgh:'Tough',dsc:'Discipline',ret:'Returns'};
-const toughness=p=>{const a=attrs(p);const t=a.phys.find(x=>x.k==='tgh');return t?t.v:75;};
 /* rating tiles: four to a row, but exactly five sit on one row (no single tile left hanging), with labels shrunk to fit */
 const tgrid=(L,fill)=>{const f=L.length===5,lab=x=>f&&x[2]&&x[2].length<x[0].length&&x[0].toLowerCase().startsWith(x[2].toLowerCase().slice(0,4))?x[2]:x[0];
+  L=L.slice().sort((x,y)=>lab(x).localeCompare(lab(y),'en'));
   return `<div class="tg${f?' tg5':''}"${f?` style="--n:${Math.max(...L.map(x=>lab(x).length))}"`:''}>${L.map(x=>`<div class="tc" style="${fill(x[1])}"><span>${lab(x)}</span><b>${x[1]}</b><i></i></div>`).join('')}</div>`;};
 /* Current OVR against every rostered player at the same position. No projections or upside estimates. */
 function profilePeerRank(p){
@@ -8578,12 +8615,12 @@ function profilePeerRank(p){
 function ratingsPanel(p){
   const prospect=prosNow().includes(p),sOvr=prospect?Math.round((p.lo+p.hi)/2):p.ovr;
   const bOvr=prospect?(p.bOvr!=null?p.bOvr+(sOvr-p.ovr):sOvr):(p.bOvr??p.ovr),a=attrs(p,bOvr);
-  /* compact: position ratings (most important first), universal traits as small tiles, one legend line */
+  /* Alphabetize the labels actually printed within each panel, not hidden keys or OVR weights. */
   const fill=v=>`--w:${v}%;--c:var(--q${tierP(v)})`;
   const traits=[...PHYS.map(([k])=>a.list.find(x=>x.k===k)||a.phys.find(x=>x.k===k)).filter(Boolean),...(a.ext||[])];
   const legend=[traits.some(x=>x.k==='tgh')&&'Tough: injuries',traits.some(x=>x.k==='dsc')&&'Discipline: flags',traits.some(x=>x.k==='ret')&&'Returns: kicks'].filter(Boolean);
   return `<div><div class="ahd"><span class="eyebrow">${p.pos} ratings${prospect?' (scouted)':''}</span>${prospect?'':profilePeerRank(p)}</div>
-    ${tgrid(a.list.filter(x=>!PHYS_K.has(x.k)).sort((x,y)=>y.w-x.w).map(x=>[x.l.length<=11?x.l:(ATTR_S[x.k]||x.l),x.v,ATTR_S[x.k]]),fill)}</div>
+    ${tgrid(a.list.filter(x=>!PHYS_K.has(x.k)).map(x=>[x.l.length<=11?x.l:(ATTR_S[x.k]||x.l),x.v,x.l==='Ball skills'?null:ATTR_S[x.k]]),fill)}</div>
     <div><div class="eyebrow" style="margin-bottom:6px">Traits</div>
     ${tgrid(traits.map(x=>[TRAIT_S[x.k]||x.l,x.v]),fill)}
     ${legend.length?oneLine(legend.join(' · '),'tlg','11.5',2.05):''}</div>`;
@@ -8610,7 +8647,22 @@ function snapValue(p,k,v){
 }
 const av=(p,k)=>{const v=snapValue(p,k,AT(p)[k]);return v==null?(p?p.ovr:50):v;};
 /* pass rush: a lineman wins with his best move, helped by his second move and his get-off (speed, burst); a linebacker with pursuit, speed and pop */
-const rushV=p=>p.pos==='DL'?Math.max(av(p,'pmv'),av(p,'fmv'))*.45+Math.min(av(p,'pmv'),av(p,'fmv'))*.25+rel(p,'spd')*.1+rel(p,'acc')*.2-1.5:p.pos==='LB'?av(p,'pur')*.4+rel(p,'spd')*.25+rel(p,'acc')*.15+av(p,'hpw')*.2:rel(p,'spd')*.5+rel(p,'hpw')*.5;
+const rushV=p=>p.pos==='DL'?Math.max(av(p,'pmv'),av(p,'fmv'))*.45+Math.min(av(p,'pmv'),av(p,'fmv'))*.25+rel(p,'spd')*.1+rel(p,'acc')*.2-1.5+(rel(p,'awr')-p.ovr)*.08:p.pos==='LB'?av(p,'pur')*.4+rel(p,'spd')*.25+rel(p,'acc')*.15+av(p,'hpw')*.2:rel(p,'spd')*.5+rel(p,'hpw')*.5;
+// A normal return unit always uses a healthy return specialist. Only an exhausted unit
+// uses an emergency returner; preserve roster order for equal ratings and never
+// assign the same man to two lanes on that unit.
+function bestReturner(healthy){
+ let natural=null,other=null,nBest=-Infinity,oBest=-Infinity;
+ for(const p of healthy){if(!p||p.id<0)continue;const n=['RB','WR','CB','S'].includes(p.pos),v=av(p,'ret');
+   if(n){if(v>nBest){natural=p;nBest=v;}}else if(v>oBest){other=p;oBest=v;}}
+ return natural||other;
+}
+// Directional placement narrows the runner's usable field. Use the same signed
+// skill in field position and the filmed landing lane; no new outcome RNG.
+const koPlacement=p=>clamp((p?av(p,'kop'):75)-75,-30,24);
+const puntHangSkill=p=>clamp((p?av(p,'hng'):75)-75,-30,24);
+// Quick feet matter during a specialist's short approach, not as a replacement for accuracy or leg power.
+const bootFootwork=p=>p&&p.id>=0?clamp((rel(p,'acc')-p.ovr)*.45+(rel(p,'agi')-p.ovr)*.35+(rel(p,'spd')-p.ovr)*.20,-18,18):0;
 const NEXT_POSITION={CB:['S','LB','WR'],S:['CB','LB'],LB:['S','DL','CB'],DL:['LB','OL'],OL:['DL','TE'],WR:['TE','RB','CB'],TE:['OL','WR','LB'],RB:['WR','TE'],QB:['WR','RB'],K:['P'],P:['K']};
 // A healthy reserve takes the emergency assignment. Keep the original player
 // object so box scores, season stats, injuries and the replay all share one ID.
@@ -8636,14 +8688,14 @@ function unitRatings(tid,source){
   r.rblkA=m('OL',p=>av(p,'rbk')*.55+rel(p,'str')*.2+rel(p,'ibk')*.15+rel(p,'agi')*.1)*.82+m('TE',p=>rel(p,'rbk')*.7+rel(p,'str')*.3)*.18;
   r.rushA=m('DL',rushV)*.7+m('LB',rushV)*.3;
   r.stopA=m('DL',p=>av(p,'bsh')*.5+av(p,'tak')*.15+rel(p,'str')*.2+av(p,'pur')*.15)*.55+m('LB',p=>av(p,'tak')*.3+av(p,'pur')*.2+av(p,'prc')*.2+rel(p,'bsh')*.2+rel(p,'str')*.1)*.45;
-  r.purA=m('LB',p=>av(p,'pur')*.4+rel(p,'spd')*.2+rel(p,'acc')*.15+rel(p,'agi')*.1+rel(p,'awr')*.15)*.5+m('S',p=>rel(p,'spd')*.35+rel(p,'acc')*.2+rel(p,'agi')*.2+av(p,'tak')*.25)*.5;
-  r.tackA=m('LB',p=>av(p,'tak')*.8+rel(p,'str')*.2)*.5+m('S',p=>av(p,'tak')*.75+rel(p,'str')*.25)*.3+m('CB',p=>rel(p,'str')*.5+rel(p,'acc')*.25+rel(p,'agi')*.25)*.2;
+  r.purA=m('LB',p=>av(p,'pur')*.4+rel(p,'spd')*.2+rel(p,'acc')*.15+rel(p,'agi')*.1+rel(p,'awr')*.15)*.5+m('S',p=>rel(p,'spd')*.29+rel(p,'acc')*.17+rel(p,'agi')*.15+av(p,'tak')*.19+av(p,'pur')*.20)*.5;
+  r.tackA=m('LB',p=>av(p,'tak')*.8+rel(p,'str')*.2)*.5+m('S',p=>av(p,'tak')*.75+rel(p,'str')*.25)*.3+m('CB',p=>rel(p,'str')*.26+rel(p,'acc')*.16+rel(p,'agi')*.16+rel(p,'tak')*.42)*.2;
   r.hitA=m('LB',p=>av(p,'hpw'))*.5+m('S',p=>av(p,'hpw'))*.5;
   r.covS=m('S',p=>av(p,'zcv')*.36+av(p,'mcv')*.12+rel(p,'spd')*.22+rel(p,'awr')*.15+av(p,'prc')*.15);   /* the last line: range, instincts, and not getting fooled */
   /* matchups and smaller unit traits, each measured against the unit's overall */
-  r.sAwr=m('S',p=>rel(p,'awr'))-o('S');r.lbAwr=m('LB',p=>rel(p,'awr'))-o('LB');r.dlPow=m('DL',p=>av(p,'pmv'))-o('DL');r.dlFin=m('DL',p=>av(p,'fmv')*.8+rel(p,'agi')*.2)-o('DL');
+  r.dlRead=m('DL',p=>rel(p,'prc')-p.ovr);r.sAwr=m('S',p=>rel(p,'awr'))-o('S');r.lbAwr=m('LB',p=>rel(p,'awr'))-o('LB');r.dlPow=m('DL',p=>av(p,'pmv'))-o('DL');r.dlFin=m('DL',p=>av(p,'fmv')*.8+rel(p,'agi')*.2)-o('DL');
   r.olStr=m('OL',p=>rel(p,'str'))-o('OL');r.olAgi=m('OL',p=>rel(p,'agi'))-o('OL');r.olAwr=m('OL',p=>rel(p,'awr'))-o('OL');
-  r.olAth=m('OL',p=>(rel(p,'spd')+rel(p,'acc'))/2)-o('OL');r.olIbk=m('OL',p=>av(p,'ibk'))-o('OL');r.wrBlk=m('WR',p=>rel(p,'str'))-o('WR');
+  r.olAth=m('OL',p=>(rel(p,'spd')+rel(p,'acc'))/2)-o('OL');r.olIbk=m('OL',p=>av(p,'ibk'))-o('OL');r.wrBlk=m('WR',p=>rel(p,'rbk')*.65+rel(p,'str')*.35)-o('WR');
   /* centred on a typical team (veterans skew awareness up and speed down), so these traits separate teams without moving league averages */
   r.lbAwr-=2.7;r.sAwr-=3.2;r.olAwr-=2.9;r.olAth+=3.2;r.olAgi+=3.2;r.dlFin-=.4;r.wrBlk+=.5;r.olStr-=.1;
   /* style: how each composite differs from what the same players' overalls would give (the overalls already drive the base matchups) */
@@ -8654,7 +8706,7 @@ function unitRatings(tid,source){
   /* linebackers taking on blocks in the run game: shedding and strength (centred on a typical unit) */
   r.lbShd=m('LB',p=>av(p,'bsh')*.7+rel(p,'str')*.3)-o('LB')+.21;
   r.lbCov=m('LB',p=>rel(p,'zcv')*.45+rel(p,'prc')*.3+rel(p,'awr')*.25)-o('LB')+LBCOV0;
-  r.rbPro=S.RB[0]&&S.RB[0].id>=0?av(S.RB[0],'pbk')-RBPRO0:-14;
+  r.rbPro=S.RB[0]&&S.RB[0].id>=0?av(S.RB[0],'pbk')-RBPRO0+(rel(S.RB[0],'awr')-S.RB[0].ovr)*.25:-14;
   r.passO=S.QB[0].ovr*.35+o('WR')*.45+o('TE')*.15+o('OL')*.05;
   r.runO=S.RB[0].ovr*.32+o('OL')*.4+o('TE')*.13+S.QB[0].ovr*.15;
   r.passD=o('CB')*.4+o('S')*.22+o('LB')*.12+o('DL')*.26;
@@ -9360,7 +9412,7 @@ function simGameCore(g,playoff,st){
     const skill=distance>45?av(kicker,'kac')*.6+av(kicker,'kpw')*.4:av(kicker,'kac');
     const base=distance<=30?.97:distance<=40?.9:distance<=50?.76:.55;
     const adjustment=clutch?(av(kicker,'awr')-74)*.0025:0;
-    return clamp(base+(skill-70)/250+adjustment-WX.fg*(distance>40?1.6:1),.3,.99);
+    return clamp(base+(skill-70)/250+adjustment+bootFootwork(kicker)*.00045-WX.fg*(distance>40?1.6:1),.3,.99);
   }
   // For fourth-down valuations use neutral composure and respect range.
   function fOf(s){
@@ -9407,9 +9459,7 @@ function simGameCore(g,playoff,st){
   function retOf(tid){
     const pool=optionsFor(tid);
     if(!('returner' in pool)){
-      pool.returner=roster(tid)
-        .filter(p=>['RB','WR','CB','S'].includes(p.pos)&&!out(p))
-        .sort((a,b)=>av(b,'ret')-av(a,'ret'))[0] || null;
+      pool.returner=bestReturner(roster(tid).filter(p=>!out(p)));
     }
     return pool.returner;
   }
@@ -9452,7 +9502,7 @@ function simGameCore(g,playoff,st){
     if(R()<clamp(.6+(av(kk,'kpw')-75)*.008+(rel(kk,'str')-kk.ovr)*.002,.35,.85)){yl=25;return;}   /* a big leg kicks it out of the end zone */
     const rt=retOf(sides[recv].tid);if(!rt){yl=ri(18,45);return;}
     /* the return: the returner's skill against the coverage, the odd one that breaks loose, and the odd one that goes the distance */
-    const rv=av(rt,'ret'),c0=ri(-3,4),cov=stc(1-recv);
+    const rv=av(rt,'ret'),c0=ri(-3,4),cov=stc(1-recv)+koPlacement(kk)*.38;
     let ret=Math.round(KR0+(rv-80)*.32-cov*.25+gauss()*6.5);const brk=R()<clamp(.03+(rv-80)*.0022-cov*.001,.006,.08);if(brk)ret+=ri(14,45);
     ret=Math.max(8,ret);let at=c0+ret;koBuf.push([rt,'kr',1]);
     /* a foul during the return: the returning team's block in the back or hold (10 yards from the spot of the foul, the run
@@ -9632,8 +9682,11 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
     }
   }
   function updateInjuries(inv){
-    for(const [pl,m] of inv){if(g.asg||!pl||pl.id<0||out(pl))continue;   /* nobody gets hurt in an exhibition */
-      if(R()<.0016*m*(1+(75-tghOf(pl))/40)){const j=injure(pl,true),sd=pl.tid===sides[0].tid?0:1;personnel.clear();
+    for(const [pl,m,extra] of inv){if(g.asg||!pl||pl.id<0||out(pl))continue;   /* nobody gets hurt in an exhibition */
+      // Supplemental blocking/kicking exposure must not consume every ordinary snap's
+      // game RNG. A distinct, reproducible coin belongs only to that player and snap.
+      const roll=extra?seeded((Math.imul(G.year,911)^Math.imul(g.id,13007)^Math.imul(plays.length,48907)^Math.imul(pl.id,733))>>>0)():R();
+      if(roll<.0016*m*(1+(75-tghOf(pl))/40)){const j=injure(pl,true),sd=pl.tid===sides[0].tid?0:1;personnel.clear();
         injuredParticipants.add(pl);
         plays.push({q,clk:Math.max(0,clk),pos,down,togo,yl,type:'note',inj:1,ip:pl.id,txt:`Injury: ${pname(pl)} (${T(pl.tid).abbr} ${pl.pos}) is down with ${an(j.t)}`,sc:sc.slice(),post:[pos,yl,down,togo],d:[]});
 
@@ -9744,6 +9797,12 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
     untimedDown=false; // A legal snap consumes the extension; pre-snap flags do not.
     advanceClock();
     resolvePlay();
+    // Linemen and specialists used to avoid all normal injury exposure: neither
+    // usually owns a box-score event. Rotate one engaged OL on scrimmage snaps;
+    // a specialist's non-contact exposure on a legal kick is much lower.
+    if(!special){const ol=S.OL[(plays.length+g.id)%S.OL.length];if(ol&&!inv.some(x=>x[0]===ol))inv.push([ol,.06,true]);}
+    else if(special==='fg'&&type!=='note')inv.push([S.K[0],.05,true]);
+    else if(special==='punt'&&type!=='note')inv.push([S.P[0],meta?.pb?.by!=null ? .30 : .06,true]);
     updateInjuries(inv);
 
     function preSnapFlag(fl){
@@ -9799,7 +9858,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
       const PB=(()=>{if(sh||g.asg)return null;
         const rush=[...DS.DL.slice(0,4),...DS.LB.slice(0,2)].filter(x=>x&&x.id>=0),prot=[...S.OL,S.TE[0],S.RB[0]].filter(x=>x&&x.id>=0);if(!rush.length||!prot.length)return null;
         const rq=x=>av(x,'bsh')*.4+av(x,'spd')*.3+av(x,'str')*.15+av(x,'awr')*.15,pq=x=>av(x,'pbk')*.5+av(x,'str')*.25+av(x,'awr')*.25;
-        const snapT=clamp(2.05-(av(pu,'awr')-75)*.006-(av(pu,'kac')-70)*.003-(rel(pu,'agi')-pu.ovr)*.004,1.75,2.45);
+        const snapT=clamp(2.05-(av(pu,'awr')-75)*.006-(av(pu,'kac')-70)*.003-(rel(pu,'agi')-pu.ovr)*.003-bootFootwork(pu)*.002,1.75,2.45);
         const pB=clamp(.0085*Math.exp((avg(rush.map(rq))-avg(prot.map(pq)))*.05)*Math.exp((snapT-2.05)*3.4)*Math.exp((stc(1-pos)-stc(pos))*.012),.0012,.035);
         if(R()>=pB)return null;
         const by=wpick(rush,rush.map(x=>Math.pow(rq(x)/72,6))),lane=ri(0,5),dy=Math.min(3,Math.max(2-yl,ri(-7,3)));let s=yl+dy;
@@ -9823,7 +9882,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
       else if(land<95&&rt){
         /* a returnable punt: hang time and placement against the returner. A sure-handed returner with room runs it back; a booming,
            well-placed punt or a pinned returner means a fair catch; shaky hands now and then put it on the ground */
-        const rv=av(rt,'ret'),cov=stc(pos),hang=(av(pu,'kpw')-70)*.5+(pr-70)*.3+(rel(pu,'str')-pu.ovr)*.15;add(pu,'pnY',net);mx(pu,'pnL',net);
+        const rv=av(rt,'ret'),cov=stc(pos),high=puntHangSkill(pu),hang=(av(pu,'kpw')-70)*.5+(pr-70)*.3+(rel(pu,'str')-pu.ovr)*.15+high*.62;add(pu,'pnY',net);mx(pu,'pnL',net);
         if(R()<clamp(.012+(72-hands(rt))*.0003,.004,.03)){add(rt,'fum',1);add(rt,'fuL',1);txt=`${pname(pu)} punts ${net} yards — MUFFED by ${pname(rt)}, recovered by ${ab(pos)} at the ${spot(1-pos,100-land)}`;
           yl=land;down=1;togo=Math.min(10,100-yl);meta={muff:1};inv.push([rt,.6]);}
         else if((()=>{const pF=clamp(.36-(rv-78)*.012+hang*.008+(land>=80?.25:0),.12,.85);if(!FE)return R()<pF;
@@ -9832,7 +9891,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
              Stored as how many seconds before (-) or after (+) the ball lands the first gunner gets to the returner */
           const z=feN(),u=fePhi(z),zc=(()=>{let lo=-4,hi=4;for(let k=0;k<30;k++){const md=(lo+hi)/2;if(fePhi(md)<pF)lo=md;else hi=md;}return lo;})(),fair=u<pF;
           FE.o.gm=feR2(fair?-(.12+.35*Math.min(2,zc-z)):(.3+.55*Math.min(2.5,z-zc)));return fair;})()){txt=`${pname(pu)} punts ${net} yards, fair catch by ${pname(rt)}`;if(land>80)add(pu,'i20',1);turnover(100-land);}
-        else{let rr=Math.max(0,Math.round(PR0+(rv-78)*.22-cov*.15+gauss()*4));const brk=R()<clamp(.022+(rv-80)*.0018-cov*.001,.004,.06);if(brk)rr+=ri(12,45);
+        else{let rr=Math.max(0,Math.round(PR0+(rv-78)*.22-cov*.15-high*.08+gauss()*4));const brk=R()<clamp(.022+(rv-80)*.0018-cov*.001,.004,.06);if(brk)rr+=ri(12,45);
           const c=100-land;add(rt,'prt',1);inv.push([rt,1]);
           /* a foul during the return: the return team's block in the back or hold (10 yards from the spot of the foul),
              or the coverage team's hold (accepted when it improves on the return, otherwise declined) */
@@ -9953,7 +10012,12 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
         const paK=PC.pa?clamp(.45+((RUN[pos][1]?RUN[pos][0]/RUN[pos][1]:4.2)-4.2)*.22,0,1)-D.r.lbAwr*.02-(D.r.lbCov||0)*.01:0,mmW=PB_WRN[PFp]+1-(PB_FR[pd.fr].db-2);
         /* the coverage call decides which of the cover man's skills count most: man skill, press and quick feet in man,
            zone skill and recognition in zone (match coverage asks for both) */
-        const cvS=c=>{if(!c||c.id<0)return 0;const mn=PB_CV[pd.cv].man;return mn>=1?(rel(c,'mcv')-c.ovr)*.0009+(dp!=='d'?(rel(c,'prs')-c.ovr)*.0007+(rel(c,'agi')-c.ovr)*.0009:0):mn>0?(rel(c,'mcv')+rel(c,'zcv')-2*c.ovr)*.00045:(rel(c,'zcv')-c.ovr)*.0009+(rel(c,'prc')-c.ovr)*.0004;};
+        const cvS=c=>{if(!c||c.id<0)return 0;const mn=PB_CV[pd.cv].man;
+          // Recognition diagnoses the pattern; awareness holds leverage when responsibilities switch.
+          // A linebacker carrying a back in man uses his man grade instead of borrowing his zone grade.
+          const adjust=(c.pos==='CB'?(rel(c,'awr')-c.ovr)*(mn>=1?.00035:.00070):0)
+                       +(c.pos==='LB'?mn*(rel(c,'mcv')-rel(c,'zcv'))*.00075:0);
+          return adjust+(mn>=1?(rel(c,'mcv')-c.ovr)*.0009+(dp!=='d'?(rel(c,'prs')-c.ovr)*.0007+(rel(c,'agi')-c.ovr)*.0009:0):mn>0?(rel(c,'mcv')+rel(c,'zcv')-2*c.ovr)*.00045:(rel(c,'zcv')-c.ovr)*.0009+(rel(c,'prc')-c.ovr)*.0004);};
         const scrn=pcn==='scr'||pcn==='bub'||pcn==='swg',pcC=(quickCall?.045:0)+edgeValue*.04+pfit*.032+paK*.035+(scrn?.07:0)+clamp(mmW,-2,2)*.012-PBC_C,pcI=-pfit*.0045-paK*.002-PBC_I+(pd.cv==='c2'||pd.cv==='c4'||pd.cv==='mt'?.001:0),pcY=(quickCall?1:0)+pfit*.9+(BZ.n?.9*BZ.n:0)+((pcn==='scr'||pcn==='bub')&&BZ.n?2.4:0)+(scrn?1.1:0)-PBC_Y;
         const bzW=pd.bz==='lb'?[1,2.6,4,6]:pd.bz==='nb'?[1,.8,.6,6]:pd.bz==='sf'?[1,.8,6,.6]:pd.bz==='zr'?[.9,2.2,4,2]:pd.bz==='sim'?[.88,1.7,1,1]:[1.04,.72,.55,.55],rushers=[...DS.DL,...DS.LB,...DS.S,...DS.CB],rwW=rushers.map((x,i)=>(i<3?2.2:i<6?1.45:i<8?.33:.16)*bzW[i<3?0:i<6?1:i<8?2:3]*Math.pow(rushV(x)/72,4)),FR0={v:null},rushPick=()=>FR0.v?rushers[FR0.v.i]:wpick(rushers,rwW);
         let pressure=clamp(PZ0+pr*SIM_PR/190-qd*SIM_QB*.0011-(av(qb,'pkt')-qb.ovr)*.0015,.025,.19);
@@ -9981,7 +10045,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
             {const ol=S.OL||[];if(ol.length)add(wpick(ol,ol.map(x=>Math.pow(Math.max(4,96-av(x,'pbk')),1.6))),'sa',1);}
             inv.push([qb,2.2],[sk,.5]);gain=-l;type='sack';txt=`${pname(qb)} sacked by ${pname(sk)} for a loss of ${l}`;dur=ri(5,8);meta={sk:sk.id};
             /* the strip-sack: a hard hitter can jar it loose from a quarterback who holds it */
-            if(R()<clamp(.09+(av(sk,'hpw')-72)*.003-(qv('awr')-72)*.001,.04,.16)*WX.fum){add(qb,'fum',1);add(sk,'ff',1);meta.ff=sk.id;meta.sf=1;meta.ru=qb.id;meta.fg=-l;
+            if(R()<clamp(.09+(av(sk,'hpw')-72)*.003-((qv('car')-72)*.00075+(qv('awr')-72)*.00025),.04,.16)*WX.fum){add(qb,'fum',1);add(sk,'ff',1);meta.ff=sk.id;meta.sf=1;meta.ru=qb.id;meta.fg=-l;
               if(R()<.5){const at=Math.max(1,yl-l);add(qb,'fuL',1);type='fum';to=true;meta.fa=at;meta.fg=at-yl;
                 const fr=fumRet(at,qb,sk,qb,S,[...DS.DL,...DS.LB],R,av,clamp);meta.rc=fr.rcv.id;
                 if(fr.tk){meta.ti=fr.tk.id;add(fr.tk,'tk',1);}
@@ -10053,7 +10117,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
           if(!g.asg&&cv&&cv.id>=0&&R()<DPI0*(dp==='d'?.028:dp==='m'?.011:.004)*DF(cv)*Math.exp(clamp(mu*.025,-.5,.5))){
             if(!PF)PF={side:1-pos,pl:cv,yds:0,dpi:dp==='d'?ri(16,38):dp==='m'?ri(9,17):ri(4,8),what:`pass interference (intended for ${pname(t)})`,auto:1,k:'dpi'};}
           add(t,'tgt',1);
-          const feI=clamp((dp==='d'?.033:dp==='s'?.015:.023)-dP/1000-qa*SIM_QB*.0003-(qv('awr')-72)*SIM_QB*.00025+(cvq*.00032+sv*.00012-mu*.00014)*SIM_MU+D.r.sAwr*(dp==='s'?0:.0003)+(hurry?.008:0)+(esc?(boot?.003:.006):0)+(cv.pos!=='LB'?(av(cv,'cth')-75)*.00035:0)+D.r.lbCov*(dp==='m'?.00012:dp==='s'?.00006:0)+D.r.covX*(dp==='d'?.0003:0)+(hur?.012:0)-(dp!=='d'?(qv('sac')-qo)*.0001:0)+pcI,.005,.08);let feU=null;if(FE){const zr=feN(),ze=feN();feU=fePhi(zr*.8+ze*.6);FE.o.c=[Math.round(zr*10)/10,Math.round(ze*10)/10];}   /* (the field) the defender's break on the ball and where it's thrown */
+          const feI=clamp((dp==='d'?.033:dp==='s'?.015:.023)-dP/1000-qa*SIM_QB*.0003-(qv('awr')-72)*SIM_QB*.00025+(cvq*.00032+sv*.00012-mu*.00014)*SIM_MU+D.r.sAwr*(dp==='s'?0:.0003)+(hurry?.008:0)+(esc?(boot?.003:.006):0)+(cv.pos==='LB'?(rel(cv,'cth')-cv.ovr)*.00024:(av(cv,'cth')-75)*.00035)+D.r.lbCov*(dp==='m'?.00012:dp==='s'?.00006:0)+D.r.covX*(dp==='d'?.0003:0)+(hur?.012:0)-(dp!=='d'?(qv('sac')-qo)*.0001:0)+pcI,.005,.08);let feU=null;if(FE){const zr=feN(),ze=feN();feU=fePhi(zr*.8+ze*.6);FE.o.c=[Math.round(zr*10)/10,Math.round(ze*10)/10];}   /* (the field) the defender's break on the ball and where it's thrown */
           if(FE?feU<feI:R()<feI){
             const cov=[...DS.CB,...DS.S,...DS.LB],d=wpick(cov,cov.map((x,i)=>(x===cv?7:[2,2,2,1.6,1.6,.7,.7,.7][i])*sw(x)*Math.pow(av(x,'cth')/72,3)));add(qb,'att',1);add(qb,'pI',1);add(d,'dI',1);add(d,'pd',1);meta.int=d.id;
             const at=yl+(dp==='d'?ri(18,40):dp==='m'?ri(8,20):ri(2,9));type='int';to=true;dur=ri(6,12);
@@ -10072,7 +10136,7 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
             let bh=null;if(cOK&&dp!=='d'&&(dp==='m'||ti>=3)){const hs=(dp==='m'?DS.S:DS.LB).filter(x=>x.id>=0);if(hs.length){const h=hs.reduce((a,b)=>av(b,'hpw')>av(a,'hpw')?b:a);if(R()<clamp((av(h,'hpw')-(dp==='m'?79:83))*.0024,0,.055)*(dp==='m'?1:.6))bh=h;}}
             if(cOK&&!bh){
               /* yards after the catch: quickness, acceleration and power against the defense's tackling and pursuit */
-              const yac=(rel(t,'agi')*.35+rel(t,'acc')*.25+rel(t,'spd')*.25+(t.pos==='RB'?av(t,'btk'):t.pos==='TE'?rel(t,'str'):t.ovr)*.15-t.ovr)-D.r.tackD*.5-((rel(cv,'str')-cv.ovr)*.15+(rel(cv,'acc')-cv.ovr)*.1+(cv.pos==='CB'?0:(av(cv,'tak')-cv.ovr)*.15));   /* backs break tackles, tight ends run through them */   /* his after-catch tools relative to his overall (the overall already counts), against the tackling */
+              const yac=(rel(t,'agi')*.35+rel(t,'acc')*.25+rel(t,'spd')*.25+(t.pos==='RB'?av(t,'btk'):t.pos==='TE'?rel(t,'str'):t.ovr)*.15-t.ovr)-D.r.tackD*.5-((rel(cv,'str')-cv.ovr)*.15+(rel(cv,'acc')-cv.ovr)*.1+(rel(cv,'tak')-cv.ovr)*.15);   /* backs break tackles, tight ends run through them */   /* his after-catch tools relative to his overall (the overall already counts), against the tackling */
               const yacS=()=>{let gain;const pY=hur?0:pcY;
               if(dp==='s'){gain=ri(0,7)+Math.round(dP/8+yac/7+R()*3+pY);if(R()<clamp(.03+(av(t,'spd')-t.ovr-D.r.purD)*.002-D.r.covX*.0015,.008,.08))gain+=ri(10,38);}
               else if(dp==='m'){gain=ri(9,18)+Math.round(dP/8+yac/10+pY*.7);if(R()<clamp(.04+(av(t,'spd')-t.ovr-D.r.purD)*.002-D.r.covX*.0015,.01,.09))gain+=ri(8,30);}
@@ -10115,14 +10179,14 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
            misdirection that punishes an aggressive defense and is wasted on linebackers who read it, and the back's tools weighted
            the way the scheme uses them */
         pcn=cbOff?cbOff.c:pbRun(pf,ctx,OI,ru,isQ,O.r);const RCn=PB_RUN[pcn],BZr=PB_BZ[pd.bz],boxN=PB_FR[pd.fr].box+PB_CV[pd.cv].box+BZr.n*.8,advB=PB_BLK[PFp]-boxN;
-        const rcR=(advB+.72)*RCn.box*1.05+(RCn.at==='mis'?(BZr.n?1.4:0)+(pd.fr==='nik'||pd.fr==='dim'?.7:0)-(pd.fr==='bear'||pd.fr==='gl'?.6:0)-D.r.lbAwr*.3-.5:0)
+        const rcR=(advB+.72)*RCn.box*1.05+(RCn.at==='mis'?(BZr.n?1.4:0)+(pd.fr==='nik'||pd.fr==='dim'?.7:0)-(pd.fr==='bear'||pd.fr==='gl'?.6:0)-D.r.lbAwr*.3-(D.r.dlRead||0)*.08-.5:0)
           +(RCn.at==='out'?(O.r.olAth+O.r.olAgi-O.r.olStr)*.12-D.r.purD*.12+(pcn==='tos'||pcn==='swp'?O.r.wrBlk*.18:0):RCn.at==='in'?(O.r.olStr*1.3+O.r.olIbk*.5-O.r.olAgi*.6)*.12:0)+(RCn.pull?O.r.olAgi*.08:0)-(D.r.lbShd||0)*.11*(RCn.at==='out'?.6:1.2)-PBC_R;
         const ground=equipped?0:planSnap(g,gp,O.tid,false,down,togo,yl,q,clk,sc[pos]-sc[1-pos])*(gp?.stat==='runD'?-1:1);
         
         // A boosted front shortens ordinary carries by the actual gain in the run-stop grade.
         const shedEdge=snapBoost?.unit==='runD'?D.r.stopD-snapBoost.original.stopD:0;
         const bl=O.r.rblkD-D.r.stopD,dR=clamp((O.r.runO-D.r.runD+ground+bl*.6)*SIM_K+home+fz+gb*.6+rcR,-10,10);
-        if(R()<clamp((.016-(av(ru,isQ?'awr':'car')-60)/3000+D.r.hitD/4000)*WX.fum,.005,.034)){
+        if(R()<clamp((.016-(av(ru,'car')-60)/3000+D.r.hitD/4000)*WX.fum,.005,.034)){
           add(ru,'car',1);add(ru,'fum',1);const at=yl+ri(0,4);const hx=wpick(defs,defs.map(x=>Math.pow(av(x,'hpw')/72,3)+.2));add(hx,'ff',1);add(hx,'tk',1);inv.push([hx,.55]);meta={ff:hx.id};
           // The ball can roll through the end zone; the runner fumbled
           // short of it. Credit rushing yards up to the fumble, not the
@@ -29973,6 +30037,7 @@ const FV_UNIT={
 const FV_UNITOF={};Object.entries(FV_UNIT).forEach(([u,d])=>d.keys.forEach(k=>FV_UNITOF[k]=u));
 function fvUnitPl(L,tid,key){const u=FV_UNITOF[key];if(!u)return null;let M=L.units[u];
   if(!M){const d=FV_UNIT[u],used=new Set();M={};
+    if(u==='kr'||u==='pr'){const rt=bestReturner(L.ros);if(rt)used.add(rt.id);}
     d.keys.forEach(k=>{const fam=d.end&&d.end.includes(k)?'fE':k.replace(/\d+$/,''),pref=d.pref[fam]||[];let pl=null;
       for(const ps of pref){const c=(L.bk[ps]||[]).find(x=>!used.has(x.id));if(c){pl=c;break;}}
       if(!pl)for(const ps of pref){const c=L.ros.filter(x=>x.pos===ps&&!used.has(x.id)).sort((a,b)=>a.ovr-b.ovr)[0];if(c){pl=c;break;}}
@@ -34445,7 +34510,7 @@ function fvBlockTk(pl,snapT,ts){const top=fvTop(pl),tau=fvTau(pl),D=15.2,react=.
   return Math.max(ts+300/FV_RTK,Math.max(snapT||2.05,T+react+.12)*1000/FV_RTK);}
 /* a punter's operation: the long snap (about 0.7 s), then catch, set, two steps and the kick, about 1.2 s for an average punter,
    quicker for a sure, accurate one */
-function fvPuntOp(pl,ts){const awr=pl?av(pl,'awr'):72,kac=pl?av(pl,'kac'):72,c=clamp(1.2-(awr-75)*.005-(kac-70)*.003,1.0,1.4);return ts+c*1000/FV_RTK;}
+function fvPuntOp(pl,ts){const awr=pl?av(pl,'awr'):72,kac=pl?av(pl,'kac'):72,c=clamp(1.2-(awr-75)*.005-(kac-70)*.003-bootFootwork(pl)*.002,1.0,1.4);return ts+c*1000/FV_RTK;}
 /* the punt rush and the block: each rusher fights the protector across from him with what the ratings give him; nobody gets to
    the punter unless the game says the punt was blocked, and then the man the game names is the one who does */
 function fvPuntRush(S,c){
@@ -35458,7 +35523,7 @@ function fvSpecial(S,g,i,ko){
     }
   return S;}
 /* the man a team puts back to return kicks: its best returner among the backs, receivers and defensive backs who are healthy */
-const fvBestRet=(S,tm)=>{try{const tid=+tm===0?S.g.a:S.g.h;return (fvLineup(tid).ros||roster(tid)).filter(p=>['RB','WR','CB','S'].includes(p.pos)&&!out(p)).sort((a,b)=>av(b,'ret')-av(a,'ret'))[0]||null;}catch(e){return null;}};
+const fvBestRet=(S,tm)=>{try{const tid=+tm===0?S.g.a:S.g.h;return bestReturner(fvLineup(tid).ros||roster(tid).filter(p=>!out(p)));}catch(e){return null;}};
 /* how a returner's own return skill moves him: a little quicker (or slower) up the field than his speed alone says */
 const retMul=pl=>pl?clamp(1+(av(pl,'ret')-70)*.0028,.9,1.12):1;
 /* how a kicker's accuracy shows: the spread of where the ball ends up */
@@ -35676,7 +35741,7 @@ function fvBuild(g,i,ko,pp){
        a big one); where it lands across the field from his accuracy */
     let krE=null;for(let j=i;j>=0&&!krE;j--){krE=((P[j]&&P[j].d)||[]).filter(x=>x[1]==='krY'&&(x[3]==null||x[3]===p.pos)).pop()||null;if(j<i&&P[j].type!=='note')break;}   /* (only this kickoff's own return: the scoring play before it, or the notes in between) */const krV=krE?krE[2]:null;   /* the return yards the engine credited (logged with the play before the snap) */
     const tb=p.yl===25&&!krE&&!koPenOf(g,i),legK=clamp((kpw-75)/20,-1,1),hang=RT?(tb?1880:1830)+legK*90+rr(-50,70):tb?1450:1650,tl=tk+hang;
-    const uC=tb?65+deep+clamp(rr(2.5,7)+legK*1.5,1.5,9.5):krV!=null&&uF+krV<=68.5+deep&&krV>=0?uF+krV:Math.min(65+deep-clamp(rr(0,5)-legK*1.5,-1.5,6),uF+rr(14,24)),vC=rr(-9,9)*clamp(1.15-(kac-70)/80,.55,1.35);
+    const uC=tb?65+deep+clamp(rr(2.5,7)+legK*1.5,1.5,9.5):krV!=null&&uF+krV<=68.5+deep&&krV>=0?uF+krV:Math.min(65+deep-clamp(rr(0,5)-legK*1.5,-1.5,6),uF+rr(14,24)),vC=(()=>{const lane=rr(-9,9)*clamp(1.15-(kac-70)/80,.55,1.35);return tb?lane:(Math.sign(lane)||1)*clamp(Math.abs(lane)+koPlacement(kP)*.24,0,19);})();
     air(S,0,tk,[S.X(0),S.Y(0)],[S.X(0),S.Y(0)],0,'g',{tee:1});air(S,tk,tl,[S.X(0),S.Y(0)],[S.X(uC),S.Y(vC)],36+legK*4,'boot',{fromTee:1});
     (S.anch=S.anch||[]).push([Rt,tk+65]);
     go(S,Rt,tk+250,62.5+deep,Rt.v);go(S,Rt,tl-140,uC,vC,1);
@@ -35721,7 +35786,7 @@ function fvBuild(g,i,ko,pp){
   if(kind==='fg'||kind==='miss'){
     const line=[-4,-3,-2,-1,0,1,2,3,4].map((j,x)=>S.a(o,'f'+x,-.9-(Math.abs(j)===4?.7:0),j*FV_OL*.72)),H=S.a(o,'fH',cu(-7.4),.7),K=S.a(o,'fK',cu(-10),-2.4);
     const rush=[-4.6,-3.4,-2.2,-1.1,0,1.1,2.2,3.4,4.6].map((j,x)=>S.a(df,'g'+x,1.1,j*FV_OL*.72)),e1=S.a(df,'gE',1.3,-16),sf=S.a(df,'gS',Math.min(7,maxU-2),2);
-    const kpF=(()=>{const kp=fvActPl(S,K);return kp?clamp(1-(av(kp,'kpw')-70)*.0022,.88,1.12):1;})(),kaF=kacF(fvActPl(S,K)),tk=560,dist=toGoal+17,tf=(980+dist*5)*kpF;
+    const kpF=(()=>{const kp=fvActPl(S,K);return kp?clamp(1-(av(kp,'kpw')-70)*.0022,.88,1.12):1;})(),kaF=kacF(fvActPl(S,K)),tk=560-bootFootwork(fvActPl(S,K))*1.5,dist=toGoal+17,tf=(980+dist*5)*kpF;
     snapB(190,H);held(S,190,tk,H,{quiet:1,hold:1,pl:170});
     go(S,K,tk,cu(-8.1),.25);go(S,K,tk+420,cu(-6),.9,1);
     if(RT){/* (real time) the kick is a fight too: the rush surges into the wall, the wall sinks and holds, the ends come
@@ -35783,7 +35848,7 @@ function fvBuild(g,i,ko,pp){
       if(who!=null)Rt.plId=who;
     }
 
-    const ts=RT?320:250,tk=RT?(m.pb&&fvPl(m.pb.by)?fvBlockTk(fvPl(m.pb.by),m.pb.snapT,320):fvPuntOp(fvActPl(S,Pn),320)):660,dist=uL+14,hang=(1050+dist*13)*(()=>{const kp=fvActPl(S,Pn);return kp?clamp(1+(av(kp,'kpw')-70)*.003,.88,1.15):1;})(),tl=tk+hang;
+    const ts=RT?320:250,tk=RT?(m.pb&&fvPl(m.pb.by)?fvBlockTk(fvPl(m.pb.by),m.pb.snapT,320):fvPuntOp(fvActPl(S,Pn),320)):660,dist=uL+14,hang=(1050+dist*13)*(()=>{const kp=fvActPl(S,Pn);return kp?clamp(1+(av(kp,'kpw')-70)*.003+puntHangSkill(kp)*.004,.80,1.22):1;})(),tl=tk+hang;
     (S.anch=S.anch||[]).push([Rt,tk+65]);
     snapB(ts,Pn);held(S,ts,tk,Pn,{quiet:1});
     go(S,Pn,ts,Pn.u,0);if(RT){const tSet=ts+Math.min(260,(tk-ts)*.3);go(S,Pn,tSet,Pn.u+.05,0);go(S,Pn,tk,Pn.u+1.8,.3);}else go(S,Pn,tk,Pn.u+1.8,.3);go(S,Pn,tk+450,Pn.u+3.5,.6,1);if(RT)go(S,Pn,tk+1600,Pn.u+rr(10,15),rr(-5,5),1);   /* the punter is the last man: he drifts down as a safety */
@@ -39336,11 +39401,11 @@ function migratePlayerRatings(){
   }
   if(G.draft)G.draft.pros.forEach(ensureDev);
   if(G.dclass?.pros)G.dclass.pros.forEach(ensureDev);
-  if(G.atrV===1)return;
-  G.atrV=1;
+  if((G.atrV||0)>=2)return;
+  // Revalue only once.
   // Keep saved rating intervals centered on the recalculated rating.
-  for(const p of G.players){
-    if(!p || p.id<0 || !POS_ATTR[p.pos])continue;
+  for(const p of new Set([...G.players,...(G.draft?.pros||[]),...(G.dclass?.pros||[])])){
+    if(!p || p.id<0 || !POS_ATTR[p.pos] || p.ret)continue;
     const before=p.ovr;
     if(p.bOvr==null)p.bOvr=before;
     syncOvr(p);
@@ -39349,10 +39414,11 @@ function migratePlayerRatings(){
       p.lo=clamp(p.lo+delta,35,99);
       p.hi=clamp(p.hi+delta,p.lo,99);
     }
-    if(p.age>(p.pk||28)+1)p.pot=p.ovr;
-    // A bust's lower target is intentional: weekly development still uses it.
-    else if(!p.bust)p.pot=Math.max(p.pot,p.ovr);
+    if(p.age>(p.pk||28)+1&&p.pot>p.ovr)p.pot=p.ovr;
+    // Keep established development targets, including intentional busts.
+    else if(!p.bust&&p.pot<p.ovr)p.pot=p.ovr;
   }
+  G.atrV=2;
 }
 
 /* Read the slot only once. Decode errors must not run boot2 twice: that
