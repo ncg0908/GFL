@@ -1001,6 +1001,7 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .pf-ct span{font:700 10.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .hofbig>svg,.hofstat>svg{width:100%;height:100%;display:block}
 .hofhead{display:flex;gap:16px;align-items:center}
+.hofhead h2.ps-nm{white-space:normal;overflow-wrap:anywhere}
 .hofbig{width:84px;height:106px;flex:none;border-radius:12px;background:linear-gradient(#2A2F38,#12151A);overflow:hidden;display:block}
 .hofgold{color:var(--gold)!important}
 .hall{--hg:#E3BC62;--hi:#F4ECDA;--hm:#A9A08B;position:relative;border-radius:18px;overflow:hidden;padding:0 12px 18px;color:var(--hi);background:radial-gradient(130% 420px at 50% 0,#30270F 0,#17130A 48%,#0B0A07 100%) no-repeat,#0B0A07;border:1px solid #6B5016;box-shadow:inset 0 0 0 1px rgba(246,220,138,.14),inset 0 0 0 5px #0B0A07,inset 0 0 0 6px rgba(227,188,98,.28),0 12px 30px rgba(0,0,0,.28)}
@@ -1743,6 +1744,7 @@ body.sbon .sheet{z-index:80}
 .cs-nm{min-width:0;display:flex;flex-direction:column;gap:2px}
 .cs-nm b{font-family:var(--display);font-weight:800;line-height:1.05;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cs-nl{display:flex;align-items:center;gap:4px;min-width:0}
+.cs-nl>b{min-width:0}
 .cs-sd{flex:none;font:800 10px/1 var(--display);font-style:normal;min-width:15px;height:15px;padding:0 3px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.32);color:#FFFFFF}
 .cs-nm small{font-size:10px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cs-rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
@@ -2327,6 +2329,9 @@ to{opacity:1;transform:none}}
 .aw{position:fixed;inset:0;z-index:26;overflow-y:auto;background:radial-gradient(ellipse at 50% -10%,#2A3442,var(--po-bg) 60%);color:var(--po-ink);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);animation:spfade .35s ease-out}
 .aw-stage{max-width:520px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
 .aw-top{display:flex;justify-content:space-between;align-items:center}
+.aw-top.hof-top{column-gap:8px}
+.hof-top .hof-step{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:360px){.hof-top .aw-eb{font-size:11.5px;letter-spacing:.11em}}
 .aw-eb{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--po-gold)}
 .aw-skip{color:#C9A866;font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:0}
 .aw-title{font-family:var(--display);font-weight:800;font-size:40px;line-height:.95;text-transform:uppercase;text-wrap:balance;animation:rise .5s both}
@@ -2968,6 +2973,10 @@ html,button,[data-act]{touch-action:manipulation}
 .cs-div .cs-nm small{display:flex;align-items:center;gap:4px;opacity:1}
 .cs-row.gone{opacity:.72}
 @media(min-width:381px) and (max-width:474px){
+ .cs-div .cs-row{grid-template-columns:25px minmax(0,1fr) auto;gap:3px;padding-inline:5px}
+ .cs-div .cs-lg .badge.sm{width:25px;height:25px}
+ .cs-div .cs-nl{gap:3px}
+ .cs-div .cs-sd{min-width:12px;height:13px;padding-inline:2px;font-size:9px}
  .cs-div .cs-lk.in{font-size:8px;letter-spacing:0;padding:3px 2px}
  .cs-div .cs-rt b{font-size:16px}
 }
@@ -4030,6 +4039,12 @@ main:has(>.jo){padding-bottom:0}
 .jp-terms b{display:block;font:800 28px/1.05 var(--display);margin-top:3px}
 .jp-terms .on b{color:var(--q1)}
 .jp-terms small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:4px}
+/* Keep the offer summary aligned with the hero and letter on narrow phones. */
+@media(max-width:360px){
+  .jp-terms{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jp-terms>div{padding-inline:11px}
+  .jp-terms b{font-size:25px}
+}
 .jp-from{display:flex;flex-direction:column;gap:1px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .jp-from b{font:800 20px var(--display);text-transform:uppercase}.jp-from small{color:var(--muted);font-size:13px}
 .jp-open{font-size:17px;font-style:italic;line-height:1.45;margin:14px 0 4px;color:var(--ink)}
@@ -4745,7 +4760,8 @@ main:has(>.wb){padding-bottom:0}
 .wire-draft-row:disabled{opacity:1;cursor:default}
 .press-body .sun-section:not(:last-child){border-bottom-color:var(--line)}
 .press-body .sun-section .sun-title{color:var(--ink)}
-.press-body .vz-pts .vz-r,.press-body .vz-pts .vz-hd{grid-template-columns:minmax(0,1fr) repeat(3,minmax(32px,52px)) 32px;gap:4px}
+.press-body .vz-pts .vz-r,.press-body .vz-pts .vz-hd{grid-template-columns:minmax(59px,1fr) repeat(3,minmax(32px,52px)) 32px;gap:4px;padding-inline:0}
+.press-body .vz-pts .vz-hd span:last-child{text-align:right}
 .press-body .vz-pts .vz-n small{overflow-wrap:anywhere;line-height:1.15;text-wrap:balance}
 .press-body .vz-pts .vz-hd span{text-align:center;text-wrap:balance}
 .press-body .vz-pts .vz-hd span:first-child{text-align:left}
@@ -6173,6 +6189,11 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
  .shopScreen .waltScene .wWide{display:inline}
 }
 .shopScreen .walt .waltSay{padding-left:10px}
+/* Keep the fixed counter preview and make the unclipped dialogue available on touch. */
+.shopScreen .walt .waltSay small{padding-right:48px}
+.shopScreen .waltRead{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:0 3px;border:0;border-radius:4px;background:none;color:#ffe198;font:800 10px/1.2 var(--body);letter-spacing:.03em;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.shopScreen .waltRead:focus-visible{outline:2px solid #ffe198;outline-offset:-2px}
+#shopNotes[data-note="walt"] .shopNotesBody p{margin:8px 0 0;padding:0;border:0;color:#e2ebf4;font:500 15px/1.5 var(--body);overflow-wrap:anywhere}
 /* Keep at least the key recommendation visible in compact shop layouts. */
 @media(pointer:fine) and (hover:hover){
  .shopScreen .walt .waltSay:has(.waltAdvice){display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -6197,7 +6218,12 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .sk .sk-award strong{color:#dceeff;font:800 1.28em/1 var(--display)}
 .sk-award svg{width:1.25em;height:1.35em}
 #sheet .sheet-panel:has(.sk){max-height:calc(100% - 44px)}
-.sk .sk-bank{touch-action:pan-x}
+/* Keep the skill ledger aligned to the app, even on a wide desktop. */
+#sheet .sheet-panel:has(.sk){width:min(100%,640px);margin-inline:auto}
+.sk .sk-bank{touch-action:pan-x;padding-inline:4% 2%}
+.sk-bank .sk-close{flex:none;width:44px;height:44px;border:0;background:none;color:#c7daed;border-radius:8px}
+.sk-bank .sk-close:hover{background:#bcdfff17;color:#fff}
+.sk-bank .sk-close:focus-visible{outline-offset:-3px}
 .gpShop .gpBar,.gpLine{display:flex;align-items:center;gap:7px;min-height:clamp(32px,7.5cqh,48px);padding:3px 11px;background:linear-gradient(115deg,#1f334b,#101c2c);border:1px solid #384e68;border-radius:10px;font:700 clamp(13px,3.7vw,17px)/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--c,#f4f7ff)}
 .gpBar span:last-child,.gpLine span:last-child{margin-left:auto;color:#bbcee3;font-size:.88em;text-align:right}
 .gpBar .badge{height:1.55em;width:1.55em}
@@ -6469,6 +6495,32 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .dn-pros .chips .chip.on{background:var(--accent);color:var(--board-round-ink,var(--accent-ink));border-color:#ffffff65;box-shadow:none}
 @media(max-width:350px){.dr-tabs button{gap:3px}.dr-tabs svg{width:12px;height:12px}.dnw .dn-rd span{padding-inline:5px}}
 @media(prefers-reduced-motion:reduce){.dnw .dn-led .dn-ledi,.dnw .dn-led.tr .dn-ledi:before{animation:none}}
+
+/* Let compact touch screens show the play, not just the call list. */
+@media(max-width:360px) and (max-height:650px) and (pointer:coarse){
+ #live:has(.cc-sheet){--cc-rows:1}
+ #live:has(.cc-sheet[data-side=offense]){--cc-rows:5}
+ #live:has(.cc-sheet[data-side=defense]){--cc-rows:4}
+ #live .fld{max-height:clamp(68px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 460px),190px)}
+ #live #lvBoard .wrap{padding-block:1px 0}
+ #live .wpb{gap:5px;margin-top:4px;font-size:10px}
+ #live .wpb>span{font-size:9px;white-space:nowrap}
+ #live .wpb>span br{display:none}
+ #live .wpb>div:last-child{grid-template-columns:repeat(2,auto auto 2.45em);gap:2px}
+ #live .wpb i{width:5px;height:5px}
+ #live .wp-ch{height:19px}
+ #live #lvTabs .wrap{padding-block:0}
+ #live #lvTabs button{min-height:44px}
+ #live .cc-sheet{--cc-h:clamp(44px,calc((100cqh - 6px - (var(--cc-rows) - 1)*var(--cc-gap))/var(--cc-rows)),48px)}
+ #live .cc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #live .cc-tile{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:center;column-gap:3px;row-gap:1px;font-size:13px}
+ #live .cc-tile:last-child:nth-child(odd){grid-column:1/-1}
+ #live .cc-title{grid-column:1/-1;grid-row:1;text-align:center}
+ #live .cc-count{grid-column:1/-1;grid-row:2;justify-self:center;font-size:8px}
+ #live .cc-count b{font-size:11px}
+ #live .cc-recommended{grid-column:1/-1;grid-row:3;justify-self:center;font-size:8px;padding:1px 2px}
+ #live #lvBody:has(.cc-sheet){overflow:auto}
+}
 </style>
 <script>
 (()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
@@ -6836,15 +6888,23 @@ function mktMove(n){
 // Keep optional reading out of the fixed-height storefront. Native dialogs make
 // the controls inert behind the notes, handle Escape and restore the opener.
 function shopNotesOpen(e){
- const b=e.target.closest?.('[data-shop-notes="earn"]');
+ const b=e.target.closest?.('[data-shop-notes]');
  if(!b||document.getElementById('shopNotes'))return;
+ const note=b.dataset.shopNotes;
+ if(note!=='earn'&&note!=='walt')return;
 
  const d=document.createElement('dialog');
- d.id='shopNotes';
+ d.id='shopNotes';d.dataset.note=note;
  d.setAttribute('aria-labelledby','shopNotesTitle');
  d.innerHTML='<header><h2 id="shopNotesTitle" tabindex="-1" autofocus></h2></header><div class="shopNotesBody" tabindex="0" role="region" aria-label="Coin rewards"></div><form method="dialog"><button class="earnDone" type="submit">Done</button></form>';
- d.querySelector('h2').textContent='Earn Gridiron coins';
-  d.querySelector('.shopNotesBody').innerHTML=b.nextElementSibling.innerHTML;
+ const body=d.querySelector('.shopNotesBody');
+ d.querySelector('h2').textContent=note==='walt'?'Walt at the counter':'Earn Gridiron coins';
+ if(note==='walt'){
+  body.setAttribute('aria-label','Walt’s full message');
+  for(const line of b.parentElement.querySelectorAll('p')){
+   const quote=document.createElement('p');quote.textContent=line.textContent;body.append(quote);
+  }
+ }else body.innerHTML=b.nextElementSibling.innerHTML;
  d.addEventListener('close',()=>{d.remove();if(b.isConnected)b.focus({preventScroll:true});},{once:true});
  d.addEventListener('click',event=>{if(event.target===d){const r=d.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)d.close();}});
  document.body.append(d);d.showModal();
@@ -7209,7 +7269,7 @@ function waltCounter(){
  const t=waltTalk(),closed=shopClosed(),m=marketWeek(G),q=m?m.best.q:packs[32];
  const key=G.year+':'+marketStage(G),fresh=UI.waltSeen!==key;
  UI.waltSeen=key;
- return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p class="${i===0?'waltGreeting':'waltAdvice'}" style="--i:${i}">${l}</p>`).join('')}</div></section>`;
+ return `<section class="walt${fresh?' talk':''} mood-${t.mood}" style="${hues(q)}" aria-label="Walt at the shop counter with Pickles, his orange tabby"><div class="waltWindow">${waltScene(t.mood,closed)}</div><div class="waltSay"><small>Walt<span> · ${closed?(G.phase==='done'?'Closed until re-signing':'Closed for the playoffs'):m?m.label:'Shop owner'}</span></small>${t.lines.map((l,i)=>`<p class="${i===0?'waltGreeting':'waltAdvice'}" style="--i:${i}">${l}</p>`).join('')}<button class="waltRead" type="button" data-shop-notes="walt" aria-haspopup="dialog" aria-label="Read Walt’s full message">Read</button></div></section>`;
 }
 function initCoins(){
  if(!G.coinEra){
@@ -11253,7 +11313,7 @@ function skillSheet(){
       }).join('')}</div></div>${buy}</div>`;
   }).join('');
   return `<section class="sk" aria-label="GM skill points">
-    <div class="sk-bank" aria-live="polite">${skStar()}<h3>Skill points</h3><span><b>${n}</b> Available</span><span><b>${S.sp}</b> Spent</span></div>
+    <div class="sk-bank" aria-live="polite">${skStar()}<h3>Skill points</h3><span><b>${n}</b> Available</span><span><b>${S.sp}</b> Spent</span><button class="sk-close" data-act="close" aria-label="Close skill points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button></div>
     <div class="sk-list">${rows}</div>
     <p class="sk-note">Points never expire${c&&ctrEnd(c)>G.year?`<span class="sk-award"><strong>+${c.pts||0}</strong><span role="img" aria-label="skill points">${skStar()}</span> next offseason</span>`:''}</p></section>`;
 }
@@ -21667,7 +21727,17 @@ function fitStandings(){const g=document.querySelector('#main .cs-grid'),w=docum
   if(!fitStandings.on){fitStandings.on=1;const re=()=>{if(UI.tab==='league'&&UI.league==='standings')requestAnimationFrame(fitStandings);};addEventListener('resize',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);addEventListener('orientationchange',()=>setTimeout(re,250));}
   const cur=parseFloat(getComputedStyle(g).getPropertyValue('--csRow'))||56;
   const lim=innerHeight-parseFloat(getComputedStyle(mn).paddingBottom||0),slack=lim-w.getBoundingClientRect().bottom;
-  const nx=Math.max(34,Math.min(60,Math.floor(cur+slack/8)));if(nx!==cur)g.style.setProperty('--csRow',nx+'px');}
+  const nx=Math.max(34,Math.min(60,Math.floor(cur+slack/8)));if(nx!==cur)g.style.setProperty('--csRow',nx+'px');
+  /* Fit the actual nickname column, not its character count: compact columns
+     keep long seeded names visible; desktop and stacked rows use full-size type. */
+  const names=[...g.querySelectorAll('.cs-nl>b')],sizes=new Map(names.map(el=>[el,14]));
+  for(const el of names)el.style.fontSize='';
+  for(let step=0;step<8;step++){
+    const smaller=names.filter(el=>el.scrollWidth>el.clientWidth&&sizes.get(el)>10);
+    if(!smaller.length)break;
+    for(const el of smaller){const size=sizes.get(el)-.5;sizes.set(el,size);el.style.fontSize=size+'px';}
+  }
+}
 /* one line of text that shrinks to fit its row instead of wrapping (k: width-to-font ratio of the face used) */
 const oneLine=(html,cls,fx,k,style)=>`<div class="one-w ${cls||''}"${style?` style="${style}"`:''}><span class="one" style="--n:${html.replace(/<[^>]+>/g,'').length};--fx:${fx}px;--k:${k}">${html}</span></div>`;
 function relRowHTML({p,m}){const parts=moraleParts(p).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])),t=morTier(m);
@@ -21763,7 +21833,7 @@ function hofStage(el,A){
   const cls=hofClass(G.year),i=UI.hofI||0;if(i>=cls.length){UI.hofI=null;return false;}
   const h=cls[i],key=`hof-${i}-${UI.hofRev?1:0}`;if(!el.hidden&&el.dataset.k===key)return true;el.dataset.k=key;el.hidden=false;
   const t=h.p.tid!=null&&G.teams[h.p.tid]?T(h.p.tid):null;
-  el.innerHTML=`<div class="aw-stage"><div class="aw-top"><span class="aw-eb">Hall of Fame · Class of ${G.year}${cls.length>1?` · ${i+1} of ${cls.length}`:''}</span></div>
+  el.innerHTML=`<div class="aw-stage"><div class="aw-top hof-top"><span class="aw-eb">Hall of Fame · Class of ${G.year}</span>${cls.length>1?`<span class="aw-eb hof-step">${i+1} of ${cls.length}</span>`:''}</div>
     <div class="aw-title">${UI.hofRev?fname(h.p):'Enshrinement'}</div><div class="aw-sub">${UI.hofRev?`${posW(h.p.pos)}${t?' · most seasons with '+cn(t):''} · ${h.y0}–${h.y1}`:'The class is ready to be unveiled'}</div>
     <div class="hofstage ${UI.hofRev?'rev':''}"><div class="hofspot"></div><div class="hofstat" aria-hidden="${!UI.hofRev}">${statueSVG(h,true).replace('viewBox="0 0 300 400"','viewBox="0 0 300 389"')}</div><div class="hofped"><span>${UI.hofRev?fname(h.p).toUpperCase():'?'}</span></div>
       <svg class="hofcloth" viewBox="0 0 200 260" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hcl" x1="0" x2="1"><stop offset="0" stop-color="#5E0E16"/><stop offset=".25" stop-color="#9B1B26"/><stop offset=".5" stop-color="#6E111B"/><stop offset=".75" stop-color="#A82231"/><stop offset="1" stop-color="#5A0C14"/></linearGradient></defs>
@@ -22161,7 +22231,7 @@ function renderInner2(){
   $('top').hidden=false;$('tabs').hidden=false;document.body.classList.add('hastop');
   const t=T(G.user),room=capRoom(G.user);
   setHTML($('top'),`<div class="wrap"><button class="hbtn" data-act="admin" aria-label="Front office menu">${badge(t)}</button><div class="tt"><div class="tname">${t.city} ${t.name}</div><div class="tsub">${phaseLabel()}${['regular','playoffs','done'].includes(G.phase)?` · ${t.w}–${t.l}`:''}</div></div>
-    ${walletTop(t)}<div class="caproom tovr topMetric"><div class="eyebrow topMetricLabel">Team OVR</div><div class="num">${Math.round(teamRatings(G.user).ovr)}</div></div><div class="caproom topMetric"><div class="eyebrow topMetricLabel">Cap room</div><div class="num ${room<0?'neg':''}">${money(room)}</div></div></div><div class="hash"></div>`);
+    ${walletTop(t)}<div class="caproom tovr topMetric"><div class="eyebrow topMetricLabel">OVR</div><div class="num">${Math.round(teamRatings(G.user).ovr)}</div></div><div class="caproom topMetric"><div class="eyebrow topMetricLabel">CAP</div><div class="num ${room<0?'neg':''}">${money(room)}</div></div></div><div class="hash"></div>`);
   const alert=!!rosterIssue(G.phase==='final');
   setHTML($('tabs'),`<div class="wrap">${['history','league','home','team','market'].map(k=>`<button class="tab ${UI.tab===k?'on':''}" data-act="tab" data-v="${k}" aria-label="${k}"${UI.tab===k?' aria-current="page"':''}>${ICONS[k]}${k}${k==='team'&&alert?'<span class="dot"></span>':''}</button>`).join('')}</div>`);
   const m=({home:renderHome,team:renderTeamTab,league:renderLeague,market:renderMarketTab,history:renderHistory}[UI.tab]||renderHome)();
@@ -27947,8 +28017,8 @@ function renderLeague(){
     const box=d=>{const L=standings(c).filter(t=>t.div===d);if(!gp0)L.sort((a,b)=>od[b.id].p-od[a.id].p);
       return `<div class="cs-div"><div class="cs-dh"><i style="color:${CONF_LOGO_C[c]}">${CONF_S[c]}</i> ${DIV_N[d]}</div>${L.map(t=>{const o=od[t.id],n=sd.indexOf(t.id)+1;
         const sub=gp0?`PF ${t.pf} · PA ${t.pa}`:t.city;
-        return `<button class="cs-row ${t.id===G.user?'me':''} ${o.lock==='out'?'gone':''}" data-act="team" data-v="${t.id}" style="--tc:${t.color};--ti:${lumOf(t.color)>.42?'#10141A':'#FFFFFF'}">
-          <span class="cs-lg">${badge(t,'sm')}</span><span class="cs-nm"><span class="cs-nl"><b style="font-size:${t.name.length>9?9.5:t.name.length>7?12:14}px">${t.name}</b>${n?`<i class="cs-sd">${n}</i>`:''}</span><small>${sub}</small></span>
+        return `<button class="cs-row ${t.id===G.user?'me':''} ${o.lock==='out'?'gone':''}" data-act="team" data-v="${t.id}" style="--tc:${t.color};--ti:${lumOf(t.color)>.195?'#10141A':'#FFFFFF'}">
+          <span class="cs-lg">${badge(t,'sm')}</span><span class="cs-nm"><span class="cs-nl"><b>${t.name}</b>${n?`<i class="cs-sd">${n}</i>`:''}</span><small>${sub}</small></span>
           <span class="cs-rt"><b>${gp0?`${t.w}–${t.l}`:'0–0'}</b>${lockCh(o)||`<small>${pct1(o.p)}</small>`}</span></button>`;}).join('')}</div>`;};
     b=`<div class="seg cs-cf">${[0,1].map(k=>`<button class="${c===k?'on':''}" data-act="stConf" data-v="${k}"><i class="cs-cl">${confLogo(k)}</i>${CONF_S[k]}</button>`).join('')}</div>
       <div class="cs-wrap">
@@ -30297,6 +30367,26 @@ function fvPassUnit(S,p){
      }else{
        const ball=fvBall(S,Math.max(T,t-.14)*U),x=(ball.x-S.P0)*sgn,y=ball.y-S.by;
        const wait=t<T+.32,done=p.type==='inc'&&t>T+.53;
+       // A pressure lane belongs to a live pocket, not to a secured catch.
+       // Keep protection and pass-flight reactions until the rusher sees
+       // the receiver with the ball; then recycle the same bounded stride
+       // toward the receiver's near shoulder, not the old flank landmark.
+       if(def&&F&&!wait&&ball.a&&ball.a!==q&&ball.a.tm===S.ot&&!ball.seg.down&&
+          ball.seg.k==='h'&&(t-.14)*U>=F.t1&&hyp(x-r.x,y-r.y)<18&&
+          !off.some(w=>{
+            if(w===ball.a||w===q)return false;
+            const s=state.get(w),z=s?[s.x,s.y]:loc(w,t);
+            return hyp(z[0]-r.x,z[1]-r.y)<1.55;
+          })){
+         const recent=fvBall(S,Math.max(ball.seg.t0,(t-.30)*U));
+         const cx=((ball.x-recent.x)*sgn)/.16,cy=(ball.y-recent.y)/.16,
+           lead=clamp(hyp(x-r.x,y-r.y)/(7.4+hyp(cx,cy)),.07,.56);
+         r.rally=true;
+         const u=x+cx*lead-r.x,v=y+cy*lead+Math.sign(r.y-y)*.65-r.y;
+         const k=Math.min(2.65,7.4/Math.max(.01,hyp(u,v)));
+         move(r,k*u,k*v,7.4,14,.06);write(r,t);continue;
+       }
+       if(r.rally&&ball.seg.down){move(r,0,0,7.4,14,.06);write(r,t);continue;}
        const dx=x-r.x+(def?-.45:pull.has(a)?2.25:-3.65),dy=y-r.y+sg*(1.1+Math.abs(a.v)*.97);
        // Once the passer tucks it there is no longer an outside rush
        // lane to protect. Read his current velocity and work to the hip.
@@ -30745,9 +30835,16 @@ function fvStage(S,g,i){
          // Do not leave a deep landmark or a sideline offset between the
          // tackler and the runner after the exchange has been diagnosed.
          const horizon=clamp(gap/(speed+(before>0?forward:1)),.04,.82);
-         const travel=forward*horizon;
-         u=now[0]+(before>0?Math.min(travel,before*.79):travel);
-         v=now[1]+horizon*ry+clamp((y-now[1])*.06,-.52,.52);
+         // A free defender closing head-on has to brake and turn before
+         // the runner crosses him. Capping aim to a fraction of the
+         // *present* depth made him charge through the runner's future
+         // lane and coast the wrong way, even when nobody blocked him.
+         const turnTime=!arriving&&before>0&&gap<9&&vx<-.7&&forward>2.5&&
+           !O.some(o=>o!==car&&dist(at(o,t),[x,y])<1.85)
+           ?clamp(.115-vx/19,.17,.48)*clamp((9-gap)/3,0,1):0;
+         const readH=Math.max(horizon,turnTime),travel=forward*readH;
+         u=now[0]+(before>0&&turnTime<=horizon?Math.min(travel,before*.79):travel);
+         v=now[1]+readH*ry+clamp((y-now[1])*.06,-.52,.52);
          // A missed wrap has an approach, one committed step, a recovery
          // and a renewed chase. It is never an instruction to back away.
          if(!arriving&&!bite&&gap<1.65&&left>.48&&t>catchT+.26){
@@ -31657,11 +31754,45 @@ function fvJarredLoose(S){
  S.mv.push({kind:'down',a:w,t0:t+.09*U,t1:e+.25*U});
  S.fx.push({a:w,t});S.jarredHit=true;
 }
+/* A tackler already on the QB cannot pass through him as they fall.
+   Preserve the contact, timing, and the QB/ball track. Only nudge the
+   credited sacker's post-impact shoulder if it actually crosses bodies. */
+function fvSackShoulder(S){
+ if(!S.rt||S.staged!=='sack'||S.p?.m?.ff!=null||S.p?.m?.fl||S.p?.nul)return;
+ const down=S.ball?.at(-1),qb=down?.a;
+ const hit=qb&&down.down&&S.fx?.find(x=>x.a&&x.a.tm!==qb.tm&&!x.pressure&&Math.abs(x.t-down.t0)<1.1);
+ if(!hit)return;
+ const a=hit.a,t0=down.t0,U=1000/FV_RTK,t1=Math.min(S.dur,t0+.74*U),at=(a,t)=>fvAt(a.k,t);
+ const c0=at(qb,t0),q0=at(a,t0),dx=q0[0]-c0[0],dy=q0[1]-c0[1],d0=Math.hypot(dx,dy);
+ if(d0<.44||d0>1.12||t1-t0<.20*U)return;
+ let covered=0;for(let t=t0;t<t1;t+=.025*U){const x=at(qb,t),y=at(a,t);if(Math.hypot(x[0]-y[0],x[1]-y[1])<.44)covered++;}
+ if(covered<5)return; // ordinary pad overlap isn't a pass-through
+ const others=S.act.filter(b=>b!==a&&b!==qb);
+ let edited=false;
+ for(const k of a.k){
+  const s=(k.t-t0)/U;
+  if(s<=0||k.t>=t1)continue;
+  const q=at(qb,k.t),x=k.x-q[0],y=k.y-q[1],gap=Math.hypot(x,y);
+  if(gap>=.60)continue;
+  const gain=clamp(s/.10,0,1)*clamp((t1-k.t)/(.15*U),0,1);
+  const radius=gap+(.62-gap)*gain;
+  // Favor the original contact side when two centers nearly coincide.
+  const u=clamp(gap/.55,0,1),vx=dx/d0*(1-u)+x/Math.max(.001,gap)*u,vy=dy/d0*(1-u)+y/Math.max(.001,gap)*u;
+  const l=Math.hypot(vx,vy)||1,px=q[0]+radius*vx/l,py=clamp(q[1]+radius*vy/l,.35,FV_FW-.35);
+  if(Math.hypot(px-k.x,py-k.y)>.85||others.some(b=>{
+    const z=at(b,k.t),old=Math.hypot(z[0]-k.x,z[1]-k.y),now=Math.hypot(z[0]-px,z[1]-py);
+    return now<Math.min(.60,old-.05);
+  }))continue;
+  k.x=px;k.y=py;edited=true;
+ }
+ if(edited)S.sackShoulder=a.key;
+}
 function fvRouteSupport(S){
  const p=S.p,scr=S.staged==='scramble'&&!!p?.m?.scr;
  if(!S.rt||!p||p.nul||p.m?.ff!=null||p.m?.fl||!scr&&(S.staged!=='pass'||!p.d?.some(x=>x[1]==='cmp')))return;
  const ball=S.ball,thr=ball.find(b=>b.sp==='thr');
- const carry=scr?ball.findLast(b=>b.a&&b.k==='h'&&!b.down&&b.a.tm===S.ot&&/oQB$/.test(b.a.key)):
+ // A touchdown celebration is another QB hold, but the play is already dead.
+ const carry=scr?ball.findLast(b=>b.a&&b.k==='h'&&!b.down&&!b.gold&&!b.quiet&&b.a.tm===S.ot&&/oQB$/.test(b.a.key)):
    thr&&ball.find(b=>b.a&&b.k==='h'&&b.a.tm===S.ot&&Math.abs(thr.t1-b.t0)<1);
  if(!carry)return;
  const U=1000/FV_RTK,step=.05*U,car=carry.a,end=carry.t1,at=(a,t)=>fvAt(a.k,t),gap=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
@@ -31676,7 +31807,11 @@ function fvRouteSupport(S){
      // When the QB commits to a scramble, the vacated pass route should
      // not end in a long standstill. Before that read, the route remains as drawn.
      const released=!scr||gap(q,at(a,t+.23*U))<.28;
-     if(released&&gap(old,mid)+gap(mid,q)<.31&&gap(c,c0)>1.25&&gap(q,c)<35&&opp.every(b=>gap(q,at(b,t))>2.35))break;
+     // A TD route can retain deliberate end-zone spacing. Recycle only a
+     // released player genuinely stuck at the edge for over half a second.
+     const rail=gap(q,at(a,t-.55*U))<.16&&Math.min(q[1],FV_FW-q[1])<2.7;
+     const tdScr=scr&&ball.some(b=>b.gold&&b.t0===end);
+     if((!tdScr||rail)&&released&&gap(old,mid)+gap(mid,q)<.31&&gap(c,c0)>1.25&&gap(q,c)<35&&opp.every(b=>gap(q,at(b,t))>2.35))break;
    }
    if(t+.55*U>=end)continue;
    const start=t,pre=at(a,t-.10*U),o=at(a,t),keys=a.k.filter(k=>k.t<t-.01);
@@ -32010,6 +32145,7 @@ function fvKeepScene(ck,S){
   fvJarredLoose(S);
   fvYacFit(S);
   fvSetLeverage(S);
+  fvSackShoulder(S);
   if(FV.estG!==FV.gid){FV.est=new Map();FV.estG=FV.gid;}
   FV.est.set(ck,S.rt?S.rdur:S.dur*FV_T);
   FV.sc.set(ck,S);
@@ -32048,6 +32184,48 @@ function fvCoachShell(g,i,ko,rt){
   if(S.safetyKick)fvFreePlacekick(S);
   scenes.set(ck,S);return S;
 }
+/* The handoff includes a short ball transfer between the QB and back. Keep the
+   scripted fake; on a long run only, let a parked QB take watch steps upfield
+   behind the play. He is not a blocker and never crowds live traffic. */
+function fvHandoffWatch(S,g,i,ko){
+  const p=g.plays[i];
+  if(ko||!p||!(/^(run|td)$/).test(p.type)||S.noFake||S.fumT!=null||!S.act||!S.ball)return S;
+  const B=S.ball,j=B.findIndex(b=>b.k==='a'&&b.sp==='mesh'&&b.from&&b.to&&/oQB$/.test(b.from.key)&&b.from.tm===b.to.tm&&b.from!==b.to);
+  if(j<0)return S;
+  const m=B[j],qb=m.from,c=m.to,h=B[j+1],K=FV_RTK,rs=ms=>ms/K,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if(!h||h.k!=='h'||h.a!==c||h.down||B.some(b=>b.sp==='thr'||(b.k==='h'&&b.a===qb&&b.t0>m.t1)))return S;
+  const end=h.t1;
+  if(end-m.t1<rs(3800)||dist(fvAt(c.k,m.t1),fvAt(c.k,end))<22)return S;
+  if((S.fx||[]).some(f=>f.a===qb&&f.t>=m.t1)||(S.mv||[]).some(f=>f.a===qb&&f.t1>=m.t1))return S;
+  // Don't overwrite a bootleg, block, step, or any other authored movement.
+  // Wait until the handoff and fake are over and the rest of the QB path is still.
+  let start=null;
+  for(let t=end-rs(60);t>=m.t1+rs(950);t-=rs(55)){
+    if(dist(fvAt(qb.k,t),fvAt(qb.k,t+rs(55)))>.55*.055)break;
+    start=t;
+  }
+  if(start==null||end-start<rs(2050))return S;
+  const old=qb.k.slice(),q=fvAt(old,start),lane=Math.sign(q[1]-fvAt(c.k,start)[1])||1,dir=S.dir||1;
+  const span=end-start,secs=span*K/1000,len=Math.min(9.2,secs*1.75);
+  const others=S.act.filter(a=>a!==qb);
+  for(const gain of [1,.75,.48])for(const offset of [lane*1.15,0,-lane*.7]){
+    const at=t=>{const v=clamp((t-start)/span,0,1),e=v*v*(3-2*v),o=fvAt(old,t);
+      return [o[0]+dir*len*gain*e,clamp(o[1]+offset*gain*e,.9,FV_FW-.9)];};
+    let safe=true;
+    for(let t=start;t<=S.dur;t+=rs(45)){
+      const n=at(t),o=fvAt(old,t);
+      for(const a of others){
+        const z=fvAt(a.k,t),d=dist(n,z);
+        if(d<1.7&&d<dist(o,z)-.06){safe=false;break;}
+      }
+      if(!safe)break;
+    }
+    if(!safe)continue;
+    fvSplice(qb,start,end,at,0,true);
+    return S;
+  }
+  return S;
+}
 function fvScript(g,i,ko,rt=fvRT()){
   if(g.plays[i]?.coachPending)return fvCoachShell(g,i,ko,rt);
   if(FV.gid!==g.id){FV.sc.clear();FV.gid=g.id;}
@@ -32066,7 +32244,7 @@ function fvScript(g,i,ko,rt=fvRT()){
     // fraction of the way to an arbitrary exit. Other compact scenes keep
     // their normal timings, and unsupported special cases still fall back.
     const boundaryScene=!ko&&/^(pass|run)$/.test(g.plays[i]?.type)&&/out of bounds/i.test(g.plays[i]?.txt||'');
-    if(!ko&&(rt||boundaryScene)){S=fvDirect(g,i);if(S){fvStride(S);fvCallAction(S,g,i,ko);fvCatchPoint(S);fvKeepScene(ck,S);return S;}}
+    if(!ko&&(rt||boundaryScene)){S=fvDirect(g,i);if(S){fvStride(S);fvCallAction(S,g,i,ko);fvCatchPoint(S);fvHandoffWatch(S,g,i,ko);fvKeepScene(ck,S);return S;}}
     // A compact replay must still show the block, not a normal punt and a false returner.
     // The condensed punt sketch ends protection and most coverage at the catch.
     // For live returns share the fully staged chase, including a return TD logged
@@ -32124,7 +32302,7 @@ function fvScript(g,i,ko,rt=fvRT()){
         if(first&&(!named||gap(named)>1.3)&&gap(first)<1.3)fvFieldRole(S,first,pb.by);
       }
     }
-    fvKeepScene(ck,S);
+    fvHandoffWatch(S,g,i,ko);fvKeepScene(ck,S);
   }
   return S;
 }
@@ -33656,6 +33834,12 @@ function fvKoRet(S,c){const {cov,K,front,mid,up,Rt,uC,vC,uF,tl,R,rr,sg,go,held,h
       for(const g of D){
         if(t<c.tk-60){g.out.push([g.u,g.v]);continue;}
         if(g.st==='hold')g.st='run';
+        // Once the returner has crossed this coverage man's level, an
+        // unengaged blocker cannot hold him on an obsolete meeting point.
+        if(g.st==='run'&&t>tl+250&&g.vu>1.2&&rv[0]<-2&&g.u-rp0[0]>1.3&&g.u-rp0[0]<7&&Math.abs(g.v-rp0[1])<7&&
+           ![...BL.values(),...SP].some(b=>hyp(b.u-g.u,b.v-g.v)<2.15)){
+          g.st='chase';g.bg.st='trail';
+        }
         if(g.st==='run'){const dx=g.E[0]-g.u,dy=g.E[1]-g.v,d=hyp(dx,dy);drive(g,dx/Math.max(d,1e-3)*g.vt,dy/Math.max(d,1e-3)*g.vt,g.vt);if(d<1.0&&t>=g.tArr-120||t>=g.tArr+400){g.st='eng';g.t0=t;const b=g.bg;g.C=[(g.u+b.u)/2,(g.v+b.v)/2];g.Cv=[(g.vu+b.vu)/2,(g.vv+b.vv)/2];let nx=b.u-g.u,ny=b.v-g.v,nl=hyp(nx,ny);if(nl<.3||nx<0){nx=Math.max(.6,Math.abs(nx));ny=ny*.5;nl=hyp(nx,ny)||1;}g.n=[nx/nl,ny/nl];g.DV=[rr(-.4,.5),g.sd*rr(1.0,1.9)];b.st='eng';}}
         else if(g.st==='eng'){const b=g.bg;g.Cv[0]+=(g.DV[0]-g.Cv[0])*Math.min(1,2.6*dtR);g.Cv[1]+=(g.DV[1]-g.Cv[1])*Math.min(1,2.6*dtR);g.C[0]+=g.Cv[0]*dtR;g.C[1]+=g.Cv[1]*dtR;
           const k=.12,tu=g.C[0]-g.n[0]*.55,tv=g.C[1]-g.n[1]*.55,bu=g.C[0]+g.n[0]*.55,bv=g.C[1]+g.n[1]*.55;
@@ -34881,13 +35065,30 @@ function fvNoFlee(S){
       if(found==null)continue;ts=found;
       /* take him over from a beat before it began, carrying the speed he had then */
       const t0=Math.max(tA,ts-rs(300)),p0=fvAt(a.k,t0),p1=fvAt(a.k,t0+st);let x=p0[0],y=p0[1],vx=(p1[0]-p0[0])/dt,vy=(p1[1]-p0[1])/dt;
-      const acc=7.5,vmax=top*.95,out=[];
+      const acc=7.5,vmax=top*.95,out=[];let cutTrack=false;
       for(let t=t0;t<=S.dur+.1;t+=st){out.push({t,x,y,s:0});
         const live=t<tB,c=fvAt(car.k,Math.min(t,tB)),cl=fvAt(car.k,Math.min(t+rs(400),tB));let tx,ty,want;
         if(live){const dd=dist([x,y],c),lead=Math.min(.8,dd/Math.max(vmax,1));const pr=[c[0]+(cl[0]-c[0])*lead/.4,c[1]+(cl[1]-c[1])*lead/.4];   /* where he will be: 0.4 s of his path ahead, scaled by the time to get there */
           const gap=dist([x,y],pr);tx=pr[0];ty=pr[1];want=gap<.65?Math.min(vmax,Math.hypot(cl[0]-c[0],cl[1]-c[1])/.4):Math.min(vmax,(gap-.65)*3.4+2.2);}
         else{const gp=dist([x,y],c);tx=c[0];ty=c[1];want=gp>3?Math.min(2.6,(gp-3)*1.2+.6):0;}   /* after the whistle: jog in toward the pile, then stand */
-        const gx=tx-x,gy=ty-y,gn=Math.hypot(gx,gy)||1,dvx=gx/gn*want-vx,dvy=gy/gn*want-vy,dn=Math.hypot(dvx,dvy),lim=acc*dt;
+        const gx=tx-x,gy=ty-y,gn=Math.hypot(gx,gy)||1;
+        let wx=gx/gn*want,wy=gy/gn*want;
+        if(live&&t>sg.t0+rs(1200)&&S.kick&&S.kret?.sim&&S.kret.pat==='away'){
+          // A released cover man can reach the cut but must not sprint
+          // through its old intercept and keep drifting as the runner turns.
+          // Close relative to the live runner and brake by remaining distance.
+          const rx=c[0]-x,ry=c[1]-y,d=Math.hypot(rx,ry),runX=(cl[0]-c[0])/.4,runY=(cl[1]-c[1])/.4;
+          const back=fvAt(car.k,Math.max(sg.t0,t-rs(400))),priorY=(c[1]-back[1])/.4,closingY=(vy-runY)*Math.sign(ry);
+          if(d<9.5&&(Math.abs(runY-priorY)>1.2||closingY>Math.sqrt(2*acc*Math.abs(ry))))cutTrack=true;
+          const w=cutTrack?clamp((13-d)/7,0,1):0;
+          if(w>0){
+            const inv=1/Math.max(d,1e-6),seek=Math.min(4.1,2.0*Math.max(0,d-1.05),Math.sqrt(2*acc*Math.max(0,d-1.05)));
+            let nx=runX+rx*inv*seek,ny=runY+ry*inv*seek;
+            const n=Math.hypot(nx,ny);if(n>vmax){nx*=vmax/n;ny*=vmax/n;}
+            wx+=(nx-wx)*w;wy+=(ny-wy)*w;
+          }
+        }
+        const dvx=wx-vx,dvy=wy-vy,dn=Math.hypot(dvx,dvy),lim=acc*dt;
         if(dn>lim){vx+=dvx/dn*lim;vy+=dvy/dn*lim;}else{vx+=dvx;vy+=dvy;}
         x=clamp(x+vx*dt,-9.4,109.4);y=clamp(y+vy*dt,-1,FV_FW+1);}
       out[out.length-1].s=1;a.k=[...a.k.filter(k=>k.t<t0),...out];}
@@ -39242,7 +39443,7 @@ function bindGameControls(){
   let gmDrag=null;
   document.addEventListener('pointerdown',e=>{
     const header=e.target.closest?.('#sheetPanel .sk-bank');
-    if(header&&e.isPrimary&&e.button===0){
+    if(header&&!e.target.closest?.('button')&&e.isPrimary&&e.button===0){
       gmDrag={id:e.pointerId,x:e.clientX,y:e.clientY,header};
       try{header.setPointerCapture(e.pointerId)}catch{}
     }
