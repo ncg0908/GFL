@@ -13234,7 +13234,7 @@ function whStat(x){
       if(m=/^\d+ carries for (\d+) yards/.exec(L))return [m[1],'rushing yards'];
       if(m=/^(\d+) catch(?:es)? for (\d+) yards(?: and (\d+) TD)?/.exec(L))return +m[3]>=3?[m[3],'touchdown catches']:[m[2],'receiving yards'];
       if(m=/^(\d+) ([a-z ]+?)(?:,|;|$)/.exec(L))return [m[1],m[2]];return null;}
-    case'inj':m=/^(\d+) wks?/.exec(f('Out'));return m?[m[1],+m[1]===1?'week out':'weeks out']:/season/i.test(f('Out'))?['Out','for the season']:null;
+    case'inj':m=/^(\d+) wks?/.exec(f('Out'));return m?[m[1],+m[1]===1?'week out':'weeks out']:/season/i.test(f('Out'))?['Out','for the season']:/rest of year/i.test(f('Out'))?['Out','hurt in the playoff loss']:null;
     case'sus':return +f('Games')?[f('Games'),+f('Games')===1?'game suspension':'games suspended']:null;
     case'sign':case'resigned':m=/^(\$[\d.]+[MK]) × (\d+)/.exec(f('Contract'));return m?[m[1],'a year for '+numW(+m[2])+(+m[2]===1?' year':' years')]:null;
     case'record':{const r=x.facts?.[0];return r&&/^\d+$/.test(String(r[1]))?[r[1],r[0],'New GFL record']:null;}
@@ -14064,7 +14064,7 @@ function dkPerf9(x){
   y.body=y.body.map(s=>s.replace(/\b([2-9]) (scores|times)\b/g,(q,a,b)=>numW(+a)+' '+b));
   const t=G.teams.find(q=>cn(q)===r[1]),o=G.teams.find(q=>cn(q)===r[3]),N=fname(p),L=p.l,pos=posW(p.pos);if(!t||!o)return y;
   const C=dkThe(t),C1=dkThe(t,1),O=dkThe(o),O1=dkThe(o,1),won=r[2]==='beat',opts=won?+r[5]:+r[4]<+r[5]?+r[5]:+r[4],head=[cn(t)+' '+pos+' '+N+' ',cap1(pos)+' '+N+' of '+cn(t)+' ',cap1(pos)+' '+N+' of the '+cn(t)+' '].find(h=>y.body[0].startsWith(h));if(!head)return y;
-  const line=String(dkFact(x,'Line')||''),num=re=>+(re.exec(line)?.[1]||'0').replace(/,/g,''),yds=num(/([\d,]+) (?:receiving |rushing |passing )?yards/),td=num(/(\d+) TD/),car=num(/^(\d+) carries/),ct=num(/^(\d+) catches/),sk=num(/(\d+(?:\.\d)?) sacks/),it=/^(?:CB|S|LB)$/.test(p.pos)?num(/(\d+) (?:INT|interceptions?)/):0,att=num(/^\d+-of-(\d+)/),qb=p.pos==='QB';
+  const line=String(dkFact(x,'Line')||''),num=re=>+(re.exec(line)?.[1]||'0').replace(/,/g,''),yds=num(/([\d,]+) (?:receiving |rushing |passing )?yards/),qbp=p.pos==='QB',td=qbp?num(/(\d+) TD/):[...line.matchAll(/(\d+) TD/g)].reduce((n,m)=>n+ +m[1],0),car=num(/^(\d+) carries/),ct=num(/^(\d+) catches/),sk=num(/(\d+(?:\.\d)?) sacks/),it=/^(?:CB|S|LB)$/.test(p.pos)?num(/(\d+) (?:INT|interceptions?)/):0,att=num(/^\d+-of-(\d+)/),qb=p.pos==='QB';
   const R=cxRec(o,x.y,x.wk-1),n=cxLog(p,x).length,rook=p.org&&p.org.y===x.y&&p.org.t==='d',rd=p.org?.t==='d'?p.org.rd:0,solo=!qb&&td>=2?td*6:0,ozero=won?+r[5]:+r[4]>+r[5]?+r[4]:+r[5];
   const lead=cxLead(x,'P9',[
     solo&&won&&solo>+r[5]&&[10,N+' outscored '+O+' by himself, '+solo+' to '+(+r[5]===0?'nothing':r[5])+'.'],
