@@ -5392,7 +5392,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .glance .gl-track{height:6px}
 .glance .gl-val small:empty{display:none}
 .glance .gl-summary .gl-val{background:none}
-.glance .gl-bands>.gl-summary{padding:6px;border-radius:7px;background:var(--rule)}
+.glance .gl-bands>.gl-summary{padding:7px 8px;border-radius:14px;background:var(--rule)}
 .press-body .fx-eb .gl-corner{margin-left:auto;font:800 15px/1 var(--display);letter-spacing:.03em;white-space:nowrap}
 .glance .fx-eb{display:flex;align-items:center;gap:10px}
 .glance .gl-versus{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:end;padding:7px 0}
@@ -12498,7 +12498,7 @@ function dkPeer(x,p,amt,rows){
   const other=T(r[0]),v=r[2],q=amt/v,same=G.players.filter(z=>z.l===r[1]&&z.pos===p.pos),full=same.find(z=>Math.abs(z.salary-v)<.02)||(same.length===1?same[0]:null),who=full?fname(full):r[1];
   return q<=.8?dkPick(x,'peer',['It looks like good value. '+cn(other)+' '+vb(other,'pays','pay')+' '+who+', a similar player, '+moneyW(v)+' a year.',who+' does the same job at about the same level for '+cn(other)+' and makes '+moneyW(v)+'.']):
     q>=1.25?dkPick(x,'peer',['That is a premium. '+who+', a similar player, makes '+moneyW(v)+' a year with '+cn(other)+'.',cn(other)+' '+vb(other,'gets','get')+' about the same level of play from '+who+' for '+moneyW(v)+' a year.']):
-    'That is the going rate: '+who+', a similar player, makes '+moneyW(v)+' with '+cn(other)+'.';
+    dkPick(x,'gr8',['That is the going rate: '+who+', a similar player, makes '+moneyW(v)+' with '+cn(other)+'.','Nobody can complain about the price. '+who+' makes '+moneyW(v)+' with '+cn(other)+' and is about the same player.','For comparison, '+cn(other)+' '+vb(other,'pays','pay')+' '+who+' '+moneyW(v)+' a year.']);
 }
 const dkRoom=t=>({QB:'at quarterback',OL:'on the offensive line',DL:'on the defensive line'})[t]||'at '+posW(t);
 function dkSign(x){
@@ -12520,7 +12520,7 @@ function dkSign(x){
     bid&&gap>0&&amt>bid.amt?dkPick(x,'h',[C+' '+vb(t,'outbids','outbid')+' '+B+' for '+pos+' '+N,C+' '+vb(t,'wins','win')+' the bidding for '+N]):
     dkPick(x,'h',[C+' '+vb(t,'signs','sign')+' '+pos+' '+N+' for '+total,C+' '+vb(t,'adds','add')+' '+pos+' '+N,N+' signs with '+C+' for '+(yrs===1?'one year':numW(yrs)+' years')]);
   const dek=less?dkPick(x,'dek',['He left '+moneyW(-gap)+' on the table.',B+' offered '+moneyW(bid.amt*bid.yrs)+' over '+plzW(bid.yrs,'year')+'.']):
-    pair?'Both clubs offered '+per+' a year.':
+    pair?dkPick(x,'pd',['Both clubs offered '+per+' a year.','The money was the same in both places: '+per+' a year.',B+' matched it at '+per+' a year. He still said no.','Two teams, two offers of '+per+' a year, one decision.']):
     bid&&gap>0&&amt>bid.amt?'It took '+total+' to get him.':
     top?'He will make '+per+' a year.':P&&!rival?'The '+age+'-year-old leaves '+P+' after '+(last?'a season in which he '+last:'last season')+'.':last?'The '+age+'-year-old '+last+' last season.':'He gets '+total+' over '+plzW(yrs,'year')+'.';
   const said=dek.includes(last)&&last;
@@ -12704,7 +12704,7 @@ function dkTrade(x){
 }
 const dkGr=g=>(/^[AF]/.test(g)?'an ':'a ')+g;
 const axGradeN=g=>['F','D-','D','D+','C-','C','C+','B-','B','B+','A-','A','A+'].indexOf(String(g));
-const DESK={sign:x=>dkSign4(x),resigned:x=>dkResigned4(x),req:x=>dkReq4(x),sus:x=>dkSus6(x),inj:x=>dkInj4(x),choice:dkChoice,mill:x=>dkMill8(x),race:dkRace,upset:x=>dkGame4(x),comeback:x=>dkGame4(x),trade:x=>dkDeal(x),fo:dkTrade};
+const DESK={sign:x=>dkSign4(x),resigned:x=>dkResigned4(x),req:x=>dkReq4(x),sus:x=>dkSus6(x),inj:x=>dkInj9(x),choice:dkChoice,mill:x=>dkMill8(x),race:dkRace,upset:x=>dkGame4(x),comeback:x=>dkGame4(x),trade:x=>dkDeal(x),fo:dkTrade};
 /* ---- the desk, part two: games, previews, the draft and the market ---- */
 // Runs line rules over a filed story. A line that ends up empty is removed, along with its slot and any heading left with nothing under it.
 function dkLines(x,rules,more){
@@ -12933,7 +12933,7 @@ const dkRookie=x=>dkLines(x,[
 const dkRace2=x=>{const y=dkRace(x),r=dkLines(y,[
   [/ (\S+ (\S+)) has thrown (\w+) interceptions, compared with (\w+) for (?:\S+ )?(\S+)\./,(m,a,l,i,j,o)=>' '+l+' has also thrown more interceptions, '+(/^\d$/.test(i)?nWord(+i):i)+' to '+(/^\d$/.test(j)?nWord(+j):j)+'.'],
   [/^When (.+?) led the last MVP board, (.+?) was (outside the top five|No\. \d+)\. Over the next (\w+) games, (\S+) threw (\w+) touchdown passes to (.+?)['’]s? (\w+)\./,(m,a,b,c,n,l,t,a2,u)=>b+' was '+c+' a month ago. Since then, he has thrown '+t+' touchdown passes in '+n+' games. '+a+', who was leading, threw '+(/^\d$/.test(u)?nWord(+u):u)+'.'],
-  [/ (?:[A-Z][\w ]*? )?(?:QB|RB|WR|TE|quarterback|running back|receiver|tight end) (\S+ \S+), the previous leader, dropped out of the top five\./,' $1, the old leader, is out of the top five.'],
+  [/(^| )(?:[A-Z][\w ]*? )?(?:QB|RB|WR|TE|quarterback|running back|receiver|tight end) (\S+ \S+), the previous leader, dropped out of the top five\./,'$1$2, the old leader, is out of the top five.'],
   [/ production has climbed: ([\d.]+) passing yards per game since (Week \d+), compared with ([\d.]+) before that\./g,' numbers are up. He is averaging $1 passing yards a game since $2, up from $3.'],
   [/ early pace has slowed to ([\d.]+) passing yards per game since (Week \d+), down from ([\d.]+)\./g,' numbers are slipping. He is averaging $1 passing yards a game since $2, down from $3.']
 ]);return r;};
@@ -12961,7 +12961,7 @@ const dkFo=x=>{if(x.foKind==='trade'){const z=dkDeal(x);if(z._deal)return z;}con
   [/^(.+?) made (.+?) a season\. (.+?) costs (.+?) in .+?\./,'The savings are the point. $1 made $2 a season, and $3 makes $4.'],
   [/^One other .+? earns more without a higher rating\. ?/,''],[/ The deal also brings in .+$/,''],[/ At that price, the club pays (.+?) less per year than the Wire projected\./,' That is $1 a year less than we expected.'],[/ of the other healthy (.+?) under contract\./,' among the other healthy $1 there.']
 ]);};
-const dkRecord=x=>dkLines(x,[[/^(.+?) set the previous mark against (.+?) in (Week \d+) of (\d{4})\./,'The old record belonged to $1, who set it against $2 in $3 of $4.'],[/^(\S+) finished with (\d+) tackles in all\./,'$1 also made $2 tackles.']]);
+const dkRecord=x=>dkLines({...x,h:x.h.replace(/ ([2-9]) (?=[a-z])/g,(m,n)=>' '+numW(+n)+' ')},[[/^He had set the previous mark against (.+?) in (Week \d+) of (\d{4})\./,'The old record was his, too. He set it against $1 in $2 of $3.'],[/^(.+?) set the previous mark against (.+?) in (Week \d+) of (\d{4})\./,'The old record belonged to $1, who set it against $2 in $3 of $4.'],[/^(\S+) finished with (\d+) tackles in all\./,'$1 also made $2 tackles.']]);
 /* An old face across the field: the day, what he was there, what he is now. */
 function dkAlumni(x){
   const p=G.players.find(q=>q.id===x.pid),old=/ faced his old club /.exec(x.dek||'');if(!p)return x;
@@ -12983,7 +12983,7 @@ function dkAlumni(x){
   ]);
 }
 const DK_BOWL0=DESK.gbpreview;
-Object.assign(DESK,{alumni:dkAlumni,record:dkRecord,perf:x=>dkPerf5(x),scorigami:dkScor,receipts:dkReceipts,gotw:x=>dkGotw6(x),clinch:x=>dkClinch5(x),popreview:dkPop,dtrade:x=>dkDtrade6(x),draftgrades:x=>dkGrades7(x),mock:dkMock,fapreview:x=>dkFap7(x),farecap:x=>dkFarecap7(x),coach:x=>dkLeague7(x),retire:x=>dkRetire7(x),rookies:dkRookie,race:x=>dkRace7(x),streak:x=>dkStreak6(x),hotseat:x=>dkSeat5(x),fo:dkFo,anniversary:x=>dkAnniv(x),gbpreview:x=>dkBowl7(x),giq:x=>dkIQ7(x)});
+Object.assign(DESK,{alumni:dkAlumni,record:dkRecord,perf:x=>dkPerf9(x),scorigami:dkScor,receipts:x=>dkReceipts9(x),gotw:x=>dkGotw6(x),clinch:x=>dkClinch5(x),popreview:dkPop,dtrade:x=>dkDtrade6(x),draftgrades:x=>dkGrades7(x),mock:dkMock,fapreview:x=>dkFap7(x),farecap:x=>dkFarecap7(x),coach:x=>dkLeague7(x),retire:x=>dkRetire7(x),rookies:x=>dkRookie9(x),race:x=>dkRace7(x),streak:x=>dkStreak9(x),hotseat:x=>dkSeat5(x),fo:dkFo,anniversary:x=>dkAnniv(x),gbpreview:x=>dkBowl7(x),giq:x=>dkIQ7(x)});
 /* ---- the desk, part three: the hook, the setting and the voices ----
    The line under a headline has one job: make the reader want the next one. Everything here is worked out from the filed facts. */
 const dkThe=(t,cap)=>(/^(?:LA|NY) /.test(cn(t))?(cap?'The ':'the '):'')+cn(t);
@@ -13049,7 +13049,7 @@ const DK_HOOK={
   },
   req(x,y){
     const m=/^The .+? is signed for (\w+) more (years?)\.$/.exec(y.dek),t=T(x.ptid);
-    return m&&t&&{dek:dkPick(x,'hk',['He has '+m[1]+' '+m[2]+' left on his deal and doesn’t want to spend '+(m[2]==='year'?'it':'them')+' in '+t.city+'.',(m[1]==='one'?'His contract runs one more year.':'His contract runs '+m[1]+' more years.')+' He is ready to go now.'])};
+    return m&&t&&{dek:dkPick(x,'hk',['He has '+m[1]+' '+m[2]+' left on his deal and doesn’t want to spend '+(m[2]==='year'?'it':'them')+' in '+t.city+'.',(m[1]==='one'?'His contract runs one more year.':'His contract runs '+m[1]+' more years.')+' He is ready to go now.','Being under contract for '+m[1]+' more '+m[2]+' didn’t stop him from asking.',cap1(possN(dkThe(t)))+' problem: he has '+m[1]+' '+m[2]+' left and no interest in playing '+(m[2]==='year'?'it':'them')+' out.'])};
   },
   inj(x,y){
     const m=/^The .+? suffered (an? .+?) against (.+?)\.$/.exec(y.dek),t=T(x.ptid),w=/earliest he would be back is Week (\d+)/.exec(dkRaw(y))?.[1];if(!m||!t)return;
@@ -13275,6 +13275,7 @@ function whSolo(x,t,face,stat,extra){
 function wireHero(x){
   try{
     const f=x._filed||x,ids=f.tids||[],A=T(ids[0]),B=T(ids[1]),fin=dkFinal(f);
+    if(f.k==='receipts'&&f.brief?.ledger?.actual&&f.brief.ledger.clubs){const q=f.brief.ledger,c=q.clubs.map(a=>G.teams.find(t=>t.abbr===a)),w=q.actual[0]>q.actual[1]?0:1;if(c[0]&&c[1])return whGame(f,c[w],c[1-w],[q.actual[w],q.actual[1-w]],'Final');}
     if(['upset','comeback','scorigami'].includes(f.k)&&A&&B&&fin)return whGame(f,A,B,fin,/overtime|\bOT\b/.test(f.h+f.dek)?'Final<br>OT':'Final');
     if(f.k==='gotw'||f.k==='gbpreview'){
       const g=f.gid!=null&&f.y===G.year?gameById(f.gid):null,a=f.k==='gbpreview'?A:T(f.fx?.a)||A,h=f.k==='gbpreview'?B:T(f.fx?.h)||B,w=g&&wxOf(g);
@@ -13377,7 +13378,7 @@ function dkSign4(x){
     age>=34&&!bid&&[6,N+' is '+age+' and not finished. '+C1+' signed the '+pos+' for '+terms+'.'],
     age<=26&&ovr>=80&&[6,'Good players rarely reach free agency at '+age+'. '+N+' did, and '+C+' got him.'],
     big&&unit&&/fewer|more points/.test(unit)&&(CX_OFF.has(P0)?/ fewer /.test(unit):/gave up more/.test(unit))&&[7,unit+' '+N+' is the answer '+it+' came up with.'],
-    last&&P&&[5,N+' '+last+' for '+P+' last season. '+C1+' paid for the next one.'],
+    last&&P&&[5,N+' '+last+' for '+P+' last season. '+dkPick(x,'nx',[C1+' paid for the next one.','He will try to do it again for '+C+'.',C1+' liked what '+it+' saw.'.replace('they saw','they saw'),'That got '+possN(C)+' attention.'])],
     last&&P&&[5,Pc+' '+vb(prev,'has','have')+' to replace a '+pos+' who '+last+' last season. '+N+' is off to '+t.city+'.'],
     last&&!P&&[5,N+' '+last+' last season, and '+C+' liked what '+it+' saw.'],
     [3,C1+' needed a '+pos+' and '+vb(t,'has','have')+' one. '+N+' signed for '+terms+'.']]).replace(/\ba 8/g,'an 8').replace(/\ba 11/g,'an 11').replace(/needed a offensive/,'needed an offensive').replace(/replace a offensive/,'replace an offensive').replace(' and had him for one of the best',' and turned him into one of the best');
@@ -13386,24 +13387,25 @@ function dkSign4(x){
   if(!lead.includes(total))l2.push(dkPick(x,'T4',['The deal is for '+terms+'.','He got '+terms+'.',yrs>1?'It is worth '+total+' over '+numW(yrs)+' years.':'It is a one-year deal worth '+total+'.']));
   // the bids
   const why=/better shot at a title/.test(raw)?'win':/where he went to college/.test(raw)?'home':/has history with/.test(raw)?'leg':/front office more/.test(raw)?'gm':/path to a starting job/.test(raw)?'role':'',gap=bid?r2(amt*yrs-bid.amt*bid.yrs):0;
-  const BA=bid&&cxYear(bid.t,Y),rs={win:dkPick(x,'r4',[A&&BA&&A.w>BA.w&&'He wanted to win. '+C1+' went '+A.s+' last season; '+B+' went '+BA.s+'.','He wanted a better shot at a title, and he thinks he has one now.']),
+  const BA=bid&&cxYear(bid.t,Y),rs={win:dkPick(x,'r4',[A&&BA&&A.w>BA.w&&'He wanted to win. '+C1+' went '+A.s+' last season; '+B+' went '+BA.s+'.','He wanted a better shot at a title, and he thinks he has one now.','He wants to play in January. He thinks '+C+' can get him there.','Winning came first for him, and he chose '+C+'.']),
     home:dkPick(x,'r4',['He is going home, or close to it: he played his college ball near '+t.city+'.','He played in college not far from '+t.city+', and that counted for something.']),
     leg:'He has history in '+t.city+', and it mattered.',gm:dkPick(x,'r4',['He trusts the people running the team in '+t.city+'. That was the difference.','It came down to who he believed in, and he believed in the front office in '+t.city+'.']),
     role:dkPick(x,'r4',['He wanted to start, and '+C+' could promise him that.','In '+t.city+' he should play. He couldn’t be sure of that anywhere else.'])}[why]||'';
   let w='',hw='';
   if(bid){const same=bid.amt===amt&&bid.yrs===yrs,terB=moneyW(bid.amt*bid.yrs)+' over '+plzW(bid.yrs,'year');
-    if(same){hw=dkPick(x,'hw4',['Same money, different city','How he chose','Two identical offers']);w=cxJoin(dkPick(x,'w4',[B1+' put the same deal in front of him, down to the dollar.','There were two contracts on the table with the same number on them. The other was from '+B+'.','Money couldn’t settle it, because '+B+' offered exactly the same.']),rs||'He had to go with his gut.');}
-    else if(gap<0&&bid.amt>=amt){hw=dkPick(x,'hw4',['The money he left behind','What he said no to']);w=cxJoin(y.dek.includes(B)?'That is '+moneyW(-gap)+' more than he took.':B1+' offered '+terB+'. He said no, and walked away from '+moneyW(-gap)+'.',rs,bid.yrs>yrs&&age+yrs<=31?'There is a catch that works for him: he is a free agent again at '+(age+yrs)+', with time for one more big contract.':'');}
+    if(same){hw=dkPick(x,'hw4',['Same money, different city','How he chose','Two identical offers']);w=cxJoin(/^(?:Both clubs|The money was the same|Two teams, two)|matched it at/.test(y.dek)?((y.h+y.dek).includes(B)||(y.h+y.dek).includes(cn(bid.t))?'':'The other offer came from '+B+'.'):dkPick(x,'w4',[B1+' put the same deal in front of him, down to the dollar.','There were two contracts on the table with the same number on them. The other was from '+B+'.','Money couldn’t settle it, because '+B+' offered exactly the same.']),rs||/^(?:Both clubs|The money was the same|Two teams, two)|matched it at/.test(y.dek)?rs:dkPick(x,'gut',['He had to go with his gut.','That left it up to him, and he chose '+C+'.','He picked '+C+'.','In the end, he liked '+C+' better.']));}
+    else if(gap<0&&bid.amt>=amt){hw=dkPick(x,'hw4',['The money he left behind','What he said no to']);w=cxJoin(y.dek.toLowerCase().includes(B.toLowerCase())?'That is '+moneyW(-gap)+' more than he took.':B1+' offered '+terB+'. He said no, and walked away from '+moneyW(-gap)+'.',rs,bid.yrs>yrs&&age+yrs<=31?'It could still pay off: he is a free agent again at '+(age+yrs)+', with time for one more big contract.':'');}
     else if(bid.amt>amt){hw='The other offer';w=cxJoin(B1+' offered more per year, '+moneyW(bid.amt)+', but only for '+plzW(bid.yrs,'year')+'. '+C1+' put more on the table in the end, by '+moneyW(gap)+'.',rs);}
     else{hw=dkPick(x,'hw4',['The bidding','Who finished second']);w=cxJoin(dkPick(x,'w4',[B1+' dropped out at '+terB+'.',B1+' wanted him too. '+vb(bid.t,'Its','Their')+' last offer was '+terB+'.']),gap>0?C1+' beat it by '+moneyW(gap)+'.':'',rs);}
   }else{const pe=dkPeer(x,p,amt,r);if(pe){w=pe;hw=/premium|about the same level of play from/.test(pe)?'An expensive answer':/good value|same job/.test(pe)?'A bargain':'What he costs';}}
+  if(!w)hw='';
   // what it changes
   const f=[];let m;
   if(unit&&!lead.includes(unit)&&big&&!kick&&x.id%3)f.push((CX_OFF.has(P0)?/ fewer /.test(unit):/gave up more/.test(unit))?dkPick(x,'u4',['It is easy to see why '+C+' paid. ',C1+' needed the help. ',''])+unit:unit+' '+C1+' '+vb(t,'is','are')+' adding to a strength.');
   const hurt=/takes a starting job from (.+?), who is rated (\d+)/.exec(raw)||/would go by rating to (.+?) \((\d+) OVR\)/.exec(raw)||(m=/rates (.+?) points? above (.+?)(?:, the| at )/.exec(raw))&&[0,m[2],0]||(m=/ has a (\d+)-point edge over (.+?) in the ratings/.exec(raw))&&raw.includes(L+' has a '+m[1])&&[0,m[2],ovr-m[1]];
   if(hurt){const held=cxHeld(hurt[1],t,P0,Y),d=ovr-hurt[2];f.push(cxJoin(dkPick(x,'f4',[hurt[1]+' is the one who loses his job.','The man out of a starting job is '+hurt[1]+'.','That is bad news for '+hurt[1]+', who was in line to start.']),held,!held&&+hurt[2]&&d>=12?'He is rated '+hurt[2]+'. '+L+' is '+aOf(ovr)+' '+ovr+'.':''));}
   else if(/No other healthy/.test(raw))f.push('There is nobody to beat out. '+L+' is the only healthy '+pos+' '+C+' '+vb(t,'has','have')+'.');
-  if(m=/After the latest signings, .+? (?:has|have) (.+?)\.$/m.exec(raw)){const left=/\$([\d.,]+)(M?)/.exec(m[1]),v=left?(left[2]?+left[1]:+left[1].replace(/,/g,'')/1e6):0;if(v<2)f.push(v<.05?'That is the last of the money, too. '+C1+' '+vb(t,'has','have')+' no cap room left.':'There isn’t much left to spend: '+C+' '+vb(t,'is','are')+' down to '+moneyW(v)+' in cap room.');}
+  if(m=/After the latest signings, .+? (?:has|have) (.+?)\.$/m.exec(raw)){const left=/\$([\d.,]+)(M?)/.exec(m[1]),v=left?(left[2]?+left[1]:+left[1].replace(/,/g,'')/1e6):0;if(v<2)f.push(v<.05?'That is the last of the money, too. '+C1+' '+vb(t,'has','have')+' no cap room left.':dkPick(x,'lf',['There isn’t much left to spend: '+C+' '+vb(t,'is','are')+' down to '+moneyW(v)+' in cap room.','That about empties the wallet. '+C1+' '+vb(t,'has','have')+' '+moneyW(v)+' of cap room left.','Don’t expect another big one. '+C1+' '+vb(t,'has','have')+' only '+moneyW(v)+' left under the cap.']));}
   if(yrs>1&&age+yrs-1>=35)f.push('He will be '+(age+yrs-1)+' when the deal runs out.');
   const ls=ovr>=86&&P&&O&&!kick&&!/last season on|went \d/.test(lead)?dkPick(x,'g4',[
     O.w>=9&&Pc+' went '+O.s+' with him and '+cxEnd(O)+'. Now '+vb(prev,'it has','they have')+' to replace him.',O.w>=9&&'It is a real loss for a '+O.s+' team. '+Pc+' '+vb(prev,'doesn’t','don’t')+' have another '+pos+' like him.',O.w>=9&&'Somewhere in '+prev.city+', a general manager is making calls about '+posWs(P0)+'.',
@@ -13423,21 +13425,25 @@ function dkResigned4(x){
     star&&A?.cup&&[9,'You don’t win a title and then let '+N+' walk out the door.'],
     star&&A?.ru&&[9,C1+' lost the Gridiron Bowl last season and '+vb(t,'is','are')+' coming back with '+N+'.'],
     star&&A&&A.w<=5&&[8,'A lot went wrong for '+C+' in '+aOf(A.s)+' '+A.s+' season. '+N+' wasn’t part of it, and he is staying.'],
-    mine&&yrsIn>=9&&[8,N+' got to '+t.city+' as a '+ordW(dd.rd)+'-round pick in '+dd.y+'. '+cap1(numW(yrsIn))+' years later, he still isn’t leaving.'],
+    mine&&yrsIn>=9&&[8,N+' got to '+t.city+' as a '+ordW(dd.rd)+'-round pick in '+dd.y+'. '+cap1(numW(yrsIn))+' years later, '+dkPick(x,'lv',['he still isn’t leaving.','he is still there, and he just signed up for more.','it is hard to picture him anywhere else.','he is staying put.'])],
     mine&&yrsIn>=3&&yrsIn<=5&&yrs>1&&dd.rd>=3&&ovr>=75&&[8,'The '+ordW(dd.rd)+'-round pick worked out. '+C1+' drafted '+N+' in '+dd.y+', and now '+it+' '+vb(t,'is','are')+' paying to keep him.'],
-    mine&&yrsIn>=3&&yrsIn<=6&&yrs>1&&dd.rd<=2&&[7,'This is what a good draft pick looks like. '+C1+' took '+N+' in the '+ordW(dd.rd)+' round in '+dd.y+', and he just earned his second contract.'],
+    mine&&yrsIn>=3&&yrsIn<=6&&yrs>1&&dd.rd<=2&&[7,dkPick(x,'dp',['This is what a good draft pick looks like. '+C1+' took '+N+' in the '+ordW(dd.rd)+' round in '+dd.y+', and he just earned his second contract.','When '+C+' drafted '+N+' in the '+ordW(dd.rd)+' round in '+dd.y+', this was the day everybody hoped for.',C1+' found '+N+' in the '+ordW(dd.rd)+' round in '+dd.y+'. Now '+it+' '+vb(t,'gets','get')+' to keep him.'])],
     tr&&+tr[2]>=x.y-1&&[7,C1+' traded for '+N+' in '+tr[2]+'. Letting him leave now would have been a strange way to end it.'],
     age>=34&&[7,N+' will be '+(age)+' this season, and '+C+' still '+vb(t,'wants','want')+' him on the field.'],
     star&&good&&[7,unit+' '+dkPick(x,'gr',[N+' is a big reason, and he is staying.','They got there with '+N+', and he isn’t leaving.'])],
     star&&[6,'Every club in need of a '+pos+' was hoping '+N+' would reach free agency. He won’t.'],
-    last&&[5,N+' '+last+' last season. '+C1+' would like to see it again.'],
-    last&&yrs===1&&[5,'One more year. '+N+' '+last+' last season, and '+C+' '+vb(t,'is','are')+' bringing him back to do it again.'],
+    last&&!y.dek.includes(last)&&[5,N+' '+last+' last season. '+dkPick(x,'ag',[C1+' would like to see it again.','That was enough for '+C+' to want him back.',C1+' '+vb(t,'wasn’t','weren’t')+' about to let somebody else have the next one.','He will do the next one in the same uniform.',C1+' made sure he didn’t have to pack.'])],
+    A&&!kick&&A.in&&!A.cup&&[5,C1+' went '+A.s+' last season and '+cxEnd(A)+'. '+dkPick(x,'bk',['The plan for getting further includes '+N+'.',N+' will be there for the next try.','They want another shot with '+N+' on the roster.'.replace('They want',vb(t,'It wants','They want'))])],
+    A&&!kick&&A.w<=6&&[5,C1+' '+vb(t,'has','have')+' plenty to fix after going '+A.s+'. '+cap1(pos)+' isn’t on the list anymore.'],
+    yrs>=4&&age<=27&&!kick&&[6,N+' is '+age+', and '+C+' just committed to '+numW(yrs)+' more years of him. '+dkPick(x,'bd',['You don’t do that for a player you aren’t building around.','That is a whole lot of belief in one '+pos+'.','His best years should all be in this uniform.'])],
+    yrs>=3&&age>=31&&!kick&&[6,'It takes some nerve to give '+aOf(String(age))+' '+age+'-year-old '+pos+' '+numW(yrs)+' years. '+C1+' did it for '+N+'.'],
+    last&&!y.dek.includes(last)&&yrs===1&&[5,'One more year. '+N+' '+last+' last season, and '+C+' '+vb(t,'is','are')+' bringing him back to do it again.'],
     kick&&[6,'Nobody notices '+aOf(pos)+' '+pos+' until they need a new one. '+C1+' won’t. '+N+' is staying.'],
     [3,N+' is staying in '+t.city+'.'],
     [3,C1+' won’t have to go looking for '+aOf(pos)+' '+pos+'. '+N+' is back.']]).replace(/of a offensive/,'of an offensive');
   const l2=[last&&!lead.includes(last)&&!y.dek.includes(last)?'He '+last+' last season.':'',dkPick(x,'T4',['The deal: '+terms+'.','He signed for '+(yrs===1?'one year and '+total:numW(yrs)+' years at '+per+' a year')+'.',yrs>1?'The contract runs through '+until+' and pays '+per+' a year.':'It is a one-year deal worth '+total+'.'])];
   let w='';const mk=over?amt-gap:amt+gap,pct=mk?gap/mk:0;
-  if(gap>=.5&&pct>=.05)w=over?dkPick(x,'gap4',[C1+' paid for it. We had him at '+moneyW(mk)+' a year, '+moneyW(gap)+' less.','He had '+C+' over a barrel. We thought '+moneyW(mk)+' a year would do it. It took '+moneyW(gap)+' more.','It cost '+moneyW(gap)+' a year more than we expected. The alternative was shopping for '+aOf(pos)+' '+pos+' against everyone else.']):
+  if(gap>=.5&&pct>=.05)w=over?dkPick(x,'gap4',[C1+' paid for it. We had him at '+moneyW(mk)+' a year, '+moneyW(gap)+' less.','He had '+C+' over a barrel. We thought '+moneyW(mk)+' a year would do it. It took '+moneyW(gap)+' more.','He knew what he was worth to '+C+', and it was more than the '+moneyW(mk)+' a year we expected.','It cost '+moneyW(gap)+' a year more than we expected. The alternative was shopping for '+aOf(pos)+' '+pos+' against everyone else.']):
     dkPick(x,'gap4',['He left money on the table. We had him at '+moneyW(mk)+' a year, '+moneyW(gap)+' more than he took.','Somebody would have paid him more. Our estimate was '+moneyW(mk)+' a year.','That is a bargain. On the open market we had him at '+moneyW(mk)+' a year.']);
   else if(!gap||pct<.05)w=dkPeer(x,p,amt,r);
   if(/^We had him at/.test(y.dek)&&gap>=.5)w=over?dkPick(x,'gap5',['The alternative was shopping for '+aOf(pos)+' '+pos+' against everyone else, and '+C+' decided that would cost more.','That is what happens when a team can’t afford to lose a player and the player knows it.']):dkPick(x,'gap5',['He could have asked for more, and somebody would have said yes.','Players don’t often leave money behind. '+C1+' should send a thank-you note.']);
@@ -13528,7 +13534,7 @@ function dkInj4(x){
       else if(riv.length)st.push(cap1(numW(S.filter(z=>riv.includes(z.o)).length))+' of the '+numW(S.length)+' games he will miss '+(S.filter(z=>riv.includes(z.o)).length===1?'is':'are')+' in the division.');}
   }
   const body=[a.filter(Boolean).join(' '),nb.join(' '),st.join(' ').replace('both games against them, and','both games against '+dkThe(S[0]?.o||t)+', and')],K=['lead','next','stakes'];
-  const wh=x.wk+n+1,dek=season?dkPick(x,'dk4',[cap1(d[1])+' against '+d[2]+' ended his year.','He got hurt against '+d[2]+', and it is as bad as it gets: '+d[1]+'.']):gone?dkPick(x,'dk4',[cap1(d[1])+' against '+d[2]+' may have cost him everything but the playoffs.','He needs '+(n===1?'a week':DK_N(n)+' weeks')+' to get over '+d[1]+'. '+(rest<=0?'The regular season is over.':'The season has '+(rest===1?'one left.':DK_N(rest)+' left.'))]):dkPick(x,'dk4',[cap1(d[1])+' against '+d[2]+' will keep him out until at least Week '+wh+'.','He got hurt against '+d[2]+'. The soonest he could be back is Week '+wh+'.','The injury is '+d[1]+'. Circle Week '+wh+' for his return.']);
+  const wh=x.wk+n+1,dek=season?dkPick(x,'dk4',[cap1(d[1])+' against '+d[2]+' ended his year.','He got hurt against '+d[2]+', and it is as bad as it gets: '+d[1]+'.']):gone?dkPick(x,'dk4',[cap1(d[1])+' against '+d[2]+' may have cost him everything but the playoffs.','He needs '+(n===1?'a week':DK_N(n)+' weeks')+' to get over '+d[1]+'. '+(rest<=0?'The regular season is over.':'The season has '+(rest===1?'one left.':DK_N(rest)+' left.'))]):dkPick(x,'dk4',[!x.h.includes(d[1].replace(/^an? /,''))&&cap1(d[1])+' against '+d[2]+' will keep him out until at least Week '+wh+'.','He got hurt against '+d[2]+'. The soonest he could be back is Week '+wh+'.',!x.h.includes(d[1].replace(/^an? /,''))&&'The injury is '+d[1]+'. Circle Week '+wh+' for his return.',x.h.includes(d[1].replace(/^an? /,''))&&'He was hurt against '+d[2]+'. Circle Week '+wh+' for his return.']);
   return {...y,dek,body:body.filter(Boolean),bs:K.filter((_,i)=>body[i]),nrHeads:{...y.nrHeads,lead:dkPick(x,'hl4',[mvp&&'An MVP contender goes down',season?'His season is over':gone?'Done until the playoffs, at least':'What '+cn(t)+' '+vb(t,'loses','lose')]),next:R?(q&&p.pos==='QB'?possN(R)+' turn':dkPick(x,'hn4',['Next man up','Who plays now'])):'Who plays now',stakes:S.length>1?'The games he will miss':'The game he will miss'}};
 }
 
@@ -13536,7 +13542,7 @@ function dkInj4(x){
 const cxPick=(d,set)=>d.n&&set?'the No. '+d.n+' pick'+(d.y?' in '+d.y:''):'a '+d.y+' '+ordW(d.rd)+'-round pick';
 function cxBundle(b,skip,tx){
   const set=d=>tx&&['draft','final'].includes(tx.ph)&&d.y===tx.y;
-  const pl=(b?.pl||[]).filter(q=>q.id!==skip).sort((a,z)=>z.ovr-a.ovr).map(q=>posW(q.pos)+' '+q.n),dp=(b?.dp||[]).slice().sort((a,z)=>a.rd-z.rd||a.y-z.y),out=[...pl];
+  const pq=(b?.pl||[]).filter(q=>q.id!==skip).sort((a,z)=>z.ovr-a.ovr),pl=[...new Set(pq.map(q=>q.pos))].map(k=>{const g=pq.filter(q=>q.pos===k);return g.length>1&&pq.length===g.length?posWs(k)+' '+andList(g.map(q=>q.n)):g.map(q=>posW(k)+' '+q.n);}).flat(),dp=(b?.dp||[]).slice().sort((a,z)=>a.rd-z.rd||a.y-z.y),out=[...pl];
   const by={};for(const d of dp)if(!(d.n&&set(d)))(by[d.rd]=by[d.rd]||[]).push(d);
   for(const d of dp)if(d.n&&set(d))out.push(cxPick(d,1));
   for(const rd of Object.keys(by)){const L=by[rd];if(L.length===1){out.push(cxPick(L[0]));continue;}const ys=[...new Set(L.map(d=>d.y))];out.push(numW(L.length)+' '+ordW(+rd)+'-round picks'+(ys.length===1?' in '+ys[0]:' ('+andList(ys)+')'));}
@@ -13574,7 +13580,7 @@ function dkDeal(x){
   const l1=cxJoin(lead,got,also.length?C1+' also '+vb(t,'gets','get')+' '+andList(also)+'.':''),l2=[];
   if(st)l2.push(L+' '+st+(off?' last season':' in '+DK_Q(sn.s.gp,'game')+' this season').replace(/ in (\w+) games this season/,(q,n)=>/ in \w+ games?$/.test(st)?' this season':q)+'.');
   if(sn.yrs)l2.push(sn.yrs===1&&!off?'His contract is up after the season, so '+C+' may only be getting '+(rem===1?'one game':plzW(rem,'game'))+' out of him.':sn.yrs===1?'He is in the last year of his contract, at '+moneyW(sn.sal)+'.':'He is under contract through '+(x.y+sn.yrs-1)+' at '+moneyW(sn.sal)+' a year.');
-  const w=[];if(hole&&hole.r&&!lead.includes(hole.n)){const g=star.ovr-hole.r;if(g>=4)w.push(g>=18?dkPick(x,'w4',['This was the weak spot. '+hole.n+', rated '+hole.r+', had a starting job '+dkRoom(star.pos)+'. '+L+' is '+aOf(star.ovr)+' '+star.ovr+'.',L+' is '+plzW(g,'point')+' better than the man he replaces, '+hole.n+'. Trades don’t often fix a problem that completely.']):dkPick(x,'w4',[L+' takes over for '+hole.n+' and is '+plzW(g,'point')+' better by our ratings.',hole.n+' goes to the bench. '+L+' is '+aOf(star.ovr)+' '+star.ovr+' to his '+hole.r+'.']));}
+  const w=[];if(hole&&hole.r&&!lead.includes(hole.n)){const g=star.ovr-hole.r;if(g>=4)w.push(g>=18?dkPick(x,'w4',['This was the weak spot. '+hole.n+', rated '+hole.r+', had a starting job '+dkRoom(star.pos)+'. '+L+' is '+aOf(star.ovr)+' '+star.ovr+'.',L+' is '+plzW(g,'point')+' better than the man he replaces, '+hole.n+'. Trades don’t often fix a problem that completely.',hole.n+' had the job. '+L+' has it now, and we rate him '+plzW(g,'point')+' higher.',cap1(plzW(g,'point'))+' separate '+L+' from '+hole.n+', the man he replaces. You will notice.']):dkPick(x,'w4',[L+' takes over for '+hole.n+' and is '+plzW(g,'point')+' better by our ratings.',hole.n+' goes to the bench. '+L+' is '+aOf(star.ovr)+' '+star.ovr+' to his '+hole.r+'.']));}
   else if(hole&&hole.r)w.push(hole.n+' is '+aOf(hole.r)+' '+hole.r+' in our ratings. '+L+' is '+aOf(star.ovr)+' '+star.ovr+'.');
   const room=/left (\$[\d.,]+M?) in room/.exec(raw);if(room&&(!/M/.test(room[1])||dkNum(room[1])<4))w.push('It nearly emptied the bank: '+C+' '+vb(t,'has','have')+' '+room[1]+' in cap room left.');
   const o=[];
@@ -13594,7 +13600,7 @@ function dkDeal(x){
     const mt=cxSlate(t,x.y,(res[1]||tx.wk)+1,G.sched?.length||15).find(z=>z.o===F);if(mt)db.push(dkPick(x,'mt',['The two clubs play each other in Week '+mt.w+'. Circle it.','He gets to see his old team in Week '+mt.w+'.','And there is this: '+C+' '+vb(t,'plays','play')+' '+D+' in Week '+mt.w+'.']));}
   let h=x.h;const ga=/ asked out| gets his trade|wants out|a debut|debut:|heads back/i.test(h);
   if(!ga)h=dkPick(x,'h4',[firsts>=2&&C1+' '+vb(t,'gives','give')+' up '+numW(firsts)+' first-round picks for '+N,firsts===1&&D1+' '+vb(F,'trades','trade')+' '+N+' to '+C+' for a first-round pick',C1+' '+vb(t,'lands','land')+' '+pos+' '+N,big&&C1+' '+vb(t,'trades','trade')+' for '+N,!off&&tr&&fr&&tr.w>tr.l&&fr.w<fr.l&&'The buyer is '+tr.s+', the seller is '+fr.s+': '+N+' goes to '+C,star.age>=30&&D1+' '+vb(F,'sells','sell')+' '+N+' to '+C+' at '+star.age]).replace(/^The (?=[A-Z])(?!buyer)/,'').replace(/^(?:the )/,'');
-  const dek=dkPick(x,'d4',[!/first-round/.test(h)&&firsts?cap1(numW(firsts))+' first-round pick'+(firsts>1?'s are':' is')+' headed the other way.':'',hole&&hole.r&&star.ovr-hole.r>=15&&!lead.includes(hole.n)&&dkPick(x,'dh',[hole.n+' was going to start '+dkRoom(star.pos)+'. Not anymore.','The '+pos+' he replaces is rated '+hole.r+'. He is '+aOf(star.ovr)+' '+star.ovr+'.']),st&&!off&&'He '+st+' for '+D+' this season.',st&&!off&&sn.yrs===1&&'He can leave as a free agent after the season. '+C1+' traded for him anyway.',st&&off&&'He '+st+' last season.',!off&&fr&&tr&&C1+' '+vb(t,'is','are')+' '+tr.s+'. '+D1+' '+vb(F,'is','are')+' '+fr.s+'.',!st&&paid.length<3&&!lead.includes(price)&&D1+' '+vb(F,'gets','get')+' '+price+'.',!st&&'The '+star.age+'-year-old '+pos+' is moving from '+F.city+' to '+t.city+'.']).replace(/ in (\w+) games this season/,' this season');
+  const dek=dkPick(x,'d4',[!/first-round/.test(h)&&firsts?dkPick(x,'fr',[cap1(numW(firsts))+' first-round pick'+(firsts>1?'s are':' is')+' headed the other way.','The price started with '+(firsts>1?numW(firsts)+' first-round picks.':'a first-round pick.'),D1+' '+vb(F,'comes','come')+' away with '+(firsts>1?numW(firsts)+' first-round picks.':'a first-round pick.')]):'',hole&&hole.r&&star.ovr-hole.r>=15&&!lead.includes(hole.n)&&dkPick(x,'dh',[hole.n+' was going to start '+dkRoom(star.pos)+'. Not anymore.','The '+pos+' he replaces is rated '+hole.r+'. He is '+aOf(star.ovr)+' '+star.ovr+'.']),st&&!off&&'He '+st+' for '+D+' this season.',st&&!off&&sn.yrs===1&&'He can leave as a free agent after the season. '+C1+' traded for him anyway.',st&&off&&'He '+st+' last season.',!off&&fr&&tr&&tr.w-tr.l>=2&&fr.l-fr.w>=2&&!(lead+h).includes(tr.s)&&C1+' '+vb(t,'is','are')+' '+tr.s+'. '+D1+' '+vb(F,'is','are')+' '+fr.s+'.',!off&&big&&star.age<=27&&!/don’t usually get traded/.test(lead)&&'He is '+star.age+', and we rate him '+aOf(star.ovr)+' '+star.ovr+'. Those don’t come up often.',!off&&hole&&hole.r&&!lead.includes(hole.n)&&star.ovr-hole.r>=4&&star.ovr-hole.r<15&&C1+' '+vb(t,'thinks','think')+' he is an upgrade on '+hole.n+'. So do we.',!st&&paid.length<3&&!lead.includes(price)&&D1+' '+vb(F,'gets','get')+' '+price+'.',!st&&'The '+star.age+'-year-old '+pos+' is moving from '+F.city+' to '+t.city+'.']).replace(/ in (\w+) games this season/,' this season');
   if(/last season\.$/.test(dek)||/this season\.$/.test(dek)){if(l2[0]?.startsWith(L+' '+st))l2.shift();}
   const body=[l1,l2.join(' ').replace(/^His /,possN(L)+' ').replace(/^He is /,L+' is '),w.join(' '),o.join(' '),gb.filter(Boolean).join(' '),db.join(' ')],K=['lead','lead','why','other','grade','debut'];
   return {...x,h,dek,body:body.filter(Boolean),bs:K.filter((_,i)=>body[i]),_deal:1,impact:need,nrHeads:{...x.nrHeads,lead:dkPick(x,'hl4',['The trade','Why now',big&&'A big name moves']),why:'What '+cn(t)+' '+vb(t,'gets','get'),other:'What '+cn(F)+' '+vb(F,'gets','get'),grade:'Who won it',debut:'How it started'}};
@@ -13633,11 +13639,11 @@ function dkGame4(x){
       by>=17&&[8,'Upsets are usually close. This one wasn’t. '+C1+' beat '+D+' by '+numW(by)+'.'],
       ot&&[7,D1+' had every chance to win this one in regulation. '+C1+' won it in overtime instead, '+s+(home?'':', on the road')+'.'],
       by<=3&&[7,pick(['It came down to '+(by===1?'a single point':numW(by)+' points')+', and '+C+' had them.',C1+' didn’t need to be better than '+D+' all season. '+cap1(itW)+' needed to be '+numW(by)+' point'+(by===1?'':'s')+' better for one afternoon.'])],
-      pct&&pct<=30&&[7,'If you picked '+C+', you didn’t have much company. '+'Only '+pct+'% of fans saw it that way.'],
+      pct&&pct<=30&&[7,pick(['If you picked '+C+', you didn’t have much company. Only '+pct+'% of fans saw it that way.','Before kickoff, '+pct+'% of fans picked '+C+'. They get to be loud this week.',D1+' had '+(100-pct)+'% of the fan picks. '+C1+' had the better team on the field.'])],
       [5,pick([D1+' '+was(L)+' supposed to win this game. Nobody told '+C+'.','On paper, '+D+' had the better team. '+C1+' had the better day.'])]]);
     if(!lead.includes(s))lead=cxJoin(lead,res);
     const recs=x.wk===1?'':bL.join()===bW.join()?'Both teams came in '+bL.join('–')+'.':D1+' came in '+bL.join('–')+' and '+C+' '+bW.join('–')+'.';
-    if(fromDown&&+fromDown>=10)lead+=' And '+itW+' did it after trailing by '+fromDown+'.';
+    if(fromDown&&+fromDown>=10)lead+=' '+cap1(itW)+' had been down '+fromDown+'.';
     const bits=/The last (\d+) points of the game all belonged to [^.]+\./.exec(raw);if(bits)lead+=' '+C1+' scored the last '+bits[1]+' points of the game.';
     const extra=odds.filter(q=>/missed|without|first time since|started for|handled/i.test(q)),told=/ (?:won every game|played .+ and lost every)/.test(lead);
     put('lead',cxJoin(lead,told?'':recs));
@@ -13761,7 +13767,8 @@ function dkGotw6(x){
   }
   const got=(t,f,u,first)=>{const g=f&&f.at(-1);if(!g)return '';const o=T(g[1]),C=dkThe(t,1),r=(u=>u>=3?C+' '+vb(t,'has','have')+' won '+numW(u)+' in a row.':u<=-3?C+' '+vb(t,'has','have')+' lost '+numW(-u)+' in a row.':'')(u),it=vb(t,'It','They'),sc=g[2]+'–'+g[3],m=Math.abs(g[2]-g[3]);
     const res=(r?it:C)+(g[0]?(m>=17?' ran over ':m<=3?' got past ':' beat '):(m>=17?' got run over by ':m<=3?' came up just short against ':' lost to '))+dkThe(o)+' '+Math.max(g[2],g[3])+'–'+Math.min(g[2],g[3])+(wk===2?' in the opener':(first?' last week':'')).replace(/$/,'.');return cxJoin(r,res);};
-  if(F.form?.length===2)set(/^how they got here$/i,cxJoin(got(A,F.form[0],uA,1),got(H,F.form[1],uH)));
+  const told=t=>y._setup.includes(cxRunW(t,t===A?uA:uH).replace(/^ (?:has|have) /,''))&&y._setup.includes('in a row');
+  if(F.form?.length===2)set(/^how they got here$/i,cxJoin(got(A,F.form[0],told(A)?0:uA,1),got(H,F.form[1],told(H)?0:uH)));
   const pw=/^(.+?) averaged ([\d.]+) yards on (\d+) (carries|catches) last week\.(?: He scored (\w+) touchdowns?\.)?/.exec(body[at(/^a player to watch$/i)]||''),pp=F.prime?.player;
   if(pw&&pp){const opp=pp.tid===A.id?H:A,yd=/^(\d+)/.exec(pp.stat)?.[1],w=pw[5]==='a'||pw[5]==='1'?'once':/^(?:2|two)$/.test(pw[5]||'')?'twice':pw[5]?(+pw[5]?numW(+pw[5]):pw[5])+' times':'';
     if(yd)set(/^a player to watch$/i,(pw[4]==='carries'?pw[1]+' carried the ball '+pw[3]+' times last week and came away with '+yd+' yards':pw[1]+' caught '+DK_Q(+pw[3],'pass','passes')+' for '+yd+' yards last week')+(w?' and scored '+w:'')+'. '+pick('pw',['If '+dkThe(opp)+' '+vb(opp,'lets','let')+' him do it again, nothing else on this page will matter.',dkThe(opp,1)+' '+vb(opp,'has','have')+' had a week to come up with a plan for him.','Everything '+dkThe(opp)+' '+vb(opp,'does','do')+' on defense starts with him.']));}
@@ -13783,13 +13790,13 @@ function dkGotw6(x){
       dog&&+fav[2]>=2&&[9,pick('c1',['The oddsmakers have '+o+'. We’re taking '+w+'.','This is where we get in trouble. '+o1+' '+vb(O,'is','are')+' favored, and we like '+w+' anyway.'])],
       d>=10&&[8,'We don’t think this one stays close.'],
       pg&&pg[0]<=pg[1]-4&&[7,(W===A?'Good defenses travel, and '+w:'We trust the defense. '+w1)+' '+vb(W,'gives','give')+' up only '+pg[0].toFixed(1)+' points a game.'],
-      pf&&pf[0]>=pf[1]+4&&[7,o1+' will have to score to keep up, and '+w+' '+vb(W,'averages','average')+' '+pf[0].toFixed(1)+' points a game.'],
-      W===H&&hw&&hw[1]===0&&hw[0]>=3&&[8,'Nobody has won in '+H.city+' this season. We don’t see it starting now.'],
+      pf&&pf[0]>=pf[1]+4&&sw>=26&&[7,o1+' will have to score to keep up, and '+w+' '+vb(W,'averages','average')+' '+pf[0].toFixed(1)+' points a game.'],
+      W===H&&hw&&hw[1]===0&&hw[0]>=3&&[8,'No visitor has won in '+H.city+' this season. We don’t see it starting now.'],
       d<=3&&[6,pick('c2',['We changed our minds twice. We’re landing on '+w+'.','Expect the last possession to matter. We think it goes '+possN(w)+' way.','It could go either way, and we’ll take '+w+'.'])],
       [5,'We like '+w+' here.']]);
-    body[ci]=say.replace(/^((?:the )?)/,(m)=>m).replace(/^the /,'The ')+' '+w1+' '+sw+', '+o+' '+sl+'.';
+    body[ci]=say.replace(/^((?:the )?)/,(m)=>m).replace(/^the /,'The ')+' '+cn(W)+' '+sw+', '+cn(O)+' '+sl+'.';
   }
-  return {...y,h:hd,body,lay};
+  return {...y,h:hd,body,lay:lay.map(k=>/^h:the players who can swing it$/i.test(k)?'h:'+pick('sw',['The players who can swing it','Who could decide it','The names to know','Keep an eye on']):k)};
 }
 /* ---- a run of wins or losses ---- */
 function dkStreak6(x){
@@ -13829,7 +13836,7 @@ function dkStreak6(x){
   const sc=opp[0]/(opp[0]+opp[1]);if(up&&sc<=.38)put('mean','One caution: the teams '+it+' beat are a combined '+opp.join('–')+'.');else if(up&&sc>=.52)put('mean','And it wasn’t a soft schedule. The teams '+it+' beat are a combined '+opp.join('–')+'.');
   const rk=+dkOrdN(dkFact(x,'Conf. rank'));if(rk)put('mean',C1+' '+vb(t,'is','are')+' '+r.s+' and No. '+rk+' in the '+CONF_S[t.conf]+(left?' with '+plzW(left,'game')+' to go':'')+'.'+(left?(rk<=7?'':up?' Seven teams get in.':r.l>=9?'':' Seven teams get in, so it isn’t over.'):''));
   const nx=cxSlate(t,x.y,x.wk+1,x.wk+1)[0];if(nx&&left){const q=cxRec(nx.o,x.y,x.wk),u=cxRun(nx.o,x.y,x.wk),O=dkThe(nx.o),O1=dkThe(nx.o,1),wh=nx.home?' at home':' on the road';
-    put('next',(up?(q.l>=q.w+3?'The schedule helps. Next is '+O+wh+', and '+vb(nx.o,'it is','they are')+' '+q.s+'.':q.w>=q.l+3?'Next comes a real test: '+O+' ('+q.s+')'+wh+'.':'Next is '+O+' ('+q.s+')'+wh+'.'):(q.l>=q.w+3?'If there is a week to end it, this is the one. '+O1+' '+vb(nx.o,'is','are')+' '+q.s+'.':q.w>=q.l+3?'It doesn’t get easier. Next is '+O+' ('+q.s+')'+wh+'.':'Next is '+O+' ('+q.s+')'+wh+'.'))+(Math.abs(u)>=3?' '+(q.l>=q.w+3?vb(nx.o,'It','They'):O1)+cxRunW(nx.o,u)+(up&&u>0?', so something has to give.':'.'):''));}
+    put('next',(up?(q.l>=q.w+3?'The schedule helps. Next is '+O+' ('+q.s+')'+wh+'.':q.w>=q.l+3?'Next comes a real test: '+O+' ('+q.s+')'+wh+'.':'Next is '+O+' ('+q.s+')'+wh+'.'):(q.l>=q.w+3?'If there is a week to end it, this is the one. '+O1+' '+vb(nx.o,'is','are')+' '+q.s+'.':q.w>=q.l+3?'It doesn’t get easier. Next is '+O+' ('+q.s+')'+wh+'.':'Next is '+O+' ('+q.s+')'+wh+'.'))+(Math.abs(u)>=3?' '+(q.l>=q.w+3?vb(nx.o,'It','They'):O1)+cxRunW(nx.o,u)+(up&&u>0?', so something has to give.':'.'):''));}
   return {...y,body,bs,nrHeads:{lead:dkPick(x,'h6',up?['The run','Getting hot',plzWCap(n,'straight win')]:['The slide','Going nowhere',plzWCap(n,'straight loss','straight losses')]),how:up?'How '+vb(t,'it is','they are')+' winning':'Where it’s going wrong',who:PL?'Who’s doing it':'The ball',mean:'What it adds up to',next:'Next: '+cn(nx?.o||t)}};
 }
 const plzWCap=(n,a,b)=>cap1(plzW(n,a,b));
@@ -13854,6 +13861,11 @@ function dkSus6(x){
   for(const s of get('ban'))if(/contract/.test(s))put('ban','The timing hurts him too. His contract is up after this season.');else if(/division/.test(s)&&S.length>6)put('ban',s);
   for(const s of get('next')){if(bench)continue;const m=/^(.+?), rated (\d+), steps in/.exec(s);put('next',m?(+m[2]>=78?C1+' may be all right. '+m[1]+' takes over, and we rate him '+m[2]+'.':+m[2]<=62?m[1]+' is next in line. We rate him '+m[2]+', so this will be a big step for him and for '+C+'.':m[1]+' gets the job for now. We rate him '+m[2]+'.'):s);}
   const g=DK_Q(n,'game'),L=p.l;
+  if(body.length&&!body[0].includes(N))body[0]=body[0].replace('The league suspended the '+pos+' for ','The league suspended '+N+' for ');
+  if(r&&!left&&/^(?:He was arrested|The league cited)/.test(y.dek))y.dek=C1+' finished the regular season '+r.s+'.';
+  if(r&&left>0&&/^(?:He was arrested|The league cited)/.test(y.dek)&&!body.join(' ').includes(r.s)){const gp=r.w+r.l;
+    const nd=gp>=5?(r.w>=r.l+3?dkPick(x,'sd',['The timing is bad: '+C+' '+vb(t,'is','are')+' '+r.s+'.',C1+' '+vb(t,'is','are')+' '+r.s+', with a lot to lose.']):r.l>=r.w+3?'It was already a long season. '+C1+' '+vb(t,'is','are')+' '+r.s+'.':C1+' '+vb(t,'is','are')+' '+r.s+' with '+plzW(left,'game')+' to go.'):key?C1+' '+vb(t,'has','have')+' to replace a starter in Week '+(wk+1)+'.':'';
+    if(nd)y.dek=nd;}
   return {...y,h:dkPick(x,'h6',!wk||bench?[y.h]:[y.h,cn(t)+' loses '+(p.pos==='QB'?'quarterback ':'')+N+' for '+g,N+' is banned for '+g+'. '+cn(t)+' '+vb(t,'has','have')+' to adjust.']).replace(/^(LA Comets|NY Skyliners) loses/,'$1 lose'),body,bs,nrHeads:{...y.nrHeads,ban:'What he misses',next:'Without '+L}};
 }
 /* ---- moving up on draft night ---- */
@@ -13935,7 +13947,7 @@ function dkIQ7(x){
     [/^The tightest three-team race in our projections is in the (.+?), with ([\d.]+) projected wins separating first and third\./,'Keep an eye on the $1. We have only $2 wins between first place and third.'],
     [/^(.+?)['’]s? ([A-Z][\w.’'-]+ [A-Z][\w.’'-]+) leads our preseason MVP forecast\./,(m,t,p)=>'If you want an early MVP pick, ours is '+p+' of '+cxS(t)+'.'],
     [/All (\w+) places on the board belong to quarterbacks\./,'Every name on our short list is a quarterback.'],
-    [/^(.+?) has (\$[\d.]+M) in cap room going into Week 1, the most in the league\. (.+?) has the least, with (.+?)\.$/,(m,a,n,b,k)=>'If a star comes on the market, '+cxS(a)+' '+vb(cxNm(a)||{},'has','have')+' the most money to spend: '+n+'. '+cxS1(b)+' '+vb(cxNm(b)||{},'has','have')+' the least, '+k+'.'],
+    [/^(.+?) has (\$[\d.]+M) in cap room going into Week 1, the most in the league\. (.+?) has the least, with (.+?)\.$/,(m,a,n,b,k)=>'If a star comes on the market, '+cxS(a)+' '+vb(cxNm(a)||{},'has','have')+' the most money to spend: '+n+'. '+cxS1(b)+' '+vb(cxNm(b)||{},'has','have')+(k==='$0'?' none at all.':' the least, '+k+'.')],
     [/^The toughest test for (.+?) comes in Week (\d+) against (.+?)\. The preseason model gives .+? an? (\d+)% chance to win\./,(m,t,w,o,n)=>'Circle Week '+w+'. '+cxS1(o)+' '+vb(cxNm(o)||{},'is','are')+' the toughest opponent on the schedule, and we give '+cxS(t)+' '+aOf(n)+' '+n+'% chance.'],
     [/^The schedule for (.+?) ranks (?:No\. )?(\w+) in difficulty\.(.*)$/,(m,t,o)=>{const n=parseInt(o)||HOUSE_ORD.indexOf(o),N=G.teams.length,C=cxS(t),has=k=>k===1?'team has':'teams have';if(!(n>0))return m;return n===1?'Nobody has a harder schedule than '+C+'.':n<=6?'Only '+numW(n-1)+' '+has(n-1)+' a harder schedule than '+C+'.':n===N?'Nobody has an easier schedule than '+C+'.':n>=N-6?'The schedule is a gift. Only '+numW(N-n)+' '+has(N-n)+' an easier one than '+C+'.':possN(cxS1(t))+' schedule is about average, the '+(HOUSE_ORD[n]||ordW(n))+'-hardest in the league.';}],
     [/^At (\d+) overall, (.+?) heads this contract class\. (.+?) has him for one more season at (\S+?); (.+?), rated (\d+), is in the final year of a (\S+?)-a-year deal\./,(m,n,p,t,s,q,k,v)=>p+' is playing for his next contract, and it should be a big one. We rate him '+n+', and '+cxS(t)+' '+vb(cxNm(t)||{},'has','have')+' him for one more season at '+s+'. '+q+' is in the same spot at '+v+' a year.'],
@@ -13951,8 +13963,15 @@ const dkFap7=x=>{
   const y=dkFap(x),n=/after (.+?) at (\w+)\./.exec(x.body?.[0]||''),p=n&&(G.players.find(q=>fname(q)===n[1]&&q.pos===n[2])||null),h=p&&(p.hist||[]).filter(z=>z.y<=x.y-1).sort((a,b)=>b.y-a.y)[0],s=p&&h&&dkSeason(p,h.y),t=h&&G.teams.find(q=>q.abbr===h.t);
   const z=dkLines(y,[
     [/^(.+?) can cover the asking price for (.+?) or (.+?), two of the (\w+) (.+?) in the top 40\. By contrast, (.+?) is the only (.+?) in the top 40\./,(m,t,a,b,k,g,q,r)=>'If you need '+aOf(g)+' '+g.replace(/linemen$/,'lineman').replace(/safeties$/,'safety').replace(/s$/,'')+', this is your year: '+k+' of the top 40 free agents play there, '+a+' and '+b+' among them. If you need a '+r+', there is one. His name is '+q+'.'],
-    [/^(.+?) gives clubs another (.+?) in the same rating range without paying the top ask\./,(m,p,g)=>'A team that misses on the big names should call '+p+'. He is '+aOf(g)+' '+g+' in the same rating range, and he costs less.']]);
+    [/^(.+?) gives clubs another (.+?) in the same rating range without paying the top ask\./,(m,p,g)=>'A team that misses on the big names should call '+p+'. He is '+aOf(g)+' '+g+' in the same rating range, and he costs less.'],
+    [/ Those are asking prices, not accepted bids\./,''],
+    [/^The price of choosing (.+?) over (.+?) is (\$[\d.,]+M?) a year for (\d+) extra rating points?\. Take the cheaper contract and .+? remains before the next negotiation\./,(m,a,b,d,k)=>a+' costs '+d+' a year more than '+b+', and is '+plzW(+k,'point')+' better.'+(+k<=2?' We would take the cheaper one.':'')],
+    [/^(.+?) would cost (\$[\d.]+M) at (.+?), leaving (\$[\d.]+M) before other offers\./,(m,a,c,g,l)=>a+' is the '+(/^[A-Z]{1,2}$/.test(g)?posW(g):g)+' to call. He wants '+c+' a year, which would leave '+l+'.'],
+    [/^(.+?) enters? bidding with (\$[\d.]+M) in cap space \((\w+) in the league\) and (\w+) players under contract\./,(m,t,c,o,k)=>o==='first'?'Nobody has more money to spend than '+cxS(t)+': '+c+', with '+k+' players under contract.':cxS1(t)+' '+vb(cxNm(t)||{},'has','have')+' '+c+' to spend and '+k+' players under contract.'],
+    [/^.+? can address the (\w[\w ]*?) vacancy separately\. (.+?) asks (\$[\d.]+M) a year\./,(m,g,a,c)=>cap1(g)+' is the easy one. '+a+' wants '+c+' a year.'],
+    [/^There is room for both (.+?) at (.+?) and (.+?) at (.+?)\. Signing the two at what they are asking would still leave (\$[\d.]+M)\./,(m,a,g,b,q,l)=>'It could sign '+a+' and '+b+' tomorrow and still have '+l+' left.']]);
   if(s&&t&&z.body[0]&&!/ (?:caught|threw|ran for|had|made|allowed) /.test(z.body[0]))z.body=[z.body[0].replace(/^(.*?\.)( |$)/,(m,a)=>a+' He '+s+' for '+dkThe(t)+' last season. '),...z.body.slice(1)];
+  const l=z.body.length-1,q=/^(\S+) (caught|threw|ran|had|made|intercepted|allowed) (.+?) last season\.$/.exec(z.body[l]||'');if(l&&q&&p&&q[1]===p.l&&p.age)z.body=[...z.body.slice(0,l),'At '+p.age+', '+q[1]+' is the most expensive of them.'];
   return z;
 };
 const dkFarecap7=x=>{
@@ -13982,7 +14001,15 @@ function dkRace7(x){
     [/([A-Z][\w.’'-]+?)(?:['’]s?)? numbers are slipping\. He is averaging ([\d.]+) (.+?) a game since Week (\d+), down from ([\d.]+)\./g,(m,l,a,u,w,b)=>l+' has cooled off. He was good for '+b+' '+u+' a game, and since Week '+w+' it has been '+a+'.'],
     [/([A-Z][\w.’'-]+?)(?:['’]s?)? numbers are up\. He is averaging ([\d.]+) (.+?) a game since Week (\d+), up from ([\d.]+)\./g,(m,l,a,u,w,b)=>l+' is heating up: '+a+' '+u+' a game since Week '+w+', up from '+b+'.']]);
 }
-const dkRetire7=x=>dkLines(dkRetire(x),[[/ ?At quarterback, [^.]+? led .+? with [\d,]+ passing yards in \d{4}\./,''],[/([A-Z][\w ]+?) went (\d+–\d+) over his last (\w+) seasons and reached the playoffs (\w+)\./,(m,t,r,n,k)=>cxS1(t)+' went '+r+' in that time'+(k==='once'?' and made the playoffs once':' and made the playoffs '+k)+'.']]);
+const dkRetire7=x=>dkLines(dkRetire(x),[
+  [/^With him, from \d{4} through \d{4}, (.+?) went (\d+–\d+) and (missed the playoffs every year|made (?:\w+) playoff trips?)\./,(m,t,r,k)=>cxS1(t)+' went '+r+' in his time there and '+(/^missed/.test(k)?'never made the playoffs.':k+'.')],
+  [/^From (\d{4}) through (\d{4}), (\S+) (threw|ran|caught) (.+?) in (\w+) regular-season games\./,(m,a,b,l,v,d)=>l+' '+v+' '+d+' over those '+(numW(b-a+1))+' seasons.'],
+  [/^Across (\w+) regular-season games from (\d{4}) through (\d{4}), (\S+) (.+?)\.$/,(m,n,a,b,l,d)=>'Over '+numW(b-a+1)+' seasons, '+l+' '+d+'.'],
+  [/^In (\d{4}), the year before, .+$/,''],
+  [/^In that final regular season (\S+) finished with (.+?) for (.+?), and .+? went (\d+–\d+)\./,(m,l,d,t,r)=>l+' had '+d+' in his last regular season. '+cxS1(t)+' went '+r+'.'],
+  [/^(\S+?)[’']s? ([\d,]+) (passing yards|receiving yards|rushing yards|tackles) in (\d{4}) were the (second|third|fourth|fifth)-most in the league\./,(m,l,n,w,y,o)=>'Only '+({second:'one player',third:'two players',fourth:'three players',fifth:'four players'})[o]+' in the league had more '+w+' than he did in '+y+'.'],
+  [/^No (.+?) still on (.+?)[’']s? roster had more than ([\d,]+) (.+?) for .+? in \d{4}, so that production has to come from somewhere new\./,(m,g,t,n,w)=>cxS1(t)+' '+vb(cxNm(t)||{},'doesn’t','don’t')+' have another '+g+' who had more than '+n+' '+w+' last season. Somebody new will have to do it.'],
+[/ ?At quarterback, [^.]+? led .+? with [\d,]+ passing yards in \d{4}\./,''],[/([A-Z][\w ]+?) went (\d+–\d+) over his last (\w+) seasons and reached the playoffs (\w+)\./,(m,t,r,n,k)=>cxS1(t)+' went '+r+' in that time'+(k==='once'?' and made the playoffs once':' and made the playoffs '+k)+'.']]);
 /* A year ago this week: the score, what it meant then, and where both clubs have gone since. */
 function dkAnniv(x){
   const A=T(x.tids?.[0]),B=T(x.tids?.[1]);if(!A||!B||!x.wk)return x;
@@ -14010,6 +14037,90 @@ function dkMill8(x){
     return done(out,{heads:hs,dek:last?L+' wanted out. Time is running short.':L+' wanted out. Nobody has come to get him yet.'});
   }
   return y;
+}
+/* ---- hurt in January ---- */
+function dkInj9(x){
+  const raw=dkRaw(x),gh=/^.*?(quarterback|running back|receiver|tight end|offensive lineman|defensive lineman|linebacker|cornerback|safety|kicker|punter) ((?:[A-Z][\w’'.-]*,? ?){2,3}) suffered/m.exec(raw),p=anyP(x.pid)||dkGhost(x)||(gh&&{first:gh[2].split(' ')[0],l:gh[2].split(' ').slice(1).join(' '),pos:{quarterback:'QB','running back':'RB',receiver:'WR','tight end':'TE','offensive lineman':'OL','defensive lineman':'DL',linebacker:'LB',cornerback:'CB',safety:'S',kicker:'K',punter:'P'}[gh[1]],_n:gh[2]}),t=T(x.ptid??p?.tid),m=/suffered (.+?) against (.+?)\./.exec(raw);if(x.wk||!p||!t||!m)return dkInj4(x);
+  const N=p._n||fname(p),L=N.split(' ').at(-1),C=dkThe(t),C1=dkThe(t,1),o=G.teams.find(q=>cn(q)===m[2].replace(/^the /i,'')),O=o?dkThe(o):m[2],inj=m[1],body=[],bs=[],put=(k,s)=>{if(s){body.push(s);bs.push(k);}},ovr=+dkFact(x,'OVR')||0,pos=posW(p.pos);
+  const lost=/ hurt in .+?['’]s? (.+?) loss$/.exec(x.h),qb=p.pos==='QB';
+  if(lost){
+    const n=/recovery time is (\w+ weeks?)/.exec(raw)?.[1],sc=/won (\d+–\d+)/.exec(x.dek)?.[1],g=/finished with (.+?)\.(?:\n|$)/m.exec(raw)?.[1],sn=/regular season: (.+?) in (\d+) games?\./.exec(raw),seed=/as the No\. (\d+) seed after going (\d+–\d+)/.exec(raw),d1=g&&dkLine(g.replace(/ TD/g,' TD')),d2=sn&&dkLine(sn[1]);
+    put('lead',cxJoin(dkPick(x,'j9',[C1+' lost the game and '+N+' on the same day.','The season ended for '+C+' in the '+lost[1]+' round. '+N+' limped into the offseason.','As if the loss weren’t enough, '+C+' '+vb(t,'has','have')+' an injured '+pos+' to worry about.']),'§ '+inj+'.',d1?'He '+d1+' against '+O+'.':''));
+    put('next',cxJoin(n?'He needs about '+n+'. At least there is no next game to miss.':'','He has the whole offseason to heal.'));
+    put('season',cxJoin(d2?'He '+d2+' in '+plzW(+sn[2],'game')+' during the regular season.':'',seed?C1+' went '+seed[2]+' and got in as the No. '+seed[1]+' seed.':''));
+    return {...x,_own:1,dek:sc?dkPick(x,'k9',[(o?dkThe(o,1):O)+' won '+sc+', and '+C+' went home hurting.','It was '+sc+' at the end, and '+C+' lost more than the game.']):x.dek,body:body.map(b=>b.replace('§',b.split('§')[0].includes(N)?'The diagnosis:':'The diagnosis on '+N+':')),bs,nrHeads:{lead:'A bad way to finish',next:'The way back',season:possN(L)+' season'}};
+  }
+  const n=String(dkFact(x,'Out')||''),wk=parseInt(n,10)||0,season=!wk,hm=/^(.+?) \((\d+)\)$/.exec(String(dkFact(x,'Healthy option')||'')),R=hm&&new RegExp('([A-Z][\\w’\'.-]+ '+hm[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+') is (?:next|the highest)').exec(raw)?.[1],r=hm?+hm[2]:0,sh=/accounted for all (\d+) of/.exec(raw),mv=/ranked No\. (\d+) on the last MVP ladder/.exec(raw),ct=/ has (\d+) of .+? (\d+) (catches|carries) this season/.exec(raw);
+  put('lead',cxJoin(dkPick(x,'j9',[C1+' got past '+O+'. '+N+' didn’t.','It is the worst time of year to lose anybody, and '+C+' just lost '+N+'.',C1+' beat '+O+' and paid for it. '+N+' is hurt.']),'The injury is '+inj+'.',season?'He won’t play again this season.':wk>=2?'The estimate is '+plzW(wk,'week')+'. The playoffs don’t wait that long.':'He should miss a week, and there are no spare weeks in the playoffs.'));
+  if(mv)put('lead','He was No. '+mv[1]+' in our last MVP ranking.'+(sh?' He threw every pass '+C+' attempted this season.':''));else if(sh)put('lead','He threw every pass '+C+' attempted this season, all '+sh[1]+' of them.');
+  else if(ct)put('lead','He had '+ct[1]+' of the team’s '+ct[2]+' '+ct[3]+' this season.');
+  if(R){const d=ovr-r;put('next',(d>=18?dkPick(x,'r9',['Now the season belongs to '+R+'. We rate him '+r+'. '+L+' is '+aOf(ovr)+' '+ovr+'.','It is '+possN(R)+' job, on the biggest stage there is. He is '+plzW(d,'point')+' behind '+L+' in our ratings.']):d>=5?R+' takes over. He is '+plzW(d,'point')+' behind '+L+' in our ratings.':R+' takes over, and '+C+' may not lose much. He is rated '+r+'.')+(qb&&/haven[’']t credited/.test(raw)?' He hasn’t thrown a pass all season.':''));}
+  return {...x,_own:1,dek:dkPick(x,'k9',[season?'His playoffs are over.':'His playoffs are probably over.',C1+' '+vb(t,'has','have')+' to win without him now.']),body,bs,nrHeads:{lead:mv?'An MVP contender goes down':dkPick(x,'h9',['The cost of winning','Down in the playoffs']),next:R?(qb?possN(R)+' turn':'Next man up'):'Who plays now'}};
+}
+/* ---- a big day, told for what it was ---- */
+function cxLog(p,x){const a=[];if(x.y!==G.year||!x.wk||!p)return a;for(const w of G.sched.slice(0,x.wk))for(const g of w)if(g.played&&g.box)for(const b of g.box)if(b[0]===p.id)a.push(g.id);return a;}
+function dkPerf9(x){
+  const y=dkPerf5(x),p=anyP(x.pid),r=/^(?:The )?(.+?) (beat|lost to) (?:the )?(.+?) (\d+)–(\d+)( in overtime)?\.$/.exec(x.dek||'');if(y===x||!p||!r||!y.body?.length)return y;
+  y.body=y.body.map(s=>s.replace(/\b([2-9]) (scores|times)\b/g,(q,a,b)=>numW(+a)+' '+b));
+  const t=G.teams.find(q=>cn(q)===r[1]),o=G.teams.find(q=>cn(q)===r[3]),N=fname(p),L=p.l,pos=posW(p.pos);if(!t||!o)return y;
+  const C=dkThe(t),C1=dkThe(t,1),O=dkThe(o),O1=dkThe(o,1),won=r[2]==='beat',opts=won?+r[5]:+r[4]<+r[5]?+r[5]:+r[4],head=[cn(t)+' '+pos+' '+N+' ',cap1(pos)+' '+N+' of '+cn(t)+' ',cap1(pos)+' '+N+' of the '+cn(t)+' '].find(h=>y.body[0].startsWith(h));if(!head)return y;
+  const line=String(dkFact(x,'Line')||''),num=re=>+(re.exec(line)?.[1]||'0').replace(/,/g,''),yds=num(/([\d,]+) (?:receiving |rushing |passing )?yards/),td=num(/(\d+) TD/),car=num(/^(\d+) carries/),ct=num(/^(\d+) catches/),sk=num(/(\d+(?:\.\d)?) sacks/),it=/^(?:CB|S|LB)$/.test(p.pos)?num(/(\d+) (?:INT|interceptions?)/):0,att=num(/^\d+-of-(\d+)/),qb=p.pos==='QB';
+  const R=cxRec(o,x.y,x.wk-1),n=cxLog(p,x).length,rook=p.org&&p.org.y===x.y&&p.org.t==='d',rd=p.org?.t==='d'?p.org.rd:0,solo=!qb&&td>=2?td*6:0,ozero=won?+r[5]:+r[4]>+r[5]?+r[4]:+r[5];
+  const lead=cxLead(x,'P9',[
+    solo&&won&&solo>+r[5]&&[10,N+' outscored '+O+' by himself, '+solo+' to '+(+r[5]===0?'nothing':r[5])+'.'],
+    rook&&n>=1&&n<=8&&[9,n===1?'This was '+possN(N)+' first game as a professional.':N+' has played '+plzW(n,'game')+' as a professional. '+O1+' '+vb(o,'has','have')+' already seen enough of him.'],
+    won&&R&&R.w>=4&&R.l<=1&&[9,O1+' had lost '+(R.l?'only once':'to nobody')+' all season. Then '+vb(o,'it','they')+' ran into '+N+'.'],
+    rd>=5&&[8,'Teams spent '+numW(rd-1)+' rounds passing on '+N+' in the '+p.org.y+' draft. He is still making them think about it.'],
+    p.org?.t==='u'&&[8,'Nobody drafted '+N+' in '+p.org.y+'. A lot of teams could have used him this week.'],
+    won&&R&&R.l===0&&R.w>=3&&[8,O1+' came in without a loss. '+N+' took care of that.'],
+    !won&&[7,dkPick(x,'l9',['It is hard to play like '+N+' did and still lose. '+C1+' managed it.',N+' did his part. It wasn’t enough for '+C+'.','Take away the final score and this was one of the best days anybody has had this season.'.replace(/^.*$/,N+' would trade every bit of this for a win.')])],
+    qb&&td>=5&&att&&Math.round(att/td)<=8&&[8,dkPick(x,'q9',['About one of every '+numW(Math.round(att/td))+' passes '+N+' threw went for a touchdown.',O1+' had no idea which receiver to cover. '+N+' always seemed to know which one was open.','It was a good day to play receiver for '+C+'. '+N+' kept handing out touchdowns.'])],
+    qb&&yds>=400&&[7,N+' threw the ball the length of the field '+(yds>=500?'five':'four')+' times over and kept going.'],
+    ct>=5&&yds/ct>=17&&[7,'Every time '+N+' caught one, '+C+' moved '+Math.round(yds/ct)+' yards. That was his average.'],
+    p.pos==='RB'&&car>=22&&[7,dkPick(x,'r9',['Everybody in the building knew '+N+' was getting the ball. It didn’t help '+O+'.',C1+' kept handing the ball to '+N+' until '+O+' ran out of ideas.'])],
+    sk>=4&&[7,dkPick(x,'s9',['The '+cn(o)+' quarterback is going to see '+N+' in his sleep.',O1+' had one job on every passing play: block '+N+'. It kept going wrong.','Four sacks is a good month for most players. '+N+' needed one game.'.replace('Four sacks',cap1(numW(Math.floor(sk)))+' sacks')])],
+    it>=3&&[7,dkPick(x,'i9',['After the second one, you would think '+O+' would have stopped throwing at '+N+'.',cap1(numW(it))+' interceptions is a good season for a lot of players. '+N+' did it in one game.'])],
+    qb&&td>=4&&[6,'When '+C+' got close, '+N+' finished it.'.replace(/^.*$/,O1+' had no idea which receiver to cover. '+N+' always seemed to know which one was open.')],
+    td>=3&&!qb&&[6,O1+' knew where the ball was going near the goal line. '+N+' got there anyway.'],
+    [4,dkPick(x,'z9',[O1+' will be watching a lot of film of '+N+' this week, and none of it will be fun.',N+' picked a good week to have his best stuff.'.replace('his best stuff','a day like this')])]]);
+  let b0='He '+y.body[0].slice(head.length).replace(/ in an? \d+–\d+(?: overtime)? (?:win over|loss to) .+?\.(?= |$)/,'.');
+  const body=[cxJoin(lead,b0),...y.body.slice(1)],bs=y.bs.slice();
+  return {...y,body,bs};
+}
+/* ---- still winless ---- */
+function dkStreak9(x){
+  const y=dkStreak6(x),t=T(x.tids?.[0]);if(!t||!y.body?.length||!x.wk)return y;const r=cxRec(t,x.y,x.wk);if(!r||r.w)return y;
+  const C=dkThe(t),C1=dkThe(t,1),W=cxAll(x.y-1).filter(g=>(g[2]===t.id&&g[4]>g[5])||(g[3]===t.id&&g[5]>g[4])).sort((a,b)=>a[1]-b[1]).at(-1),wo=W&&T(W[2]===t.id?W[3]:W[2]);
+  const s=dkPick(x,'w9',[W&&W[1]<100&&'The last time '+C+' won a game, it was Week '+W[1]+' of last season, against '+dkThe(wo)+'.',cap1(numW(x.wk))+' weeks in, '+C+' '+vb(t,'is','are')+' still waiting for a win.']);
+  return {...y,body:y.body.map((l,i)=>l.replace(/^.*? (?:is|are) \d+–\d+\. The next win will be the first\./,s).replace(new RegExp('^'+C1+' (is|are) '+r.s+' and No\\. '),C1+' $1 No. '))};
+}
+/* ---- checking our own picks ---- */
+function dkReceipts9(x){
+  const g=x.brief?.ledger;if(g?.kind!=='game'||!g.forecast||!g.actual)return dkReceipts(x);
+  const ab=g.clubs.map(a=>G.teams.find(t=>t.abbr===a));if(ab.some(t=>!t))return dkReceipts(x);
+  const f=g.forecast,r=g.actual,pi=f[0]>f[1]?0:1,wi=r[0]>r[1]?0:1,P=ab[pi],W=ab[wi],L=ab[1-wi],right=pi===wi,hl=v=>Math.max(...v)+'–'+Math.min(...v),by=Math.abs(r[0]-r[1]),fb=Math.abs(f[0]-f[1]),ot=/overtime/.test(dkRaw(x))?' in overtime':'',W0=dkThe(W),W1=dkThe(W,1),P0=dkThe(P);
+  const lead=right?cxJoin('We had '+W0+' winning '+hl(f)+'. '+W1+' won '+hl(r)+ot+'.',by-fb>=17?dkPick(x,'rg',['We knew who was better. We had no idea by how much.','We were right, and we were still nowhere close.']):by<fb?'It was a lot tighter than we said it would be.':'Put that one in the good column.'):
+    cxJoin('We picked '+P0+' to win '+hl(f)+'. '+W1+' won '+hl(r)+ot+'.',by>=17?dkPick(x,'rb',['There is being wrong, and then there is this.','We would like to blame somebody else for that one. We can’t.']):by<=3?'It was that close to being a good pick.':dkPick(x,'rm',['We saw a different game coming.','The team we doubted is the one that won.','That one is on us.']));
+  const d=[0,1].map(i=>({t:ab[i],f:f[i],r:r[i],d:r[i]-f[i]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)),big=d[0],oth=d[1],l2=[];
+  if(Math.abs(big.d)>=7)l2.push('The big miss was '+dkThe(big.t)+'. We expected '+numW(big.f)+' points and got '+(big.r?numW(big.r):'none')+'.');
+  if(oth.d===0)l2.push('We did have '+dkThe(oth.t)+' scoring exactly '+numW(oth.f)+', if anybody is giving out partial credit.');
+  const rest=(x.body||[]).slice(1),rb=(x.bs||[]).slice(1);
+  return {...x,_own:1,dek:right?dkPick(x,'rd',['We got the winner. We should probably stop there.','We go back and check our picks. This one came out all right.']):dkPick(x,'rd',['We go back and check our picks, even the ones we would like to forget.','This is the part where we own up to it.','You trusted us on this one. Sorry about that.']),body:[lead,l2.join(' '),...rest].filter(Boolean),bs:['lead',...(l2.length?['miss']:[]),...rest.map((_,i)=>rb[i]||'game')],nrHeads:{...x.nrHeads,lead:'What we said',miss:right?'What we didn’t see':'Where it went wrong'}};
+}
+/* ---- the rookie board ---- */
+function dkRookie9(x){
+  const y=dkRookie(x),p=anyP(x.pid);if(!p||!y.body?.length)return y;
+  const N=fname(p),L=p.l,pk=p.org?.t==='d'?p.org.pk+(p.org.rd>1&&p.org.pk<=32?(p.org.rd-1)*32:0):0,dt=pk&&T(p.org.tid),n=cxLog(p,x).length,K={QB:['pY','passing yards'],RB:['rY','rushing yards'],WR:['cY','receiving yards'],TE:['cY','receiving yards'],DL:['sk','sacks'],LB:['tk','tackles'],CB:['dI','interceptions'],S:['dI','interceptions']}[p.pos],again=/keeps the/.test(x.h);
+  let sum=0;if(K&&n)for(const w of G.sched.slice(0,x.wk))for(const g of w)for(const b of g.box||[])if(b[0]===p.id)sum+=b[2]?.[K[0]]||0;
+  const tot=sum>=2?'He has '+(sum>=100?sum.toLocaleString('en-US'):numW(sum))+' '+K[1]+' in '+plzW(n,'game')+'.':'',said=/\bNo\. \d+/.test(x.h+x.dek);
+  const lead=dkPick(x,'rk',[!said&&pk===1&&dt&&dkThe(dt,1)+' took '+N+' with the first pick in the draft. So far, that looks like the right call.',!said&&pk>20&&N+' was the No. '+pk+' pick in the draft. '+cap1(numW(pk-1))+' players went before him, and he is ahead of every one of them now.',!said&&pk>1&&pk<=20&&dt&&dkThe(dt,1)+' used the No. '+pk+' pick on '+N+'. It is already paying off.',again&&'Everybody else in his class has had weeks to catch '+N+'. Nobody has.']);
+  const body=y.body.map((l,i)=>{
+    l=l.replace(/ That game alone accounts for (\d+)% of his (\w+) this season\./,(m,q,w)=>+q>=40?' Nearly half of his '+w+' this season came that day.'.replace('Nearly half',+q>=55?'More than half':'Nearly half'):'').replace(/ He has (recorded a sack|thrown a touchdown pass|intercepted a pass|scored a touchdown) in every one of his (\w+) appearances\./,(m,a,k)=>' He has '+a+' in every game he has played.').replace(/ in (\w+) of his (\w+) appearances\./,' in $1 of his $2 games.').replace(/^(\S+) recorded /,'$1 had ');
+    if(i===0&&lead)l=lead+' '+l.replace(new RegExp('^'+L.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' '),again||pk?'He ':L+' ').replace(/ in (Week \d+)\. /,' in $1. ');
+    return l;});
+  if(lead)body[0]=body[0].replace(/^(.*? (?:now|off|call|has)\.) He (.+? in Week \d+)\./,(m,a,b)=>{const q=/^(.*) in (Week \d+)$/.exec(b);return a+(q?' In '+q[2]+', he '+q[1]+'.':' He '+b+'.');});
+  const weak=/^(?:\w+ games? with .+ since the Week \d+ board\.)$/.test(y.dek);
+  return {...y,dek:weak&&tot?tot:y.dek,body,bs:y.bs};
 }
 const dkBad=y=>[y.h,y.dek,...(y.body||[])].some(l=>/undefined|NaN|\[object/.test(String(l)));
 function dkFinish(x,y){
@@ -14042,6 +14153,8 @@ const WIRE_HEAD=[
   [/ on the score grid$|, a first for the score grid$/,', a GFL first'],[/ for a score-grid first$/,', a GFL first']
 ];
 const WIRE_LINES=[
+  [/ would give (.+?) an? over 99% playoff chance in the model\./g,' would all but put $1 in the playoffs.'],
+  [/\b[Tt]he ((?:LA|NY) (?:Comets|Surf|Empire|Skyliners)) (quarterback|running back|receiver|tight end|offensive lineman|defensive lineman|linebacker|cornerback|safety|kicker|punter) (?=[A-Z])/g,'$1 $2 '],
   [/\bThe season is over for ([^.]+?), at least as far as the playoffs go\./g,(m,w)=>w[0].toUpperCase()+w.slice(1)+(/ and |^(?:two|three|four|five|six|seven|eight|nine|\d+) |^(?:the )?(?:LA Comets|NY Skyliners)$/i.test(w)?' are':' is')+' out of the race.'],
   [/^All 3 scores/,'All three scores'],[/ gave the ball away (\d) times/g,(m,n)=>' gave the ball away '+(+n===2?'twice':nWord(+n)+' times')],
   [/\bafter just ([2-9]) allowed\b/g,(m,n)=>'after just '+nWord(+n)+' allowed'],
@@ -14191,7 +14304,7 @@ function wireHouseStyle(t,headline=false){
     const open=i===0||/[.!?] $/.test(all.slice(0,i));
     return (headline||/\b[Tt]he $/.test(all.slice(0,i))?'':open?'The ':'the ')+nick+' '+a[1];
   });
-  t=t.replace(new RegExp('((?:LA Comets|NY Skyliners)(?: \\(\\d+–\\d+\\))?) ('+Object.keys(HOUSE_PLURAL).join('|')+')\\b','g'),(m,c,v)=>c+' '+HOUSE_PLURAL[v]);
+  t=t.replace(new RegExp('((?:LA Comets|NY Skyliners)(?: \\(\\d+–\\d+\\))?) ('+Object.keys(HOUSE_PLURAL).join('|')+')\\b','g'),(m,c,v,i,all)=>/\b(?:of|for|from|with|against|over|to) (?:the )?$/i.test(all.slice(0,i))?m:c+' '+HOUSE_PLURAL[v]);
   t=t.replace(/([a-z]s)[’']s\b/g,'$1’').replace(/\b([Aa]) (?=(?:8|11|18)(?![\d,])|8\d(?!\d))/g,'$1n ')
     .replace(HOUSE_RX.at,(m,p)=>m[0]==='A'?cap1(HOUSE_AT[p]):HOUSE_AT[p])
     .replace(/\b([Aa]) (?=(?:offensive|interception|elimination|undrafted|injur|upset|extra|overtime|eight|eleven|eighteen)\w*\b)/g,'$1n ')
@@ -22896,7 +23009,7 @@ function wireBrief(games,stories,players){
           (worst[1]>0?cn(worst[0])+' found '+plzW(worst[1],'point')+' we hadn’t budgeted for.':cn(worst[0])+' finished '+plzW(-worst[1],'point')+' below our number.')+
           (!best[1]?' We had '+best[0].abbr+' exactly right.':'');
         offer(exact?100:near?85:miss?55+swing:36,'receipts','The Receipts',
-          head,deck,[g.a,g.h],null,[[exact||near?'Credit where it’s due':'Our read, revisited',grade],...(turn?[[turn.head,turn.body]]:[])],
+          head,deck,[g.a,g.h],null,[[exact||near?'Credit where it’s due':'What we said',grade],...(turn?[[turn.head,turn.body]]:[])],
           'The filed pick · Week '+w,null,{compactH:exact?W.abbr+' '+actual+': exact pick':near?W.abbr+': nearly on the nose':miss?'We backed '+pred.abbr+' over '+W.abbr:W.abbr+' by '+margin+', not '+call,
             compactD:exact?'Both totals matched.':near?'Winner right · within two total points':miss?'Final: '+W.abbr+' '+actual:turn?.k==='fourth'?'A different game in the fourth.':'Final: '+W.abbr+' '+actual,
             detail:turn?.play?{play:turn.play,a:g.a,h:g.h}:turn?.k==='picks'?{picks:[away,host].map((t,i)=>[t.abbr,g.box.filter(b=>b[1]===i).reduce((n,b)=>n+(b[2]?.dI||0),0)])}:{clubs:[away.abbr,host.abbr],periods:g.lines?.map(a=>a.slice())},ledger:{kind:'game',issue:1,clubs:[away.abbr,host.abbr],forecast:[a,h],actual:[g.as,g.hs]}});
