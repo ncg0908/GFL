@@ -5303,6 +5303,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 
 </style>
+<style>
+/* Wire • filed player cards */
+.press-body .wire9{--seam:color-mix(in srgb,var(--ink) 13%,transparent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wire9 .w9row,.wire9 .w9line{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 0;border-top:1px solid var(--seam);text-align:left;width:100%;color:var(--ink)}
+.wire9 .w9row{background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 24%,transparent),transparent);border-left:3px solid var(--tc);border-radius:9px;padding:8px;margin:5px 0}
+.wire9 .w9pic{width:44px;flex:none;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--seam)}
+.wire9 .w9pic svg{width:100%;height:100%;display:block}
+.wire9 .w9who{flex:1;min-width:0;line-height:1.18;font-size:14px;font-weight:750}
+.wire9 small,.wire9 .w9cap{display:block;color:var(--muted);font:650 12px/1.35 var(--body,sans-serif);letter-spacing:.015em}
+.wire9 .w9score{font:800 22px/1.04 var(--display);text-align:right}
+.wire9 .w9score small{font-size:10px}
+.wire9 .w9note{margin:9px 0 2px;color:var(--ink);font-size:14px;line-height:1.35;font-weight:600}
+.wire9 .w9pair,.wire9 .w9stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:7px 0}
+.wire9 .w9pair .w9row{flex-direction:column;align-items:center;text-align:center;border-left:0;border-top:3px solid var(--tc);margin:0;gap:5px;padding:8px 4px}
+.wire9 .w9pair .w9score{text-align:center;font-size:26px}
+.wire9 .w9stats>span{background:var(--seam);border-radius:7px;padding:8px;font:750 20px/1.2 var(--display);min-width:0}
+.wire9 .w9bar{height:7px;border-radius:7px;background:var(--seam);flex:1;overflow:hidden}
+.wire9 .w9bar i{display:block;height:100%;background:color-mix(in srgb,var(--tc) 60%,var(--ink));border-radius:7px}
+.wire9 .w9line{font-size:14px;line-height:1.3;justify-content:space-between}
+.wire9 .w9line b:last-child{text-align:right}
+.wire9 .w9flag{font:800 14px/1.3 var(--display);text-transform:uppercase;letter-spacing:.05em;margin:9px 0 4px;color:var(--ink)}
+.wire9 .w9shift{border:1px dashed var(--muted);border-radius:9px;padding:0 8px;margin-top:9px}
+.wire9 .w9line .w9val{min-width:56px}
+.wire9 .w9line .w9yr{min-width:42px}
+.wire9 .w9row{border:0;border-left:3px solid var(--tc);box-shadow:none}
+.wire9 .w9pair .w9row{border:0;border-top:3px solid var(--tc)}
+.wire9 .w9row .badge{flex:none}
+.wire9 .w9pair .w9who{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wire9 .w9note{margin:6px 0 12px}
+.wire9 .w9stats>span:last-child:nth-child(odd){grid-column:1/-1}
+.wire9 .w9stats small::first-letter{text-transform:uppercase}
+.wire9 .w9change{color:var(--win)}
+.wire9 .w9cut{color:var(--loss)}
+</style>
 </head>
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
@@ -9670,7 +9704,7 @@ function simGameCore(g,playoff,st){
 
   const DC0=startingDepth();
   // An injury can remove a starter before he records a box-score stat.
-  const injuredParticipants=new Set();
+  const injuredParticipants=new Set(),wireWatch=!playoff&&!g.asg?wireArrivals(g):[];
   const plays=[],gs=new Map(),sc=[0,0],lines=[[0,0,0,0],[0,0,0,0]];
   let q=0,clk=900,pos=0,yl=25,down=1,togo=10,ot=false,otN=0,over=false,deltas=[],scoring,spikeNext=false;
   /* timeouts per half; overtime possession tracking; each team's form on the day (any given Sunday) */
@@ -10684,6 +10718,10 @@ let tx=`${pname(T0.p)} returns the ${T0.k} ${T0.y} yards for a TOUCHDOWN`;tx+=pa
   function commitSeasonStats() {
     gs.forEach((o,p)=>{for(const k in o)p.s[k]=MAXK.has(k)?Math.max(p.s[k]||0,o[k]):(p.s[k]||0)+o[k];});
     const played=injuredParticipants;sides.forEach(sd=>Object.values(sd.r.st1).flat().forEach(p=>{if(p.id>=0)played.add(p);}));gs.forEach((o,p)=>{if(p.id>=0)played.add(p);});
+    for(const [p,reason] of wireWatch){
+      const role=DC0?.[p.tid]?.st?.[p.pos]?.includes(p.id)?'Starter':DC0?.[p.tid]?'Reserve':'';
+      (g.wireApps??={})[p.id]={played:played.has(p),reason,role};
+    }
     played.forEach(p=>{p.s.gp++;if(p.tid!=null){const m=p.stm||(p.stm=[]);if(!m.includes(p.tid))m.push(p.tid);}});
   }
 }
@@ -13333,6 +13371,19 @@ function fxPressLedger(x){
   }).join(''),'vz-deals');
  }
  if(d.sides?.length){const t=T(x.tids[0]);return axCard(t.abbr+' recent results','',d.sides.map(([gid,w,op,a,b])=>wireFinal(gid,w,x.tids[0],op,a,b)).join(''),'vz-fins',`--tc:${fxCol(t)}`);}
+ if(d.returns){
+   const live=UI.live&&liveGame();
+   if(d.returns.some(s=>s.result&&(live?.id===s.result[0]&&UI.live.idx<(live.plays?.length||0)||veiled({id:s.result[0]}))))return '';
+   return wireReturns(d.returns);
+ }
+ if(d.swap&&x.y===G.year&&wireEditionAt(x)?.w===d.swap[2]){
+   const tx=G.tx?.find(z=>z.id===x.tx&&z.k==='trade'&&z.y===x.y);
+   if(tx?.ctx?.ph==='regular'&&tx.ctx.wk===d.swap[2]&&G.sched?.[tx.ctx.wk-1]?.every(g=>g.played&&!veiled(g))){
+     const past=wireTradeFile(tx,tx.ctx);
+     for(const s of past)for(const q of s.players)q.number=0;
+     return wireReturns(past);
+   }
+ }
  if(!d.swap||x.y!==G.year||!G.sched)return '';
  const [a,b,from,pid,nm,pos]=d.swap;
  // A played game can still be hidden in the live viewer. Use the last visible week, not a future fixture.
@@ -13925,7 +13976,7 @@ function tr_write(d,r){
     }
     paper=head+(why2.length?' '+why2.slice(0,2).join(' '):'');
   }
-  why.push(['why',paper]);
+  why.push(['grade',paper]);
   /* where things stand at filing, and what comes next */
   const now=[];
   if(d.live){
@@ -13954,7 +14005,7 @@ function tr_write(d,r){
     if(nextUp)now.push(nextUp);
     if(thr)now.push(thr);
   }
-  if(now.length)why.push(['why',now.join(' ')]);
+  if(now.length)why.push([d.live?'debut':'why',now.join(' ')]);
   /* headline: one whose numbers the story backs up */
   const bodyTxt=[...lead,...why].map(z=>z[1]).join(' ');
   const hs=A.h.filter(h=>tr_numsIn(h,bodyTxt));
@@ -13981,7 +14032,7 @@ function tradeStory(x){
   const debut=/debut:\s*([^.!?]+)$/i.exec(w.h);
   const shortH=prize?cn(T(prize.sell))+' '+vb(T(prize.sell),'trades','trade')+' '+tr_lastName(prize.star)+' for picks':debut?tr_lastName(star)+' debuts with '+debut[1]:w.capShort||cn(T(star.to))+' '+vb(T(star.to),'lands','land')+' '+tr_lastName(star);
   return mkStory({k:'trade',shortH,nrHeads:w.heads,...(w.threads?{threads:w.threads,thrK:w.thrK}:{}),
-    desk:C.ph==='regular'?{swap:[star.to,star.from,C.wk,star.id,star.n,star.pos]}:null,
+    desk:{needs:all.map(q=>[q.to,q.n,q.pos,q.ovr,q.cx?.peer||null,q.cx?.available]),returns:wireTradeFile(x,C),swap:C.ph==='regular'?[star.to,star.from,C.wk,star.id,star.n,star.pos]:null},
     tag:'Trade',s:55+star.ovr-75+(largeReturn?6:0)+(sameDiv?6:0)+(mine?25:0),h:w.h,dek:w.dek,body:w.body,quotes:[],
     facts:[[A.abbr+' grade',gA],[B.abbr+' grade',gB],['Centerpiece',star.ovr+' OVR '+star.pos]],
     tx:x.id,pid:star.id,ptid:star.to,tids:[x.a,x.b],act:'txOpen',v:x.id});
@@ -16232,7 +16283,7 @@ function reqStory(p,tm){
       body:[['lead',[downed,focus===depth&&!usage?'':focus,focus!==status&&!depth?status:''].filter(Boolean).join(' ')||('The '+pos+' made the request during the offseason.')]],
       quotes:[],facts:[['OVR',p.ovr],['Age',p.age],...(filedDeal?[['Contract at filing',moneyW(p.salary)+' × '+p.yrs]]:[])],pid:p.id,ptid:p.tid,tids:[tm.id],act:'player',v:p.id});
   }
-  return mkStory({k:'req',desk:{filedDeal,requestDepth},nrHeads:{lead:moved?'Where he landed':closed?'After the deadline':'The request in '+tm.city,mkt:'The market at '+p.pos},tag:'Trade request',s:40+(p.ovr-78)*2,h,dek:filedDeal?'The '+p.age+'-year-old '+posW(p.pos)+' was under contract at '+moneyW(p.salary)+' a season.':'The '+p.age+'-year-old '+posW(p.pos)+' made the request before leaving the club.',
+  return mkStory({k:'req',desk:{filedDeal,requestDepth,market:!closed&&!moved&&top&&fit?{p:wireContext(p),tid:top.t.id,weak:top.low?wireContext(top.low):null,room:moneyW(top.room-p.salary),deadline:DEADLINE}:null},nrHeads:{lead:moved?'Where he landed':closed?'After the deadline':'The request in '+tm.city,mkt:'The market at '+p.pos},tag:'Trade request',s:40+(p.ovr-78)*2,h,dek:filedDeal?'The '+p.age+'-year-old '+posW(p.pos)+' was under contract at '+moneyW(p.salary)+' a season.':'The '+p.age+'-year-old '+posW(p.pos)+' made the request before leaving the club.',
     body:[['lead',N+' asked '+home+' for a trade'+(moved?' before leaving the team.':', with '+plzW(p.yrs,'year')+' left on his deal.')],['why',why],['why',moved?'':ahead?pickS(r,[
   'If '+p.l+' leaves without a replacement coming back, '+fname(ahead)+' would be inside the starting group by rating. His deal costs '+moneyW(ahead.salary)+' a season.',
   'Take '+p.l+' off the roster and sort the remaining healthy '+posWs(p.pos)+' by rating. The last starting spot falls to '+fname(ahead)+', '+ahead.age+', at '+moneyW(ahead.salary)+' a year.',
@@ -18050,6 +18101,12 @@ function wireEvents(events,pm,add,quick){
       else if(e.k==='req'&&p&&tm){const st=reqStory(p,tm);
         const deal=p.tid!=null&&p.tid!==tm.id&&(G.tx||[]).find(x=>x.k==='trade'&&x.y===G.year&&((x.a===tm.id&&x.b===p.tid&&x.ga?.pl?.some(q=>q.id===p.id))||(x.b===tm.id&&x.a===p.tid&&x.gb?.pl?.some(q=>q.id===p.id))));
         if(deal)st.tx=deal.id;
+        if(!deal&&p.req&&p.wireAsk&&p.tid===tm.id){
+          if(!p.wireAsk.off&&st.body?.[0])st.body[0]=st.body[0].replace(' asked '+cn(tm)+' for a trade',' asked '+cn(tm)+' for a trade after Week '+p.wireAsk.w);
+          st.desk.timeline={...p.wireAsk};
+          st.requestAt={...p.wireAsk};
+          if(p.ovr>=85||tm.id===G.user)st.wireUrgent=true;
+        }
         add(st);}
       else if(e.k==='release'&&tm&&!events.some(z=>z.k==='captrouble'&&z.pid===e.pid&&z.tid===e.tid))add(fileOffNews(()=>wireReleaseStory(e,tm)));
       else if(e.k==='scenery'&&p){const t0=T(e.tid),prev=(p.hist||[]).filter(x=>x.y<G.year&&x.s?.gp).sort((a,b)=>b.y-a.y)[0],rm0=capRoom(t0.id),ask=askSalary(p);
@@ -18454,7 +18511,7 @@ function resignStory(e,p,t){
    ['deal',40,true,[N+' re-signs with '+C+' for '+deal,!roster(t.id).some(q=>q.id!==p.id&&q.yrs>0&&q.salary>e.amt)?N+' is at the top of '+possT(t)+' payroll. The new deal pays '+moneyW(e.amt)+' per year through '+until+'.':dealLine,drafted?C+' drafted '+p.l+' in '+dd.y+'.':home?C+' signed '+p.l+' in '+dr?.y+'.':'','The new deal']] ]);
   const money=Math.abs(delta)>=.5?'That is '+moneyW(Math.abs(delta))+' per year '+(delta<0?'below':'above')+' the Wire’s estimate for him.':'';
   const others=roster(t.id).filter(q=>q.id!==p.id&&q.yrs>0&&q.salary>e.amt).length;
-  const report=pressTender(p,t,e.amt,e.yrs,null,!!line);return mkStory({k:'resigned',nrHeads:{lead:heading,why:'The market at '+p.pos,room:'The payroll in '+t.city},desk:{rows:report.rows,pos:p.pos,signedName:p.l},tag:'Re-signed',s:40+(p.ovr-80)*2,h,dek:line||detail||'The new contract puts '+moneyW(e.amt)+' per season on the books.',
+  const report=pressTender(p,t,e.amt,e.yrs,null,!!line);return mkStory({k:'resigned',nrHeads:{lead:heading,why:'The market at '+p.pos,room:'The payroll in '+t.city},desk:{rows:report.rows,pos:p.pos,signedName:p.l,pay:wirePayroll(p,t,e.amt,others)},tag:'Re-signed',s:40+(p.ovr-80)*2,h,dek:line||detail||'The new contract puts '+moneyW(e.amt)+' per season on the books.',
     body:[['lead',renewed+(money?' '+money:'')],['why',line?detail:''],['why',Math.abs(delta)>=2||Math.abs(delta)>=.5&&report.whole?'':report.context],['room',report.whole],['room',!others&&!renewed.includes('payroll')?'Nobody under contract with '+C+' earns more per season.':room<5?'The latest agreements leave '+C+' with '+wireMoney(room)+'.':''],['room',others&&room<3?wireFit(p,t):'']],quotes:[],facts:[['Contract',moneyW(e.amt)+' × '+e.yrs],['OVR',p.ovr],['Cap position',wireMoney(room)]],pid:p.id,ptid:t.id,tids:[t.id],act:'player',v:p.id});}
 /* ---------- Gridiron IQ: the flagship annual season preview that runs before Week 1.
    Uses the exact headline-story editorial architecture (.ar-body.wfx, .fx-h ruled headers, narrative paragraphs,
@@ -19499,7 +19556,7 @@ function storyEcho(x){
     const p=wireEchoPlayer(x.pid);if(!p)return '';
     const from=x.k==='trade'?x.desk?.swap?.[1]:x.ptid;
     const asked=old.find(z=>z.k==='req'&&z.pid===x.pid&&z.tids?.[0]===from);
-    if(x.k==='trade'&&asked&&G.teams[from]&&!/asked|request/.test(copy))return p.l+' had asked '+club(from)+' for a trade in Week '+asked.wk+'.';
+    if(x.k==='trade'&&asked&&G.teams[from]&&!/asked|request/.test(copy))return p.l+' had asked '+club(from)+' for a trade'+(asked.requestAt?.off?' during the offseason':asked.requestAt?.w?' after Week '+asked.requestAt.w:'')+'.';
     const moved=old.find(z=>z.k==='trade'&&z.pid===x.pid&&z.desk?.swap?.[0]===from&&z.desk.swap[3]===x.pid);
     if(moved&&G.teams[from]&&G.teams[moved.desk.swap[1]]&&!/traded|acquired|came over/.test(copy))return club(from)+' acquired '+p.l+' from '+club(moved.desk.swap[1])+' in Week '+moved.wk+'.';
     const earlier=old.find(z=>z.k==='inj'&&z.pid===x.pid&&z.ptid===from);
@@ -19646,6 +19703,21 @@ function sundayArticle(x,view){
   wireEditorialProof(doc,target);
   // A hand-paired article can have multiple copy/visual pairs in a single section.
   if(target.querySelector(':scope > .sun-section')){
+    const paired=[...target.querySelectorAll(':scope > .sun-section')];
+    if(paired.some(s=>!s.querySelector('.sun-title')||!s.querySelector('.sun-copy p')||!s.querySelector('.sun-visual > *'))){
+      const repaired=wireCompleteGroups(x,paired.map(s=>({title:s.querySelector('.sun-title')?.textContent,
+        copy:[...s.querySelectorAll(':scope > .sun-copy > *')],art:[...s.querySelectorAll(':scope > .sun-visual > *')]})));
+      if(repaired.length&&repaired.every(g=>g.art.length&&g.copy.length)){
+        const out=repaired.map(g=>{
+          const section=document.createElement('section');section.className='sun-section';
+          const h=document.createElement('h4');h.className='sun-title';h.textContent=g.title||x.tag;
+          const copy=document.createElement('div');copy.className='sun-copy';copy.append(...g.copy);
+          const art=document.createElement('div');art.className='sun-visual';art.append(...g.art);
+          section.append(h,copy,art);return section;
+        });
+        paired[0].before(...out);paired.forEach(s=>s.remove());
+      }
+    }
     for(const p of target.querySelectorAll('.sun-copy > p'))p.replaceWith(...sunSplitPara(p));
     return tmp.innerHTML;
   }
@@ -19677,8 +19749,6 @@ function sundayArticle(x,view){
       group.copy.push(n);
     }else if(n.textContent.trim()||n.querySelector('svg,img'))group.art.push(n);
   }
-  // Keep each author's named section intact even when its copy or illustration
-  // is missing. A timeline or a score graphic is not a substitute for a missing chart.
   if(x.k==='gotw'){
     const rush=groups.find(g=>g.title==='The pass rush'&&!g.art.length);
     const players=groups.find(g=>g!==rush&&g.art.length&&/players who can swing it|players to watch/i.test(g.title));
@@ -19689,15 +19759,15 @@ function sundayArticle(x,view){
       rush.copy=[];
     }
   }
-  const live=groups.filter(g=>g.copy.length||g.art.length);
+  const live=wireCompleteGroups(x,groups);
   if(!live.length)return view;
   target.replaceChildren();
   for(const g of live){
     const title=g.title||label(g.art[0])||x.tag||'The story';
     const section=node('section','sun-section'),copy=node('div','sun-copy'),art=node('div','sun-visual');
     // Keep a standalone figure's own caption. Never manufacture copy from the headline.
-    if(!g.copy.length){if(g.title)section.append(node('h4','sun-title',title));art.append(...g.art);section.append(art);target.append(section);continue}
-    if(!g.art.length){if(g.title)section.append(node('h4','sun-title',title));copy.append(...g.copy.flatMap(c=>sunSplitPara(c)));section.append(copy);target.append(section);continue}
+    if(!g.copy.length){section.append(node('h4','sun-title',title));art.append(...g.art);section.append(art);target.append(section);continue}
+    if(!g.art.length){section.append(node('h4','sun-title',title));copy.append(...g.copy.flatMap(c=>sunSplitPara(c)));section.append(copy);target.append(section);continue}
     for(const v of g.art){
       if(!v.matches('.studio-card')&&(label(v).toLowerCase()===title.toLowerCase()||(title==='The deal'&&label(v)==='The trade'))){
         const bar=v.querySelector(':scope > .fx-eb');
@@ -19957,6 +20027,224 @@ function wireHistAlumMark(p,g,o,old){
     ['fg',v('fg')>=4&&close||v('fg')>=5,v('fg')/4+(close?.27:0)]
   ].filter(([,ok])=>ok).sort((a,b)=>b[2]-a[2])[0];
 }
+// All values below are filed with the edition. Opening an old article must
+// never look up a current rating, depth chart, contract or request date.
+function wireAsk(p){
+  p.req=true;
+  p.wireAsk={y:G.year,w:G.phase==='regular'?G.week:0,team:p.tid,off:G.phase!=='regular'};
+}
+function wireContext(p){
+  const ask=p.req&&p.wireAsk?.team===p.tid&&p.wireAsk.y===G.year?p.wireAsk:null;
+  const at=ask?(ask.off?'the offseason':'the end of Week '+ask.w):'';
+  const award=(p.aw||[]).filter(a=>a.y<G.year&&AWARD_DEFS.some(d=>d[0]===a.k)).sort((a,b)=>b.y-a.y)[0];
+  const honor=award&&award.y>=G.year-2?award.y+' '+AWARD_DEFS.find(d=>d[0]===award.k)[1]:'';
+  const production=p.s?.gp>0?tr_line(p.s,p.pos,false):'';
+  const state=p.req?'Trade requested':p.sus?.g>0?'Suspended':p.inj?.wks>0?'Injured':
+    tradeBlockListed(p)?'On the trade block':p.yrs===1?'Contract year':starterIds(p.tid).includes(p.id)?'Starter':'Reserve';
+  return {id:p.id,tid:p.tid,n:fname(p),pos:p.pos,age:p.age,ovr:p.ovr,look:p.look?{...p.look}:null,
+    number:p.jnT===p.tid?p.jn:0,state,at,honor,production,ask:ask&&{...ask}};
+}
+function wireNineCard(title,html){return html?axCard(pressEsc(title),'',html,'wire9'):''}
+function wireNineRow(p,sub=''){
+  const tm=T(p.tid),e=pressEsc,link=!!anyP(p.id),tag=link?'button':'div';
+  const face=faceSVG({id:p.id,tid:p.tid,age:p.age,pos:p.pos,look:p.look,jn:p.number||0,champPortrait:true});
+  return '<'+tag+(link?' type="button" data-act="player" data-v="'+p.id+'"':'')+' class="w9row" style="--tc:'+fxCol(tm)+'"><span class="w9pic">'+face+'</span><span class="w9who">'+e(p.n)+'<small>'+e(tm.abbr+' · '+p.pos+(sub?' · '+sub:''))+'</small></span><span class="w9score">'+p.ovr+'<small>OVR</small></span></'+tag+'>';
+}
+function wireNineStats(rows){
+  return '<div class="w9stats">'+rows.map(([a,b])=>'<span>'+pressEsc(String(b))+'<small>'+pressEsc(a)+'</small></span>').join('')+'</div>';
+}
+function wireNineLine(k,v){return '<div class="w9line"><span>'+pressEsc(k)+'</span><b>'+pressEsc(String(v))+'</b></div>'}
+function wireNineNote(s){return s?'<div class="w9note">'+pressEsc(s)+'</div>':''}
+function wireMatchup(ps){
+  return wireNineCard(ps.length>1?'Players to watch':'Matchup spotlight',ps.map(p=>wireNineRow(p,p.state)+(p.honor||p.production?'<small>'+pressEsc(p.honor||p.production)+'</small>':'')).join(''));
+}
+function wireMatchCopy(p,opponent){
+  const name=fname(p),t=cn(T(p.tid)),role=posW(p.pos),ctx=wireContext(p);
+  if(p.req)return name+' asked '+t+' for a trade'+(ctx.at?(ctx.ask.off?' during ':' at ')+ctx.at:'')+'. His future is unsettled, but '+cn(opponent)+' still has to account for the '+p.ovr+'-rated '+role+'.';
+  const deal=(G.tx||[]).find(z=>z.k==='trade'&&z.y===G.year&&(z.a===p.tid?z.gb:z.b===p.tid?z.ga:null)?.pl.some(q=>q.id===p.id));
+  if(deal)return t+' acquired '+name+' from '+cn(T(deal.a===p.tid?deal.b:deal.a))+'. '+(opponent.id===(deal.a===p.tid?deal.b:deal.a)?'He now lines up against his former team.':'The '+role+' gives '+t+' a '+p.ovr+'-rated option against '+cn(opponent)+'.');
+  const prev=p.hist?.find(h=>h.y===G.year-1),k=p.pos==='RB'?'rY':'cY';
+  if(prev?.t===T(opponent.id).abbr&&!prev.tm&&prev.s?.gp>0)return name+' played '+plzW(prev.s.gp,'game')+' for '+cn(opponent)+' last year. Now the '+role+' faces his former team in '+possT(T(p.tid))+' colors.';
+  const line=prev?.s?.[k]>0?' after posting '+wireHistCount(prev.s[k],wireHistLabels[k])+' last season':'';
+  return name+(ctx.state==='On the trade block'?' is on the trade block but remains in the mix for '+t:ctx.state==='Contract year'?' enters the final year of his contract with '+t:' gives '+t+' '+an(p.ovr+'-rated')+' '+role)+line+'.';
+}
+function wireMarketSnapshot(p,t,fit,slots,starts,next,w,cost,sellerRoom){
+  const depth=roster(t.id).filter(q=>q.pos===p.pos&&q.yrs>0&&!out(q)).sort((a,b)=>b.ovr-a.ovr);
+  const row=q=>[fname(q),q.ovr,q.id];
+  const now=teamRatings(t.id).st1[p.pos].filter(q=>q.id>=0).map(row);
+  const m=wireContext(p),delta=m.ask?w-m.ask.w:null;
+  return {type:'market9',m,w,slots,starts,now,after:depth.filter(q=>q.id!==p.id).slice(0,slots).map(row),cost:moneyW(cost),
+    record:t.w+'–'+t.l,contract:p.yrs===1?'Final year':plzW(p.yrs,'year')+' left',deadline:DEADLINE,
+    since:m.ask?(m.ask.off?'Offseason':'After Week '+m.ask.w):p.req?'Date unconfirmed':'Listed',
+    elapsed:delta>0?plzW(delta,'week')+' into '+(m.ask.off?'the season':'the request'):'',
+    fit:fit?{tid:fit.q.id,weak:fit.weak.id>=0?wireContext(fit.weak):null,room:moneyW(fit.room),record:fit.q.w+'–'+fit.q.l}:null,
+    sellerRoom:wireMoney(sellerRoom),next:next?row(next):null};
+}
+function wireMarketCard(d,i){
+  const {m,fit}=d;
+  if(!i)return wireNineCard('Contract and timeline',wireNineRow(m,'Age '+m.age)+wireNineStats([['Cap hit',d.cost],['Contract',d.contract],[m.state,d.since],['Deadline','Week '+d.deadline]])+wireNineNote(d.elapsed));
+  if(i===1){
+    if(!fit)return wireNineCard('The salary hurdle',wireNineLine('Full cap hit',d.cost)+wireNineLine(T(m.tid).abbr+' cap room',d.sellerRoom)+wireNineNote('No winning club clears both the cap and depth requirements.'));
+    const q=fit.weak;
+    return wireNineCard('Hypothetical fit · '+T(fit.tid).abbr+' '+fit.record,'<div class="w9pair">'+wireNineRow(m,'Target')+(q?wireNineRow(q,'Starter'):'<div class="w9flag">Vacant starting spot</div>')+'</div>'+wireNineLine('Projected upgrade',q?'+'+(m.ovr-q.ovr)+' OVR':'Fills vacancy')+wireNineLine('Cap room after move',fit.room)+wireNineNote('Roster projection only. No talks reported.'));
+  }
+  const chart=rows=>Array.from({length:d.slots},(_,j)=>{const a=rows[j];const change=a&&(a[2]===m.id?'w9cut':!d.now.some(q=>q[2]===a[2])?'w9change':'');return wireNineLine(m.pos+' '+(j+1),a?a[0]+' · '+a[1]+' OVR':'Vacant').replace('<b>','<b class="'+(change||'')+'">')}).join('');
+  const drop=d.starts&&d.next&&m.ovr>d.next[1]?wireNineNote('−'+(m.ovr-d.next[1])+' OVR at the open spot'):'';
+  return wireNineCard(T(m.tid).abbr+' · Healthy starters','<div class="w9flag">Current lineup</div>'+chart(d.now)+'<div class="w9shift"><div class="w9flag">Projected by rating · picks only</div>'+chart(d.after)+'</div>'+drop+(!d.starts?wireNineNote(m.n+' is outside the starting group.'):''));
+}
+// Only retain participation evidence for new arrivals in the transaction week.
+// The engine counts a starter, an injured participant or a player in gs as playing.
+function wireArrivals(g){
+  const watch=[];
+  for(const tx of G.tx||[]){
+    if(tx.k!=='trade'||tx.y!==G.year||tx.ctx?.ph!=='regular'||tx.ctx.wk!==G.week+1)continue;
+    for(const [id,bundle] of [[tx.a,tx.gb],[tx.b,tx.ga]]){
+      if(id!==g.h&&id!==g.a)continue;
+      for(const q of bundle.pl){
+        const p=roster(id).find(v=>v.id===q.id);
+        if(p)watch.push([p,p.inj?.wks>0?'Out injured':p.sus?.g>0?'Suspended':'Did not play']);
+      }
+    }
+  }
+  return watch;
+}
+function wireReturnLine(g,id,q){
+  if(!g)return 'Awaiting debut';
+  const rec=g.wireApps?.[q.id],o=g.box?.find(b=>b[0]===q.id&&b[1]===+(id===g.h))?.[2];
+  if(!o&&!rec)return 'Appearance unconfirmed';
+  if(!o&&!rec.played)return rec.reason;
+  let line=o&&(perfLine(o,q.pos)||tr_line(o,q.pos,true));
+  if(!line&&o)line=o.c?plz(o.c,'catch','catches')+' for '+(o.cY||0)+' yards':o.car?plz(o.car,'carry','carries')+' · '+(o.rY||0)+' yards':o.tgt?plz(o.tgt,'target'):o.att?(o.cmp||0)+'/'+o.att+' passing':o.pn?plz(o.pn,'punt'):o.sa?plz(o.sa,'sack')+' allowed':o.xpa?(o.xpm||0)+'/'+o.xpa+' XP':o.pd?plz(o.pd,'pass defended','passes defended'):o.ff?plz(o.ff,'forced fumble'):'';
+  return (rec?.role?rec.role+' · ':'')+(line?'Debut · '+line:o&&Object.values(o).some(Boolean)?'Played · See box score':'Played · No recorded stats');
+}
+function wireTradeFile(x,C){
+  return [x.a,x.b].map(id=>{
+    const bundle=id===x.a?x.gb:x.ga;
+    const g=C.ph==='regular'&&x.y===G.year?G.sched[C.wk-1]?.find(g=>g.played&&(g.h===id||g.a===id)):null;
+    return {id,result:g?[g.id,C.wk,g.h===id?g.a:g.h,g.h===id?g.hs:g.as,g.h===id?g.as:g.hs]:null,
+      players:bundle.pl.map(q=>{const p=anyP(q.id);return {...q,tid:id,look:p?.look?{...p.look}:null,number:p?.jnT===id?p.jn:0,status:wireReturnLine(g,id,q)};}),
+      picks:(bundle.dp||[]).map(q=>q.lbl||q.y+' · Round '+q.rd)};
+  });
+}
+function wireReturns(sides){
+  const played=sides.find(s=>s.result);
+  const html=sides.map(s=>{
+    const t=T(s.id),r=s.result;
+    return '<div class="vz-dl" style="--tc:'+fxCol(t)+'"><div class="vz-hdr">'+vzClub(t,pressEsc(cn(t)))+
+      (r?'<span class="vz-n">'+(r[3]>r[4]?'1–0':r[3]<r[4]?'0–1':'0–0–1')+'<small>Record</small></span>':'')+'</div>'+
+      (r?wireFinal(r[0],r[1],s.id,r[2],r[3],r[4],'Week '+r[1]):'')+
+      s.players.map(q=>wireNineRow(q)+wireNineNote(q.status)).join('')+
+      s.picks.map(a=>wireNineLine('Draft pick',a)).join('')+
+      (!s.players.length&&!s.picks.length?wireNineNote('No players or picks received.'):'')+'</div>';
+  }).join('');
+  return axCard(played?'Since the trade · Week '+played.result[1]:'The return · Before kickoff','',html,'wire9 vz-dls');
+}
+function wireAlumCard(d,i){
+  const {m,tiles,game,history,metric,former}=d;
+  if(d.duel&&i===d.duel.index){
+    const q=d.duel;
+    return wireNineCard('Same game · '+metric,'<div class="w9pair">'+wireNineRow(m,T(m.tid).abbr===q.away?'Away':'Home')+wireNineRow(q.p,T(q.p.tid).abbr===q.away?'Away':'Home')+'</div>'+wireNineStats(q.lines));
+  }
+  if(!i)return wireNineCard('Game line · '+game,wireNineRow(m)+wireNineStats(tiles));
+  const rows=i===1?history:d.later;
+  const max=Math.max(1,...rows.map(r=>r[2]));
+  const html=rows.map(([yr,id,n,gp])=>'<div class="w9line" style="--tc:'+fxCol(T(id))+'"><b class="w9yr">'+yr+'</b>'+badge(T(id),'sm')+'<span class="w9bar"><i style="width:'+100*n/max+'%"></i></span><b class="w9val">'+n.toLocaleString('en-US')+(gp?'<small>'+gp+' GP</small>':'')+'</b></div>').join('');
+  return wireNineCard((i===1?T(former).abbr+' · ':'After '+T(former).abbr+' · ')+metric,html+(i===2?wireNineNote('Current season through Week '+d.w):''));
+}
+function wireNineFeature(d,i){
+  return d.type==='market9'?wireMarketCard(d,i):wireAlumCard(d,i);
+}
+// Match the scope of the filed issue, including during archive playback.
+function wireAfterGame(x,g){
+  if(!g||!wireGameReady(g)||x.y!==G.year||!G.sched?.[x.wk-1]?.some(z=>z.id===g.id))return '';
+  const games=G.sched.slice(0,x.wk).flat().filter(z=>z.played);
+  return wireNineCard('Through Week '+x.wk,[g.w,g.w===g.a?g.h:g.a].map(id=>{
+    const list=games.filter(z=>z.a===id||z.h===id),wins=list.filter(z=>z.w===id).length;
+    const net=list.reduce((n,z)=>n+(z.a===id?z.as-z.hs:z.hs-z.as),0);
+    return '<div class="w9line">'+badge(T(id),'sm')+'<b>'+pressEsc(T(id).abbr)+'</b><b>'+wins+'–'+(list.length-wins)+'</b><span>'+(net>0?'+':'')+net+' point differential</span></div>';
+  }).join(''));
+}
+function wirePayroll(p,t,amt,rank){
+  const peers=roster(t.id).filter(q=>q.id!==p.id&&q.pos===p.pos&&q.yrs>0);
+  return [['Annual salary',moneyW(amt)],['Team salary rank','#'+(rank+1)],['Other '+p.pos+' contracts',String(peers.length)],['Combined per year',moneyW(peers.reduce((s,q)=>s+q.salary,0))]];
+}
+// Keep the article's reading order. When the illustration is unavailable,
+// consolidate related beats, retaining every paragraph and attribution.
+function wireCompleteGroups(x,groups){
+  const seen=new Set();
+  for(const g of groups){
+    g.art=g.art.filter(a=>{
+      const key=a.textContent.trim().replace(/\s+/g,' ');
+      if(a.matches('.fx-card')&&a.children.length===1&&a.firstElementChild?.matches('.fx-eb'))return false;
+      if(!key)return !!a.querySelector('svg,img');
+      if(seen.has(key))return false;
+      seen.add(key);return true;
+    });
+  }
+  const live=groups.filter(g=>g.copy.length||g.art.length);
+  if(!live.length)return live;
+  const prose=g=>g.copy.some(p=>p.matches('p')&&p.textContent.trim());
+  if(!live.some(g=>g.art.length)&&x.facts?.length){
+    const fields=x.facts.filter(r=>r?.[0]&&r[1]!=null&&String(r[1]).trim());
+    if(fields.length){
+      const el=document.createElement('template');
+      el.innerHTML=wireNineCard(x.tag+' · At filing',wireNineStats(fields));
+      live[0].art.push(el.content.firstElementChild);
+    }
+  }
+  for(let i=0;i<live.length&&live.length>1;){
+    const g=live[i];
+    if(prose(g)&&g.art.length){i++;continue}
+    const prev=live[i-1],next=live[i+1];
+    const other=(!prev||next&&(!prose(g)&&!next.art.length||!g.art.length&&!prose(next)))?next:prev;
+    if(!other){i++;continue}
+    if(other===prev){
+      other.copy.push(...g.copy);other.art.push(...g.art);
+      if(!other.title)other.title=g.title;
+    }else{
+      other.copy.unshift(...g.copy);other.art.unshift(...g.art);
+      if(g.title&&prose(g))other.title=g.title;
+    }
+    live.splice(i,1);i=Math.max(0,i-1);
+  }
+  return live;
+}
+function wireRequestRead(x){
+  const m=x.desk?.market;
+  if(!m)return '';
+  const pair=m.weak?'<div class="w9pair">'+wireNineRow(m.p,'Target')+wireNineRow(m.weak,'Starter')+'</div>':wireNineRow(m.p);
+  return wireNineCard('Hypothetical fit · '+T(m.tid).abbr,pair+wireNineLine('Cap room after move',m.room)+wireNineLine('Deadline','Week '+m.deadline));
+}
+function wireQuarterCard(v){
+  if(!v)return '';
+  if(v.split)return wireNineCard('Results by margin',wireNineStats(v.split));
+  if(v.picks)return wireNineCard('Defensive interceptions',wireNineStats(v.picks));
+  const [a,b]=v.periods||[];
+  if(!a||!b||a.length!==b.length)return '';
+  return wireNineCard('Points by period',wireNineLine('Period',v.clubs.join('  /  '))+a.map((n,i)=>wireNineLine(i<4?'Q'+(i+1):'OT',n+'  /  '+b[i])).join(''));
+}
+function wireFiledContext(x){
+  const F=x.fx,ids=[F.a,F.h],copy=x.body;
+  if(!copy||!x.lay)return x;
+  // Do this once, while assembling the edition, never on playback.
+  const people=ids.flatMap(id=>roster(id)).filter(q=>q.req&&(copy.some(t=>t.includes(fname(q)))||x.dek?.includes(fname(q))));
+  for(const q of people){
+    if(F.matchup?.some(p=>p.id===q.id))continue;
+    const at=copy.findIndex(t=>t.includes(fname(q)));
+    if(at<0||/trade request|asked .+ for a trade|requested a trade/.test(copy[at]))continue;
+    const ctx=wireContext(q);
+    copy[at]+=' '+q.l+' has a trade request pending'+(ctx.at?' since '+ctx.at:'')+'.';
+  }
+  return x;
+}
+function wireTradeNeeds(x){
+  const list=x.desk?.needs||[];
+  return wireNineCard('At the time of the deal',list.map(([id,n,pos,rating,peer,ready])=>{
+    const value=peer&&ready?'Prior cutoff · '+peer[0]+' ('+peer[1]+')':!ready?'Unavailable at filing':'Open starting spot';
+    return '<div class="w9flag">'+pressEsc(T(id).abbr+' · '+pos)+'</div>'+wireNineLine(n,rating+' OVR')+'<small>'+pressEsc(value)+'</small>';
+  }).join(''));
+}
+
 function wireHistAlumni(games,players,seen,home,y,w){
   const u=home.id;let best;
   for(const g of games){
@@ -19975,7 +20263,7 @@ function wireHistAlumni(games,players,seen,home,y,w){
         z.k==='release'?z.tid===u&&z.pid===p.id:
         z.k==='trade'&&(z.a===u?z.ga:z.b===u?z.gb:null)?.pl?.some(q=>q.id===p.id)))
         .sort((a,b)=>b.y-a.y||b.id-a.id)[0];
-      if(!past.length&&!tx)continue;
+      if(!past.some(h=>wireHistClub(h,home)?.[mark[0]]>0))continue;
       const [key,,power]=mark,s=power+(opp.id===u&&past.length?.65:0)+(past.length>=3?.17:0)+(g.w===tid?.13:0);
       if(!best||s>best.s)best={p,g,t,opp,o,past,tx,key,s};
     }
@@ -19992,8 +20280,6 @@ function wireHistAlumni(games,players,seen,home,y,w){
     key==='dI'?n+(v(key)>1?' picks off '+v(key)+' passes':' picks off a pass')+' '+(old?'against '+former:'for '+club):
     key==='tk'?n+' makes '+v(key)+' tackles for '+club:n+' kicks '+v(key)+' field goals for '+club;
   const label=club+' '+(win?'won':'lost')+' '+final;
-  const dec=club+' '+(win?'beat':'lost to')+' '+vs+' '+final+(g.ot?' in overtime.':'.')+' '+
-    (past.length?'He previously played for '+former+'.':former+' '+(tx.k==='release'?'released':'traded')+' him.');
   const compact=(past.length?'Ex-'+former+' '+p.pos:former+' '+(tx.k==='release'?'release':'trade'))+' · '+label+'.';
   const paired=key==='pY'?['Completions / attempts',v('cmp')&&v('att')>=v('cmp')?v('cmp')+'/'+v('att'):null]:
     key==='rY'?['Carries',v('car')||null]:key==='cY'?['Catches',v('c')||null]:
@@ -20017,16 +20303,9 @@ function wireHistAlumni(games,players,seen,home,y,w){
   }
   const latest=past.at(-1),first=past[0],recentMove=tx&&(!latest||tx.y>=latest.y),
     peak=past.map(h=>({y:h.y,v:wireHistClub(h,home)?.[key],gp:wireHistClub(h,home)?.gp})).filter(h=>wireHistN(h.v)&&h.v>0).sort((a,b)=>b.v-a.v||b.y-a.y)[0],
-    seasons=past.length,tenure=seasons===1?String(first.y):seasons?first.y+'–'+latest.y:'',
+    seasons=past.length,
     previous=peak?nameStat(key,peak.v):null,now=nameStat(key,v(key)),otherClub=recentMove&&tx.k==='trade'?T(tx.a===u?tx.b:tx.a):null;
   const departure=recentMove?former+' '+(tx.k==='release'?'released '+fn:'traded '+fn+(otherClub?' to '+cn(otherClub):''))+' in '+tx.y+'.':'';
-  const hist=peak?fn+' had '+previous+' for '+former+' in '+peak.y+(peak.gp>0?' across '+wireHistCount(peak.gp,'regular-season game'):'')+'.':
-    seasons?fn+' appeared for '+former+' in '+(seasons===1?tenure:wireHistCount(seasons,'season')+' between '+first.y+' and '+latest.y)+'.':departure;
-  const angle=old?n+' faces his old club'+(key==='dI'?' and picks off '+(v(key)>1?v(key)+' passes':'a pass'):''):
-    peak&&peak.v<v(key)?n+' tops his '+home.abbr+' season total in one game':head;
-  const dek=(old?'The opponent this time was '+former+'. ':peak?'Before '+club+', '+n+' had '+previous+' for '+former+' in '+peak.y+'. ':'')+
-    (old?club+' '+(win?'won':'lost')+' '+final+'.':!peak?departure||fn+' previously played for '+former+'.':'');
-  const outcome=club+' '+(win?'beat':'lost to')+' '+vs+' '+final+(g.ot?' in overtime.':'.');
   const current=key==='fg'||!v(key)?play:play.startsWith('He also')?fn+' posted '+now+'. '+play:
     play.startsWith('He went')?fn+' threw for '+now.replace(' passing yards',' yards')+'. '+play:
     fn+' finished with '+now+'. '+play;
@@ -20034,11 +20313,48 @@ function wireHistAlumni(games,players,seen,home,y,w){
   const seasonNow=hereGames.filter(z=>Array.isArray(z.box)).reduce((acc,z)=>{
     const rows=z.box.filter(b=>b[0]===p.id&&b[1]===+(z.h===t.id));if(rows.length===1){const val=rows[0][2]?.[key];if(val!=null&&!wireHistN(val))return {...acc,ok:false};acc.n++;acc.v+=val||0;}return acc;},{n:0,v:0,ok:hereGames.length===w&&hereGames.every(z=>Array.isArray(z.box))});
   const follow=seasonNow.ok&&seasonNow.n>=3&&seasonNow.v>v(key)&&2*v(key)>=seasonNow.v?' That single game accounts for '+Math.round(v(key)/seasonNow.v*100)+'% of his '+wireHistLabels[key]+' for '+club+' so far this season.':'';
-  const second=recentMove&&departure!==hist?departure:seasons>1?former+' used him in '+wireHistCount(seasons,'season')+' between '+first.y+' and '+latest.y+'.':'';
-  const background=peak&&!second&&!old?null:[old?'Before the reunion':recentMove?'How he left '+home.abbr:'His years with '+home.abbr,second||(peak?hist:departure||hist)];
-  const sections=[[old?'The return game':club+' · Week '+w,outcome+' '+(angle===head&&play?play.replace(/^He also had /,p.l+' added ').replace(/^He went /,p.l+' went ').replace(/^He did it /,p.l+' did it '):current)+follow],...(background&&background[1]?[background]:[])];
-  return {p,tid:t.id,score:74+s*6,h:angle,dek:dek.trim(),compact:old?'Against '+home.abbr+' · '+label:peak?home.abbr+' in '+peak.y+': '+previous:compact,title:'The club file',sections,tiles,
-    dossier:{file:{type:'alumni',rows:[...(peak?[[home.id,String(peak.y)+' season',previous+(peak.gp>0?' / '+peak.gp+' games':'')]]:[]),[t.id,seasonNow.ok&&seasonNow.n>=2?'Through Week '+w:'Week '+w,seasonNow.ok&&seasonNow.n>=2?nameStat(key,seasonNow.v)+(gpHere?' / '+wireHistCount(gpHere,'game'):''):now]]}}};
+  // Keep single-club splits only. A whole season on two clubs would inflate the old team's numbers.
+  const history=past.map(h=>{const o=wireHistClub(h,home);return [h.y,u,o[key],o.gp]}).filter(r=>wireHistN(r[2]));
+  if(!history.length||!peak)return null;
+  const total=history.reduce((n,r)=>n+r[2],0),metric=wireHistLabels[key];
+  const scores=v('rT')+v('cT'),multi=old&&scores>=2&&['rY','cY'].includes(key);
+  const headline=multi?n+' scores '+(scores===2?'twice':scores+' touchdowns')+' against '+former:
+    old?(key==='pY'&&v('pT')>=2?n+' throws '+td('pT')+' against '+former:
+    n+' posts '+now+' against '+former):peak.v<v(key)?n+' tops his best '+home.abbr+' season in one game':head;
+  const lede=old?'After '+plzW(seasons,'season')+' with '+former+', '+fn+' faced his old club '+venue+'. '+club+' '+(win?'won ':'lost ')+final+(g.ot?' in overtime.':'.'):
+    fn+' once played for '+former+'. '+(win?'This time he helped '+club+' beat '+vs:club+' lost to '+vs)+' '+final+'.';
+  const rushing=key==='rY'&&v('car');
+  const action=rushing?fn+' ran for '+v('rY')+' yards on '+plz(v('car'),'carry','carries')+'. '+(v('rT')?'He scored '+td('rT')+' and averaged ':'He averaged ')+(v('rY')/v('car')).toFixed(1)+' yards per carry.':current;
+  const margin=win&&multi&&scores*6>pf-pa?' His touchdowns alone were worth more than the final '+(pf-pa)+'-point margin.':'';
+  const sections=[[old?'A familiar opponent':club+' · Week '+w,action+margin+follow]];
+  const drafted=p.org?.t==='d'&&p.org.tid===u&&p.org.y<=first.y&&Number.isInteger(p.org.pk)&&p.org.pk>0;
+  const origin=drafted?former+' selected '+n+' with the No. '+p.org.pk+' pick in '+p.org.y+'. ':'';
+  const recognition=(p.aw||[]).filter(a=>past.some(h=>h.y===a.y&&h.t===home.abbr&&!h.tm)).map(a=>{const award=AWARD_DEFS.find(d=>d[0]===a.k);return award?a.y+' '+award[1]:''}).filter(Boolean);
+  const tenureText=seasons===1?n+' recorded '+previous+' in '+peak.y+(peak.gp?' across '+wireHistCount(peak.gp,'game'):'')+'.':n+' played '+plzW(seasons,'season')+' for '+former+' between '+first.y+' and '+latest.y+'.';
+  const sum=seasons===1?'':history.length===seasons?' He finished with '+nameStat(key,total)+' over that stretch. His best year was '+peak.y+', when he put up '+previous+'.':' He recorded '+previous+' for the club in '+peak.y+'.';
+  sections.push(['His '+former+' years',origin+tenureText+sum+(recognition.length?' His honors there included the '+recognition.at(-1)+' award.':'')+(departure?' '+departure:'')]);
+  const later=(p.hist||[]).filter(h=>h.y>latest.y&&h.y<y&&!h.tm&&h.s?.gp>0&&wireHistN(h.s[key])).map(h=>[h.y,G.teams.find(t=>t.abbr===h.t)?.id,h.s[key],h.s.gp]).filter(r=>r[1]!=null).sort((a,b)=>a[0]-b[0]);
+  if(gpHere&&seasonNow.ok&&seasonNow.v>=v(key)&&gpHere>1){
+    later.push([y,t.id,seasonNow.v,gpHere]);
+    const pace=peak.gp&&gpHere>=3?' He is averaging '+(seasonNow.v/gpHere).toFixed(1)+' '+metric+' per game, compared with '+(peak.v/peak.gp).toFixed(1)+' in '+peak.y+' with '+former+'.':'';
+    const path=[...new Set(later.slice(0,-1).map(r=>r[1]).filter(id=>id!==t.id))];
+    sections.push(['Life after '+former,(path.length?'His stops since leaving include '+andList(path.map(id=>cn(T(id))))+'. ':'')+n+' has '+nameStat(key,seasonNow.v)+' in '+wireHistCount(gpHere,'game')+' for '+club+' this season.'+pace]);
+  }
+  let duel=null;
+  if(old&&['rY','cY','pY'].includes(key)){
+    const peers=g.box.filter(([id,side,line])=>g.box.filter(r=>r[0]===id).length===1&&side===+(u===g.h)&&players.get(id)?.pos===p.pos&&players.get(id)?.tid===u&&wireHistN(line?.[key])&&line[key]>0).sort((a,b)=>b[2][key]-a[2][key]);
+    if(peers.length){
+      const [id,,o2]=peers[0],q=players.get(id),diff=v(key)-o2[key];
+      if(Math.abs(diff)>=20){
+        duel={index:sections.length,p:wireContext(q),away:T(g.a).abbr,lines:[[t.abbr+' · '+p.l,v(key)],[home.abbr+' · '+q.l,o2[key]]]};
+        sections.push(['Across the field',fname(q)+' led '+possT(home)+' '+posWs(p.pos)+' with '+nameStat(key,o2[key])+'. '+n+' finished '+Math.abs(diff)+' yards '+(diff>0?'ahead of':'behind')+' him.']);
+      }
+    }
+  }
+  if(rushing)tiles.push(['Yards per carry',(v('rY')/v('car')).toFixed(1)]);
+  return {p,tid:t.id,score:(old?99:74)+s*6,h:headline,dek:lede,compact:old?'Against '+home.abbr+' · '+label:compact,title:'Game line',sections,tiles,
+   dossier:{file:{type:'alum9',duel,m:wireContext(p),former:u,w,tiles,metric,game:t.abbr+' '+pf+'–'+pa+' '+opp.abbr,history,later}}};
+
 }
 function wireHistGame(e,u){
   if(!Array.isArray(e))return null;
@@ -20222,7 +20538,7 @@ function wireBrief(games,stories,players){
           ['Grading the preseason pick',`The published preseason call was ${projection}. ${after}`],
           [close?'The one-score games':'Where the points went',close||`${home.abbr} scored ${home.pf} and allowed ${home.pa} through Week ${w}. None of those games finished within eight points.`]],
           y+' · '+home.abbr,null,{compactH:home.abbr+(won?' beats our forecast':' misses our forecast'),compactD:`Pick ${projection} · ${left?'Now':'Final'} ${now}`,
-            ledger:{kind:'season',complete:!left,clubs:['Wins','Losses'],forecast:[projWin,projLoss],actual:[home.w,home.l]}});
+            detail:{split:close?[['One-score games',score(wins,tight.length-wins)],['Other games',score(home.w-wins,home.l-tight.length+wins)]]:[['Points scored',home.pf],['Points allowed',home.pa]]},ledger:{kind:'season',complete:!left,clubs:['Wins','Losses'],forecast:[projWin,projLoss],actual:[home.w,home.l]}});
       }
     }
     const issue=w===1?G.gotw?.s1:G.recaps?.at(-2)?.stories.find(s=>s.k==='gotw'&&s.wk===w);
@@ -20257,7 +20573,7 @@ function wireBrief(games,stories,players){
           head,deck,[g.a,g.h],null,[[exact||near?'Credit where it’s due':'Our read, revisited',grade],...(turn?[[turn.head,turn.body]]:[])],
           'The filed pick · Week '+w,null,{compactH:exact?W.abbr+' '+actual+': exact pick':near?W.abbr+': nearly on the nose':miss?'We backed '+pred.abbr+' over '+W.abbr:W.abbr+' by '+margin+', not '+call,
             compactD:exact?'Both totals matched.':near?'Winner right · within two total points':miss?'Final: '+W.abbr+' '+actual:turn?.k==='fourth'?'A different game in the fourth.':'Final: '+W.abbr+' '+actual,
-            ledger:{kind:'game',issue:1,clubs:[away.abbr,host.abbr],forecast:[a,h],actual:[g.as,g.hs]}});
+            detail:turn?.k==='picks'?{picks:[away,host].map((t,i)=>[t.abbr,g.box.filter(b=>b[1]===i).reduce((n,b)=>n+(b[2]?.dI||0),0)])}:{clubs:[away.abbr,host.abbr],periods:g.lines?.map(a=>a.slice())},ledger:{kind:'game',issue:1,clubs:[away.abbr,host.abbr],forecast:[a,h],actual:[g.as,g.hs]}});
       }
     }
   }
@@ -20268,8 +20584,9 @@ function wireBrief(games,stories,players){
       const t=T(p.tid),n=fname(p),pos=posW(p.pos),rec=score(t.w,t.l);
       const {next,slots,starts,cost,sellerRoom,expiring,remaining,rk,fit}=wireRumorContext(p,t,w,previous);
       const qualification='No talks reported.',moment=remaining===1?'Deadline next week.':expiring?'Contract expires this season.':p.yrs+' seasons left on his deal.';
-      const headline=p.req?n+' asks out of '+cn(t):expiring?t.abbr+' puts '+n+' on the block in a contract year':starts&&next&&p.ovr-next.ovr>=9?t.abbr+' lists '+n+' with no equal behind him':t.abbr+' puts '+n+' on the trade block';
-      const confirmed=p.req?'The '+pos+' has requested a trade.':'The '+pos+' is on the public trade block; no player request is active.';
+      const market=wireMarketSnapshot(p,t,fit,slots,starts,next,w,cost,sellerRoom);
+      const headline=p.req?(remaining===1?'One week left for '+t.abbr+' to move '+n:n+' is still with '+cn(t)+' after asking out'):n+' is on the block'+(expiring?' in a contract year':' in '+cn(t));
+      const confirmed=p.req?n+' asked for a trade'+(market.m.at?(market.m.ask.off?' during ':' at ')+market.m.at:'')+'. '+(market.m.ask?.off?'Through '+plzW(w,'game')+', he remains on the roster.':'The request remains open.'):'The '+pos+' is on the public trade block; no player request is active.';
       const control=expiring?'This is his last season under contract. Keeping him means passing up a chance to get something back before that deal expires.':
         t.abbr+' still controls him for '+plzW(p.yrs-1,'season')+' after this one. There is no expiring deal forcing its hand.';
       const costOfMove=!starts?'He is outside the healthy starting group by rating. A deal would thin the depth chart without opening a starting job.':
@@ -20282,8 +20599,20 @@ function wireBrief(games,stories,players){
         [p.req?'The request':'On the record',confirmed+' '+t.abbr+' is '+rec+'. '+control],
         [fit?'One plausible landing spot':'Who could take the contract?',fitRead+(barrier?' '+barrier:'')],
         [why,costOfMove]],
-        'Contract and cap',null,{compactH:p.req?p.l+' requests a trade':p.l+' on '+t.abbr+'’s block',compactD:qualification+' '+(fit?fit.q.abbr+': paper fit.':moment),fitTid:fit?.q.id,
-          file:{type:'market',rows:[[t.id,'Current cap hit',moneyW(cost)],[fit?.q.id??t.id,fit?'Room if acquired':'Seller’s room at filing',fit?moneyW(fit.room):wireMoney(sellerRoom)]],note:(p.yrs===1?'Final contract year':p.yrs+' years including this season')+' · Deadline: Week '+DEADLINE}});
+        'Contract and cap',null,{compactH:p.req?p.l+' still wants a move':p.l+' on '+t.abbr+'’s block',compactD:qualification+' '+(fit?fit.q.abbr+': paper fit.':moment),fitTid:fit?.q.id,
+          file:market});
+    }
+  }
+  if(w===DEADLINE){
+    const prior=previous.filter(s=>s.k==='mill'&&s.brief?.file?.m?.state==='Trade requested').reverse().find(s=>{
+      const p=players.get(s.pid);return p?.req&&p.tid===s.ptid&&!stories.some(z=>z.pid===s.pid);
+    });
+    if(prior){
+      const p=players.get(prior.pid),t=T(p.tid),name=fname(p),mark=prior.brief.file;
+      offer(88,'mill','Rumor Mill',name+' stays in '+cn(t)+' as the deadline passes',
+        'The regular-season trade window has closed. '+p.l+' remains under contract with '+cn(t)+'.',[t.id],p,
+        [['After the deadline','When the Wire examined '+possN(p.l)+' options in Week '+prior.wk+', '+t.abbr+' was '+mark.record+'. The club is now '+score(t.w,t.l)+'. '+(p.yrs===1?'His contract expires after this season.':'His deal runs for '+plzW(p.yrs-1,'more season')+' after this one.')]],
+        'Deadline file',[['Week '+prior.wk,mark.record],['Week '+w,score(t.w,t.l)],['Current cap hit',moneyW(contractCapHit(p))],['Contract',plzW(p.yrs,'season')]],{compactH:p.l+' stays put',compactD:'The deadline has passed.'});
     }
   }
   if(room('alumni')){
@@ -21056,15 +21385,15 @@ function startOffseason(){
   for(let i=0;i<3;i++)randomSuspensions(.7);
   try{cached(()=>relTick('off'));}catch(e){softErr('relTick',e);}   /* the season's last word on morale (a title run, a missed postseason) lands before talks open */
   {const sm=strengthMap();G.teams.forEach(t=>roster(t.id).filter(p=>p.yrs<=0).forEach(p=>negInit(p,t.id,sm)));}
-  {const sm=strengthMap();G.players.forEach(p=>{delete p.req;});
+  {const sm=strengthMap();G.players.forEach(p=>{delete p.req;delete p.wireAsk;});
     const umd=p=>p.tid===G.user?moraleEnd(p):0;
     G.players.filter(p=>p.tid!=null&&p.yrs<=0&&p.neg&&(p.tid===G.user||p.ovr>=75)).forEach(p=>{const md=umd(p),base=.1+(sm[p.tid]<.4?.18:0);if(p.tid===G.user?md<=MOR_BAD:R()<base){   /* your players: only morale decides who walks */p.neg.leave=true;p.neg.walk=true;
       if(p.tid===G.user)addNews(`${p.pos} ${fname(p)} wants a change of scenery and will not re-sign.`);}});
-    G.players.filter(p=>p.tid!=null&&p.tid!==G.user&&p.yrs>0&&p.ovr>=78&&!p.req).forEach(p=>{if(R()<.03+(sm[p.tid]<.4?.06:0)){p.req=true;
+    G.players.filter(p=>p.tid!=null&&p.tid!==G.user&&p.yrs>0&&p.ovr>=78&&!p.req).forEach(p=>{if(R()<.03+(sm[p.tid]<.4?.06:0)){wireAsk(p);
       addNews(`${p.pos} ${fname(p)} (${T(p.tid).abbr}) has requested a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:p.id,tid:p.tid});
       }});
     /* your own unhappiest star under contract may ask you for a trade */
-    if(G.user>=0)roster(G.user).filter(p=>p.yrs>0&&p.ovr>=78&&!p.req&&umd(p)<=MOR_BAD).sort((a,b)=>umd(a)-umd(b)).slice(0,1).forEach(p=>{if(R()<.6){p.req=true;
+    if(G.user>=0)roster(G.user).filter(p=>p.yrs>0&&p.ovr>=78&&!p.req&&umd(p)<=MOR_BAD).sort((a,b)=>umd(a)-umd(b)).slice(0,1).forEach(p=>{if(R()<.6){wireAsk(p);
       addNews(`${p.pos} ${fname(p)} is unhappy and has asked you for a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:p.id,tid:p.tid});}});}
   {let n=0;G.teams.forEach(t=>{if(t.id===G.user||n>=2)return;const rm=capRoom(t.id);if(rm<-1&&gsk(t.id,'cap')<-.25){n++;(G.wkEv=G.wkEv||[]).push({k:'captrouble',tid:t.id,room:rm});}});}
   G.teams.forEach(t=>{if(t.id!==G.user&&!(G.away&&(G.away.hold||[]).includes(t.id))&&!jobHeld(t.id)){if(ECO.opt)aiOption(t.id);aiCapCleanup(t.id);aiResign(t.id);try{aiExtend(t.id);}catch(e){softErr('aiExtend',e);}}});   /* a team waiting on your answer leaves its expiring deals for its next GM */
@@ -21234,7 +21563,7 @@ function aiCapCleanup(tid){
 }
 function toFA(p,mult){
   if(G.phase==='fa'&&G.fae?.stage==='offer')_faF.clear();
-  delete p.req;delete p.opt;if(p.tid===G.user)(G.relEv=G.relEv||[]).push({k:'gone',pid:p.id,how:p.yrs>0?'cut':'fa'});{const sch=deadSched(p);if(sch.length)(G.dead=G.dead||[]).push(...sch.map(d=>({tid:p.tid,pid:p.id,n:fname(p),pos:p.pos,...d})));}if(p.neg&&p.neg.leave&&p.tid===G.user)p.spurn=1;delete p.neg;p.tid=null;p.yrs=0;p.ask=r2(Math.max(.75,askSalary(p)*(mult||1)));p.askY=contractYears(p);}
+  delete p.req;delete p.wireAsk;delete p.opt;if(p.tid===G.user)(G.relEv=G.relEv||[]).push({k:'gone',pid:p.id,how:p.yrs>0?'cut':'fa'});{const sch=deadSched(p);if(sch.length)(G.dead=G.dead||[]).push(...sch.map(d=>({tid:p.tid,pid:p.id,n:fname(p),pos:p.pos,...d})));}if(p.neg&&p.neg.leave&&p.tid===G.user)p.spurn=1;delete p.neg;p.tid=null;p.yrs=0;p.ask=r2(Math.max(.75,askSalary(p)*(mult||1)));p.askY=contractYears(p);}
 
 /* Public development projection, shared by player profiles and CPU decisions. */
 function developmentEstimate(p){
@@ -22137,7 +22466,7 @@ function startFA(){
   G.phase='fa';initCoins();ensurePicks();
   /* stars who want out are shopped, never simply cut: their teams take the best offer they can find, and anyone left stays on the trade block */
   try{const sm=strengthMap(),cands=shuffle(G.players.filter(p=>p.tid!=null&&p.tid!==G.user&&p.yrs>0&&p.ovr>=80&&p.age>=26&&!out(p)&&!tradedNow(p)&&(p.req||sm[p.tid]<.45))).sort((a,b)=>(b.req?1:0)-(a.req?1:0)).slice(0,4);
-    cands.forEach(p=>{if(!p.req){p.req=true;addNews(`${p.pos} ${fname(p)} (${T(p.tid).abbr}) has requested a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:p.id,tid:p.tid});}shopPlayer(p);});}catch(e){softErr('startFA',e);}
+    cands.forEach(p=>{if(!p.req){wireAsk(p);addNews(`${p.pos} ${fname(p)} (${T(p.tid).abbr}) has requested a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:p.id,tid:p.tid});}shopPlayer(p);});}catch(e){softErr('startFA',e);}
   aiTradeTick(10);refreshOffers();
   G.fae={stage:'offer',offers:[],results:null,str:strengthMap(),pre:Object.fromEntries(G.teams.map(t=>[t.id,teamRatings(t.id).ovr]))};_faF=new Map();
   (G.wkEv=G.wkEv||[]).push({k:'fapreview'});
@@ -22487,7 +22816,7 @@ function wireReleaseStory(e,t){
     'Immediately after the release, '+C+' had '+(e.count===0?'no healthy '+pos:plzW(e.count,'healthy '+pos,'healthy '+posWs(e.pos)))+' under contract for '+plzW(need,'starting spot')+'.';
   return mkStory({k:'release',tag:'Free agency',s:46+Math.max(0,e.ovr-74)*1.9+(e.wasKey?5:0)+(t.id===G.user?20:0),
     h:C+' '+vb(t,'releases','release')+' '+e.n,dek:e.wasKey?'The cut changes the depth chart at '+e.pos+'.':'A '+e.ovr+'-rated '+pos+' came off the roster.',
-    body:[['lead',e.text],['fit',depth]],nrHeads:{lead:'The release',fit:'Who remained at '+e.pos},facts:[['Former team',t.abbr],['Position',e.pos],['At release',e.ovr+' OVR']],tids:[t.id],ptid:t.id,tx:e.tx,pid:e.pid,act:null});
+    desk:{cut:[['Released',e.n],['Rating',e.ovr+' OVR'],['Healthy '+e.pos,e.count],['Starting spots',need]]},body:[['lead',e.text],['fit',depth]],nrHeads:{lead:'The release',fit:'Who remained at '+e.pos},facts:[['Former team',t.abbr],['Position',e.pos],['At release',e.ovr+' OVR']],tids:[t.id],ptid:t.id,tx:e.tx,pid:e.pid,act:null});
 }
 // Auction bids start at asking price. After the auction, actual street contracts can clear below market.
 function wireStreetBargain(p,tid,amt,yrs){
@@ -22575,7 +22904,7 @@ function transferTradeBundle(side,from,to){
     p.trY=trSeason();
     if(from===G.user)(G.relEv=G.relEv||[]).push({k:'gone',pid:p.id,how:'trade'});
     p.tid=to;
-    delete p.req;
+    delete p.req;delete p.wireAsk;
   }
   for(const pick of side.dp)pick.own=to;
 }
@@ -23269,7 +23598,7 @@ function relTick(stage){
   if(!live)return;
   /* before the deadline, a star who is miserable may ask out (one at a time) */
   if(G.week>=5&&G.week<DEADLINE-1&&!ros.some(p=>p.req)&&r()<.22){const c=ros.filter(p=>p.yrs>0&&p.ovr>=78&&!['K','P'].includes(p.pos)&&!out(p)&&!tradedNow(p)).map(p=>({p,m:moraleOf(p)})).filter(x=>x.m<=MOR_BAD).sort((a,b)=>a.m-b.m)[0];
-    if(c){c.p.req=true;addNews(`${c.p.pos} ${fname(c.p)} is unhappy and has asked you for a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:c.p.id,tid:G.user});}}
+    if(c){wireAsk(c.p);addNews(`${c.p.pos} ${fname(c.p)} is unhappy and has asked you for a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:c.p.id,tid:G.user});}}
   /* now and then, two players in the same room stop getting along */
   if(G.week<=G.sched.length-2&&r()<.05&&G.rift.length<2){const pool=ros.filter(p=>!['K','P'].includes(p.pos)&&p.ovr>=60),a=pool[Math.floor(r()*pool.length)];
     const b=a&&pool.filter(q=>q!==a&&unitOf(q.pos).some(u=>unitOf(a.pos).includes(u))&&!G.rift.some(x=>[x.a,x.b].includes(q.id)||[x.a,x.b].includes(a.id)))[0];if(b)G.rift.push({a:a.id,b:b.id,t:now});}}
@@ -24329,7 +24658,7 @@ function wireOffLineup(pool,feature){
   const grades=feature?.k==='draftgrades'?feature:null;
   const moves=new Set((grades?.fx?.tr||[]).map(r=>r[0]));
   const covered=x=>grades&&(x.k==='draft'&&grades.fx?.r1?.some(q=>q[2]===x.pid)||x.tx!=null&&moves.has(x.tx));
-  const ranked=pool.filter(x=>x!==feature&&!covered(x)).sort((a,b)=>b.s-a.s||a.id-b.id);
+  const ranked=pool.filter(x=>x!==feature&&!covered(x)).sort((a,b)=>Number(!!b.wireUrgent)-Number(!!a.wireUrgent)||b.s-a.s||a.id-b.id);
   if(!feature)feature=ranked.shift();
   if(!feature)return [];
   const keep=[feature],tags=new Map(),players=new Set(),deals=new Set(),ids=new Set();
@@ -24985,7 +25314,7 @@ function gotwMagazine(x,draft,support){
     }
   }
   // A quarterback opener is not a reason to lose the rest of the lineup.
-  if(x.wk<=2&&alreadyPersonnel&&draftBeats.stars?.[1]&&F.stars?.every(rows=>rows.some(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]))){
+  if(!F.matchup&&x.wk<=2&&alreadyPersonnel&&draftBeats.stars?.[1]&&F.stars?.every(rows=>rows.some(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]))){
     const picks=sentences(draftBeats.stars[1]).filter(s=>!/\bquarterback(s)?\b/i.test(s));
     if(picks.length)add('stars','Away from the quarterbacks',picks.join(' '),'playmakers');
   }
@@ -25130,10 +25459,13 @@ function gotwPackage(x,C){
       L.p(`${fname(qa)} enters rated ${qa.ovr} for ${cn(A)}. ${cn(H)} counters with ${fname(qh)}, rated ${qh.ovr}.`);
       if(F.qbs)L.b('qbs');
       if(feature&&feature.p.ovr>=85){
-        const {t,p}=feature,opp=t===H?A:H;L.h('The player behind the matchup');
+        const {t,p}=feature,opp=t===H?A:H;
         const df=C.C?.stars?.[opp.id]?.df;
-        const detail=df?.tid===opp.id&&df.id>=0&&!out(df)?` On the other side, ${fname(df)} is a ${df.ovr}-rated ${({CB:'cornerback',S:'safety',DL:'defensive lineman',LB:'linebacker'})[df.pos]||'defender'} for ${cn(opp)}.`:'';
-        L.p(`${fname(p)} gives ${cn(t)} a ${p.ovr}-rated ${p.pos==='RB'?'runner':p.pos==='TE'?'tight end':'wide receiver'} to build around.`+detail);
+        const both=df?.tid===opp.id&&df.id>=0&&!out(df);
+        F.matchup=[wireContext(p),...(both?[wireContext(df)]:[])];
+        L.h(both?'Beyond the quarterbacks':'The matchup to watch');
+        const detail=both?' '+cn(opp)+' counters with '+fname(df)+', '+an(df.ovr+'-rated')+' '+posW(df.pos)+(df.req?' who has requested a trade': '')+'.':'';
+        L.p(wireMatchCopy(p,opp)+detail);
         F.spot={id:p.id,tid:p.tid,name:fname(p),pos:p.pos,stat:p.ovr+' OVR',look:p.look?{...p.look}:undefined,number:p.jnT===p.tid?p.jn:0};
         L.b('openingStar');
       }
@@ -26083,7 +26415,7 @@ function gotwHype(X){
         const tm=T(subject.tid),op=other(tm),p=subject,role=POS_WORD[p.pos]||p.pos;
         if(p===reunion){const line=seasonLine(p),old=(p.hist||[]).find(z=>z.y===G.year-1&&z.tid===op.id)?.s;
           t.push(`The player to circle is ${fname(p)}. ${old?.c>0?`Last year he caught ${plzW(old.c,'pass','passes')} for ${fmt(op)}; this week he lines up for ${fmt(tm)}.`:line?`The ${role} brings ${line} into a meeting with his old club.`:`The ${role} lines up for ${fmt(tm)} against his former club, ${fmt(op)}.`}`);}
-        else if(swap)t.push(`${fname(p)} makes his regular-season debut for ${fmt(tm)} after the offseason trade with ${fmt(T(swap.from))}. The ${p.ovr}-rated ${role} is in the starting lineup against ${fmt(op)}.`);
+        else if(swap)t.push(`${fname(p)} is in line for his regular-season debut for ${fmt(tm)} after the offseason trade with ${fmt(T(swap.from))}. The ${p.ovr}-rated ${role} is in the starting lineup against ${fmt(op)}.`);
       }
       for(const tm of [A,H]){const df=C.stars[tm.id]?.df;if(!df||isOut(df)||df.tid!==tm.id)continue;
         const z=df.s||{},past=last(tm),box=past?.g.box?.find(r=>r[0]===df.id&&r[1]===+(tm.id===past.g.h))?.[2]||{};
@@ -26639,7 +26971,7 @@ function gotwStory(wk,P){
   const draft={body:x.body,lay:x.lay};
   gotwPackage(Object.assign(x,{y:G.year}),{A,H,wk,QA,QH,C,st});
   x.fx.setupV=1;
-  return mkStory(gotwBringUnbeatenProof(gotwMagazine(x,draft,Hy?.support),true));
+  return mkStory(wireFiledContext(gotwBringUnbeatenProof(gotwMagazine(x,draft,Hy?.support),true)));
 }
 /* weeks 2-15: chosen when the week before is written up, and set at the top of that week's Wire */
 function gotwFeature(wk){
@@ -27287,6 +27619,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
     const rows=[['Venue record',...p.record],['Points scored / game',...p.scored],['Points allowed / game',...p.allowed]];
     return `<figure class="fx-card gw-prime-proof gw-venue-proof" style="--ca:${ca};--ch:${ch}"><figcaption class="gp-title">Venue splits before kickoff</figcaption><div class="gp-teams">${vzClub(A,`Away · ${plz(p.n[0],'game')}`)}<span class="gp-at" aria-hidden="true">at</span>${vzClub(H,`Home · ${plz(p.n[1],'game')}`)}</div>${rows.map(([l,a,h])=>`<div class="gp-row"><b>${a}</b><span>${l}</span><b>${h}</b></div>`).join('')}</figure>`;
   }
+  if(k==='openingStar'&&F.matchup)return wireMatchup(F.matchup);
   if(k==='openingStar'&&F.spot)return gotwLastGame({...F,prime:{player:F.spot}},A,H,'Matchup spotlight');
   if(k.startsWith('prime:')){
     const p=F.prime;
@@ -29869,7 +30202,8 @@ function wireHistoricalFinal(x){
     side(a,f.as,f.as>f.hs)+'<em>Final</em>'+side(h,f.hs,f.hs>f.as)+'</div>','vz-flow');
 }
 function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
-  if(x.brief)return x.brief.heads.map((t,i)=>({t,g:'beat'+i,c:i?(i===1&&x.brief.archiveRun?[()=>wireColumnRun(x)]:[]):[()=>wireColumnFile(x)||wireHistoricalFinal(x)||(x.brief.ledger?wireReceiptBoard(x):'')||
+  if(['market9','alum9'].includes(x.brief?.file?.type))return x.brief.heads.map((t,i)=>({t,g:'beat'+i,c:[()=>wireNineFeature(x.brief.file,i)]}));
+  if(x.brief)return x.brief.heads.map((t,i)=>({t,g:'beat'+i,c:i?(i===1&&x.brief.detail?[()=>wireQuarterCard(x.brief.detail)]:i===1&&x.brief.archiveRun?[()=>wireColumnRun(x)]:[]):[()=>wireColumnFile(x)||wireHistoricalFinal(x)||(x.brief.ledger?wireReceiptBoard(x):'')||
     (x.brief.tiles?.length?axCard(x.brief.title,'',axTiles(x.brief.tiles)):'')]}));
   const k=x.k,tg=new Set(x.bs||[]),has=t=>tg.has(t),wk=x.wk||0,reg=G.phase==='regular';
   const storyTid=p&&p.id===x.pid&&x.ptid!==undefined?x.ptid:p&&p.tid;
@@ -29898,11 +30232,11 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:['The upset','The stunner'],g:'lead *',c:[g&&(()=>axScore(g))]},
       {t:'Going in',g:'odds',c:[g&&(()=>axVote(g,x))],keep:1},
       {t:'How it happened',g:'game',c:[g&&(()=>pressGameLens(g)||axFlow(g,{margin:mg}))]},
-      {t:'What it means',g:'mean'}];
+      {t:'What it means',g:'mean',c:[()=>wireAfterGame(x,g)]}];
     case 'comeback':return [
       {t:['The rally','The comeback'],g:'lead *',c:[g&&(()=>axScore(g))]},
       {t:'How it happened',g:'game',c:[g&&(()=>axFlow(g,{cb:1,margin:mg}))]},
-      {t:'What it means',g:'mean',c:[]}];
+      {t:'What it means',g:'mean',c:[()=>wireAfterGame(x,g)]}];
     case 'po':{const cf=x.tag==='Conference champs';return [
       {t:cf?['The conference title','Going to the '+CUP]:['The result','Moving on'],g:'lead *',c:[g&&(()=>axScore(g))]},
       {t:cf?'How it was won':'How it happened',g:'game',c:[g&&(()=>pressGameLens(g)||axFlow(g,{margin:mg}))]},
@@ -29925,7 +30259,7 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       return [
       {t:'The request',g:'lead *',c:[p&&(()=>axPlayer(p,{tid:x.ptid,noDeal:true,noOvr:true,line:[p.pos,tm?cn(tm):null,fact('Age')!=null?'Age '+fact('Age')+' when filed':null].filter(Boolean).join(' · '),eb:x.ptid!==undefined&&x.ptid!==t0?.id?(x.ptid===null?'Free agent when filed':'New club when filed'):'Requested a trade'}))]},
       {t:'Roster and contract when filed',g:'why',c:[()=>wireRequestContract(x),depth],keep:1},
-      {t:'The market and timing',g:'mkt'}];}
+      {t:'The market and timing',g:'mkt',c:[()=>wireRequestRead(x)]}];}
     case 'race':
     case 'rookies':{
       const rook=k==='rookies',rest=rook?'class':'race';
@@ -29960,12 +30294,12 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       return [
       {t:moved?'The deal':['The deal','Staying put'],g:'lead deal *',c:[p&&(()=>axPlayer(p,{eb:moved?'At signing':'Staying put'})),p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
       {t:moved?'Before the trade':'Why he stayed',g:'why',c:[p&&(()=>axSeason(p))]},
-      {t:'What it means',g:'room',c:[p&&depth&&(()=>axDepth(p,depth,'',`${depth.abbr} at ${p.pos}`))]}];}
+      {t:'What it means',g:'room',c:[x.desk?.pay?()=>wireNineCard('Payroll at signing',wireNineStats(x.desk.pay)):p&&depth&&(()=>axDepth(p,depth,'',`${depth.abbr} at ${p.pos}`))]}];}
     case 'scenery':return [
       {t:'The release',g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'Released'})),p&&(()=>axSeason(p))]},
       {t:'Where he could land',g:'next'},
       {t:t0?`For ${t0.city}`:'The team',g:'team',c:[t0&&(()=>axRoom(t0.id))]}];
-    case 'release':return [{t:'The release',g:'lead *'},{t:'Who remained',g:'fit'}];
+    case 'release':return [{t:'The release',g:'lead * fit',c:[()=>wireNineCard('Roster after release',wireNineStats(x.desk?.cut||x.facts||[]))]}];
     case 'fo':if(x.foKind==='bargain')return [
       {t:'The signing',g:'lead *',c:[()=>axCard('At signing','',axTiles(x.facts||[]))]},
       {t:'The value',g:'val'},{t:'The depth chart at signing',g:'fit'}];
@@ -30000,8 +30334,10 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
         {t:'How it got here',g:'why',c:[t0&&(()=>axGM(gmX(),'General manager'))]},
         {t:'What comes next',g:'next'}];
     case 'trade':return [
-      {t:'The trade',g:'lead * star grade',c:[tx&&(()=>axTrade(tx,x))]},
-      {t:'Why they did it',g:'why',c:[()=>ledger()],keep:1}];
+      {t:'The deal',g:'lead * star',c:[tx&&(()=>axTrade(tx,x))]},
+      {t:'The roster impact',g:'why',c:[()=>x.desk?.swap&&has('debut')?wireTradeNeeds(x):ledger()],keep:1},
+      {t:'First impressions',g:'debut',c:[()=>has('debut')&&ledger()]},
+      {t:'Grading the trade',g:'grade',c:[()=>x.facts?.length?wireNineCard('Wire grades',wireNineStats(x.facts)):'' ]}];
     case 'dtrade':return [
       {t:['The trade','The move up'],g:'lead *',c:[tx&&(()=>axTrade(tx,x))]},
       {t:'The pick',g:'fit',c:[p&&(()=>axPlayer(p,{eb:'The pick'}))],keep:1},
