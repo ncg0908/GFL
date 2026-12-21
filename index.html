@@ -5585,6 +5585,112 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .press-body .fx-room .fx-pk.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 26%,transparent),color-mix(in srgb,var(--tc) 8%,transparent))!important}
 .press-body .v8-perf-board div:not([class])>span,.press-body .v8-perf-board i>b,.press-body .v8-perf-board div:not([class])>i{border-radius:10px}
 .vz-room{overflow:hidden}
+/* ===== story graphics kit ===== */
+.sheet-panel{overscroll-behavior:none}
+/* Pictures paint with the page. No filters, masks or entrances to wait for. */
+.wh,.wh *,.press-body :not(svg *){filter:none!important}
+.wh{-webkit-mask:none;mask:none;isolation:auto;background-color:#0a1119}
+.wh::after{content:'';position:absolute;inset:auto 0 0;height:74px;z-index:3;background:linear-gradient(transparent,var(--surface));pointer-events:none}
+.wh *{animation:none!important}
+.wh .wh-face{right:-28px;width:270px;height:206px;bottom:-22px}.wh-face>svg{width:100%;height:100%;display:block}.wh-c .wh-face{right:50%;margin-right:-135px}
+.wh-side.lose .wh-lg{opacity:.5}
+.gx-face.big>svg{width:146px;height:111px;margin:2px 0 0;position:absolute;left:50%;transform:translateX(-50%)}
+.gx-hero .gx-face.big{overflow:hidden}.gx-hero .gx-face.big>svg{width:160px;height:122px;margin:3px 0 0}
+.gx-side.was .gx-face{background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 30%,#6d7884),color-mix(in srgb,var(--tc) 20%,#2a323c))}.gx-side.was .gx-face>svg{opacity:.8}
+.press-body .fx-card,.press-body .sr-r{border:0!important}
+.press-body .glance .gl-strip>*,.press-body .ax-tiles>div,.press-body .wire9 .w9stats>span{box-shadow:none!important}
+.press-body .ax-pc .ax-pf{align-self:end}
+.st-art{margin-top:2px}
+.st-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--ink) 76%,transparent)}
+.st-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.st-key b{font:800 17px/1 var(--display);color:var(--ink)}
+.st-key u{width:10px;height:10px;border-radius:50%;background:var(--k,var(--tc))}
+.st-key .me{--k:color-mix(in srgb,var(--tc) 84%,var(--ink) 14%)}.st-key .td{--k:#f2b63a}.st-key .ok{--k:#b8693a}.st-key .no{--k:color-mix(in srgb,var(--ink) 26%,transparent)}.st-key .it{--k:var(--loss)}.st-key .two{--k:color-mix(in srgb,var(--ink) 80%,var(--tc))}
+.st-balls{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.st-balls i{width:28px;height:17.5px}.st-balls.many{gap:4px}.st-balls.many i{width:20px;height:12.5px}.st-balls.big{gap:10px}.st-balls.big i{width:54px;height:34px}
+.st-balls svg,.st-helms svg,.st-ln u svg{display:block;width:100%;height:100%}
+.st-balls path,.st-ln u path{fill:#b8693a}.st-balls .lc,.st-ln u .lc{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:.9}
+.st-balls .td path{fill:#f2b63a}.st-balls .td .lc{fill:none;stroke:#5a3a00}.st-balls .it path{fill:var(--loss)}.st-balls .no path{fill:color-mix(in srgb,var(--ink) 13%,transparent)}.st-balls .no .lc,.st-balls .it .lc{fill:none}.st-balls .no .lc{stroke:none}
+.st-balls .mine path{fill:color-mix(in srgb,var(--tc) 86%,var(--ink) 12%)}.st-balls .mine .lc{fill:none}
+.st-helms{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:10px}.st-helms i{width:42px;height:38px;transform:rotate(-104deg)}
+.st-helms path{fill:color-mix(in srgb,var(--oc) 88%,var(--ink) 10%)}.st-helms .mk{fill:none;stroke:color-mix(in srgb,var(--ink) 80%,var(--oc));stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.st-helms .no{opacity:.24}
+.st-field{display:grid;gap:4px;margin-top:4px}.st-fd{position:relative;height:30px;border-radius:9px;background:#1f5a34}
+.st-fd>i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:color-mix(in srgb,var(--tc) 88%,#fff 8%)}.st-fd>i.two{border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--tc) 30%,#fff)}
+.st-fd>s{position:absolute;inset:0;border-radius:9px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.34) calc(10% - 1px) 10%);clip-path:inset(0 2px 0 0 round 9px)}
+.st-fd>u{position:absolute;top:50%;z-index:1;transform:translate(-50%,-50%);text-decoration:none}.st-fd .gx-face{width:36px;height:36px;flex-basis:36px;border-radius:50%;box-shadow:0 0 0 2.5px #fff}
+.st-field>small{display:flex;justify-content:space-between;font:700 11px/1 var(--display);color:var(--muted);margin-top:4px}
+.st-sb{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.st-sb>span{display:flex;align-items:center;justify-content:space-between;padding:10px 34px 10px 12px;border-radius:16px;color:#fff;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 88%,#000 6%),color-mix(in srgb,var(--tc) 55%,#0a0f16))}
+.st-sb>span:last-child{flex-direction:row-reverse;padding:10px 12px 10px 34px}.st-sb i{width:48px;height:48px}.st-sb i svg{width:100%;height:100%;display:block}.st-sb>span>b{font:800 38px/1 var(--display)}.st-sb .dim b{opacity:.6}
+.st-sb>em{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;min-width:50px;padding:8px 9px;border-radius:14px;background:var(--surface2);font:700 11px/1 var(--display);color:var(--muted)}.st-sb>em b{font:800 16px/1 var(--display);color:var(--ink)}
+.st-row{display:grid;grid-template-columns:18px 44px minmax(0,1fr) 54px;align-items:center;gap:10px;width:100%;padding:8px 10px 8px 6px;margin:0 0 6px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);text-align:left}
+.st-row:last-child{margin-bottom:0}.st-row>em{font:800 17px/1 var(--display);font-style:normal;color:var(--muted);text-align:center}.st-row b{display:block;font:700 15px/1.2 var(--body)}.st-row small{font:600 12px/1.3 var(--body);color:var(--muted)}
+.st-row>strong{font:800 25px/1 var(--display);text-align:right}.st-row.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 62%,var(--surface2)),color-mix(in srgb,var(--tc) 26%,var(--surface2)))}.st-row.me small,.st-row.me>em{color:var(--ink)}
+.st-bar{display:block;height:8px;margin-top:5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.st-bar u{display:block;height:100%;border-radius:9px;background:color-mix(in srgb,var(--tc) 82%,var(--ink) 16%)}.st-row.me .st-bar u{background:var(--ink)}
+.st-wk{display:flex;align-items:flex-end;gap:5px}.st-wk>div{flex:1;min-width:0;max-width:64px;display:grid;justify-items:center;gap:5px;margin:0 auto}.st-wk span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;width:100%;height:100px}
+.st-wk b{font:800 14px/1 var(--display);color:var(--muted)}.st-wk i{width:min(100%,38px);border-radius:9px;background:color-mix(in srgb,var(--ink) 20%,transparent)}.st-wk u{width:26px;height:26px;max-width:100%}.st-wk u svg{width:100%;height:100%;display:block}.st-wk small{font:700 11px/1 var(--display);color:var(--muted)}
+.st-wk .me b{font-size:20px;color:var(--ink)}.st-wk .me i{background:color-mix(in srgb,var(--tc) 86%,var(--ink) 14%)}.st-wk .me small{color:var(--ink)}
+.st-two{display:grid;gap:9px;margin-top:4px}.st-two>div{display:grid;grid-template-columns:40px 76px minmax(0,1fr) 48px;align-items:center;gap:10px}.st-two i{width:38px;height:38px}.st-two i svg{width:100%;height:100%;display:block}.st-two .gx-face{width:40px;height:40px;flex-basis:40px}.st-two small{font:700 13px/1.15 var(--display);color:color-mix(in srgb,var(--ink) 76%,transparent)}.st-two b{font:800 24px/1 var(--display);text-align:right}.st-two .st-bar{height:16px;margin:0}
+.st-out .gx-hero{background:linear-gradient(105deg,color-mix(in srgb,var(--loss) 62%,#14080a),color-mix(in srgb,var(--loss) 22%,#10151c))}.st-out .gx-hero strong{font-size:42px}
+.st-out-w{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin-top:2px}.st-out-w i{height:18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.st-out-w .on{background:color-mix(in srgb,var(--tc) 84%,var(--ink) 14%)}.st-out-w .x{background:var(--loss)}.st-out-w .bk{background:var(--win)}
+.st-out-w small{margin-top:2px;background:none!important;font:800 13px/1.2 var(--display);white-space:nowrap;color:var(--loss)}.st-out-w small.bk{color:var(--win)}.st-out-w small.r{text-align:right;grid-column-end:-1!important}
+.st-slots{display:grid;grid-template-columns:minmax(0,1fr) 22px repeat(calc(var(--n) - 1),minmax(0,1fr));gap:7px;align-items:stretch}.st-slots>div{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:center}
+.st-slots .gx-face.big{height:92px;border-radius:0}.st-slots .gx-face.big>svg{width:120px;height:91px}.st-slots b{padding:8px 4px 9px;font:700 13px/1.15 var(--body);overflow-wrap:anywhere}.st-slots .gone .gx-face>svg{opacity:.55}.st-slots .gone b{color:var(--loss)}
+.st-slots>em{align-self:center;width:18px;height:5px;border-radius:9px;background:var(--muted);position:relative}.st-slots>em::after{content:'';position:absolute;right:0;top:-3.5px;width:8px;height:8px;border:solid var(--muted);border-width:4px 4px 0 0;border-radius:3px;transform:rotate(45deg)}
+.st-slots .open{background:color-mix(in srgb,var(--loss) 16%,var(--surface2))}.st-slots .open span{flex:1;display:grid;place-items:center;min-height:92px;font:800 50px/1 var(--display);color:var(--loss)}
+.st-grp+.st-grp{margin-top:14px}.st-grp>small{display:block;margin-bottom:7px;font:800 14px/1 var(--display);letter-spacing:.03em;color:var(--k)}.st-grp.gold{--k:#f2b63a}.st-grp.good{--k:var(--win)}.st-grp.bad{--k:var(--loss)}[data-theme=light] .st-grp.gold{--k:#9a6700}
+.st-grp>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.st-grp button{display:grid;justify-items:center;gap:3px;padding:9px 2px;border:0;border-radius:16px;color:var(--ink);background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 58%,var(--surface2)),color-mix(in srgb,var(--tc) 22%,var(--surface2)))}
+.st-grp i{width:44px;height:44px}.st-grp i svg{width:100%;height:100%;display:block}.st-grp button b{font:800 16px/1 var(--display)}.st-grp button small{font:700 14px/1 var(--display);opacity:.85}.st-grp.bad button{background:color-mix(in srgb,var(--ink) 6%,transparent)}.st-grp.bad i{opacity:.5}.st-grp.bad button b,.st-grp.bad button small{color:var(--muted)}
+.st-ln{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;align-items:center;gap:10px;margin:0 0 8px}.st-ln>i{width:62px;height:62px}.st-ln>i svg{width:100%;height:100%;display:block}.st-ln>div{display:grid;justify-items:center;gap:9px}.st-ln b{font:800 25px/1 var(--display)}.st-ln small{font:600 13px/1 var(--body);color:var(--muted)}
+.st-ln span{position:relative;width:100%;height:12px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--ca) 88%,var(--ink) 10%) 0 49.5%,transparent 49.5% 50.5%,color-mix(in srgb,var(--ch) 88%,var(--ink) 10%) 50.5%)}.st-ln u{position:absolute;top:50%;width:38px;height:24px;transform:translate(-50%,-50%)}
+.st-mg{padding:12px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 46%,var(--surface2)),color-mix(in srgb,var(--tc) 14%,var(--surface2)))}.st-mg+.st-mg{margin-top:8px}
+.st-mg>button{display:grid;grid-template-columns:52px auto 1fr;align-items:center;gap:11px;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left}.st-mg>button i{width:52px;height:52px}.st-mg svg{width:100%;height:100%;display:block}.st-mg>button strong{font:800 36px/1 var(--display)}.st-mg>button small{font:600 14px/1.25 var(--body);text-align:right}
+.st-mg>div{display:flex;gap:6px;margin-top:8px}.st-mg>div>*{flex:1;min-width:0;display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;color:var(--ink)}.st-mg>div span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;width:100%;height:68px}.st-mg>div b{font:800 16px/1 var(--display)}.st-mg>div span i{width:min(80%,54px);border-radius:9px;background:var(--win)}.st-mg>div span i.l{background:var(--loss)}.st-mg u{width:30px;height:30px}.st-mg>div small{font:700 13px/1 var(--display);opacity:.86;white-space:nowrap}
+.st-stk{display:grid;grid-template-columns:50px 50px minmax(0,1fr) 50px;align-items:center;gap:10px;width:100%;padding:12px;border:0;border-radius:18px;color:var(--ink);background:linear-gradient(110deg,color-mix(in srgb,var(--tc) 46%,var(--surface2)),color-mix(in srgb,var(--tc) 12%,var(--surface2)))}.st-stk+.st-stk{margin-top:8px}
+.st-stk i{width:50px;height:50px}.st-stk i svg{width:100%;height:100%;display:block}.st-stk>span{text-align:center}.st-stk b{display:block;font:800 23px/1 var(--display)}.st-stk small{display:block;margin-top:4px;font:700 12px/1 var(--display);opacity:.85}.st-stk .lo b{color:color-mix(in srgb,var(--loss) 80%,var(--ink))}.st-stk .hi b{color:color-mix(in srgb,var(--win) 80%,var(--ink))}
+.st-rg{position:relative;height:14px;border-radius:9px;background:color-mix(in srgb,var(--ink) 14%,transparent)}.st-rg u{position:absolute;top:0;bottom:0;min-width:8px;border-radius:9px;background:linear-gradient(90deg,var(--loss),var(--win))}.st-rg em{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--surface2)}.st-stk .say{grid-column:1/-1;margin:0;text-align:center;font-size:14px}
+.st-star{display:flex;align-items:center;gap:10px;margin-top:8px;font:500 13px/1.35 var(--body);color:color-mix(in srgb,var(--ink) 78%,transparent)}.st-star .gx-face{width:42px;height:42px;flex-basis:42px}.st-star b{display:block;color:var(--ink);font-weight:700;font-size:14px}
+.st-tape{padding:14px}.st-tape>figcaption{margin:0 0 10px;font:800 15px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.st-tape>.gp-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:6px;padding:10px;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--ca) 62%,var(--surface2)),color-mix(in srgb,var(--ch) 62%,var(--surface2)))}.st-tape .gp-teams>:last-child{flex-direction:row}
+.st-tape>.gp-row{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;text-align:center;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.st-tape .gp-teams+.gp-row{border-top:0}.st-tape .gp-row b{font:800 21px/1 var(--display)}.st-tape .gp-row span{font:600 13px/1.25 var(--body);color:var(--muted)}
+/* season schedule: the whole tile carries the odds */
+.press-body .gq-card .gq-road{gap:6px}.press-body .gq-date{padding:9px 2px 10px;gap:5px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--surface)),color-mix(in srgb,var(--c) 46%,var(--surface)))}.press-body .gq-date .badge.logo.sm{width:32px;height:32px}
+.press-body .gq-date small{color:color-mix(in srgb,var(--ink) 72%,transparent)}.press-body .gq-date>strong{width:auto;padding:1px 0 0;background:none;color:var(--ink);font-size:21px}
+.gq-card .gq-b{gap:8px;padding:0}.gq-card .gq-b li{display:grid!important;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px;padding:9px 11px!important;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.gq-card .gq-b li::before{content:none!important}.st-bd{width:44px;height:44px;display:block}.st-bd svg{width:100%;height:100%;display:block}
+.st-grp>.c1{grid-template-columns:1fr!important}.st-grp>.c2{grid-template-columns:1fr 1fr!important}.st-grp>.c3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.st-grp>.c1 button,.st-grp>.c2 button{grid-template-columns:44px auto 1fr;justify-items:start;align-items:center;gap:10px;padding:9px 14px 9px 10px}.st-grp>.c1 button small,.st-grp>.c2 button small{justify-self:end;font-size:16px}
+.st-pts small{white-space:nowrap}
+.ax-ggrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ax-ggrid button{border-radius:16px;padding:10px 4px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.press-body .ax-ggrid .badge.logo.sm{width:38px;height:38px}.ax-ggrid b{font-size:14px}
+.ax-heat svg{width:min(40%,124px)}.ax-heat .gx-gm{flex:1;display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:11px;align-items:center}.ax-heat .gx-gm .gx-face{grid-row:1/4;margin:0;width:62px;height:62px}.ax-heat .gx-gm .gx-face svg{width:100%}
+.st-tape .gp-team{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--ink);font:800 20px/1 var(--display)}.st-tape>.gp-row{grid-template-columns:1.25fr .9fr 1.25fr}.st-tape .gp-row b{font-size:19px}
+.gx-ladder{display:flex;gap:2px}.gx-ladder i{flex:1 1 0;min-width:0}.gx-ladder .me,.gx-ladder .me:first-child,.gx-ladder .me:last-child{flex:0 0 40px;min-width:0;margin:0 2px}
+.gx-cut{display:block}.gx-cut span{display:block;width:calc((100% - 44px)*7/(var(--n) - 1))}.gx-cut.up span{width:calc((100% - 44px)*6/(var(--n) - 1) + 44px)}
+.press-body .sr-hd{display:none!important}
+.press-body .fx-pk .fw.sm{flex:0 0 42px;width:42px;height:42px;border-radius:13px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 26%,var(--surface2)),color-mix(in srgb,var(--ink) 9%,var(--surface2)))}.press-body .fx-pk .fw.sm svg{width:100%;height:100%;border-radius:0}
+.vz-room .vz-r{grid-template-columns:20px 74px minmax(0,1fr) 66px}.vz-room .vz-r.me{padding-left:0;padding-right:0}
+.press-body .ax-frs.big{padding:12px 14px}.press-body .ax-frf,.press-body .ax-frs.big .ax-frf{width:60px;height:60px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 80%,#fff 5%),color-mix(in srgb,var(--tc) 55%,#05080d))}.press-body .ax-frf svg>rect:first-child{fill:transparent}
+.press-body .ax-frs,.press-body .ax-frs.big{border-radius:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 42%,var(--surface2)),color-mix(in srgb,var(--tc) 10%,var(--surface2)))}
+.press-body .fx-sc.me,.press-body .fx-od.me{background:var(--surface2)!important}.press-body .fx-sc{border-radius:18px;background:linear-gradient(110deg,color-mix(in srgb,var(--tc) 30%,var(--surface2)),var(--surface2) 75%)!important}
+
+.wh::after{height:30px!important;opacity:.9}
+.press-body .fx-pk .fw.sm svg>rect:first-child{fill:transparent}
+.st-sb>span>b,.st-sb .dim b{color:#fff!important}
+
+.gx-vside:last-child{justify-content:start}
+.press-body .fx-card.vz-room .vz-r,.press-body .fx-card.vz-room .vz-r.me{grid-template-columns:20px 74px minmax(0,1fr) 66px;padding-left:0;padding-right:0}
+.press-body .pr-table .pr-id{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:7px;row-gap:1px}.press-body .pr-table .pr-id>i{grid-area:1/1/3/2;width:32px;height:32px}.press-body .pr-table .pr-id>small{grid-area:1/2;align-self:end}.press-body .pr-table .pr-id>b{grid-area:2/2;align-self:start;overflow-wrap:normal}
+
+.st-qb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;margin-top:10px;padding:8px 14px 8px 8px;border:0;border-radius:16px;text-align:left;font:inherit;color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 34%,var(--surface)),color-mix(in srgb,var(--tc) 8%,var(--surface)))}
+.st-qb>i{width:44px;height:44px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 80%,#fff 6%),color-mix(in srgb,var(--tc) 55%,#05080d))}.st-qb>i svg{display:block;width:100%;height:100%}.st-qb>i svg>rect:first-child{fill:transparent}.st-qb .lg{background:none}
+.st-qb span b{display:block;font:700 15px/1.2 var(--body)}.st-qb span small{display:block;margin-top:2px;font:600 12px/1.2 var(--body);color:var(--muted)}
+.st-qb strong{display:grid;justify-items:center;font:800 24px/1 var(--display)}.st-qb strong small{margin-top:3px;font:700 11px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.st-seg{display:flex;gap:5px;margin-top:12px}.st-seg i{flex:1;height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 18%,transparent)}.st-seg .me{background:color-mix(in srgb,var(--tc) 84%,var(--ink) 14%)}
+.press-body .ax-heat{display:grid;grid-template-columns:minmax(84px,122px) minmax(0,1fr);gap:12px;align-items:center}.press-body .ax-heat>svg{width:100%;height:auto;min-width:0}.press-body .ax-heat .gx-gm{min-width:0}.press-body .ax-heat .gx-gm>b{font-size:clamp(20px,6.6vw,28px);white-space:nowrap}
+@media(max-width:379px){.press-body .ax-heat{grid-template-columns:84px minmax(0,1fr);gap:8px}.press-body .ax-heat .gx-gm{grid-template-columns:44px minmax(0,1fr);column-gap:8px}.press-body .ax-heat .gx-gm .gx-face{width:44px;height:44px}.press-body .ax-heat .gx-gm>b{font-size:20px}}
+/* ladders and boards share one row style */
+.press-body .sr{padding:12px;border-radius:18px;background:var(--surface2);gap:7px}.press-body .sr-hd{border:0;padding:0 2px 4px}
+.press-body .sr-r,.press-body .sr-r.top{border-radius:16px;background:linear-gradient(95deg,color-mix(in srgb,var(--tc) 40%,var(--surface2)),color-mix(in srgb,var(--tc) 9%,var(--surface2)))}.press-body .sr-r.me{box-shadow:none}
+.press-body .fx-dr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.press-body .fx-dy{display:grid;justify-items:center;gap:4px;padding:10px 4px;border:0;border-radius:16px;background:color-mix(in srgb,var(--win) 26%,var(--surface2))}.press-body .fx-dy.out{background:color-mix(in srgb,var(--loss) 16%,var(--surface2))}.press-body .fx-dy .badge{width:40px;height:40px;opacity:1}.press-body .fx-dy.out .badge{opacity:.5}
+.gx-ladder .me{min-width:40px;justify-self:center}.gx-ladder .me:last-child{justify-self:end}.gx-ladder .me:first-child{justify-self:start}
+.press-body .vz-duel .vz-face,.press-body .gw-out .vz-face{width:64px!important;height:64px!important;border-radius:16px!important;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 80%,#fff 5%),color-mix(in srgb,var(--tc) 55%,#05080d))!important}.press-body .gw-out .vz-face{width:48px!important;height:48px!important}.press-body .vz-face svg>rect:first-child{fill:transparent}.press-body .vz-face>svg{width:100%!important;height:100%!important}
 </style></head>
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
@@ -12500,7 +12606,7 @@ function dkPeer(x,p,amt,rows){
   const other=T(r[0]),v=r[2],q=amt/v,same=G.players.filter(z=>z.l===r[1]&&z.pos===p.pos),full=same.find(z=>Math.abs(z.salary-v)<.02)||(same.length===1?same[0]:null),who=full?fname(full):r[1];
   return q<=.8?dkPick(x,'peer',['It looks like good value. '+cn(other)+' '+vb(other,'pays','pay')+' '+who+', a similar player, '+moneyW(v)+' a year.',who+' does the same job at about the same level for '+cn(other)+' and makes '+moneyW(v)+'.']):
     q>=1.25?dkPick(x,'peer',['That is a premium. '+who+', a similar player, makes '+moneyW(v)+' a year with '+cn(other)+'.',cn(other)+' '+vb(other,'gets','get')+' about the same level of play from '+who+' for '+moneyW(v)+' a year.']):
-    dkPick(x,'gr8',['That is the going rate: '+who+', a similar player, makes '+moneyW(v)+' with '+cn(other)+'.','Nobody can complain about the price. '+who+' makes '+moneyW(v)+' with '+cn(other)+' and is about the same player.','For comparison, '+cn(other)+' '+vb(other,'pays','pay')+' '+who+' '+moneyW(v)+' a year.']);
+    dkPick(x,'gr8',['That is the going rate: '+who+', a similar player, makes '+moneyW(v)+' with '+cn(other)+'.','Nobody can complain about the price. '+who+' makes '+moneyW(v)+' with '+cn(other)+' and is about the same player.',who+' is about the same player, and '+cn(other)+' '+vb(other,'pays','pay')+' him '+moneyW(v)+' a year.']);
 }
 const dkRoom=t=>({QB:'at quarterback',OL:'on the offensive line',DL:'on the defensive line'})[t]||'at '+posW(t);
 function dkSign(x){
@@ -13000,7 +13106,7 @@ const DK_HOOK={
     return {dek:r[6]?dkPick(x,'hk',[dkThe(C,1)+' needed overtime, and all of it, to beat '+dkThe(O)+' '+s+'.','It took overtime to finish off '+dkThe(O)+', '+s+'.']):
       gap<=7?dkPick(x,'hk',[dkThe(C,1)+' needed every bit of it to beat '+dkThe(O)+' '+s+'.','Good thing, too. '+dkThe(C,1)+' beat '+dkThe(O)+' by only '+nWord(gap)+', '+s+'.']):
       gap>=21?dkPick(x,'hk',[dkThe(O,1)+' never found an answer. '+dkThe(C,1)+' won '+s+'.','It got out of hand: '+cn(C)+' '+r[4]+', '+cn(O)+' '+r[5]+'.']):
-      dkPick(x,'hk',['It was the difference in a '+s+' win over '+dkThe(O)+'.',dkThe(C,1)+' rode '+it+' big day past '+dkThe(O)+', '+s+'.'])};
+      dkPick(x,'hk',[dkThe(C,1)+' made it count, '+s+' over '+dkThe(O)+'.',dkThe(C,1)+' rode '+it+' big day past '+dkThe(O)+', '+s+'.'])};
   },
   upset(x,y){
     if(!/^(?:Final: .*|.+ (?:beat|routed) .+? \d+–\d+(?: in overtime)?\.)$/.test(y.dek))return;
@@ -13083,7 +13189,7 @@ function dkSky(x,y){
   const g=gameById(x.gid);if(!g||g.neutral||x.tids?.length===2&&!x.tids.every(i=>i===g.a||i===g.h))return y;
   const w=wxOf(g),H=T(g.h),city=H.city;let s='';
   if(x.k==='gotw'&&!g.played)s=w.k==='snow'?'Pack for snow. The forecast in '+city+' calls for '+w.t+' degrees at kickoff.':w.k==='rain'?'Rain is in the forecast in '+city+', and a wet ball is hard to throw and harder to hold.':w.t<=24?'It will be cold: '+w.t+' degrees at kickoff in '+city+'.':w.t>=93?'It will be hot: '+w.t+' degrees at kickoff in '+city+'.':'';
-  else if(x.k!=='gotw')s=w.k==='snow'?dkPick(x,'wx',['They played it in the snow in '+city+', at '+w.t+' degrees.','Snow was falling in '+city+', and it was '+w.t+' degrees at kickoff.']):w.k==='rain'?dkPick(x,'wx',['It rained in '+city+', and the ball was wet.','They played it in the rain in '+city+'.']):w.t<=24?'It was '+w.t+' degrees at kickoff in '+city+'.':w.t>=93?'It was '+w.t+' degrees at kickoff in '+city+'.':'';
+  else if(x.k!=='gotw')s=w.k==='snow'?dkPick(x,'wx',['They played it in the snow in '+city+', at '+w.t+' degrees.','Snow was falling in '+city+', and it was '+w.t+' degrees at kickoff.']):w.k==='rain'?dkPick(x,'wx',['They played it in the rain in '+city+'.','Rain fell on '+city+' for this one.']):w.t<=24?'It was '+w.t+' degrees at kickoff in '+city+'.':w.t>=93?'It was '+w.t+' degrees at kickoff in '+city+'.':'';
   if(!s||!y.body?.length)return y;
   if(y._setup)return {...y,_setup:y._setup+' '+s};
   let i=0;if(x.k==='gotw'&&Array.isArray(y.lay)){const at=y.lay.indexOf('h:The setup'),m=at>=0&&/^p(\d+)$/.exec(y.lay.slice(at+1).find(q=>/^p\d+$/.test(q))||'');i=m?+m[1]:0;}
@@ -13191,23 +13297,14 @@ function dkFaceQuotes(html,x){
   for(const q of d.content.querySelectorAll('blockquote')){
     const c=q.querySelector('cite'),m=c&&/^(.+?), (.+)$/.exec(c.textContent.trim());if(!m)continue;
     const t=G.teams.find(z=>m[2].includes(cn(z)))||null,g=/general manager/.test(m[2])?(G.gms||[]).find(z=>gmName(z)===m[1]):null,p=g?null:glWho(m[1],t?.id);if(!t||!g&&!p)continue;
-    c.remove();q.insertAdjacentHTML('beforebegin',dkVoiceHTML({gm:g,p,tid:t.id,s:q.textContent.trim().replace(/^“|”$/g,''),role:m[2]},dkPictured({gm:g,p},d.content,x)));q.remove();
+    c.remove();q.insertAdjacentHTML('beforebegin',dkVoiceHTML({gm:g,p,tid:t.id,s:q.textContent.trim().replace(/^“|”$/g,''),role:m[2]},stShows(q.closest('.sun-section')?.querySelector('.sun-visual'),{gm:g,p})));q.remove();
   }
   return d.innerHTML;
 }
 // The opener already shows the person the story is about, so a card that shows only him again keeps its numbers and drops the picture.
+/* A graphic that names a player always shows him. Only quotes skip the second portrait. */
 function dkOnePicture(x,html){
-  const id=x._filed?.k==='retire'?x.rp?.id:x.pid;if(id==null||!/class="wh wh-p"/.test(html))return html;
-  const p=anyP(id)||x.rp,d=document.createElement('template');d.innerHTML=html;if(!p)return html;
-  const n=fname(p);
-  for(const c of d.content.querySelectorAll('.fx-card,.glance')){
-    if(c.matches('.ax-pc')){if(c.textContent.includes(n)){const f=c.querySelector('.ax-pf');if(f){f.remove();c.classList.add('nopic');}}continue;}
-    if(x.k==='inj'&&/^Injury report/i.test(c.textContent.trim())&&c.querySelectorAll('.gl-row').length===1){c.remove();continue;}
-    const rows=[...c.querySelectorAll('.gl-row,.gx-side')],hero=c.querySelector('.gx-hero');
-    if(hero&&!rows.length&&hero.textContent.includes(n)&&c.children.length>2)hero.remove();
-    else if(!hero&&rows.length===1&&rows[0].matches('.gl-row')&&rows[0].textContent.includes(n)&&c.querySelectorAll('.gl-strip,.ax-tiles,.w9stats,.gx-bar').length)rows[0].remove();
-  }
-  return d.innerHTML;
+  return html;
 }
 function dkSpeak(x,html){
   html=dkSpeak0(x,html);
@@ -13219,10 +13316,7 @@ function dkSpeak0(x,html){
     if(/<blockquote/.test(html))return dkFaceQuotes(html,x);
     const v=dkVoice(x._filed||x,x);if(!v)return html;
     const d=document.createElement('template');d.innerHTML=html;
-    const secs=[...d.content.querySelectorAll('.sun-section')],copy=(secs[0]||d.content).querySelector('.sun-copy')||d.content.querySelector('.ar-body'),ps=copy?[...copy.querySelectorAll(':scope > p')]:[];
-    if(!ps.length)return html;
-    const card=dkVoiceHTML(v,dkPictured(v,d.content,x));
-    if(secs.length>1&&x.pid!=null)secs.at(-1).insertAdjacentHTML('beforeend',card);else ps.at(-1).insertAdjacentHTML('afterend',card);
+    if(!stSeat(v,d.content,x))return html;
     return d.innerHTML;
   }catch(e){softErr('dkSpeak '+x.k,e);return html;}
 }
@@ -13260,11 +13354,8 @@ function whStat(x){
   return null;
 }
 const whCol=t=>t?fxCol(t):'#4B6078';
-function whWx(x){
-  if(x.gid==null||x.y!==G.year)return '';const g=gameById(x.gid);if(!g||g.neutral)return '';const k=wxOf(g).k;if(k!=='snow'&&k!=='rain')return '';
-  const r=seeded(g.id*31+7);let s='';for(let i=0;i<(k==='snow'?26:22);i++)s+='<b style="left:'+(r()*100).toFixed(1)+'%;--s:'+(1.6+r()*2.4).toFixed(1)+'px;animation-duration:'+(k==='snow'?4+r()*4:.7+r()*.5).toFixed(2)+'s;animation-delay:-'+(r()*7).toFixed(2)+'s"></b>';
-  return '<i class="wh-wx wh-'+k+'" aria-hidden="true">'+s+'</i>';
-}
+/* the cover stays a clean picture: no weather drawn over it */
+function whWx(){return '';}
 function whGame(x,W,L,s,mid,cls){
   const side=(t,n,lose)=>'<span class="wh-side'+(lose?' lose':'')+'"><span class="wh-lg">'+logoSVG(t)+'</span>'+(n!=null?'<b>'+n+'</b>':'')+'</span>';
   return '<div class="wh wh-g '+(cls||'')+(s?'':' wh-big')+'" style="--tc:'+whCol(W)+';--t2:'+whCol(L)+'">'+whWx(x)+side(W,s?.[0],false)+(/^<u/.test(mid)?'<em>'+mid+'</em>':'')+side(L,s?.[1],!!s)+'</div>';
@@ -13273,7 +13364,7 @@ function whGame(x,W,L,s,mid,cls){
 function whSolo(x,t,face,stat,extra){
   const mv=/^<span class="wh-mv">.*?<\/u><i>.*?<\/i><\/span>/s.exec(extra||'')?.[0]||'';
   return '<div class="wh '+(face?'wh-p':'wh-l')+(face&&!t?' wh-c':'')+'" style="--tc:'+whCol(t)+'">'+whWx(x)+
-    (face?(mv||(t?'<span class="wh-badge">'+logoSVG(t)+'</span>':''))+'<span class="wh-face">'+face+'</span>':'<span class="wh-crest">'+(t?logoSVG(t):gflLogo())+'</span>')+'</div>';
+    (face?(mv||(t?'<span class="wh-badge">'+logoSVG(t)+'</span>':''))+'<span class="wh-face">'+whBust(face)+'</span>':'<span class="wh-crest">'+(t?logoSVG(t):gflLogo())+'</span>')+'</div>';
 }
 function wireHero(x){
   try{
@@ -13415,7 +13506,7 @@ function dkSign4(x){
     O.w<=6&&Pc+' went '+O.s+' last season and just lost one of '+vb(prev,'its','their')+' best players.',O.w<=6&&'It is another hole on a '+O.s+' roster in '+prev.city+'.',O.w>6&&O.w<9&&Pc+' went '+O.s+' last season, and getting better just got harder.',O.w>6&&O.w<9&&'He leaves behind a job in '+prev.city+' that will not be easy to fill.']).replace(/\ba (8|11)–/g,'an $1–').replace(' doesn’t have another',' doesn’t have another'):'';
   const body=[cxJoin(lead,...l2),w,f.join(' '),ls],K=['lead','why','fit','loss'];
   let dek=y.dek;if(!big&&!bid&&/^He (?:gets|will make)|^The deal/.test(dek)&&hurt)dek=hurt[1]+' is out of a starting job.';
-  return {...y,dek,body:body.filter(Boolean),bs:K.filter((_,i)=>body[i]),nrHeads:{...y.nrHeads,lead:dkPick(x,'hl4',[big&&'A big one for '+t.city,'New in '+t.city,cap1(numW(yrs))+(yrs===1?' year':' years')+' in '+t.city,P&&'Out of '+prev.city]),why:hw||'What he costs',fit:hurt?dkPick(x,'hf4',['Who sits down','What changes']):'What changes',loss:P?'What '+cn(prev)+' lost':''}};
+  return {...y,dek,body:body.filter(Boolean),bs:K.filter((_,i)=>body[i]),nrHeads:{...y.nrHeads,lead:dkPick(x,'hl4',[big&&!kick&&amt>=15&&'A big one for '+t.city,'New in '+t.city,cap1(numW(yrs))+(yrs===1?' year':' years')+' in '+t.city,P&&'Out of '+prev.city]),why:hw||'What he costs',fit:hurt?dkPick(x,'hf4',['Who sits down','What changes']):'What changes',loss:P?'What '+cn(prev)+' lost':''}};
 }
 
 /* players who stayed */
@@ -13434,7 +13525,7 @@ function dkResigned4(x){
     tr&&+tr[2]>=x.y-1&&[7,C1+' traded for '+N+' in '+tr[2]+'. Letting him leave now would have been a strange way to end it.'],
     age>=34&&[7,N+' will be '+(age)+' this season, and '+C+' still '+vb(t,'wants','want')+' him on the field.'],
     star&&good&&[7,unit+' '+dkPick(x,'gr',[N+' is a big reason, and he is staying.','They got there with '+N+', and he isn’t leaving.'])],
-    star&&[6,'Every club in need of a '+pos+' was hoping '+N+' would reach free agency. He won’t.'],
+    star&&[6,dkPick(x,'ss',['Every club in need of '+aOf(pos)+' '+pos+' was hoping '+N+' would reach free agency. He won’t.','A lot of teams had '+N+' on their list for free agency. They can cross him off.',N+' could have been the '+pos+' everybody was bidding on. '+C1+' never let it get that far.','There were going to be a lot of phone calls about '+N+'. '+C1+' made sure nobody gets to make one.'])],
     last&&!y.dek.includes(last)&&[5,N+' '+last+' last season. '+dkPick(x,'ag',[C1+' would like to see it again.','That was enough for '+C+' to want him back.',C1+' '+vb(t,'wasn’t','weren’t')+' about to let somebody else have the next one.','He will do the next one in the same uniform.',C1+' made sure he didn’t have to pack.'])],
     A&&!kick&&A.in&&!A.cup&&[5,C1+' went '+A.s+' last season and '+cxEnd(A)+'. '+dkPick(x,'bk',['The plan for getting further includes '+N+'.',N+' will be there for the next try.','They want another shot with '+N+' on the roster.'.replace('They want',vb(t,'It wants','They want'))])],
     A&&!kick&&A.w<=6&&[5,C1+' '+vb(t,'has','have')+' plenty to fix after going '+A.s+'. '+cap1(pos)+' isn’t on the list anymore.'],
@@ -13511,9 +13602,11 @@ function dkInj4(x){
     ovr>=80&&rec.l-rec.w>=3&&[7,'It has been that kind of year for '+C+', '+rec.s+' and now missing '+N+'.'],
     season&&x.wk<=4&&[7,'The season is '+plzW(x.wk,'week')+' old, and it is already over for '+N+'.'],
     season&&/contract expires/.test(raw)&&[8,N+' may have played his last game for '+C+'. His season is over, and his contract ends with it.'],
-    season&&[6,N+' is done for the year.'],
+    season&&rest>1&&[6,C1+' '+vb(t,'has','have')+' '+plzW(rest,'game')+' left and '+vb(t,'has','have')+' to play every one of them without '+N+'.'],
+    season&&[5,N+' is done for the year.'],
     !gone&&n&&n<=2&&[6,'It could have been worse for '+N+'. He should miss '+(n===1?'one game':'a couple of games')+' and no more.'],
     [5,dkPick(x,'df',[C1+' '+vb(t,'has','have')+' a hole to fill '+dkRoom(p.pos)+'. '+N+' is hurt.','The injury list in '+t.city+' has a new name on it: '+N+'.',C1+' will be without '+N+' for a while.'.replace('for a while',gone?'from here on':n===1?'for a game':'for a while')])]]).replace('The season is one week old','The season is a week old');
+  if(share&&!lead.includes(C))share=share.replace(/ of (?:its|their) /,' of '+possN(C)+' ');
   const a=[lead,share&&!/runs through/.test(lead)&&!(qb&&/thrown/.test(share)&&/got (?:it|them) there/.test(lead)&&sh>.97)?share.replace(/^He/,/runs/.test(lead)?L:'He'):''];
   if(m=/In Week (\d+) alone, .+? ((?:threw|ran|had) .+?)(?: against (.+?))?\./.exec(raw))a.push('He '+m[2]+(m[3]?' against '+m[3]:'')+' in Week '+m[1]+'.');
   if(gone&&!season)a.push(rest<=0?'Any return would have to come in the playoffs.':'If '+C+' '+vb(t,'gets','get')+' to the playoffs, he might make it back for them. That is the best case.'.replace(n>rest+4?/^.*$/:/$^/,'Even a long playoff run may not be long enough to get him back.'));
@@ -13566,7 +13659,7 @@ function dkDeal(x){
     cxRival(t,F)&&big&&[9,D1+' traded '+N+' to a team '+vb(F,'it plays','they play')+' twice a year. That takes some nerve.'],
     off&&H?.cup&&big&&[9,'The champions weren’t finished. '+C1+' traded for '+N+'.'],
     off&&H?.ru&&big&&[9,C1+' lost the Gridiron Bowl, then went out and got '+N+'.'],
-    firsts>=2&&[8,dkPick(x,'2f',['Two first-round picks is a lot to give up for one player. '+C1+' did it to get '+N+'.',C1+' just spent '+vb(t,'its','their')+' future on '+N+'. The bill includes '+numW(firsts)+' first-round picks.','Nobody gives up '+numW(firsts)+' first-round picks for a player unless they are sure. '+C1+' '+vb(t,'is','are')+' sure about '+N+'.'])],
+    firsts>=2&&[8,dkPick(x,'2f',['Two first-round picks is a lot to give up for one player. '+C1+' did it to get '+N+'.',C1+' just spent '+vb(t,'its','their')+' future on '+N+'.','Nobody gives up '+numW(firsts)+' first-round picks for a player unless they are sure. '+C1+' '+vb(t,'is','are')+' sure about '+N+'.'])],
     !off&&tr&&fr&&tx.wk>=3&&tr.w>tr.l&&fr.w<fr.l&&[8,C1+' '+vb(t,'is','are')+' '+tr.s+' and '+vb(t,'wants','want')+' to win now. '+D1+' '+vb(F,'is','are')+' '+fr.s+' and thinking about later. '+N+' was the player in the middle.'],
     !off&&tr&&tx.wk>=3&&tr.l-tr.w>=2&&big&&[8,'At '+tr.s+', '+C+' could have given up on the season. '+vb(t,'It','They')+' traded for '+N+' instead.'],
     !off&&fr&&tx.wk>=3&&fr.w-fr.l>=2&&big&&[8,'Teams that are '+fr.s+' don’t usually trade players like '+N+'. '+D1+' just did.'],
@@ -13587,23 +13680,24 @@ function dkDeal(x){
   else if(hole&&hole.r)w.push(hole.n+' is '+aOf(hole.r)+' '+hole.r+' in our ratings. '+L+' is '+aOf(star.ovr)+' '+star.ovr+'.');
   const room=/left (\$[\d.,]+M?) in room/.exec(raw);if(room&&(!/M/.test(room[1])||dkNum(room[1])<4))w.push('It nearly emptied the bank: '+C+' '+vb(t,'has','have')+' '+room[1]+' in cap room left.');
   const o=[];
-  if(back&&(back.age<=24||back.ovr>=70)){o.push('The best player '+D+' got is '+back.n+', '+aOf(back.age)+' '+back.age+'-year-old '+posW(back.pos)+' we rate '+back.ovr+'.');if(back.age<=24&&star.age-back.age>=4)o.push(dkPick(x,'o4',['He is '+plzW(star.age-back.age,'year')+' younger than '+L+', and that is the whole idea.','This deal could look very different in three years.','He has time to make this trade look smart, or to make it look terrible.','He won’t replace '+L+' this year. He might in two.','Nobody will be judging him this month. In a few years, everybody will.',''] ));}
+  if(back&&(back.age<=24||back.ovr>=70)){o.push('The best player '+D+' got is '+back.n+', '+aOf(back.age)+' '+back.age+'-year-old '+posW(back.pos)+' we rate '+back.ovr+'.');if(back.age<=24&&star.age-back.age>=4)o.push(dkPick(x,'o4',['He is '+plzW(star.age-back.age,'year')+' younger than '+L+', and that is the whole idea.','If he develops, '+L+' won’t be the name people remember from this trade.','He has time to make this trade look smart, or to make it look terrible.','He won’t replace '+L+' this year. He might in two.','Nobody will be judging him this month. In a few years, everybody will.',''] ));}
   else if(firsts)o.push(firsts>1?'Now '+D+' '+vb(F,'has','have')+' to use the picks well. First-rounders are only worth what you turn them into.':'The first-round pick is the point. '+D1+' can use it or trade it again.');
   if(fr&&off&&fr.w<=5&&!/went/.test(lead))o.push('After going '+fr.s+', '+vb(F,'it needs','they need')+' more than one player.');
   // the grades, with the desk's own reason
   const gr=(x.facts||[]).filter(f=>/^[A-Z]{3} grade$/.test(f[0])).map(f=>[G.teams.find(q=>q.abbr===f[0].slice(0,3)),f[1]]),gb=[];
   if(gr.length===2&&gr.every(q=>q[0])){const [a,b]=axGradeN(gr[0][1])>=axGradeN(gr[1][1])?gr:[gr[1],gr[0]],df=axGradeN(a[1])-axGradeN(b[1]);
     gb.push(df===0?'We can’t split them. Both sides get '+dkGr(a[1])+'.':df>=3?dkPick(x,'gr4',[dkThe(a[0],1)+' won this one. We give '+vb(a[0],'it','them')+' '+dkGr(a[1])+' and '+dkThe(b[0])+' '+dkGr(b[1])+'.','We like this a lot more for '+dkThe(a[0])+': '+dkGr(a[1])+', to '+dkGr(b[1])+' for '+dkThe(b[0])+'.']):dkPick(x,'gr4',['We give '+dkThe(a[0])+' the edge, '+dkGr(a[1])+' to '+dkGr(b[1])+'.',cap1(dkGr(a[1]))+' for '+dkThe(a[0])+', '+dkGr(b[1])+' for '+dkThe(b[0])+'. It is close.']));
-    if(a[1]!==b[1])gb.push(a[0]===t?(firsts?'The picks hurt, but '+L+' is worth it.':L+' is the best player in the deal, and '+C+' '+vb(t,'has','have')+' him.'):firsts?dkPick(x,'gw4',['Draft picks like that don’t come cheap.','It is a steep price, and '+D+' got it.']):back&&star.age-back.age>=4?'Trading '+aOf(star.age)+' '+star.age+'-year-old for younger players is usually the smart side of a deal.':'');}
+    if(a[1]!==b[1])gb.push(a[0]===t?(firsts?'The picks hurt, but '+L+' is worth it.':L+' is the best player in the deal, and '+C+' '+vb(t,'has','have')+' him.'):firsts?dkPick(x,'gw4',['Draft picks like that don’t come cheap.','Ask '+C+' about it again when those picks are on the clock.',cap1(D)+' can be patient now. That much draft help buys time.','First-round picks don’t get handed over lightly, and '+D+' held out for them.']):back&&star.age-back.age>=4?'Trading '+aOf(star.age)+' '+star.age+'-year-old for younger players is usually the smart side of a deal.':'');}
   // how it has gone since
   const db=[];const rt=(x.desk?.returns||[]).find(s=>s.id===t.id),me=rt?.players.find(q=>q.id===star.id),res=rt?.result;
   if(res&&T(res[2])){const s=(me?.debut||[]).filter(q=>q[0]>0),won=res[3]>res[4],sc=Math.max(res[3],res[4])+'–'+Math.min(res[3],res[4]),W={REC:['catch','catches'],CAR:['carry','carries'],YDS:['yard','yards'],TD:['touchdown','touchdowns'],TKL:['tackle','tackles'],SACK:['sack','sacks'],INT:['interception','interceptions'],PD:['pass broken up','passes broken up'],CMP:['completion','completions'],ATT:['attempt','attempts']},line=s.every(q=>W[q[1]])&&s.length?andList(s.map(q=>DK_N(q[0])+' '+W[q[1]][q[0]===1?0:1])):'';
     db.push(line?possN(L)+' first game for '+C+' was a '+sc+(won?' win over ':' loss to ')+dkThe(T(res[2]))+'. He had '+line+'.':C1+' '+(won?'beat ':'lost to ')+dkThe(T(res[2]))+' '+sc+' in his first week with the team.');
-    const o2=(x.desk.returns||[]).find(s=>s.id===F.id)?.result;if(o2&&T(o2[2]))db.push('Without him, '+D+' '+(o2[3]>o2[4]?'beat ':'lost to ')+dkThe(T(o2[2]))+' '+Math.max(o2[3],o2[4])+'–'+Math.min(o2[3],o2[4])+'.');
+    const meet=T(res[2])===F;if(meet)db[0]='He didn’t have to wait to see his old team. '+C1+' played '+D+' that very week and '+(won?'won ':'lost ')+sc+'.'+(line?' '+L+' had '+line+'.':'');
+    const o2=(x.desk.returns||[]).find(s=>s.id===F.id)?.result;if(!meet&&o2&&T(o2[2]))db.push('Without him, '+D+' '+(o2[3]>o2[4]?'beat ':'lost to ')+dkThe(T(o2[2]))+' '+Math.max(o2[3],o2[4])+'–'+Math.min(o2[3],o2[4])+'.');
     const mt=cxSlate(t,x.y,(res[1]||tx.wk)+1,G.sched?.length||15).find(z=>z.o===F);if(mt)db.push(dkPick(x,'mt',['The two clubs play each other in Week '+mt.w+'. Circle it.','He gets to see his old team in Week '+mt.w+'.','And there is this: '+C+' '+vb(t,'plays','play')+' '+D+' in Week '+mt.w+'.']));}
   let h=x.h;const ga=/ asked out| gets his trade|wants out|a debut|debut:|heads back/i.test(h);
-  if(!ga)h=dkPick(x,'h4',[firsts>=2&&C1+' '+vb(t,'gives','give')+' up '+numW(firsts)+' first-round picks for '+N,firsts===1&&D1+' '+vb(F,'trades','trade')+' '+N+' to '+C+' for a first-round pick',C1+' '+vb(t,'lands','land')+' '+pos+' '+N,big&&C1+' '+vb(t,'trades','trade')+' for '+N,!off&&tr&&fr&&tr.w>tr.l&&fr.w<fr.l&&'The buyer is '+tr.s+', the seller is '+fr.s+': '+N+' goes to '+C,star.age>=30&&D1+' '+vb(F,'sells','sell')+' '+N+' to '+C+' at '+star.age]).replace(/^The (?=[A-Z])(?!buyer)/,'').replace(/^(?:the )/,'');
-  const dek=dkPick(x,'d4',[!/first-round/.test(h)&&firsts?dkPick(x,'fr',[cap1(numW(firsts))+' first-round pick'+(firsts>1?'s are':' is')+' headed the other way.','The price started with '+(firsts>1?numW(firsts)+' first-round picks.':'a first-round pick.'),D1+' '+vb(F,'comes','come')+' away with '+(firsts>1?numW(firsts)+' first-round picks.':'a first-round pick.')]):'',hole&&hole.r&&star.ovr-hole.r>=15&&!lead.includes(hole.n)&&dkPick(x,'dh',[hole.n+' was going to start '+dkRoom(star.pos)+'. Not anymore.','The '+pos+' he replaces is rated '+hole.r+'. He is '+aOf(star.ovr)+' '+star.ovr+'.']),st&&!off&&'He '+st+' for '+D+' this season.',st&&!off&&sn.yrs===1&&'He can leave as a free agent after the season. '+C1+' traded for him anyway.',st&&off&&'He '+st+' last season.',!off&&fr&&tr&&tr.w-tr.l>=2&&fr.l-fr.w>=2&&!(lead+h).includes(tr.s)&&C1+' '+vb(t,'is','are')+' '+tr.s+'. '+D1+' '+vb(F,'is','are')+' '+fr.s+'.',!off&&big&&star.age<=27&&!/don’t usually get traded/.test(lead)&&'He is '+star.age+', and we rate him '+aOf(star.ovr)+' '+star.ovr+'. Those don’t come up often.',!off&&hole&&hole.r&&!lead.includes(hole.n)&&star.ovr-hole.r>=4&&star.ovr-hole.r<15&&C1+' '+vb(t,'thinks','think')+' he is an upgrade on '+hole.n+'. So do we.',!st&&paid.length<3&&!lead.includes(price)&&D1+' '+vb(F,'gets','get')+' '+price+'.',!st&&'The '+star.age+'-year-old '+pos+' is moving from '+F.city+' to '+t.city+'.']).replace(/ in (\w+) games this season/,' this season');
+  if(!ga)h=dkPick(x,'h4',[firsts>=2&&C1+' '+vb(t,'gives','give')+' up '+numW(firsts)+' first-round picks for '+N,firsts===1&&D1+' '+vb(F,'trades','trade')+' '+N+' to '+C+' for a first-round pick',C1+' '+vb(t,'lands','land')+' '+pos+' '+N,big&&C1+' '+vb(t,'trades','trade')+' for '+N,!off&&tr&&fr&&tr.w>tr.l&&fr.w<fr.l&&C1+' '+vb(t,'buys','buy')+', '+D+' '+vb(F,'sells','sell')+': '+N+' changes sides',star.age>=30&&D1+' '+vb(F,'sells','sell')+' '+N+' to '+C+' at '+star.age]).replace(/^The (?=[A-Z])(?!buyer)/,'').replace(/^(?:the )/,'');
+  const dek=dkPick(x,'d4',[!/first-round/.test(h)&&firsts?dkPick(x,'fr',[cap1(numW(firsts))+' first-round pick'+(firsts>1?'s are':' is')+' headed the other way.','The price started with '+(firsts>1?numW(firsts)+' first-round picks.':'a first-round pick.'),D1+' '+vb(F,'comes','come')+' away with '+(firsts>1?numW(firsts)+' first-round picks.':'a first-round pick.')]):'',hole&&hole.r&&star.ovr-hole.r>=15&&!lead.includes(hole.n)&&dkPick(x,'dh',[hole.n+' was going to start '+dkRoom(star.pos)+'. Not anymore.','The '+pos+' he replaces is rated '+hole.r+'. He is '+aOf(star.ovr)+' '+star.ovr+'.']),st&&!off&&'He '+st+' for '+D+' this season.',st&&!off&&sn.yrs===1&&'He can leave as a free agent after the season. '+C1+' traded for him anyway.',st&&off&&'He '+st+' last season.',!off&&fr&&tr&&tr.w-tr.l>=2&&fr.l-fr.w>=2&&!(lead+h).includes(tr.s)&&C1+' '+vb(t,'is','are')+' '+tr.s+'. '+D1+' '+vb(F,'is','are')+' '+fr.s+'.',!off&&big&&star.age<=27&&!/don’t usually get traded/.test(lead)&&'He is '+star.age+', and we rate him '+aOf(star.ovr)+' '+star.ovr+'. Those don’t come up often.',!off&&hole&&hole.r&&!lead.includes(hole.n)&&star.ovr-hole.r>=4&&star.ovr-hole.r<15&&C1+' '+vb(t,'thinks','think')+' he is an upgrade on '+hole.n+'. So do we.',!st&&paid.length<3&&!lead.includes(price)&&D1+' '+vb(F,'gets','get')+' '+price+'.',!st&&(star.ovr>=80?dkPick(x,'dz',['We rate him '+aOf(star.ovr)+' '+star.ovr+', and '+D+' let him go.',D1+' decided '+vb(F,'it','they')+' could live without '+aOf(star.ovr)+' '+star.ovr+'-rated '+pos+'.','You don’t often see '+aOf(star.ovr)+' '+star.ovr+'-rated '+pos+' change teams.']):C1+' wanted '+aOf(pos)+' '+pos+'. '+D1+' had one to spare.')]).replace(/ in (\w+) games this season/,' this season');
   if(/last season\.$/.test(dek)||/this season\.$/.test(dek)){if(l2[0]?.startsWith(L+' '+st))l2.shift();}
   const body=[l1,l2.join(' ').replace(/^His /,possN(L)+' ').replace(/^He is /,L+' is '),w.join(' '),o.join(' '),gb.filter(Boolean).join(' '),db.join(' ')],K=['lead','lead','why','other','grade','debut'];
   return {...x,h,dek,body:body.filter(Boolean),bs:K.filter((_,i)=>body[i]),_deal:1,impact:need,nrHeads:{...x.nrHeads,lead:dkPick(x,'hl4',['The trade','Why now',big&&'A big name moves']),why:'What '+cn(t)+' '+vb(t,'gets','get'),other:'What '+cn(F)+' '+vb(F,'gets','get'),grade:'Who won it',debut:'How it started'}};
@@ -13659,12 +13753,12 @@ function dkGame4(x){
       big&&d>=20&&[9,pick(['It was '+big+' '+when+'. Teams don’t come back from that. '+C1+' did.','When it was '+big+' '+when+', '+D+' could have started thinking about next week. Maybe that was the problem.'])],
       bW[0]===0&&bW[1]>=3&&[9,C1+' '+was(W)+' '+bW.join('–')+' and losing by '+numW(d)+'. This is how '+vb(W,'its','their')+' first win of the season happened.'],
       big&&[8,pick(['It was '+big+' '+when+', and '+C+' looked finished.',D1+' had this one won. It was '+big+' '+when+'.','Nothing was working for '+C+'. '+cap1(when)+', it was '+big+', '+D+'.'])],
-      [5,C1+' trailed by '+numW(d)+' and won anyway.']]);
+      [5,pick(['There are easier ways to win than spotting the other team '+numW(d)+' points. '+C1+' did it the hard way.','A lead of '+numW(d)+' is supposed to be safe. '+D1+' had one, and it wasn’t.',C1+' trailed by '+numW(d)+' and won anyway.'])]]);
     if(win&&!/pulled within/.test(win))lead=cxJoin(lead,win);else if(!lead.includes(s))lead=cxJoin(lead,C1+' won '+s+(ot?' in overtime':'')+'.');
     if(hand)lead+=' '+(n=>lead.includes(n)?n.split(' ').slice(1).join(' '):n)(hand[1].replace(/^The rally ran through /,'').replace(/, who$/,''))+' had a hand in '+hand[2]+' of the touchdowns.';
     put('lead',lead);
   }
-  put('game',dkTight(plays).replace(/^The climb started in the \w+ quarter\. /,''));
+  put('game',dkTight(plays,x.k==='upset'?4:5).replace(/^The climb started in the \w+ quarter\. /,''));
   let st=stats.join(' ').replace(/ ?Turnovers: [^.]+\./,'').replace(/ ?[A-Z][^.]*? outgained [^.]*?\./,'');put('game',st);
   if(more)put('game',more[1]+' had more yards, '+more[3]+' to '+more[4]+', and lost anyway.'+(to?' '+to.replace(/^Turnovers: (.+?) (\w+), (.+?) (\w+)\.$/,(m,a,b,c,e)=>'The turnovers explain it: '+b+' for '+a+', '+e+' for '+c+'.'):''));
   const run=cxRun(W,x.y,x.wk),ru2=cxRun(L,x.y,x.wk),keep=mean.filter(q=>/season series|season sweep|playoff picture|race tightened|in the division/.test(q)&&!/zero games/.test(q)).map(q=>q.replace(/^In the ([AN]GC) playoff picture, (.+?) is the No\. (\d+) seed at the moment\./,'If the playoffs started today, $2 would be the No. $3 seed in the $1.')),
@@ -13674,6 +13768,7 @@ function dkGame4(x){
   if(rm)m.push(rm===nx?'They play again next week.':dkPick(x,'rm',['They play again in Week '+rm.w+', in '+(rm.home?W:L).city+'. '+D1+' will have it circled.',D1+' '+vb(L,'gets','get')+' another shot at '+C+' in Week '+rm.w+'.']));
   if(nx&&nx.o!==L)m.push('Next for '+C+': '+(nx.home?'':'at ')+dkThe(nx.o)+(nr?' ('+nr.s+')':'')+(nx.home?' at home':'')+'.');
   put('mean',m.join(' '));
+  stNames(body,raw+' '+plays);
   const tt=x.nrHeads||{};
   return {...y,dek,body,bs,nrHeads:{...tt,lead:dkPick(x,'h5',x.k==='upset'?['How did that happen?','The upset',by>=17?'It wasn’t close':'']:['The comeback','From '+(dkFact(x,'Deficit')||'behind')+' down','How it got away']),odds:'Who was missing',game:dkPick(x,'hg5',['How it happened','The plays that did it','How it unfolded']),mean:dkPick(x,'hm5',['Where it leaves them','What it means'])}};
 }
@@ -13792,11 +13887,11 @@ function dkGotw6(x){
     const say=no&&!was.startsWith(cn(W))?o1+' '+vb(O,'has','have')+' to do it without '+no[1]+'. That is too much to ask.':cxLead(x,'cl',[
       dog&&+fav[2]>=2&&[9,pick('c1',['The oddsmakers have '+o+'. We’re taking '+w+'.','This is where we get in trouble. '+o1+' '+vb(O,'is','are')+' favored, and we like '+w+' anyway.'])],
       d>=10&&[8,'We don’t think this one stays close.'],
-      pg&&pg[0]<=pg[1]-4&&[7,(W===A?'Good defenses travel, and '+w:'We trust the defense. '+w1)+' '+vb(W,'gives','give')+' up only '+pg[0].toFixed(1)+' points a game.'],
-      pf&&pf[0]>=pf[1]+4&&sw>=26&&[7,o1+' will have to score to keep up, and '+w+' '+vb(W,'averages','average')+' '+pf[0].toFixed(1)+' points a game.'],
+      pg&&pg[0]<=pg[1]-4&&!body.join(' ').includes(pg[0].toFixed(1))&&[7,(W===A?'Good defenses travel, and '+w:'We trust the defense. '+w1)+' '+vb(W,'gives','give')+' up only '+pg[0].toFixed(1)+' points a game.'],
+      pf&&pf[0]>=pf[1]+4&&sw>=26&&!(body.join(' ')+y.dek).includes(pf[0].toFixed(1))&&[7,o1+' will have to score to keep up, and '+w+' '+vb(W,'averages','average')+' '+pf[0].toFixed(1)+' points a game.'],
       W===H&&hw&&hw[1]===0&&hw[0]>=3&&[8,'No visitor has won in '+H.city+' this season. We don’t see it starting now.'],
       d<=3&&[6,pick('c2',['We changed our minds twice. We’re landing on '+w+'.','Expect the last possession to matter. We think it goes '+possN(w)+' way.','It could go either way, and we’ll take '+w+'.'])],
-      [5,'We like '+w+' here.']]);
+      [5,pick('c3',['We like '+w+' here.','Somebody has to pick this one. Give us '+w+'.',w1+' '+vb(W,'has','have')+' more ways to win it.','We went back and forth, and '+w+' kept coming out ahead.'])]]);
     body[ci]=say.replace(/^((?:the )?)/,(m)=>m).replace(/^the /,'The ')+' '+cn(W)+' '+sw+', '+cn(O)+' '+sl+'.';
   }
   return {...y,h:hd,body,lay:lay.map(k=>/^h:the players who can swing it$/i.test(k)?'h:'+pick('sw',['The players who can swing it','Who could decide it','The names to know','Keep an eye on']):k)};
@@ -13837,10 +13932,10 @@ function dkStreak6(x){
   if(PL&&ln)put('who',fname(PL)+' '+dkPick(x,'wh',['has '+DK_N(ln[0])+' '+stl(ln[1])+' in that stretch.','has been the difference on his side of the ball, with '+DK_N(ln[0])+' '+stl(ln[1])+' during the '+(up?'streak':'skid')+'.']).replace(/\b(one) (\w+?)s\b/,'$1 $2'));
   else{const g=(x.body||[]).find((_,i)=>(x.bs||[])[i]==='how'&&/turned the ball over/.test(x.body[i]));const m=g&&/turned the ball over (\w+) times? and managed (\w+) takeaways?/.exec(g);if(m)put('who',C1+' '+has+' given the ball away '+m[1]+' times in that stretch and taken it back '+(m[2]==='one'?'once':m[2]==='two'?'twice':m[2]==='zero'?'zero times':m[2]+' times')+'.');}
   const sc=opp[0]/(opp[0]+opp[1]);if(up&&sc<=.38)put('mean','One caution: the teams '+it+' beat are a combined '+opp.join('–')+'.');else if(up&&sc>=.52)put('mean','And it wasn’t a soft schedule. The teams '+it+' beat are a combined '+opp.join('–')+'.');
-  const rk=+dkOrdN(dkFact(x,'Conf. rank'));if(rk)put('mean',C1+' '+vb(t,'is','are')+' '+r.s+' and No. '+rk+' in the '+CONF_S[t.conf]+(left?' with '+plzW(left,'game')+' to go':'')+'.'+(left?(rk<=7?'':up?' Seven teams get in.':r.l>=9?'':' Seven teams get in, so it isn’t over.'):''));
+  const rk=+dkOrdN(dkFact(x,'Conf. rank'));if(rk)put('mean',C1+' '+vb(t,'is','are')+' '+r.s+' and No. '+rk+' in the '+CONF_S[t.conf]+(left?' with '+plzW(left,'game')+' to go':'')+'.'+(left?(rk<=7?'':up?' Seven teams get in.':r.l>=9?'':r.l-r.w>=5?' The math says there is still a chance. The math hasn’t watched the games.':' Seven teams get in, so it isn’t over.'):''));
   const nx=cxSlate(t,x.y,x.wk+1,x.wk+1)[0];if(nx&&left){const q=cxRec(nx.o,x.y,x.wk),u=cxRun(nx.o,x.y,x.wk),O=dkThe(nx.o),O1=dkThe(nx.o,1),wh=nx.home?' at home':' on the road';
     put('next',(up?(q.l>=q.w+3?'The schedule helps. Next is '+O+' ('+q.s+')'+wh+'.':q.w>=q.l+3?'Next comes a real test: '+O+' ('+q.s+')'+wh+'.':'Next is '+O+' ('+q.s+')'+wh+'.'):(q.l>=q.w+3?'If there is a week to end it, this is the one. '+O1+' '+vb(nx.o,'is','are')+' '+q.s+'.':q.w>=q.l+3?'It doesn’t get easier. Next is '+O+' ('+q.s+')'+wh+'.':'Next is '+O+' ('+q.s+')'+wh+'.'))+(Math.abs(u)>=3?' '+(q.l>=q.w+3?vb(nx.o,'It','They'):O1)+cxRunW(nx.o,u)+(up&&u>0?', so something has to give.':'.'):''));}
-  return {...y,body,bs,nrHeads:{lead:dkPick(x,'h6',up?['The run','Getting hot',plzWCap(n,'straight win')]:['The slide','Going nowhere',plzWCap(n,'straight loss','straight losses')]),how:up?'How '+vb(t,'it is','they are')+' winning':'Where it’s going wrong',who:PL?'Who’s doing it':'The ball',mean:'What it adds up to',next:'Next: '+cn(nx?.o||t)}};
+  return {...y,body,bs,nrHeads:{lead:dkPick(x,'h6',up?['The run','Getting hot',plzWCap(n,'straight win')]:['The slide','Going nowhere',plzWCap(n,'straight loss','straight losses')]),how:up?'How '+vb(t,'it is','they are')+' winning':'Where it’s going wrong',who:PL?'Who’s doing it':up?'How it is happening':'How bad it has been',mean:'What it adds up to',next:'Next: '+cn(nx?.o||t)}};
 }
 const plzWCap=(n,a,b)=>cap1(plzW(n,a,b));
 /* ---- suspensions ---- */
@@ -14083,7 +14178,7 @@ function dkPerf9(x){
     p.pos==='RB'&&car>=22&&[7,dkPick(x,'r9',['Everybody in the building knew '+N+' was getting the ball. It didn’t help '+O+'.',C1+' kept handing the ball to '+N+' until '+O+' ran out of ideas.'])],
     sk>=4&&[7,dkPick(x,'s9',['The '+cn(o)+' quarterback is going to see '+N+' in his sleep.',O1+' had one job on every passing play: block '+N+'. It kept going wrong.','Four sacks is a good month for most players. '+N+' needed one game.'.replace('Four sacks',cap1(numW(Math.floor(sk)))+' sacks')])],
     it>=3&&[7,dkPick(x,'i9',['After the second one, you would think '+O+' would have stopped throwing at '+N+'.',cap1(numW(it))+' interceptions is a good season for a lot of players. '+N+' did it in one game.'])],
-    qb&&td>=4&&[6,'When '+C+' got close, '+N+' finished it.'.replace(/^.*$/,O1+' had no idea which receiver to cover. '+N+' always seemed to know which one was open.')],
+    qb&&td>=4&&[6,'When '+C+' got close, '+N+' finished it.'],
     td>=3&&!qb&&[6,O1+' knew where the ball was going near the goal line. '+N+' got there anyway.'],
     [4,dkPick(x,'z9',[O1+' will be watching a lot of film of '+N+' this week, and none of it will be fun.',N+' picked a good week to have his best stuff.'.replace('his best stuff','a day like this')])]]);
   let b0='He '+y.body[0].slice(head.length).replace(/ in an? \d+–\d+(?: overtime)? (?:win over|loss to) .+?\.(?= |$)/,'.');
@@ -14127,8 +14222,49 @@ function dkRookie9(x){
   return {...y,dek:weak&&tot?tot:y.dek,body,bs:y.bs};
 }
 const dkBad=y=>[y.h,y.dek,...(y.body||[])].some(l=>/undefined|NaN|\[object/.test(String(l)));
+/* Cutting a play can cut the only full mention of a man. The first time a story names him, it uses both names. */
+function stNames(body,src){
+  const by=new Map();for(const p of G.players)if(p.f&&p.l&&src.includes(p.f+' '+p.l))by.set(p.l,by.has(p.l)?null:p);
+  for(const [l,p] of by){if(!p)continue;const n=p.f+' '+l,q=l.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(?<![\\w’-])(?:'+p.f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' )?'+q+'(?![\\w-])');
+    const i=body.findIndex(b=>re.test(b));if(i<0)continue;const b=body[i],m=re.exec(b);if(m[0]===l&&!/[A-Z][\w’.-]* $/.test(b.slice(0,m.index).replace(/(?:^|[.!?] )(?:Then|Later|After|When|But|And|With) $/,'')) )body[i]=b.slice(0,m.index)+n+b.slice(m.index+l.length);}
+}
+/* ---- last read before print: a story never says the same thing twice, and a headline never sounds like a box score ---- */
+const ST_CLUB2=/\b(against|from|to|over|past|for|with|beat|beats|at|of|by|do|does|and|surprises|surprise|leaves|leave|stuns?|tops?) (?=(?:LA|NY) (?:Comets|Surf|Empire|Skyliners)\b(?! (?:pick|quarterback|running|receiver|tight|offensive|defensive|linebacker|cornerback|safety|kicker|punter|general|coach|fans|defense|offense)\b))/gi;
+const stThe=s=>String(s??'').replace(ST_CLUB2,'$1 the ').replace(/^What (?=(?:LA|NY) (?:Comets|Surf|Empire|Skyliners)\b)/,'What the ');
+function stPolish(x,z){
+  if(!z||x.k==='choice'||x.k==='giq')return z;
+  const o={...z},n1=s=>String(s).replace(/,/g,'');let m;
+  o.h=stThe(z.h);o.dek=stThe(z.dek);
+  if(z.nrHeads)o.nrHeads=Object.fromEntries(Object.entries(z.nrHeads).map(([k,v])=>[k,typeof v==='string'?stThe(v).replace(/^.*[’']s? performance$/,'The rest of his day'):v]));
+  if(m=/^(.+?) gains ([\d,]+) (receiving|rushing) yards against (.+)$/.exec(o.h)){const [,L,n,k,O]=m,big=+n1(n)>=(k==='rushing'?150:170),O1=O.replace(/^the /,'');
+    o.h=dkPick(x,'hp',k==='receiving'?[big&&L+' torches '+O+' for '+n+' yards',big&&'Nobody could cover '+L+': '+n+' yards against '+O,big&&O1+' had no answer for '+L+' and his '+n+' yards',L+' burns '+O+' for '+n+' receiving yards',L+' catches '+n+' yards’ worth of passes against '+O].filter((v,i)=>v&&(big?i<4:i>2)):[big&&L+' runs all over '+O+' for '+n+' yards',big&&'Nobody could tackle '+L+': '+n+' yards against '+O,big&&O1+' had no answer for '+L+' and his '+n+' yards',L+' runs for '+n+' yards against '+O].filter(Boolean));}
+  if(x.k==='streak'&&(m=/^L(\d+)/.exec(String(dkFact(x,'Skid')||'')))&&/ by \d+ over | twice in | for \w+ straight losses$|; .+ loses /.test(o.h)){const t=T(x.tids?.[0]),C=cn(t),n=numW(+m[1]);
+    o.h=dkPick(x,'hs',[cap1(n)+' weeks, '+n+' losses: '+C+' can’t find a win',C+' '+vb(t,'loses','lose')+' again, and that makes '+n+' in a row',cap1(n)+' straight losses, and '+C+' '+vb(t,'is','are')+' running out of season'].filter((_,i)=>i<2||x.wk>=8));}
+  if(z.body?.length){
+    o.body=z.body.map((l,i)=>{let s=String(l);
+      if(x.k==='comeback'&&i===0){const S=dkSents(s),sc=/\d+–\d+/.exec(z.dek)?.[0];if(sc&&S.length>1)s=S.filter((q,j)=>j<1||!new RegExp('^.{3,24} won '+sc+'(?: in overtime)?\\.$').test(q)).join(' ');}
+      return s.replace(/\b(turned it over|gave it away|gave the ball away) (?:two|2) times/g,'$1 twice').replace(/\b(turned it over|gave it away|gave the ball away) (?:one|1) times?/g,'$1 once');});
+  }
+  return o;
+}
+/* One quote, one voice, one picture. The speaker is shown beside his words unless the very next picture is him too. */
+const stShows=(el,v)=>{if(!el)return false;const n=v.gm?gmName(v.gm):fname(v.p),l=(v.gm||v.p).l;return [...el.querySelectorAll('.gx-hero,.gx-side,.gx-row,.gl-row,.fx-card,.glance,button,div')].some(c=>c.querySelector('svg path')&&(c.textContent.includes(n)||c.textContent.includes(l)));};
+function stSeat(v,root,x){
+  const secs=[...root.querySelectorAll('.sun-section')];
+  if(!secs.length){const c=root.querySelector('.ar-body'),p=c&&[...c.querySelectorAll(':scope > p')].at(-1);if(!p)return false;p.insertAdjacentHTML('afterend',dkVoiceHTML(v,false));return true;}
+  const free=s=>s.querySelector('.sun-copy > p')&&!stShows(s.querySelector('.sun-visual'),v),game=['upset','comeback','scorigami','streak','clinch'].includes(x.k);
+  const s=(game&&free(secs[0])?secs[0]:null)||secs.slice(1).find(free)||(free(secs[0])?secs[0]:null);
+  const at=(s||secs[0]).querySelector('.sun-copy');if(!at)return false;
+  at.insertAdjacentHTML('beforeend',dkVoiceHTML(v,!s));return true;
+}
+/* the passer he chased, named, and one block for every time he went down: solid for our man, faint for his teammates */
+function stDowns(q,o,mine,rest){
+  const n=mine+rest,b='<i></i>',tag=q?'button type="button" data-act="player" data-v="'+q.id+'"':'div';
+  return '<'+tag+' class="st-qb" style="--tc:'+fxCol(o)+'"><i'+(q?'':' class="lg"')+'>'+(q?faceSVG(q):logoSVG(o))+'</i><span><b>'+pressEsc(q?fname(q):cn(o))+'</b><small>'+(q?pressEsc(cn(o))+' quarterback':'Quarterbacks')+'</small></span><strong>'+n+'<small>'+(n===1?'time sacked':'times sacked')+'</small></strong></'+(q?'button':'div')+'>'
+    +'<div class="st-seg" aria-hidden="true">'+b.replace('<i','<i class="me"').repeat(mine)+b.repeat(Math.max(0,rest))+'</div>';
+}
 function dkFinish(x,y){
-  try{let z=dkSky(x,y);const r=z._own?null:DK_HOOK[x.k]?.(x,z);if(r)z={...z,...Object.fromEntries(Object.entries(r).filter(([,v])=>v))};return dkBad(z)?y:z;}
+  try{let z=dkSky(x,y);const r=z._own?null:DK_HOOK[x.k]?.(x,z);if(r)z={...z,...Object.fromEntries(Object.entries(r).filter(([,v])=>v))};z=stPolish(x,dkBad(z)?y:z);return z;}
   catch(e){softErr('hook '+x.k,e);return y;}
 }
 function wireDesk(x){
@@ -15514,7 +15650,7 @@ function fxPressLedger(x){
   if(offers&&a[2]===b[2]&&a[3]===b[3])return glCard('Two clubs, one price',(player?glPlayer({...player,n:fname(player),tid:a[0]},''):'')+glStrip([[wireRate(a[2]),'A year'],[a[3],a[3]===1?'Year':'Years'],[wireRate(a[2]*a[3]),'Total']])+
    glSummary(glTeam(a[0]),'<b class="gl-gain">Signed him</b>')+glSummary(glTeam(b[0]),'<span class="gl-tag">Turned down</span>'));
   const total=d.rows.map(([id,name,amt,yrs],i)=>[id,name,amt,yrs,amt*yrs,i]);
-  if(offers)return glCard('Total value',(player?glPlayer({...player,n:fname(player),tid:a[0]},glVal(player.pos,'')):'')+total.map(([id,,amt,yrs,v,i])=>'<div class="gx-bid'+(i?'':' won')+'" style="--tc:'+fxCol(T(id))+'">'+glTeam(id)+'<span class="gx-axis one" aria-hidden="true"><i style="width:'+(100*v/max).toFixed(0)+'%"></i></span><b>'+wireRate(v)+'<small>'+plz(yrs,'year')+'</small></b></div>').join(''));
+  if(offers)return glCard('Total value',(player?glPlayer({...player,n:fname(player),tid:a[0]},''):'')+total.map(([id,,amt,yrs,v,i])=>'<div class="gx-bid'+(i?'':' won')+'" style="--tc:'+fxCol(T(id))+'">'+glTeam(id)+'<span class="gx-axis one" aria-hidden="true"><i style="width:'+(100*v/max).toFixed(0)+'%"></i></span><b>'+wireRate(v)+'<small>'+plz(yrs,'year')+'</small></b></div>').join(''));
   return glCard('Contract value',total.map(([id,name,amt,yrs,v,i])=>glMoneyRow(i?glWho(name,id,player?.pos)||glWho(name,id):player,id,name,v,max,wireRate(amt)+' × '+yrs)).join(''));
  }
  if(d.sides?.length){const t=T(x.tids[0]);return axCard(t.abbr+' recent results','',d.sides.map(([gid,w,op,a,b])=>wireFinal(gid,w,x.tids[0],op,a,b)).join(''),'vz-fins',`--tc:${fxCol(t)}`);}
@@ -19344,7 +19480,7 @@ function rookieStory(){
  // or an established lead. Do not describe an internal ranking as an award vote.
  if(!replaced&&A.tid!==B.tid){
    if(draft&&other&&draft.y===G.year&&other.y===draft.y&&draft.pk-other.pk>=20){
-     h='Pick No. '+draft.pk+' '+A.l+' tops the rookie board';
+     h=A.l+' went No. '+draft.pk+'. No rookie has been better';
    }else if(best&&metric&&['sk','pT','dI'].includes(metric[0])&&best.o[metric[0]]>=({sk:3,pT:4,dI:2}[metric[0]])){
      h=A.l+' leads the rookies after '+plzW(best.o[metric[0]],metric[1],metric[2])+' in Week '+best.wk;
    }else if(previousLeader&&previousLeader.pid===A.id&&A.s.gp){
@@ -19409,7 +19545,7 @@ function wireLockHTML(x){
     if(who('div').length)say.push(cap1(cap(who('div')))+' won '+(who('div').length===1?'a division title':'division titles')+'.');
     if(who('in').length)say.push(cap1(cap(who('in')))+' clinched '+(who('in').length===1?'a playoff spot':'playoff spots')+'.');
     if(who('out').length)say.push('The season is over for '+cap(who('out'))+', at least as far as the playoffs go.');
-    return [(i?'In Week ':'Also in Week ')+w+': '+say.join(' '),glCard('Week '+w,set.map(e=>glSummary(glTeam(e.id)+'<b>'+pressEsc(e.record)+'</b>','<span class="gx-chip '+({div:'gold',in:'good',out:'bad'}[e.k])+'">'+({div:'Won division',in:'Clinched',out:'Out'}[e.k])+'</span>')).join(''))];
+    return [(i?'In Week ':'Also in Week ')+w+': '+say.join(' ').replace(/^(?:Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve)\b/,q=>q.toLowerCase()),stClinch(w,set)];
   });
   return '<h4 class="fx-h">Around the playoff race</h4><p>'+weeks.map(q=>q[0]).join(' ')+'</p>'+weeks.map(q=>q[1]).join('');
 }
@@ -21007,7 +21143,7 @@ function giqBuild(){
       if(pair){const dog=T(pair.p>.5?pair.g.a:pair.g.h),opp=T(pair.p>.5?pair.g.h:pair.g.a),week=G.sched.findIndex(w=>w.includes(pair.g))+1;other.push(`${iqName(dog,true)} ${iqVerb(dog,'upsets','upset')} ${iqName(opp)} in Week ${week}. Our projection gives the underdog a ${Math.round(100*Math.min(pair.p,1-pair.p))}% chance.`);}
     }
     const pickd=[raceCall,...other,uCall];
-    M.bold=sec(`Bold calls for ${y}`,`${cap1(nWord(pickd.length))} predictions on the record`,`<ol class="gq-b">${pickd.map(t=>`<li>${t}</li>`).join('')}</ol>`,`The tightest three-team race in our projections is in the ${CONF_S[tight.c]} ${DIV_N[tight.d]}, with ${tight.gap.toFixed(1)} projected wins separating first and third. These are our picks before the opener.`);}
+    M.bold=sec(`Bold calls for ${y}`,`${cap1(nWord(pickd.length))} predictions on the record`,`<ol class="gq-b">${pickd.map(t=>`<li>${stBold(t)}<span>${t}</span></li>`).join('')}</ol>`,`The tightest three-team race in our projections is in the ${CONF_S[tight.c]} ${DIV_N[tight.d]}, with ${tight.gap.toFixed(1)} projected wins separating first and third. These are our picks before the opener.`);}
 
   /* ---- Assemble this year's edition: strong anti-repeat rotation across seasons ---- */
   const prev1=(G.ppi&&G.ppi.y===y-1&&G.ppi.segs)||[],prev2=(G.ppi&&G.ppi.prev)||[];
@@ -22275,7 +22411,7 @@ function glWho(name,tid,pos,id){
 function glWriter(nm){const h=Math.abs(qHash('writer|'+nm));return '<span class="gx-face" style="--tc:#46566b">'+faceSVG({id:900000+h%90000,tid:null,pos:'GM',age:32+h%24})+'</span>';}
 function glFace(p,tid,cls=''){
  const t=G.teams[tid],q=p?wireUniform(p,t?t.id:null):{id:-1,tid:t?t.id:null,pos:''};
- return '<span class="gx-face '+cls+'" style="--tc:'+(t?fxCol(t):'#5B6B7F')+'">'+(t&&/big/.test(cls)?'<i class="gx-mark">'+logoSVG(t)+'</i>':'')+faceSVG(q)+'</span>';
+ return '<span class="gx-face '+cls+'" style="--tc:'+(t?fxCol(t):'#5B6B7F')+'">'+(t&&/big/.test(cls)?'<i class="gx-mark">'+logoSVG(t)+'</i>':'')+(/big/.test(cls)?whBust(faceSVG(q)):faceSVG(q))+'</span>';
 }
 // The club a story belongs to colors its number tiles.
 function stCol(){const x=STORY_AT,t=G.teams?.[x?.ptid??x?.tids?.[0]];return t?fxCol(t):'';}
@@ -22471,6 +22607,7 @@ function glInherit(t,rows){
 function glCut(x){
  const d=Object.fromEntries(x.desk?.cut||x.facts||[]),v=/\d+/.exec(d.Rating||d['At release']||'')?.[0],key=Object.keys(d).find(k=>/^Healthy /.test(k)),pos=key?.slice(8),need=d['Starting spots'];
  const row=glStoryPerson(v?glVal(v,'OVR'):'');if(!row)return wireNineCard('The release',wireNineStats(x.desk?.cut||x.facts||[]));
+ const cp=anyP(x.pid),ct=T(x.ptid);if(cp&&ct&&key&&need)return stSlots(x,cp,ct,Math.min(d[key],need),need).replace(' without him</span>',' without him</span>');
  return glCard('Released',row+(key&&need?'<div class="gx-slots" aria-label="'+d[key]+' healthy players left for '+need+' starting spots">'+Array.from({length:Math.max(need,d[key])},(_,i)=>'<i class="'+(i<d[key]?(i<need?'on':'extra'):'')+'">'+pressEsc(pos)+'</i>').join('')+'</div>':''));
 }
 function glHigh(x){
@@ -22480,7 +22617,7 @@ function glHigh(x){
 function glPlay(g,e){
  if(!e?.sc)return '';
  const [a,b]=e.sc;
- return glCard('After the play · '+(e.q>=4?'OT':'Q'+(e.q+1))+' '+Math.floor(e.c/60)+':'+String(e.c%60).padStart(2,'0'),'<div class="gl-score">'+glTeam(g.a)+'<b'+(a<b?' class="dim"':'')+'>'+a+'</b><i>–</i><b'+(b<a?' class="dim"':'')+'>'+b+'</b>'+glTeam(g.h)+'</div>');
+ return glCard('After the play',stScore(T(g.a),T(g.h),a,b,(e.q>=4?'OT':'Q'+(e.q+1))+'<b>'+Math.floor(e.c/60)+':'+String(e.c%60).padStart(2,'0')+'</b>'));
 }
 function glRates(A,H,k,w){
  if(!['pass-rush','run-matchup'].includes(k)||!w)return;
@@ -22523,7 +22660,7 @@ function glStars(x,F,A,H){
 function glNext(x,p,d){
  if(!p)return '';const tid=x.ptid??x.tids?.[0],t=T(tid),v=+(x.facts?.find(z=>z[0]==='OVR')?.[1]??p.ovr);
  if(d.next)return glOVR(t.abbr+' · '+p.pos+' without him',[fname(p),v,'Wants out',p.id,tid],[d.next[0],d.next[1],'Would start',null,tid],{pos:p.pos});
- return glCard(t.abbr+' · '+p.pos+' without him','<div class="gx-slots" aria-label="'+d.available+' healthy players for '+d.need+' starting spots">'+Array.from({length:d.need},(_,i)=>'<i class="'+(i<d.available?'on':'')+'">'+pressEsc(p.pos)+'</i>').join('')+'</div>');
+ return stSlots(x,p,t,Math.min(d.available,d.need),d.need);
 }
 function glPay(rows){
  const val=k=>rows.find(r=>r[0]===k)?.[1],n=v=>{const m=/([\d.]+)M/.exec(String(v||''));return m?+m[1]:0;};
@@ -22536,7 +22673,7 @@ function glReq(x,p,depth){
  const title=x.nrHeads?.lead||'',d=x.desk?.requestDepth,first=x.body?.[0]||'';
  if(d&&!x.bs?.includes('why')&&(/opening|step in/i.test(title)||/starting spot/.test(first)))return depth();
  if(/contract|deal|salary|million|\$/.test(first)&&x.desk?.filedDeal)return wireRequestContract(x);
- return glCard('Trade request',glPlayer({id:p.id,n:fname(p),tid:x.ptid??x.tids[0],pos:p.pos,age:factOf(x,'Age'),look:p.look},glVal(factOf(x,'OVR')??'–','OVR')));
+ return glCard('Trade request',stHero(p,T(x.ptid??x.tids[0]),factOf(x,'OVR')??p.ovr,'overall rating'));
  function factOf(a,k){return a.facts?.find(z=>z[0]===k)?.[1]}
 }
 function glSalary(x,p){
@@ -22552,12 +22689,13 @@ function glLadder(t,rec,rank,label='Seed'){
  const r=parseInt(rank,10),n=G.teams.filter(q=>q.conf===t.conf).length;
  if(!r||r>n)return glCard(t.abbr+' · '+CONF_S[t.conf],glStrip([[rec,'Record']]));
  const cells=Array.from({length:n},(_,i)=>'<i class="'+(i<7?'in':'')+(i+1===r?' me':'')+'">'+(i+1===r?logoSVG(t):i+1)+'</i>').join('');
- return glCard(CONF_S[t.conf]+' standings','<div class="gx-stand"><b>'+pressEsc(String(rec))+'</b><span class="gl-tag">'+ordn(r)+' of '+n+'</span></div><div class="gx-ladder" style="--tc:'+fxCol(t)+';--n:'+n+'" role="img" aria-label="'+pressEsc(cn(t))+' '+ordn(r)+' in the conference; the top seven make the playoffs">'+cells+'</div><div class="gx-cut" style="--n:'+n+'"><span>Playoffs</span></div>');
+ return glCard(CONF_S[t.conf]+' standings','<div class="gx-stand"><b>'+pressEsc(String(rec))+'</b><span class="gl-tag">'+ordn(r)+' of '+n+'</span></div><div class="gx-ladder'+(r<=7?' up':'')+'" style="--tc:'+fxCol(t)+';--n:'+n+'" role="img" aria-label="'+pressEsc(cn(t))+' '+ordn(r)+' in the conference; the top seven make the playoffs">'+cells+'</div><div class="gx-cut'+(r<=7?' up':'')+'" style="--n:'+n+'"><span>Playoffs</span></div>');
 }
 function glStreak(x,t,n){
  const d=x.runStats;if(!d)return '';
  const title=t.abbr+' · Last '+n+' games';
  if(d.player)return glCard(title,glPlayer(d.player,glStrip(d.line)));
+ let [a,b]=d.line;if(d.line.length===2&&Number.isFinite(+a[0])&&Number.isFinite(+b[0])){a=[+a[0],a[1]==='Points for'?'Scored':a[1]];b=[+b[0],b[1]==='Points against'?'Allowed':b[1]];const mx=Math.max(1,a[0],b[0]);return glCard(title,'<div class="st-two st-pts">'+[[a[0],a[1],fxCol(t)],[b[0],b[1],'var(--loss)']].map(([n,l,c])=>'<div style="--tc:'+c+'"><i>'+logoSVG(t)+'</i><small>'+l+'</small><span class="st-bar"><u style="width:'+(100*n/mx).toFixed(0)+'%"></u></span><b>'+n+'</b></div>').join('')+'</div>');}
  return glCard(title,glStrip(d.line));
 }
 function glRunData(t,specific,players,how,totals){
@@ -22613,16 +22751,17 @@ function wireCompleteGroups(x,groups){
   const live=groups.filter(g=>g.copy.length||g.art.length);
   if(!live.length)return live;
   const prose=g=>g.copy.some(p=>p.matches('p')&&p.textContent.trim());
-  if(x.k==='sus'&&!live.some(g=>g.art.length)){
-    const n=x.facts?.find(r=>r[0]==='Games')?.[1],el=document.createElement('template');
-    el.innerHTML=n?glCard('Suspended',glStoryPerson('<span class="gl-val gx-red">'+n+'<small>'+(+n===1?'game':'games')+'</small></span>')):'';
+  if((x.k==='sus'||x.k==='inj')&&!live.some(g=>g.art.length)){
+    const n=+x.facts?.find(r=>r[0]==='Games')?.[1],p=anyP(x.pid),t=G.teams[x.ptid]||G.teams[p?.tid],el=document.createElement('template');
+    el.innerHTML=p&&t?x.k==='inj'?stOut(x,p,t):n?glBan(x,p,t,n):'':'';
     if(el.content.firstElementChild)live[0].art.push(el.content.firstElementChild);
   }
   if(!live.some(g=>g.art.length)&&x.facts?.length){
     const fields=x.facts.filter(r=>r?.[0]&&r[1]!=null&&String(r[1]).trim());
     if(fields.length){
       const el=document.createElement('template');
-      el.innerHTML=wireNineCard(x.tag+' · At filing',wireNineStats(fields));
+      const q=anyP(x.pid),qt=q&&(G.teams[x.ptid]||G.teams[q.tid]),one=fields.length===1&&/^[\d,.]+$/.test(String(fields[0][1]));
+      el.innerHTML=qt?glCard(one&&x.k==='record'?'Single-game record':x.tag,one?stHero(q,qt,fields[0][1],String(fields[0][0]).toLowerCase()):glPlayer({...q,n:fname(q),tid:qt.id,number:q.jn},'')+glStrip(fields.map(([a,b])=>[b,a]))):wireNineCard(x.tag,wireNineStats(fields));
       live[0].art.push(el.content.firstElementChild);
     }
   }
@@ -29902,38 +30041,20 @@ function gwRateProof(F,A,H){
 function gwStakesProof(F){
   const valid=n=>Number.isFinite(n)&&n>=0&&n<=1,rows=F.st?.filter(z=>Array.isArray(z)&&G.teams[z[0]]&&valid(z[2])&&valid(z[3]));
   if(!rows?.length)return '';
-  const e=pressEsc,p=n=>gotwEstimatePct(n),clamp=n=>Math.max(0,Math.min(100,100*n));
-  return gwDeskShell('stake','','Playoff chances','',
-    rows.map(([id,now,w,l])=>{
-      const t=T(id),inside=valid(now)&&now>=Math.min(l,w)&&now<=Math.max(l,w);
-      const locked=F.resultLocks?.[id],secured=[locked?.win==='in'?'A win clinches a berth':'',locked?.loss==='out'?'A loss eliminates':''].filter(Boolean).join(' · ');
-      const lower=clamp(Math.min(l,w)),upper=clamp(Math.max(l,w));
-      return `<div class="gd-scenario" style="--tc:${gwCol(t)}">${gwDeskClub(t)}<span class="gd-now">${inside?'Now <b>'+e(p(now))+'</b>':''}</span>${secured?'<span class="gd-lock">'+e(secured)+'</span>':''}<div class="gd-end"><span>Lose <b>${e(p(l))}</b></span><span>Win <b>${e(p(w))}</b></span></div><div class="gd-range" role="img" aria-label="Scale from 0 to 100 percent. ${e(cn(t))}: ${e(p(l))} with a loss, ${e(p(w))} with a win."><i style="left:${lower}%;right:${100-upper}%"></i><b style="left:${clamp(l)}%"></b><b style="left:${clamp(w)}%"></b></div></div>`;
-    }).join('')+'<div class="gd-foot gd-axis"><span>0%</span><span>50%</span><span>100%</span></div>');
+  const e=pressEsc,p=n=>gotwEstimatePct(n),at=n=>Math.max(0,Math.min(100,100*n));
+  return glCard('Playoff chances',rows.map(([id,now,w,l])=>{
+    const t=T(id),inside=valid(now)&&now>=Math.min(l,w)&&now<=Math.max(l,w),lock=F.resultLocks?.[id],say=[lock?.win==='in'?'A win clinches a spot':'',lock?.loss==='out'?'A loss ends it':''].filter(Boolean).join(' · ');
+    return '<button type="button" class="st-stk" data-act="team" data-v="'+id+'" style="--tc:'+gwCol(t)+'" aria-label="'+e(cn(t))+': '+e(p(l))+' with a loss, '+e(p(w))+' with a win"><i>'+logoSVG(t)+'</i><span class="lo"><b>'+e(p(l))+'</b><small>Loss</small></span><span class="st-rg"><u style="left:'+at(Math.min(l,w))+'%;right:'+(100-at(Math.max(l,w)))+'%"></u>'+(inside?'<em style="left:'+at(now)+'%"></em>':'')+'</span><span class="hi"><b>'+e(p(w))+'</b><small>Win</small></span>'+(say?'<small class="say">'+e(say)+'</small>':'')+'</button>';
+  }).join(''));
 }
 function gotwUnbeatenCard(x,A,H){
   const proof=gotwUnbeatenResults(x);if(!proof)return '';
-  const F=x.fx,e=pressEsc,wk=x.wk??F.wk,early=wk<=5,teams=[A,H],colors=gwPair(A,H),col=proof.columns;
-  // Do not infer a season-long average from a partial form window in an old save.
-  const weeks=[...new Set(col.flatMap(list=>list.map(z=>z[6])))].sort((a,b)=>a-b);
-  const common=col.every(list=>list.length===weeks.length),full=common&&weeks.length===wk-1&&weeks[0]===1;
-  const val=(n)=>n>0?'+'+n:String(n).replace('-','−'),display=t=>e(teamDisplayCode(t.abbr));
-  const side=(list,i)=>{
-    const t=teams[i],net=list.reduce((a,r)=>a+r[2]-r[3],0),avg=Number((net/list.length).toFixed(1));
-    return `<div class="gd-runclub" style="--tc:${colors[i]}">${gwDeskClub(t,F.rec[i])}<strong>${val(avg)}</strong><small>pts / game</small></div>`;
-  };
-  const result=(r,t)=>{
-    if(!r)return '<span class="gd-none">Not on file</span>';
-    const [win,id,pf,pa,away,gid,w]=r,o=T(id),mark=pf===pa?'T':win?'W':'L',site=away?'at':'vs.';
-    const g=x.y===G.year?gameById(gid):null,ok=g?.played&&g.a===(away?t.id:id)&&g.h===(away?id:t.id)&&(away?g.as===pf&&g.hs===pa:g.hs===pf&&g.as===pa);
-    const txt=`<span class="gd-op"><i class="${mark.toLowerCase()}">${mark}</i> ${site} ${display(o)}</span><b>${pf}–${pa}</b>`,aria=e(`${cn(t)}, Week ${w}, ${site} ${cn(o)}: ${mark} ${pf}–${pa}.${ok?' Open box score.':''}`);
-    return ok?`<button type="button" class="gd-result" data-act="game" data-v="${gid}" aria-label="${aria}">${txt}</button>`:`<span class="gd-result" aria-label="${aria}">${txt}</span>`;
-  };
-  const scope=weeks.length===1?'Week '+weeks[0]:weeks.every((w,i)=>i===0||w===weeks[i-1]+1)?'Weeks '+weeks[0]+'–'+weeks.at(-1):'Weeks '+weeks.join(', ');
-  const title=common?'Average scoring margin':'Results before kickoff';
-  const header=common?`<div class="gd-runhead">${col.map(side).join('')}</div>`:`<div class="gd-runhead">${teams.map((t,i)=>gwDeskClub(t,F.rec[i])).join('')}</div>`;
-  return gwDeskShell('run','',title,'',
-    `${header}<div class="gd-games">${weeks.map(w=>`<div>${result(col[0].find(z=>z[6]===w),A)}<small>Wk ${w}</small>${result(col[1].find(z=>z[6]===w),H)}</div>`).join('')}</div>`);
+  const teams=[A,H],colors=gwPair(A,H),mx=Math.max(1,...proof.columns.flat().map(r=>Math.abs(r[2]-r[3])));
+  return glCard('How they got here',teams.map((t,i)=>{
+    const list=proof.columns[i].slice().sort((a,b)=>a[6]-b[6]),avg=Math.round(list.reduce((a,r)=>a+r[2]-r[3],0)/list.length);
+    const cols=list.slice(-7).map(([win,id,pf,pa,away,gid,w])=>{const d=pf-pa,g=x.y===G.year?gameById(gid):null,ok=g?.played,tag=ok?'button':'div';return '<'+tag+(ok?' type="button" data-act="game" data-v="'+gid+'"':'')+' aria-label="Week '+w+(away?' at ':' against ')+pressEsc(cn(T(id)))+', '+pf+' to '+pa+'"><span><b>'+(d>0?'+'+d:d<0?'−'+-d:'0')+'</b><i class="'+(d<0?'l':'')+'" style="height:'+Math.max(5,46*Math.abs(d)/mx).toFixed(0)+'px"></i></span><u>'+logoSVG(T(id))+'</u><small>'+pf+'–'+pa+'</small></'+tag+'>';}).join('');
+    return '<div class="st-mg" style="--tc:'+colors[i]+'"><button type="button" data-act="team" data-v="'+t.id+'"><i>'+logoSVG(t)+'</i><strong>'+(x.fx.rec?.[i]||'')+'</strong><small>Winning by '+avg+' a game</small></button><div>'+cols+'</div></div>';
+  }).join(''));
 }
 function gotwBringUnbeatenProof(x,filing=false){
   if(x?.k!=='gotw'||!gotwUnbeatenResults(x)||!x.lay?.length||x.lay.includes('unbeatenRun'))return x;
@@ -29974,7 +30095,7 @@ function gotwPrimeVisual(k,F,A,H,ca,ch){
   if(!rows.length||!title)return '';
   const e=pressEsc,code=t=>e(teamDisplayCode(t.abbr));
   const club=t=>`<button class="gp-team" type="button" data-act="team" data-v="${t.id}" aria-label="${e(cn(t))}"><span aria-hidden="true">${badge(t,'sm')}</span><span aria-hidden="true">${code(t)}</span></button>`;
-  return `<figure class="fx-card gw-prime-proof" style="--ca:${ca};--ch:${ch}" aria-label="${e(title)}"><figcaption class="gp-title">${e(title)}</figcaption><div class="gp-teams">${club(A)}<span class="gp-at" aria-hidden="true">at</span>${club(H)}</div>${rows.map(([l,a,h])=>`<div class="gp-row" aria-label="${e(l)}: ${e(cn(A))} ${e(a)}; ${e(cn(H))} ${e(h)}" role="group"><b class="gp-value" aria-hidden="true">${e(a)}</b><span class="gp-label" aria-hidden="true">${e(l)}</span><b class="gp-value" aria-hidden="true">${e(h)}</b></div>`).join('')}</figure>`;
+  return `<figure class="fx-card st-tape" style="--ca:${ca};--ch:${ch}" aria-label="${e(title)}"><figcaption class="gp-title">${e(title)}</figcaption><div class="gp-teams">${club(A)}<span class="gp-at" aria-hidden="true">at</span>${club(H)}</div>${rows.map(([l,a,h])=>`<div class="gp-row" aria-label="${e(l)}: ${e(cn(A))} ${e(a)}; ${e(cn(H))} ${e(h)}" role="group"><b class="gp-value" aria-hidden="true">${e(a)}</b><span class="gp-label" aria-hidden="true">${e(l)}</span><b class="gp-value" aria-hidden="true">${e(h)}</b></div>`).join('')}</figure>`;
 }
 function magStars(F,lay,i){const a=F.stars[i];return F.mag&&lay?.includes('qbs')?a.filter(r=>r[0]!==F.qbs?.[0]&&r[0]!==F.qbs?.[1]):a;}
 // No live standings, lines, rosters or results are used in this feature.
@@ -30060,7 +30181,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
     const p=gotwHomeProof(x);
     if(!p)return '';
     const rows=[['Venue record',...p.record],['Points scored / game',...p.scored],['Points allowed / game',...p.allowed]];
-    return `<figure class="fx-card gw-prime-proof gw-venue-proof" style="--ca:${ca};--ch:${ch}"><figcaption class="gp-title">Venue splits before kickoff</figcaption><div class="gp-teams">${vzClub(A,`Away · ${plz(p.n[0],'game')}`)}<span class="gp-at" aria-hidden="true">at</span>${vzClub(H,`Home · ${plz(p.n[1],'game')}`)}</div>${rows.map(([l,a,h])=>`<div class="gp-row"><b>${a}</b><span>${l}</span><b>${h}</b></div>`).join('')}</figure>`;
+    return `<figure class="fx-card st-tape" style="--ca:${ca};--ch:${ch}"><figcaption class="gp-title">Venue splits before kickoff</figcaption><div class="gp-teams">${vzClub(A,`Away · ${plz(p.n[0],'game')}`)}<span class="gp-at" aria-hidden="true">at</span>${vzClub(H,`Home · ${plz(p.n[1],'game')}`)}</div>${rows.map(([l,a,h])=>`<div class="gp-row"><b>${a}</b><span>${l}</span><b>${h}</b></div>`).join('')}</figure>`;
   }
   if(k==='openingStar'&&F.matchup)return wireMatchup(F.matchup);
   if(k==='openingStar'&&F.spot)return gotwLastGame({...F,prime:{player:F.spot}},A,H,'Matchup spotlight');
@@ -30100,14 +30221,14 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
         return `<div class="vz-r vz-mt"><strong class="${ap>hp?'w':''}">${ap}</strong><span><small>${when}</small><b>${m?`${teamDisplayCode(win.abbr)} by ${m}`:'Tied'}</b></span><strong class="${hp>ap?'w':''}">${hp}</strong></div>`;}).join(''),'vz-meet',`--ca:${ca};--ch:${ch}`);}
   if(k==='stars'&&F.stars?.length===2)return glStars(x,F,A,H);
   if(k==='line'||k==='market'||k==='injuries'){const tl=[];
-    if(market)tl.push(['Spread',market.spread],['Total',market.total]);
+    const mk=market&&k!=='injuries'?stLine(market,A,H):'';
     if(F.vote!=null&&/fans?|vote/i.test((x.body||[]).join(' '))){const fv=F.vote>=50?H:A;tl.push(F.vote===50?['Fan vote','Even split','50% each']:['Fans pick',teamDisplayCode(fv.abbr),`${F.vote>=50?F.vote:100-F.vote}%`]);}
     if(F.wp!=null&&!(x.lay?.includes('pick')&&F.pick)){const mv=F.wp>=.5?H:A;tl.push(Math.round(F.wp*100)===50?['Our model','Even odds','50% each']:['Our model',teamDisplayCode(mv.abbr),fxPct(Math.max(F.wp,1-F.wp))]);}
     const outs=(F.out||[]).flatMap((m,i)=>m.map(z=>[z,i])).filter(([z])=>anyP(z[0])).slice(0,4);
     if(k==='injuries')tl.length=0;
     const ob=k!=='market'&&outs.length?`<div class="gw-outs">${outs.map(([[id,pos,why],i])=>{const p=anyP(id),t=i?H:A;return `<button type="button" class="gw-out" data-act="player" data-v="${id}" style="--tc:${gwCol(t)}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${teamDisplayCode(t.abbr)} ${pos} · ${pressEsc(why.replace(/^out with /,''))}</small></span><em>Out</em></button>`;}).join('')}</div>`:'';
-    if(!tl.length&&!ob)return '';
-    return axCard(ob&&tl.length?'The line and who is out':ob?'Who is out':'The line','',(tl.length?axTiles(tl):'')+ob,'gw-line');}
+    if(!tl.length&&!ob&&!mk)return '';
+    return axCard(ob&&(tl.length||mk)?'The line and who is out':ob?'Who is out':'The line','',mk+(tl.length?axTiles(tl):'')+ob,'gw-line');}
   if(k==='why'&&F.why&&F.why.length)return `<div class="fx-card gw-why"><div class="fx-eb"><span>Why it's the game of the week</span></div>${F.why.slice(0,3).map(([ic,t,d])=>`<div class="gw-y"><i>${gwIc(ic)}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>`;
   if(k==='stakes'&&F.st?.length){
     if(F.field){const proof=gwStakesProof(F);if(proof)return proof;}
@@ -31175,7 +31296,7 @@ function bowlPreview(){
           ball:{both:`It may come down to turnovers: ${name(D)} ${vb(D,'forces','force')} them, and ${name(O)} rarely commits them.`,o:'',d:`${name(O)} ${bp_has(O)} given the ball away more than most teams, and ${name(D)} ${bp_has(D)} made a habit of taking it.`},
           pass:{both:pk([`${cap1(possT(O))} passing game against ${possT(D)} pass defense is strength against strength.`,`Two of the league’s best units meet when ${name(O)} ${vb(O,'throws','throw')}: ${possT(O)} passing game and ${possT(D)} pass defense.`]),o:`The ${name(D)} pass defense is the weak spot ${name(O)} will aim at${qn?', with '+qn+' throwing':''}.`,d:`${name(D)} ${vb(D,'defends','defend')} the pass as well as anyone, which is a problem for ${name(O)}.`},
           run:{both:pk([`${cap1(possT(O))} running game against ${possT(D)} run defense is where it should be decided.`,`The game turns on one question: can ${name(O)} run on ${name(D)}? Neither side has given ground there all season.`,`Watch the line of scrimmage when ${name(O)} ${bp_has(O)} the ball. ${cap1(possT(O))} ground game and ${possT(D)} run defense both rank near the top of the league.`]),o:`${name(O)} ${vb(O,'runs','run')} the ball well, and ${name(D)} ${bp_has(D)} struggled to stop the run.`,d:`${name(D)} ${vb(D,'stops','stop')} the run as well as anyone, and ${name(O)} ${bp_has(O)} not run it well.`},
-          pts:{both:pk([`It is one of the league’s best offenses, ${name(O)}, against one of its best defenses, ${name(D)}.`,`${name(O)} can score with anyone, and ${name(D)} ${bp_has(D)} stopped nearly everyone. One of those things stops being true in this game.`]),o:`${name(O)} ${vb(O,'scores','score')} a lot, and ${name(D)} ${bp_has(D)} allowed plenty.`,d:`${name(D)} ${vb(D,'allows','allow')} very little, and ${name(O)} ${bp_has(O)} struggled to score.`}}[c.k];
+          pts:{both:pk([`${name(O)} ${bp_has(O)} one of the best offenses in the league. ${name(D)} ${bp_has(D)} one of the best defenses.`,`${name(O)} can score with anyone, and ${name(D)} ${bp_has(D)} stopped nearly everyone. One of those things stops being true in this game.`]),o:`${name(O)} ${vb(O,'scores','score')} a lot, and ${name(D)} ${bp_has(D)} allowed plenty.`,d:`${name(D)} ${vb(D,'allows','allow')} very little, and ${name(O)} ${bp_has(O)} struggled to score.`}}[c.k];
         const tz=c.both?T1.both:E===O?T1.o:T1.d;if(tz){leadOut.push(tz);teased=O.id;if(q&&tz.includes(qn))named.add(q.id);}}
     }
   }
@@ -31654,7 +31775,7 @@ function fxBlock(x,k){
       const [a,h,as,hs,w,sa,sh]=filed||[g.a,g.h,g.as,g.hs,g.w,fxSd(g.a),fxSd(g.h)];
       const linked=g?.played&&g.a===a&&g.h===h&&g.as===as&&g.hs===hs&&g.w===w,el=linked?'button':'div';
       const line=(tid,sc,seed)=>{const t=T(tid);return `<span class="fx-sr ${w===tid?'w':'l'}"><i class="fx-sd">${seed?'#'+seed:''}</i>${badge(t,'sm')}<b>${cn(t)}</b><em>${sc}</em></span>`;};
-      return `<${el} class="fx-sc${h===G.user||a===G.user?' me':''}"${linked?' data-act="game" data-v="'+gid+'"':''} style="--tc:${fxCol(T(w))}">${tags.length?`<span class="fx-tgs">${tags.map(t=>`<i class="fx-tg t-${t.toLowerCase()}">${t}</i>`).join('')}</span>`:''}${line(a,as,sa)}${line(h,hs,sh)}${ht?`<small>${ht}</small>`:''}</${el}>`;}).join('')}</div>`;}
+      return `<${el} class="fx-sc${h===G.user||a===G.user?' me':''}"${linked?' data-act="game" data-v="'+gid+'"':''} style="--tc:${fxCol(T(w))}">${tags.length?`<span class="fx-tgs">${tags.map(t=>`<i class="fx-tg t-${t.toLowerCase()}">${t}</i>`).join('')}</span>`:''}${line(a,as,sa)}${line(h,hs,sh)}${ht?stStar(ht,[w,w===a?h:a]):''}</${el}>`;}).join('')}</div>`;}
   if(k==='out'&&F.out&&F.out.length)return `<div class="fx-outs"><span>Season over</span>${F.out.map(id=>`<i title="${cn(T(id))}">${logoSVG(T(id))}<b>${T(id).abbr}</b></i>`).join('')}</div>`;
   if(x.k==='gbpreview'){const A=T(F.a),N=T(F.n),[cA0,cN0]=gwPair(A,N);
     if(k==='hero')return '';   /* the cover is the story's tile on the home feed, not repeated inside it */
@@ -31803,7 +31924,7 @@ function axFlow(g,o={}){
     const py=y(b.d),low=py>112,px=clamp(x(b.at)-(low?26:0),24,296),dy=low?-8.5-Math.max(0,py-124):sg<0?-23:7;return `<g class="pk ${cl}"><circle cx="${x(b.at).toFixed(1)}" cy="${py.toFixed(1)}" r="3.5"/><rect x="${(px-17).toFixed(1)}" y="${(py+dy).toFixed(1)}" width="34" height="17" rx="8.5"/><text x="${px.toFixed(1)}" y="${(py+dy+12.5).toFixed(1)}">+${Math.abs(b.d)}</text></g>`;};
   const side=(t,v,cl)=>`<span class="${cl}${g.w===t.id?' won':''}"><i>${logoSVG(t)}</i><b>${v}</b></span>`;
   const desc=`${cn(A)} ${g.as}, ${cn(H)} ${g.hs}. The line rises when ${A.abbr} leads and falls when ${H.abbr} leads.`;
-  return glCard(o.ttl||(o.cb?'The comeback':'How the game went'),`<div class="gx-final">${side(A,g.as,'a')}<em>${ot?'OT':'Final'}</em>${side(H,g.hs,'h')}</div><div class="gx-flow" style="--ca:${gxInk(ca)};--ch:${gxInk(ch)}"><i class="a">${logoSVG(A)}</i><i class="h">${logoSVG(H)}</i><svg viewBox="0 0 320 154" role="img" aria-label="${pressEsc(desc)}"><defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ca)" stop-opacity=".85"/><stop offset="1" stop-color="var(--ca)" stop-opacity=".18"/></linearGradient><linearGradient id="${id}h" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--ch)" stop-opacity=".85"/><stop offset="1" stop-color="var(--ch)" stop-opacity=".18"/></linearGradient><clipPath id="${id}u"><rect width="320" height="${z}"/></clipPath><clipPath id="${id}d"><rect y="${z}" width="320" height="${154-z}"/></clipPath></defs>${q}<g clip-path="url(#${id}u)"><path d="${d}L${ex.toFixed(1)} ${z}H${X0}Z" fill="url(#${id}a)"/><path class="ln a" d="${d}"/></g><g clip-path="url(#${id}d)"><path d="${d}L${ex.toFixed(1)} ${z}H${X0}Z" fill="url(#${id}h)"/><path class="ln h" d="${d}"/></g><path class="z" d="M${X0} ${z}H${X1}"/>${peak(-1,'a')}${peak(1,'h')}<circle class="end ${finish<0?'a':'h'}" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5"/></svg></div>`);
+  return glCard(o.ttl||(o.cb?'The comeback':'How the game went'),`<div class="gx-final">${side(A,g.as,'a')}<em>${ot?'OT':'Final'}</em>${side(H,g.hs,'h')}</div><div class="gx-flow" style="--ca:${gxInk(ca)};--ch:${gxInk(ch)}"><svg viewBox="0 0 320 154" role="img" aria-label="${pressEsc(desc)}"><defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ca)" stop-opacity=".85"/><stop offset="1" stop-color="var(--ca)" stop-opacity=".18"/></linearGradient><linearGradient id="${id}h" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--ch)" stop-opacity=".85"/><stop offset="1" stop-color="var(--ch)" stop-opacity=".18"/></linearGradient><clipPath id="${id}u"><rect width="320" height="${z}"/></clipPath><clipPath id="${id}d"><rect y="${z}" width="320" height="${154-z}"/></clipPath></defs>${q}<g clip-path="url(#${id}u)"><path d="${d}L${ex.toFixed(1)} ${z}H${X0}Z" fill="url(#${id}a)"/><path class="ln a" d="${d}"/></g><g clip-path="url(#${id}d)"><path d="${d}L${ex.toFixed(1)} ${z}H${X0}Z" fill="url(#${id}h)"/><path class="ln h" d="${d}"/></g><path class="z" d="M${X0} ${z}H${X1}"/>${peak(-1,'a')}${peak(1,'h')}<circle class="end ${finish<0?'a':'h'}" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5"/></svg></div>`);
 }
 /* a club color that stays visible on the card: dark navies and blacks are lifted, never replaced */
 function gxInk(c){return lumOf(c)<.12?'color-mix(in srgb,'+c+' 58%,#c9d6e6)':c;}
@@ -31859,11 +31980,12 @@ function wireRetiredSeason(x,p){
   const rows=(p.hist||[]).filter(h=>h.s?.gp>0&&h.y<=x.y).slice().sort((a,b)=>a.y-b.y);
   const h=x.desk?.finalSeason||rows.at(-1);
   if(!h?.s||!Number.isInteger(h.y))return '';
-  return axCard('Final regular season · '+h.y,'',axTiles(axKeys(p.pos).map(([l,k])=>{
+  const lt=G.teams.find(t=>t.abbr===h.t)?.id??wireRetireClub(x);
+  return axCard('Final regular season · '+h.y,'',(lt!=null?glPlayer({id:p.id,tid:lt,n:fname(p),pos:p.pos,age:p.age,look:p.look},''):'')+axTiles(axKeys(p.pos).map(([l,k])=>{
     const rk=h.rank;
     const label=rk?.k===k&&Number.isInteger(rk.n)&&rk.n>=1&&rk.n<=10?(rk.tied?'Tied for ':'')+ordn(rk.n)+' in league':'';
     return [l,wxNum(h.s[k]||0),label];
-  })));
+  })),'glance');
 }
 function axSeason(p,ttl){
   if(STORY_AT?.k==='perf'){
@@ -32106,66 +32228,126 @@ function wireBigSackPair(x,p,g,entry,t,pair){
 /* One player's line from one game: who he is, then the numbers big. Comes from the game's own box score. */
 /* A filed box supports a different visual question for rushers, passers,
    receivers and defenders. Keep each graph's scale and denominator explicit. */
+/* ===================== story graphics: the shared kit =====================
+   Every graphic answers one question at a glance. Whoever is named is pictured, clubs bring their colors, columns line up. */
+const whBust=s=>s.replace('viewBox="0 0 64 64"','viewBox="-10 0 84 64"');
+const ST_BALL='<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10C7 1 25 1 31 10C25 19 7 19 1 10Z"/><path class="lc" d="M10 10H22M13 7.6V12.4M16 7.2V12.8M19 7.6V12.4"/></svg>';
+const ST_HELM='<svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 22C3 9 12 2 22 2S37 9 37 17L27 19L25 25L22 33H9C5 31 3 27 3 22Z"/><path class="mk" d="M26 20H39V33H24M25 26.5H39"/></svg>';
+const stBalls=a=>'<span class="st-balls'+(a.reduce((n,z)=>n+z[1],0)>24?' many':'')+'" aria-hidden="true">'+a.map(([c,n])=>('<i class="'+c+'">'+ST_BALL+'</i>').repeat(Math.max(0,n))).join('')+'</span>';
+const stHelms=(mine,rest)=>'<span class="st-helms" aria-hidden="true">'+('<i>'+ST_HELM+'</i>').repeat(mine)+('<i class="no">'+ST_HELM+'</i>').repeat(Math.max(0,rest))+'</span>';
+const stKey=a=>'<div class="st-key">'+a.filter(z=>z&&z[1]).map(([c,n,l])=>'<span class="'+c+'"><u></u><b>'+n+'</b> '+l+'</span>').join('')+'</div>';
+/* yards drawn on real grass: each strip is one full field */
+function stField(yd,face,mixed){
+  const n=Math.max(1,Math.ceil(yd/100));let s='';
+  for(let i=0;i<n;i++){const w=clamp(yd-100*i,0,100),last=i===n-1;s+='<div class="st-fd"><i style="width:'+w+'%"'+(w>=100?' class="all"':'')+'></i>'+(mixed!=null&&yd>mixed&&mixed<100*(i+1)?'<i class="two" style="left:'+clamp(mixed-100*i,0,100)+'%;width:'+(w-clamp(mixed-100*i,0,100))+'%"></i>':'')+'<s></s>'+(last?'<u style="left:clamp(15px,'+w+'%,calc(100% - 15px))">'+face+'</u>':'')+'</div>';}
+  return '<div class="st-field" role="img" aria-label="'+yd+' yards, drawn on '+plzW(n,'football field')+'">'+s+'<small><span>0</span><span>50 yards</span><span>100</span></small></div>';
+}
+function stScore(A,H,a,b,mid){
+  const [ca,ch]=gwPair(A,H),s=(t,n,o,c)=>'<span class="'+(n<o?'dim':'')+'" style="--tc:'+c+'"><i>'+logoSVG(t)+'</i><b>'+n+'</b></span>';
+  return '<div class="st-sb">'+s(A,a,b,ca)+'<em>'+mid+'</em>'+s(H,b,a,ch)+'</div>';
+}
+const stHero=(p,t,num,unit)=>'<button type="button" class="gx-hero" data-act="player" data-v="'+p.id+'" style="--tc:'+fxCol(t)+'">'+glFace(p,t.id,'big')+'<span><small>'+pressEsc(fname(p))+'</small><strong>'+num+'</strong><b>'+pressEsc(unit)+'</b></span></button>';
+/* one row of a ranking: face, name, bar, number. The number always sits in the same column. */
+function stRow({p,tid,n,sub,v,mx,rk,me}){
+  const t=T(tid),link=p&&anyP(p.id),tag=link?'button':'div';
+  return '<'+tag+(link?' type="button" data-act="player" data-v="'+p.id+'"':'')+' class="st-row'+(me?' me':'')+'" style="--tc:'+fxCol(t)+'"><em>'+(rk||'')+'</em>'+glFace(p,tid)+'<span><b>'+pressEsc(n)+'</b><small>'+sub+'</small><i class="st-bar"><u style="width:'+(100*v/Math.max(1,mx)).toFixed(0)+'%"></u></i></span><strong>'+Number(v).toLocaleString('en-US')+'</strong></'+tag+'>';
+}
+const ST_K={pY:['passing yards','passing yards'],rY:['rushing yards','rushing yards'],cY:['receiving yards','receiving yards'],sk:['sacks','sack'],dI:['interceptions','interception'],pT:['touchdown passes','touchdown pass'],tk:['tackles','tackle']};
+function stKind(x,p){const k=x.wirePerfStat;return ST_K[k]?k:({QB:'pY',RB:'rY',WR:'cY',TE:'cY',DL:'sk',LB:'sk',CB:'dI',S:'dI'})[p.pos];}
+/* the best single games of the season so far, with this one among them */
+function stBest(x,p){
+  if(x.y!==G.year||!x.wk||!p)return '';const k=stKind(x,p);if(!k)return '';const L=[];
+  for(const [i,wk] of G.sched.slice(0,x.wk).entries())for(const g of wk){if(!g.played)continue;if(!g.box)return '';for(const b of g.box){const v=b[2]?.[k]||0;if(v>0)L.push({id:b[0],v,w:i+1,g,s:+b[1],me:b[0]===p.id&&g.id===x.gid});}}
+  L.sort((a,b)=>b.v-a.v||b.me-a.me||a.w-b.w);const at=L.findIndex(z=>z.me);if(at<0||L.length<3)return '';
+  const rk=z=>L.findIndex(q=>q.v===z.v)+1,pick=L.slice(0,at<4?4:3);if(at>=4)pick.push(L[at]);
+  const rows=pick.map(z=>{const q=anyP(z.id),tid=z.s?z.g.h:z.g.a,o=T(z.s?z.g.a:z.g.h);return q?stRow({p:q,tid,n:fname(q),sub:(z.s?'vs. ':'at ')+pressEsc(o.abbr)+(x.wk>1?' · Week '+z.w:''),v:z.v,mx:L[0].v,rk:rk(z),me:z.me}):'';}).join('');
+  return glCard('Most '+ST_K[k][0]+' in a game'+(x.wk>1?' this season':', Week 1'),rows);
+}
+/* his season, one column a week, today lit up */
+function stSeason(x,p){
+  if(x.y!==G.year||!x.wk||!p)return '';const u=String(x.high?.[2]||''),k=Object.keys(ST_K).find(q=>ST_K[q].includes(u))||stKind(x,p),L=[];
+  for(const [i,wk] of G.sched.slice(0,x.wk).entries())for(const g of wk){if(!g.played)continue;if(!g.box)return '';const b=g.box.find(q=>q[0]===p.id);if(b)L.push({v:b[2]?.[k]||0,w:i+1,o:T(+b[1]?g.a:g.h),tid:+b[1]?g.h:g.a,me:g.id===x.gid});}
+  if(L.length<2||!L.some(z=>z.me))return '';const mx=Math.max(1,...L.map(z=>z.v)),t=T(L.at(-1).tid);
+  return glCard(cap1(ST_K[k][0])+' by week','<div class="st-wk" style="--tc:'+fxCol(t)+'">'+L.map(z=>'<div class="'+(z.me?'me':'')+'"><span><b>'+z.v+'</b><i style="height:'+(z.v<=0?3:Math.max(4,74*z.v/mx)).toFixed(0)+'px"></i></span><u>'+logoSVG(z.o)+'</u><small>'+z.w+'</small></div>').join('')+'</div>');
+}
+function stTrend(x,p){const r=x.nrHeads?.season==='Where it ranks';return (r&&stBest(x,p))||(x.high&&stSeason(x,p))||stBest(x,p)||stSeason(x,p)||(x.high?glHigh(x):'')||axSeason(p)||axPlayer(p,{eb:'Player of the day'});}
+/* out of the lineup: who, how long, and how much of the season that is */
+function stOut(x,p,t){
+  const f=String(x.facts?.find(z=>z[0]==='Out')?.[1]||''),n=parseInt(f,10)||0,N=G.sched?.length||15,wk=x.wk||0,reg=wk>0&&wk<N&&!/rest of year/i.test(f),all=/season/i.test(f)||reg&&wk+n>=N&&n>0,back=reg&&!all&&n?wk+n+1:0;
+  const over=!reg&&!n,big=all?(reg?plz(N-wk,'game'):'Season'):n?plz(n,'week'):'Season over';
+  const bar=reg?'<div class="st-out-w" style="--n:'+N+'" role="img" aria-label="Out '+pressEsc(big)+(back?', back in Week '+back:'')+'">'+Array.from({length:N},(_,i)=>{const w=i+1;return '<i class="'+(w<=wk?'on':back&&w>=back?(w===back?'bk':''):'x')+'"></i>';}).join('')+'<small style="grid-column:'+(back?Math.min(back,N-3)+'/span 4':(wk+1>N-4?(N-4)+'/-1':(wk+1)+'/-1'))+'" class="'+(back?'bk':'x')+(back>N-3||!back&&wk+1>N-4?' r':'')+'">'+(back?'Back Week '+back:'Done for the year')+'</small></div>':'';
+  return glCard(over?'Hurt in the playoffs':'Out','<div class="st-out" style="--tc:'+fxCol(t)+'"><button type="button" class="gx-hero" data-act="player" data-v="'+p.id+'">'+glFace(p,t.id,'big')+'<span><small>'+pressEsc(fname(p))+'</small><strong>'+pressEsc(big)+'</strong><b>'+(all?'and his season is over':n?'on the injured list':'')+'</b></span></button>'+bar+'</div>');
+}
+/* the job he leaves behind */
+function stSlots(x,p,t,have,need){
+  const mates=x.y===G.year?G.players.filter(q=>q.tid===t.id&&q.pos===p.pos&&q.id!==p.id&&!out(q)).sort((a,b)=>b.ovr-a.ovr).slice(0,have):[];
+  const cell=i=>i<have?(q=>'<div class="on" style="--tc:'+fxCol(t)+'">'+glFace(q||null,t.id,'big')+'<b>'+(q?pressEsc(q.l):'Filled')+'</b></div>')(mates[i]):'<div class="open"><span>?</span><b>Open</b></div>';
+  return glCard(t.abbr+' without him','<div class="st-slots" style="--n:'+(need+1)+'"><div class="gone" style="--tc:'+fxCol(t)+'">'+glFace(p,t.id,'big')+'<b>'+pressEsc(p.l)+'</b></div><em aria-hidden="true"></em>'+Array.from({length:need},(_,i)=>cell(i)).join('')+'</div>');
+}
+/* who is in, who is out, grouped so the answer comes first */
+function stClinch(w,set){
+  const G3=[['div','Division champions','gold'],['in','Clinched a spot','good'],['out','Out of it','bad']];
+  return glCard('Playoff picture · Week '+w,G3.map(([k,l,c])=>{const L=set.filter(e=>e.k===k);return L.length?'<div class="st-grp '+c+'"><small>'+l+'</small><div class="c'+(L.length===1?1:L.length===2||L.length===4?2:L.length<=6||L.length===9?3:4)+'">'+L.map(e=>'<button type="button" data-act="team" data-v="'+e.id+'" style="--tc:'+fxCol(T(e.id))+'"><i>'+logoSVG(T(e.id))+'</i><b>'+pressEsc(T(e.id).abbr)+'</b><small>'+pressEsc(e.record)+'</small></button>').join('')+'</div></div>':'';}).join(''));
+}
+/* the spread as a tug of war */
+function stLine(m,A,H){
+  const q=/^(\S+)\s*[−–-]\s*([\d.]+)/.exec(String(m.spread||'')),f=q&&[A,H].find(t=>teamDisplayCode(t.abbr)===q[1]||t.abbr===q[1]),n=q?+q[2]:0,[ca,ch]=gwPair(A,H);
+  const at=f?50+(f===A?-1:1)*clamp(6+n*2.6,0,42):50;
+  return '<div class="st-ln" style="--ca:'+ca+';--ch:'+ch+'"><i>'+logoSVG(A)+'</i><div><b>'+(f?pressEsc(teamDisplayCode(f.abbr))+' by '+n:'Pick ’em')+'</b><span><u style="left:'+at+'%">'+ST_BALL+'</u></span><small>'+m.total+' total points</small></div><i>'+logoSVG(H)+'</i></div>';
+}
+function stStar(ht,ids){
+  const i=ht.indexOf(' · '),n=(i<0?ht:ht.slice(0,i)).trim();let p=null,tid=null;for(const id of ids){const q=G.players.find(z=>fname(z)===n&&z.tid===id)||null;if(q){p=q;tid=id;break;}}
+  if(!p){const c=G.players.filter(z=>fname(z)===n);if(c.length===1)p=c[0];}
+  return p?'<span class="st-star">'+glFace(p,tid??ids[0])+'<span><b>'+pressEsc(n)+'</b>'+(i<0?'':pressEsc(ht.slice(i+3)))+'</span></span>':'<small>'+pressEsc(ht)+'</small>';
+}
+/* a prediction comes with the badge or the face it is about */
+function stBold(t){
+  const at=q=>{const i=t.indexOf(cn(q));return i>=0?i:t.indexOf(q.city);},L=G.teams.filter(q=>at(q)>=0&&!/^(New York|Los Angeles)$/.test(q.city)||t.includes(cn(q))).sort((a,b)=>at(a)-at(b)).slice(0,1),p=G.players.find(q=>q.ovr>=75&&t.includes(fname(q)));
+  return p&&p.tid!=null&&p.tid>=0?glFace(p,p.tid):'<span class="st-bd"'+(L[0]?' style="--tc:'+fxCol(L[0])+'"':'')+'>'+(L[0]?logoSVG(L[0]):/\bAGC\b/.test(t)?confLogo(0):/\bNGC\b/.test(t)?confLogo(1):gflLogo())+'</span>';
+}
+/* Artwork is decoded while the game starts, so a story opens with its pictures already there. */
+const ST_KEEP=[];
+function stWarm(){try{for(const a of [...G.teams.map(t=>t.abbr),'_GFL','_AGC','_NGC']){const u=teamLogoURL(a);if(!u)continue;const m=new Image();m.src=u;m.decode?.().catch(()=>{});ST_KEEP.push(m);}}catch(e){softErr('artwork',e);}}
+/* A sheet never slides past its own top or bottom. */
+function stNoBounce(pn){
+  if(!pn||pn._nb)return;pn._nb=1;let y=0,x=0;
+  pn.addEventListener('touchstart',e=>{y=e.touches[0].clientY;x=e.touches[0].clientX;},{passive:true});
+  pn.addEventListener('touchmove',e=>{
+    if(!e.cancelable||e.touches.length>1)return;const dy=e.touches[0].clientY-y,dx=e.touches[0].clientX-x;if(Math.abs(dx)>Math.abs(dy))return;
+    for(let n=e.target;n&&n!==pn;n=n.parentElement){if(n.matches?.('input,textarea,select'))return;if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&(dy>0?n.scrollTop>0:n.scrollTop+n.clientHeight<n.scrollHeight-1))return;}
+    if(dy>0&&pn.scrollTop<=0||dy<0&&pn.scrollTop+pn.clientHeight>=pn.scrollHeight-1)e.preventDefault();
+  },{passive:false});
+}
 function wirePerformanceBoard(x,p,g,entry,t){
  if(!entry||!t||!x||entry[0]!==p.id)return '';
  const o=entry[2],k=x.wirePerfStat,v=n=>Number.isFinite(o[n])?o[n]:0,sd=entry[1],opp=T(sd?g.a:g.h);
  if(!['pY','cY','rY','sk','dI'].includes(k)||!opp)return '';
- const team=n=>g.box.reduce((a,row)=>a+(row[1]===sd&&Number.isFinite(row[2]?.[n])?row[2][n]:0),0);
- const ab=pressEsc(t.abbr),nm=pressEsc(p.l),caption=pressEsc,knd={pY:'Pass chart',cY:'Receiving chart',rY:'Rushing chart',sk:'Pressure report',dI:'Takeaway report'}[k];
- const stat=(n,s)=>'<span><strong>'+n+'</strong><small>'+caption(s)+'</small></span>';
- const bars=(l,n,total,remaining,other='Rest of team')=>n>0&&total>=n&&remaining===total-n?
-   '<div class="v8-pf-label"><b>'+caption(l)+'</b><span>'+caption(other)+'</span></div><div class="v8-pf-track" role="img" aria-label="'+caption(l+': '+n+' of '+total)+'"><i style="width:'+100*n/total+'%"></i></div><div class="v8-pf-ends"><b>'+n+'</b><span>'+remaining+'</span></div>':'';
- const comp=(a,va,b,vb)=>{const mx=Math.max(va,vb,1);return '<div class="v8-pf-compare">'+[[a,va],[b,vb]].map(([l,n],i)=>'<div><span>'+caption(l)+'</span><i><b style="width:'+Math.max(0,n)/mx*100+'%"></b></i><strong>'+n+'</strong></div>').join('')+'</div>';};
- const when=wireEditionAt(x),log=x.nrHeads?.lead==='Two games in a row'&&!((when?.p??-1)>=0)?wireBeforeGame(wxLog(p.id),g):[],prior=log.at(-1);
- const prev=prior?.o[k]||0,double=prev>0&&/last two games/i.test(x.h||'')&&(x.h||'').includes(String(prev+v(k))+' ');
- let title='',body='',band='',num='',unit='';
- if(k==='sk'||k==='dI'){
-  const sk=k==='sk',own=v(k),full=team(k);if(!(own>0&&full>=own))return '';
-  title=sk?'Where the pressure came from':'Who took the ball away';num=own;unit=sk?'sacks':'interceptions';
-  band=bars(p.l,own,full,full-own);body=stat(v('tk'),'tackles')+(sk?stat(v('ff'),'forced fumbles'):stat(v('sk'),'sacks'));
- }else if(k==='rY'){
-  const yd=v('rY'),total=team('rY'),car=v('car'),scr=yd+v('cY'),mixed=p.pos==='RB'&&v('cY')>=35&&/yards from scrimmage/.test(x.h||'');
-  if(!car||yd<=0)return '';
-  title=mixed?'Two routes to scrimmage yards':p.pos==='QB'?'The quarterback run game':'The ground share';num=mixed?scr:yd;unit=mixed?'scrimmage yards':'rushing yards';
-  band=mixed?bars('Rushing',yd,scr,v('cY'),'Receiving'):bars(p.l,yd,total,total-yd);
-  body=stat(car,'carries')+stat((yd/car).toFixed(1),'yards / carry')+(mixed?stat(v('c'),'catches'):p.pos==='QB'?stat(v('pY'),'passing yards'):stat(v('rT'),'rushing TD'));
+ const team=n=>g.box.reduce((a,row)=>a+(row[1]===sd&&Number.isFinite(row[2]?.[n])?row[2][n]:0),0),face=glFace(p,t.id);
+ const h=x.h||'',when=wireEditionAt(x),log=x.nrHeads?.lead==='Two games in a row'&&!((when?.p??-1)>=0)?wireBeforeGame(wxLog(p.id),g):[],prior=log.at(-1);
+ const prev=prior?.o[k]||0,double=prev>0&&/last two games/i.test(h)&&h.includes(String(prev+v(k))+' ');
+ const throws=()=>{const att=v('att'),cmp=v('cmp'),td=v('pT'),it=v('pI');return att>0&&cmp<=att&&td<=cmp&&it<=att-cmp?stBalls([['td',td],['ok',cmp-td],['no',att-cmp-it],['it',it]])+stKey([['td',td,td===1?'touchdown':'touchdowns'],['ok',cmp-td,'more caught'],['no',att-cmp-it,'incomplete'],['it',it,it===1?'interception':'interceptions']]):'';};
+ let num=v(k),unit=num===1?ST_K[k][1]:ST_K[k][0],art='';
+ if(!(num>0))return '';
+ if(double){
+   const oldT=[prior.g.a,prior.g.h].includes(t.id)?T(prior.g.a===t.id?prior.g.h:prior.g.a):null,mx=Math.max(prev,v(k));num=prev+v(k);unit+=' in two games';
+   art='<div class="st-two" style="--tc:'+fxCol(t)+'">'+[[oldT,prev,'Week '+prior.wk],[opp,v(k),'This game']].map(([q,n,l])=>'<div><i>'+(q?logoSVG(q):'')+'</i><small>'+l+'</small><span class="st-bar"><u style="width:'+(100*n/mx).toFixed(0)+'%"></u></span><b>'+n+'</b></div>').join('')+'</div>';
+ }else if(k==='sk'){const all=team('sk');if(all<num)return '';const qs=g.box.filter(b=>b[1]!==sd&&b[2]?.att>0),q=qs.length===1?anyP(qs[0][0]):null;art=stDowns(q,opp,num,all-num)+(all>num?stKey([['me',num,p.l],['no',all-num,'rest of the defense']]):stKey([['me',num,'of the team’s '+all]]));}
+ else if(k==='dI'){const all=team('dI');art=stBalls([['mine',num],['no',Math.max(0,all-num)]]).replace('st-balls','st-balls big')+(all>num?stKey([['me',num,p.l],['no',all-num,'rest of the defense']]):'');}
+ else if(k==='rY'){
+   const scr=v('rY')+v('cY'),mixed=p.pos==='RB'&&v('cY')>=35&&/yards from scrimmage/.test(h),rival=/\boutrushes\b/i.test(h)?g.box.reduce((n,row)=>n+(row[1]!==sd?(row[2]?.rY||0):0),0):-1;
+   if(v('rT')>=4){num=v('rT');unit='rushing touchdowns';art=stBalls([['td',num]]).replace('st-balls','st-balls big')+stKey([['me',v('rY'),'rushing yards'],['me',v('car'),'carries']]);}
+   else if(rival>=0&&num>rival){const mx=num;art='<div class="st-two" style="--tc:'+fxCol(t)+'"><div>'+face+'<small>'+pressEsc(p.l)+'</small><span class="st-bar"><u style="width:100%"></u></span><b>'+num+'</b></div><div style="--tc:'+fxCol(opp)+'"><i>'+logoSVG(opp)+'</i><small>All of '+pressEsc(opp.abbr)+'</small><span class="st-bar"><u style="width:'+Math.max(2,100*rival/mx).toFixed(0)+'%"></u></span><b>'+rival+'</b></div></div>';}
+   else if(mixed){num=scr;unit='yards from scrimmage';art=stField(scr,face,v('rY'))+stKey([['me',v('rY'),'rushing'],['two',v('cY'),'receiving'],['td',v('rT')+v('cT'),v('rT')+v('cT')===1?'touchdown':'touchdowns']]);}
+   else art=stField(num,face)+stKey([['me',v('car'),v('car')===1?'carry':'carries'],['me',v('car')?(num/v('car')).toFixed(1):0,'yards a carry'],['td',v('rT'),v('rT')===1?'touchdown':'touchdowns']]);
  }else if(k==='cY'){
-  const catches=v('c'),yd=v('cY'),td=v('cT'),targets=v('tgt'),total=team('cY');
-  if(!catches||yd<=0)return '';
-  title=td>=3?'Scoring through the air':'The receiving share';num=td>=3?td:yd;unit=td>=3?'touchdown catches':'receiving yards';
-  band=td>=3?bars(p.l,td,team('cT'),team('cT')-td,'Other TD catches'):bars(p.l,yd,total,total-yd);
-  body=stat(catches,'catches')+stat(td>=3?yd:(yd/catches).toFixed(1),td>=3?'receiving yards':'yards / catch')+(targets>=catches?stat(targets,'targets'):'');
+   const c=v('c'),td=v('cT'),tg=v('tgt');if(td>=3){num=td;unit='touchdown catches';}
+   const balls=tg>=c&&c>0?stBalls([['td',Math.min(td,c)],['ok',Math.max(0,c-td)],['no',tg-c]])+stKey([['td',td,td===1?'touchdown':'touchdowns'],['ok',c-td,td?'more catches':c-td===1?'catch':'catches'],['no',tg-c,'got away']]):'';
+   art=td>=3?balls:stField(v('cY'),face)+balls;
  }else{
-  const att=v('att'),cmp=v('cmp'),td=v('pT'),yd=v('pY');
-  if(!(att>0&&cmp>=0&&cmp<=att&&td<=cmp))return '';
-  title=td>=4?'The scoring throws':'Through the air';num=td>=4?td:yd;unit=td>=4?'touchdown passes':'passing yards';
-  const highlight=td>=4&&wxGameHighlights(g,p.id,wireScoringLog(g)).pPlays.filter(e=>e.k==='pass'&&e.passer===p.id);
-  const verified=highlight&&wireBigFacts(g,sd,highlight,p,k,o);
-  if(verified?.complete){
-    const ordered=verified.tx.map(a=>a.z);
-    band='<div class="v8-pf-series"><div class="v8-pf-legend">Touchdown distance, in order</div><div>'+ordered.map(z=>'<span><small>'+ (z.q>=4?'OT':'Q'+(z.q+1))+'</small><b>'+Number(z.y)+'<em> yd</em></b></span>').join('')+'</div></div>';
-  }else band=bars('Completions',cmp,att,att-cmp,'Incomplete');
-  body=stat(cmp+'/'+att,'comp / att')+stat(td>=4?yd:td,td>=4?'passing yards':'passing TD')+stat(v('pI'),'INT thrown');
+   if(v('pT')>=4){num=v('pT');unit='touchdown passes';}
+   art=throws();
  }
- if(['rY','cY'].includes(k)&&/longest|long gain/i.test(wireBigLead(x))&&v(k==='rY'?'rL':'cL')>0&&v(k==='rY'?'rL':'cL')<=v(k)){
-   const n=v(k==='rY'?'rL':'cL'),qty=v(k==='rY'?'car':'c');
-   title=k==='rY'?'Rushing yards':'Receiving yards';num=v(k);unit='yards';
-   band=bars('Longest '+(k==='rY'?'run':'catch'),n,v(k),v(k)-n,'Other '+(qty-1));
- }else if(double){
-   const onTeam=[prior.g.a,prior.g.h].includes(t.id),oldOpp=onTeam?T(prior.g.a===t.id?prior.g.h:prior.g.a):null;
-   num=prev+v(k);unit=k==='sk'?'sacks in two games':({rY:'rushing',pY:'passing',cY:'receiving'}[k]+' yards in two games');
-   band=comp('W'+prior.wk+(oldOpp?' · '+oldOpp.abbr:''),prev,'This game · '+opp.abbr,v(k));
- }else if(k==='rY'&&v('rT')>=4){
-   num=v('rT');unit='rushing touchdowns';
-   band=bars(p.l,v('rT'),team('rT'),team('rT')-v('rT'),'Other rushing TD');
-   body=stat(v('rY'),'rushing yards')+stat(v('car'),'carries')+stat((v('rY')/v('car')).toFixed(1),'yards / carry');
- }else if(k==='rY'&&/\boutrushes\b/i.test(x.h||'')&&g.box.some(r=>r[1]!==sd)){
-   const rival=g.box.reduce((n,row)=>n+(row[1]!==sd?(row[2]?.rY||0):0),0);
-   if(rival>=0&&v(k)>rival){num=v(k)-rival;unit='yards beyond '+opp.abbr+'’s total';
-    band=comp(p.l,v(k),opp.abbr+' team',rival); }
- }
- const hero='<button type="button" class="gx-hero" data-act="player" data-v="'+p.id+'" style="--tc:'+fxCol(t)+'">'+glFace(p,t.id,'big')+'<span><small>'+pressEsc(fname(p))+' · '+pressEsc(p.pos)+'</small><strong>'+num+'</strong><b>'+caption(unit)+'</b></span></button>';
- return axCard(ab+' vs. '+pressEsc(opp.abbr),'',hero+band+(double?'<div class="v8-pf-support-scope">This game</div>':'')+'<div class="v8-pf-support">'+body+'</div>','ax-big v8-perf-board','--tc:'+fxCol(t));
+ return art?glCard(cn(t)+' vs. '+cn(opp),stHero(p,t,num,unit)+'<div class="st-art" style="--tc:'+fxCol(t)+';--oc:'+fxCol(opp)+'">'+art+'</div>'):'';
 }
 
 function axLine(p,g,ttl,focus,x){
@@ -32236,7 +32418,8 @@ function axCareer(p,recordScope=false,edition=null){
   const tot=axKeys(p.pos).filter(([,k])=>c[k]!=null&&k!=='gp').map(([l,k])=>[l,wxNum(c[k]||0)]);
   const teams=wxPast(dated?{...p,hist:Hh,stm:[]}:p,true).sort((a,b)=>a.last-b.last).map(x=>x.t.id);
   if(!bars&&!tot.length)return '';
-  return axCard('The career',Hh.length<3?label:`Overall rating by year`,bars+(tot.length?(bars||dated||recordScope?'<div class="pr-sum">'+label+'</div>':'')+axTiles([['Games',c.gp||0],...tot].slice(0,4)):'')+(teams.length?`<div class="ax-tm"><span>Teams</span>${teams.map(id=>badge(T(id),'sm')).join('')}${p.org&&p.org.t==='d'?`<small>Drafted ${p.org.y}, round ${p.org.rd}, pick ${p.org.pk}</small>`:p.org&&p.org.t==='pack'?`<small>${entryLine(p)}</small>`:'<small>Undrafted</small>'}</div>`:''));
+  const rt=STORY_AT?.k==='retire'?teams.at(-1)??p.tid:null,ys=Hh.map(h=>h.y),man=rt!=null&&G.teams[rt]?stHero(p,T(rt),(p.org?.y||Math.min(...ys))+'–'+String(Math.max(...ys)).slice(2),posW(p.pos)):'';
+  return axCard('The career',Hh.length<3?label:`Overall rating by year`,man+bars+(tot.length?(bars||dated||recordScope?'<div class="pr-sum">'+label+'</div>':'')+axTiles([['Games',c.gp||0],...tot].slice(0,4)):'')+(teams.length?`<div class="ax-tm"><span>Teams</span>${teams.map(id=>badge(T(id),'sm')).join('')}${p.org&&p.org.t==='d'?`<small>Drafted ${p.org.y}, round ${p.org.rd}, pick ${p.org.pk}</small>`:p.org&&p.org.t==='pack'?`<small>${entryLine(p)}</small>`:'<small>Undrafted</small>'}</div>`:''));
 }
 function axLadder(p,x){
   const LAB={pY:'Passing yards',pT:'Passing touchdowns',rY:'Rushing yards',rT:'Rushing touchdowns',c:'Receptions',cY:'Receiving yards',cT:'Receiving touchdowns',tk:'Tackles',sk:'Sacks',dI:'Interceptions',fg:'Field goals'};
@@ -32319,7 +32502,7 @@ function axHotSeatHistory(t,x){
   if(!Number.isInteger(x.y))return '';
   const filed=x.desk?.seat;
   const before=(t.hist||[]).filter(row=>row.y<x.y);
-  if(before.length===1&&filed)return glCard(t.abbr+' · Record',glStrip([[before[0].w+'–'+before[0].l,String(before[0].y)],[filed.w+'–'+filed.l,'Through W'+x.wk]]));
+  if(before.length===1&&filed)return glCard(t.abbr+' · Record',[[before[0].w,before[0].l,String(before[0].y)],[filed.w,filed.l,'This season']].map(([w,l,n])=>'<div class="gx-pips"><small>'+n+'</small><b>'+w+'–'+l+'</b><span aria-hidden="true">'+'<i class="w"></i>'.repeat(w)+'<i class="l"></i>'.repeat(l)+'</span></div>').join(''));
   if(before.length>=2&&Number.isInteger(filed?.w)&&Number.isInteger(filed?.l)){
     return axHist(t,t.abbr+' franchise record by season',[...before,{y:x.y,w:filed.w,l:filed.l}],x.y);
   }
@@ -32626,7 +32809,7 @@ function wireHistoricalFinal(x){
 function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
   if(['market9','alum9'].includes(x.brief?.file?.type))return x.brief.heads.map((t,i)=>({t,g:'beat'+i,c:[()=>wireNineFeature(x.brief.file,i)]}));
   if(x.brief)return x.brief.heads.map((t,i)=>({t,g:'beat'+i,c:i?(i===1&&x.brief.detail?[()=>wireQuarterCard(x.brief.detail)]:i===1&&x.brief.archiveRun?[()=>wireColumnRun(x)]:[]):[()=>wireColumnFile(x)||wireHistoricalFinal(x)||(x.brief.ledger?wireReceiptBoard(x):'')||
-    (x.brief.tiles?.length?axCard(x.brief.title,'',axTiles(x.brief.tiles)):'')]}));
+    (x.brief.tiles?.length?(q=>q&&x.brief.title==='Deadline file'?glCard('Not going anywhere',stHero(q,T(x.ptid??x.tids[0]),moneyW(contractCapHit(q)),'cap hit this season')):axCard(x.brief.title,'',axTiles(x.brief.tiles)))(p):'')]}));
   const k=x.k,tg=new Set(x.bs||[]),has=t=>tg.has(t),wk=x.wk||0,reg=G.phase==='regular';
   const storyTid=p&&p.id===x.pid&&x.ptid!==undefined?x.ptid:p&&p.tid;
   const tm=storyTid!=null&&G.teams[storyTid]?T(storyTid):t0;
@@ -32635,7 +32818,7 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
   const rows=()=>storyRows(x,1),ledger=()=>fxPressLedger(x);
   switch(k){
     case 'inj':return [
-      {t:has('season')?['How it ended','The injury']:['The injury','The diagnosis'],g:'lead *',c:[p&&(()=>tm?glCard('Injury report',glPlayer({id:p.id,tid:tm.id,n:fname(p),pos:p.pos,look:p.look},glVal(fact('Out')||'–','Out'))):axPlayer(p,{eb:'Injured'}))]},
+      {t:has('season')?['How it ended','The injury']:['The injury','The diagnosis'],g:'lead *',c:[p&&(()=>tm?stOut(x,p,tm):axPlayer(p,{eb:'Injured'}))]},
       {t:'Next man up',g:'next',c:[p&&tm&&(()=>pressRotation(x)||axDepth(p,tm,'Out'))]},
       {t:'His season',g:'season'},
       {t:['What it costs','The road ahead'],g:'stakes',c:[ahead(0)]},
@@ -32649,7 +32832,7 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:['The performance','The big day'],g:'lead *',c:[p&&g&&(()=>axLine(p,g,null,x.wirePerfStat||
         (p.pos==='QB'&&/\b(?:rushing yards|[0-9]+-yard (?:touchdown )?run|runs for)\b/i.test(x.h)?'rY':null),x))]},
       {t:'How it happened',g:'game',c:[g&&(()=>glPlay(g,x.keyPlay)||pressGameLens(g)||axScore(g))]},
-      {t:['His season','The bigger picture'],g:'season mean',c:[p&&(()=>x.high?glHigh(x):wk>=4?axSeason(p):axPlayer(p,{eb:'Player of the day'}))]}];
+      {t:['His season','The bigger picture'],g:'season mean',c:[p&&(()=>stTrend(x,p))]}];
     case 'upset':return [
       {t:['The upset','The stunner'],g:'lead *',c:[g&&(()=>axScore(g))]},
       {t:'Going in',g:'odds',c:[g&&(()=>axVote(g,x))],keep:1},
@@ -45505,6 +45688,8 @@ function bindGameControls(){
   document.addEventListener('change',onGameChange);
   // Safari mobile requires a touch listener to show :active press styles.
   document.addEventListener('touchstart',()=>{},{passive:true});
+  stNoBounce($('sheetPanel'));
+  stWarm();
 }
 
 function boot2(onInvalid){
