@@ -5337,7 +5337,62 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .wire9 .w9change{color:var(--win)}
 .wire9 .w9cut{color:var(--loss)}
 </style>
-</head>
+<style>/* Wire: keep information on a common baseline at phone widths. */
+.press-body .glance{--rule:color-mix(in srgb,var(--ink) 12%,transparent);font-variant-numeric:tabular-nums;container-type:inline-size;min-width:0}
+.glance .gl-row,.glance .gl-key{display:flex;align-items:center;gap:8px;width:100%;padding:9px 0;margin:0;min-width:0;border:0;background:none;text-align:left;color:var(--ink);line-height:1.18}
+.glance .gl-row+.gl-row,.glance .gl-key+.gl-row{border-top:1px solid var(--rule)}
+.glance .gl-row:last-child{padding-bottom:2px}
+.glance .gl-row:first-child{padding-top:2px}
+.glance .gl-id{flex:1;min-width:0;font:700 14px/1.18 var(--body);overflow-wrap:anywhere}
+.glance .gl-pic{border-radius:50%;background:var(--rule);overflow:hidden;flex:0 0 36px;height:36px}
+.glance .gl-pic svg{width:100%;height:100%}
+.glance .gl-id small,.glance .gl-val small,.glance .gl-key,.glance .gl-sub{display:block;color:var(--muted);font:700 12px/1.24 var(--display);letter-spacing:.045em;text-transform:uppercase;margin-top:3px}
+.glance .gl-val{font:800 22px/1 var(--display);min-width:36px;text-align:center}
+.glance .gl-key{display:flex;justify-content:space-between;padding:4px 0}
+.glance .gl-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:44%;align-items:center}
+.glance .gl-nums .gl-val{min-width:0}
+.glance .gl-nums .gl-val:first-child:nth-last-child(2){grid-column:2}
+.glance .gl-nums .gl-val:only-child{grid-column:2/-1}
+.glance .gl-status{font:750 15px var(--display);color:var(--muted);text-transform:uppercase;text-align:right;max-width:44%}
+.glance .gl-bands{display:grid;gap:7px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:6px 0}
+.glance .gl-person{min-width:0;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.glance .gl-track{display:block;width:100%;height:7px;border-radius:10px;overflow:hidden;background:var(--rule)}
+.glance .gl-track i{display:block;height:100%;border-radius:10px;background:var(--c,var(--muted))}
+.glance .gl-diff{font:800 18px/1 var(--display);margin-left:auto;white-space:nowrap}
+.glance .gl-gain{color:var(--win)}
+.glance .gl-loss{color:var(--loss)}
+.glance .gl-line{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:9px 0}
+.glance .gl-line>span:nth-child(2){font:700 13px var(--body);text-align:center;color:var(--muted)}
+.glance .gl-line>span:last-child{text-align:right}
+.glance .gl-team{display:flex;align-items:center;gap:6px;font:800 17px var(--display)}
+.glance .gl-team:last-child{justify-content:flex-end}
+.glance .gl-line .gl-val{display:flex;gap:6px;align-items:center;font-size:19px}
+.glance .gl-summary{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:8px 0;font:800 16px/1.25 var(--display)}
+.glance .gl-delta{background:var(--rule);border-radius:6px;padding:3px 7px}
+.glance .gl-bar{display:flex;flex:1;align-items:center;gap:6px;min-width:0}
+.glance .gl-tag{color:var(--muted);font:700 13px/1.2 var(--display)}
+.glance .gl-mini{font:800 16px/1.2 var(--display);min-width:32px;text-align:right}
+.glance .gl-strip{display:flex;gap:6px;justify-content:space-between;margin:7px 0}
+.glance .gl-strip>*{flex:1;background:var(--rule);padding:7px 3px;border-radius:7px}
+.glance .gl-pick{border:1px solid var(--rule);padding:5px 7px;border-radius:6px;font:700 14px var(--display);display:inline-block;margin:4px 4px 2px 0}
+.glance .gl-sub{margin:5px 0}
+.glance .gl-group+.gl-group{border-top:1px solid var(--rule);margin-top:10px;padding-top:8px}
+.press-body details.gl-extra{margin:6px 0 0;padding:0}
+.press-body .gl-extra>summary{cursor:pointer;color:var(--muted);padding:10px 0 3px;font:700 14px var(--body)}
+.press-body .gl-extra[open]>summary{margin-bottom:9px}
+.press-body .gl-extra[open]>summary .gl-more,.press-body .gl-extra:not([open])>summary .gl-less{display:none}
+@container(max-width:290px){.glance .gl-pic{flex-basis:29px;height:29px}.glance .gl-row{gap:5px}.glance .gl-val{font-size:19px}.glance .gl-id{font-size:13px}.glance .gl-nums{width:46%}}
+.glance .gl-line .gl-val:last-child{justify-content:flex-end}
+.glance .gl-row .gl-nums .gl-val{white-space:nowrap;font-size:19px}
+.glance .gl-row .gl-nums .gl-val:first-child{font-size:17px}
+.glance .gl-row .gl-nums{grid-template-columns:1.25fr 1fr .85fr;width:46%}
+.glance .gl-strip .gl-val{overflow-wrap:anywhere}
+.glance .gl-id{font-size:15px}
+.glance .gl-track{height:6px}
+.glance .gl-val small:empty{display:none}
+.glance .gl-summary .gl-val{background:none}
+.glance .gl-bands>.gl-summary{padding:6px;border-radius:7px;background:var(--rule)}
+</style></head>
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
 
@@ -11577,7 +11632,7 @@ function gmStory(e){
   const departed=trail?nrArcCopy(trail):ls&&ls.seed?C+' reached the playoffs at '+ls.w+'–'+ls.l+' in '+ls.y+'. '+exitLine:[exitLine,own].filter(Boolean).join(' ');
   const filed=mkStory({k:'coach',nrHeads:{out:trail?'How the job opened':back?'The outgoing GM':focus,in:back?'Back in '+t.city:'The new GM',inh:main?'Short at '+main.pos:'The contracts ahead'},tag:'GM change',s:50+(g.ovr>=GM_STAR?6:0),h:slug,dek:tp.room<0?C+' '+vb(t,'starts','start')+' the offseason '+moneyW(-tp.room)+' over the cap.':r1===0?'No first-round pick in either of the next two drafts.':main?(main.pos==='QB'?'The new GM inherits a roster without a healthy quarterback under contract.':'The new GM inherits a shortage at '+main.pos+(priority.length>1?' and '+priority[1].pos:'')+'.'):cn(t)+' '+vb(t,'has','have')+' '+moneyW(tp.room)+' in cap room and '+plzW(r1,'first-round pick')+' across the next two drafts.',
     body:[['out',departed],['in',first&&trail&&ls?.y===trail.y?'':intro],['in',cr.n&&cr.gb&&!back?N+' has '+plzW(cr.gb,CUP+' title')+' on record.':''],['inh',challenge],['inh',next]],quotes:[],
-    oldGm:old?.id,desk:{gmHist:wireGMHistory(t,G.year)},facts:[['In',g.l],...(old?[['Out',old.l]]:[]),['Career',cr.n?cr.w+'–'+cr.l:'No seasons on file'],['Cap room',moneyW(tp.room)]],tids:[t.id],act:'gm',v:g.id});
+    oldGm:old?.id,desk:{gmHist:wireGMHistory(t,G.year),inherit:main?priority.slice(0,2).map(z=>[z.have+'/'+z.need,z.pos+' starters']):q?[[moneyW(q.salary),q.l+' / yr'],[G.year+q.yrs-1,'Signed through']]:exp?[[exp.ovr,exp.l+' OVR'],[G.year,'Final year']]:null},facts:[['In',g.l],...(old?[['Out',old.l]]:[]),['Career',cr.n?cr.w+'–'+cr.l:'No seasons on file'],['Cap room',moneyW(tp.room)]],tids:[t.id],act:'gm',v:g.id});
   if(slug===N+' takes over in '+t.city)filed.h=storyFix(N+' takes over as '+possT(t)+' GM');
   else if(slug===N+' inherits a cap squeeze in '+t.city)filed.h=storyFix(N+' takes over '+C+' with the club over the cap');
   else if(ls&&slug===N+' takes over a '+ls.w+'–'+ls.l+' team in '+t.city)filed.h=storyFix(N+' takes over '+C+' after a '+ls.w+'–'+ls.l+' season');
@@ -13374,7 +13429,11 @@ function fxPressLedger(x){
  if(d.returns){
    const live=UI.live&&liveGame();
    if(d.returns.some(s=>s.result&&(live?.id===s.result[0]&&UI.live.idx<(live.plays?.length||0)||veiled({id:s.result[0]}))))return '';
-   return wireReturns(d.returns);
+   return wireReturns(d.returns.map(s=>{
+     if(!s.result||x.y!==G.year||s.players.every(p=>p.debut))return s;
+     const g=G.sched?.[s.result[1]-1]?.find(g=>g.id===s.result[0]&&g.played);
+     return !g?s:{...s,players:s.players.map(p=>({...p,debut:p.debut||glDebutStats(g.box?.find(b=>b[0]===p.id&&b[1]===+(s.id===g.h))?.[2],p.pos)}))};
+   }));
  }
  if(d.swap&&x.y===G.year&&wireEditionAt(x)?.w===d.swap[2]){
    const tx=G.tx?.find(z=>z.id===x.tx&&z.k==='trade'&&z.y===x.y);
@@ -15458,7 +15517,7 @@ function perfStory(g,p,o,k,what,won,tm,op,sc,s0,players){
   // positional marks. Don't compare an opening-day line with an empty history.
   const unusual=log.length>=3&&v>prevHi&&(prevHi===0||v>=prevHi*1.25);
   const rare=wireRareLine(o)||mode==='qbRun'&&v>=170||mode==='stripRush'&&z('ff')>=2,close=Math.abs(g.hs-g.as)<=8;
-  return {nrHeads,nrFiled:true,k:'perf',wirePerfStat:k,wireIndependent:rare,wireTotals:G.phase==='regular'&&p.s?.gp?{y:G.year,w:G.week+1,pos:p.pos,values:axKeys(p.pos).map(([label,key])=>[label,p.s[key]||0])}:null,bigCatchIds:bigFacts?.complete?bigFacts.receivers.map(r=>r.id):[],ptid:tm.id,tag:'Big day',s:s0+(rare?12:0)+(unusual?6:0)+(close?3:0)+(tm.id===G.user?10:0)+(drOld||vsOld?5:0)+(isBk?10:0)+(pulse.mvpRk&&pulse.mvpRk<=3?5:0),h:head,dek:dk||cn(tm)+' '+(won?'won ':'lost ')+sc+' against '+cn(op)+'.',
+  return {nrHeads,nrFiled:true,high:trend&&!thread?[prevHi,v,lab,peak.wk]:null,keyPlay:playEvent?.sc&&Number.isFinite(playEvent.c)?{q:playEvent.q,c:playEvent.c,sc:playEvent.sc}:null,k:'perf',wirePerfStat:k,wireIndependent:rare,wireTotals:G.phase==='regular'&&p.s?.gp?{y:G.year,w:G.week+1,pos:p.pos,values:axKeys(p.pos).map(([label,key])=>[label,p.s[key]||0])}:null,bigCatchIds:bigFacts?.complete?bigFacts.receivers.map(r=>r.id):[],ptid:tm.id,tag:'Big day',s:s0+(rare?12:0)+(unusual?6:0)+(close?3:0)+(tm.id===G.user?10:0)+(drOld||vsOld?5:0)+(isBk?10:0)+(pulse.mvpRk&&pulse.mvpRk<=3?5:0),h:head,dek:dk||cn(tm)+' '+(won?'won ':'lost ')+sc+' against '+cn(op)+'.',
     body:[['lead',lead],['lead',local],['lead',dist],['game',moment],['game',gameBeat],['season',season]],
     quotes:pressBoxVoice(g,tm,p),
     facts:[['Line',perfLine(o,p.pos)],[`Season ${lab}`,wxNum(tot)],['League rank',ordn(rk)]],gid:g.id,pid:p.id,act:'player',v:p.id};
@@ -16984,7 +17043,7 @@ function runStory(t,sk,r,wk,players){
     (no.conf===t.conf&&no.div===t.div?'Division opponent ':'')+cn(no)+' ('+recStr(no)+') '+(nx.home?'visits '+t.city:'hosts '+C)+' in Week '+nx.wk+'.';
   const nrHeads={lead:({floor:'Scoring every week',ceiling:W?'What opponents could muster':'Where the scoring stopped',rematch:'Twice against '+O,turn:'A fourth-quarter turn',swing:'After three quarters',escape:'Three close calls',blank:'A zero on the board',blowout:'Three runaways',slide:'The reversal',route:'All on the road',spread:'The widest margin',change:k==='pa'?'The change on defense':'The change in scoring' ,nextMeeting:'The rematch ahead',finish:last.g.ot?'An overtime finish':'A close finish',narrow:'The close calls',rush:'On the ground',road:'On the road',extra:'An overtime game',passes:'Through the air',turnovers:'The turnover margin',margin:'The margin of the run'})[leadKey]||C+' over the last '+nWord(n),who:how.includes('turnover')?'Takeaways and giveaways':specific&&specific.includes('sack')?'Pressure up front':specific&&specific.includes('intercepted')?'The interceptions':specific&&specific.includes('ran for')?'The ground game':specific&&specific.includes('threw')?'The passing game':'Points for and against',mean:clinchContext?'The playoff line':priorStand?'From '+priorStand+' to '+recStr(t):'The '+CONF_S[t.conf]+' standings',next:no?(nxMeet?'A second meeting with ':'Next: ')+cn(no):'The schedule'};
 
-  return {nrHeads,nrFiled:true,k:'streak',tag:W?'Streak':'Skid',s:(W?30:28)+sk.n*2+(t.id===G.user?10:0),h,dek,
+  return {nrHeads,nrFiled:true,k:'streak',runStats:glRunData(t,specific,[dsk,rb,dI,qb],how,/fourth quarter/.test(how)?[[late.length+'/'+n,W?'Behind after Q3':'Ahead after Q3']]:/turnover|takeaway|turned the ball/.test(how)?[[bad+net,'Takeaways'],[bad,'Giveaways']]:/13 points/.test(how)?[[low.length+'/'+n,W?'Allowed ≤ 13':'Scored ≤ 13']]:[[pf,'Points for'],[pa,'Points against']]),tag:W?'Streak':'Skid',s:(W?30:28)+sk.n*2+(t.id===G.user?10:0),h,dek,
    body:[['lead',lead],['how',how],['who',specific],['mean',clinchContext?C+' '+vb(t,'is','are')+' '+clinchContext+' in the '+CONF_S[t.conf]+' at '+recStr(t)+', with '+plzW(left,'game')+' left.':`At ${recStr(t)}, ${C} ${vb(t,'sits','sit')} No. ${rk} in the ${CONF_S[t.conf]} playoff order${left?` with ${plzW(left,'game')} left`:''}.`],['next',nextBody]],quotes:[],
     facts:[[W?'Streak':'Skid',`${W?'W':'L'}${sk.n}`],['Record',recStr(t)],['Conf. rank',ordn(rk)],...(no?[['Next',no.abbr]]:[])],tids:[t.id],act:'team',v:t.id};
 }
@@ -17257,14 +17316,10 @@ function wireLockEvents(od){
 }
 function wireLockHTML(x){
   const rows=x.lockNotebook;if(!rows?.length)return '';
-  const weeks=[...new Set(rows.map(e=>e.wk))];
-  return '<h4 class="fx-h">Around the playoff race</h4>'+weeks.map(wk=>{
-    const L=rows.filter(e=>e.wk===wk),bits=[];
-    for(const [kind,verb] of [['div','Division titles'],['in','Playoff berths'],['out','Eliminated']]){
-      const names=L.filter(e=>e.k===kind).map(e=>pressEsc(e.club)+' ('+(kind==='div'?pressEsc(e.division)+', ':'')+pressEsc(e.record)+')');
-      if(names.length)bits.push('<li><b>'+verb+':</b> '+names.join('; ')+'.</li>');
-    }
-    return '<div><strong>Week '+Number(wk)+'</strong><ul>'+bits.join('')+'</ul></div>';
+  return [...new Set(rows.map(e=>e.wk))].map(w=>{
+    const set=rows.filter(e=>e.wk===w);
+    const counts=[['div','division title'],['in','playoff berth'],['out','elimination']].map(([k,label])=>{const n=set.filter(e=>e.k===k).length;return n?plz(n,label):''}).filter(Boolean);
+    return '<h4 class="fx-h">Around the playoff race</h4><p>Elsewhere in Week '+w+', the results confirmed '+andList(counts)+'.</p>'+glCard('Week '+w,set.map(e=>glSummary(glTeam(e.id)+'<b>'+pressEsc(e.record)+'</b>','<span class="gl-tag">'+({div:'Division',in:'Clinched',out:'Eliminated'}[e.k])+'</span>')).join(''));
   }).join('');
 }
 function wirePublishLocks(stories){
@@ -17424,7 +17479,7 @@ function lockStories(add,quick){
     if(nx)follow+=(follow?' ':'')+`Next: ${nx.home?'home against':'at'} ${str(nx.opp)}.`;
     const nrHeads={lead:title,road:sub,next:elim?(left?'Still on the schedule':'Final division standings'):left?'The '+conf+' race':seed===1?'A first-round bye':'The playoff seed'};
     const body=[['lead',lead],['road',road],['next',follow]];
-    return mkStory({k:'clinch',lockLevel:elim?'out':div?'div':'in',lockUser:t.id===G.user,nrFiled:true,nrHeads,tag:elim?'Eliminated':div?'Division champs':'Clinched',s:(elim?44:52)+(first&&!elim?8:0)+(t.id===G.user?20:0)+(div?4:0),tids:[t.id],act:'team',v:t.id,h,dek,body,quotes:[],facts:[['Record',recStr(t)],['Games left',left],['Preseason rank',ordn(pre(t))]]});};
+    return mkStory({k:'clinch',seedFiled:!elim?seed:null,lockLevel:elim?'out':div?'div':'in',lockUser:t.id===G.user,nrFiled:true,nrHeads,tag:elim?'Eliminated':div?'Division champs':'Clinched',s:(elim?44:52)+(first&&!elim?8:0)+(t.id===G.user?20:0)+(div?4:0),tids:[t.id],act:'team',v:t.id,h,dek,body,quotes:[],facts:[['Record',recStr(t)],['Games left',left],['Preseason rank',ordn(pre(t))]]});};
   const event=C[0],worthy=event&&event.score>=46;
   // An additional editorial byline must not draw the next game's random number.
   if(!worthy){if(legacyFull)pick(REPORTERS);return;}
@@ -19719,7 +19774,7 @@ function sundayArticle(x,view){
       }
     }
     for(const p of target.querySelectorAll('.sun-copy > p'))p.replaceWith(...sunSplitPara(p));
-    return tmp.innerHTML;
+    glTidy(target);return tmp.innerHTML;
   }
   const tags=[...target.children,...doc.children].filter(n=>n!==body&&!n.matches('header.ar-front'));
   const node=(tag,cl,txt)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(txt)n.textContent=txt;return n};
@@ -19774,9 +19829,7 @@ function sundayArticle(x,view){
         if(bar?.children.length===1)bar.remove();
       }
     }
-    // Text and visuals alternate: the paragraphs are dealt into chunks with a visual after each, and when the copy runs
-    // two or more paragraphs past the visuals the section ends on one more chunk of text.
-    // One short paragraph at most between visuals: add the game's own graphics where the copy runs long, then trim.
+    // Keep each graphic after the paragraph that introduces its subject.
     let C=g.copy.flatMap(c=>sunSplitPara(c)),A=g.art;
     if(x.k==='draftgrades'&&A.some(a=>a.classList.contains('wire-draft-card'))){
       section.append(node('h4','sun-title',title));
@@ -19786,20 +19839,8 @@ function sundayArticle(x,view){
     if(x.gid!=null&&!['upset','comeback'].includes(x.k))C=sunKeyPlays(C);
     // Do not pad a section with an unrelated game's score, leaders, or turning point.
     // Group all filed paragraphs between the available illustrations; do not trim to fill a grid.
-    const m=Math.max(1,Math.min(C.length,A.length+1));
     section.append(node('h4','sun-title',title));
-    const weight=C.map(c=>c.textContent.length+40),total=weight.reduce((a,b)=>a+b,0);
-    let ci=0,acc=0;
-    for(let k=0;k<m;k++){
-      const box=k?node('div','sun-copy'):copy;
-      const goal=total*(k+1)/m;
-      do{box.append(C[ci]);acc+=weight[ci++]}while(ci<C.length&&(C.length-ci>m-k-1)&&acc+weight[ci]/2<=goal);
-      if(k===m-1)while(ci<C.length)box.append(C[ci++]);
-      section.append(box);
-      // spread the visuals over the gaps after each chunk (none after a closing text chunk)
-      const gaps=Math.min(m,A.length),from=Math.floor(A.length*k/gaps),to=Math.floor(A.length*(k+1)/gaps);
-      if(k<gaps){const v=k?node('div','sun-visual'):art;v.append(...A.slice(from,to));section.append(v)}
-    }
+    copy.append(...C);art.append(...A);section.append(copy,art);
     if(g.close){const close=node('div','sun-copy sun-close');close.append(...g.close.flatMap(c=>sunSplitPara(c)));section.append(close)}
     target.append(section);
   }
@@ -19812,7 +19853,7 @@ function sundayArticle(x,view){
       }
     }
   }
-  return tmp.innerHTML;
+  glTidy(target);return tmp.innerHTML;
 }
 function wireTry(render){
   try{return render()||'';}
@@ -20056,7 +20097,7 @@ function wireNineStats(rows){
 function wireNineLine(k,v){return '<div class="w9line"><span>'+pressEsc(k)+'</span><b>'+pressEsc(String(v))+'</b></div>'}
 function wireNineNote(s){return s?'<div class="w9note">'+pressEsc(s)+'</div>':''}
 function wireMatchup(ps){
-  return wireNineCard(ps.length>1?'Players to watch':'Matchup spotlight',ps.map(p=>wireNineRow(p,p.state)+(p.honor||p.production?'<small>'+pressEsc(p.honor||p.production)+'</small>':'')).join(''));
+  return wireNineCard(ps.length>1?'Players to watch':'Matchup spotlight',ps.map(p=>glPlayer(p,glVal(p.ovr,'OVR'),T(p.tid).abbr+' · '+p.pos+(p.state?' · '+p.state:''))).join(''));
 }
 function wireMatchCopy(p,opponent){
   const name=fname(p),t=cn(T(p.tid)),role=posW(p.pos),ctx=wireContext(p);
@@ -20080,18 +20121,7 @@ function wireMarketSnapshot(p,t,fit,slots,starts,next,w,cost,sellerRoom){
     fit:fit?{tid:fit.q.id,weak:fit.weak.id>=0?wireContext(fit.weak):null,room:moneyW(fit.room),record:fit.q.w+'–'+fit.q.l}:null,
     sellerRoom:wireMoney(sellerRoom),next:next?row(next):null};
 }
-function wireMarketCard(d,i){
-  const {m,fit}=d;
-  if(!i)return wireNineCard('Contract and timeline',wireNineRow(m,'Age '+m.age)+wireNineStats([['Cap hit',d.cost],['Contract',d.contract],[m.state,d.since],['Deadline','Week '+d.deadline]])+wireNineNote(d.elapsed));
-  if(i===1){
-    if(!fit)return wireNineCard('The salary hurdle',wireNineLine('Full cap hit',d.cost)+wireNineLine(T(m.tid).abbr+' cap room',d.sellerRoom)+wireNineNote('No winning club clears both the cap and depth requirements.'));
-    const q=fit.weak;
-    return wireNineCard('Hypothetical fit · '+T(fit.tid).abbr+' '+fit.record,'<div class="w9pair">'+wireNineRow(m,'Target')+(q?wireNineRow(q,'Starter'):'<div class="w9flag">Vacant starting spot</div>')+'</div>'+wireNineLine('Projected upgrade',q?'+'+(m.ovr-q.ovr)+' OVR':'Fills vacancy')+wireNineLine('Cap room after move',fit.room)+wireNineNote('Roster projection only. No talks reported.'));
-  }
-  const chart=rows=>Array.from({length:d.slots},(_,j)=>{const a=rows[j];const change=a&&(a[2]===m.id?'w9cut':!d.now.some(q=>q[2]===a[2])?'w9change':'');return wireNineLine(m.pos+' '+(j+1),a?a[0]+' · '+a[1]+' OVR':'Vacant').replace('<b>','<b class="'+(change||'')+'">')}).join('');
-  const drop=d.starts&&d.next&&m.ovr>d.next[1]?wireNineNote('−'+(m.ovr-d.next[1])+' OVR at the open spot'):'';
-  return wireNineCard(T(m.tid).abbr+' · Healthy starters','<div class="w9flag">Current lineup</div>'+chart(d.now)+'<div class="w9shift"><div class="w9flag">Projected by rating · picks only</div>'+chart(d.after)+'</div>'+drop+(!d.starts?wireNineNote(m.n+' is outside the starting group.'):''));
-}
+function wireMarketCard(d,i){return glMarket(d,i)}
 // Only retain participation evidence for new arrivals in the transaction week.
 // The engine counts a starter, an injured participant or a player in gs as playing.
 function wireArrivals(g){
@@ -20122,22 +20152,234 @@ function wireTradeFile(x,C){
     const bundle=id===x.a?x.gb:x.ga;
     const g=C.ph==='regular'&&x.y===G.year?G.sched[C.wk-1]?.find(g=>g.played&&(g.h===id||g.a===id)):null;
     return {id,result:g?[g.id,C.wk,g.h===id?g.a:g.h,g.h===id?g.hs:g.as,g.h===id?g.as:g.hs]:null,
-      players:bundle.pl.map(q=>{const p=anyP(q.id);return {...q,tid:id,look:p?.look?{...p.look}:null,number:p?.jnT===id?p.jn:0,status:wireReturnLine(g,id,q)};}),
-      picks:(bundle.dp||[]).map(q=>q.lbl||q.y+' · Round '+q.rd)};
+      players:bundle.pl.map(q=>{const p=anyP(q.id);return {...q,tid:id,look:p?.look?{...p.look}:null,number:p?.jnT===id?p.jn:0,debut:g?glDebutStats(g.box?.find(b=>b[0]===q.id&&b[1]===+(id===g.h))?.[2],q.pos):[],status:wireReturnLine(g,id,q)};})};
   });
 }
+// Small, filed cards. A mirrored bar is always one metric under one definition.
+function glCard(title,body){return body?axCard(pressEsc(title),'',body,'glance'):''}
+function glVal(n,label){return '<span class="gl-val">'+pressEsc(String(n))+'<small>'+pressEsc(label)+'</small></span>'}
+function glStrip(a){return '<div class="gl-strip">'+a.map(([v,k])=>glVal(v,k)).join('')+'</div>'}
+function glTeam(id){const t=T(id);return '<span class="gl-team">'+badge(t,'sm')+pressEsc(t.abbr)+'</span>'}
+function glBar(n,max,color){return '<span class="gl-track"><i style="width:'+Math.min(100,Math.max(0,100*n/Math.max(1,max)))+'%;--c:'+color+'"></i></span>'}
+function glDelta(n,suffix=''){return '<b class="gl-diff gl-delta '+(n>0?'gl-gain':n<0?'gl-loss':'')+'">'+(n>0?'+':'')+n+suffix+'</b>'}
+function glPlayer(p,extra,sub){
+ const link=!!anyP(p.id),tag=link?'button':'div';
+ const portrait=faceSVG({id:p.id,tid:p.tid,age:p.age,pos:p.pos,look:p.look,jn:p.number||0,champPortrait:true});
+ return '<'+tag+' class="gl-row"'+(link?' type="button" data-act="player" data-v="'+p.id+'"':'')+'><span class="gl-pic">'+portrait+'</span><span class="gl-id">'+pressEsc(p.n)+'<small>'+pressEsc(sub||T(p.tid).abbr+' · '+p.pos)+'</small></span>'+extra+'</'+tag+'>';
+}
+function glSummary(a,b){return '<div class="gl-summary">'+a+b+'</div>'}
+function glOVR(title,left,right){
+ const body=[left,right].map(([name,v,label],i)=>'<div class="gl-person"><span class="gl-id"><small>'+pressEsc(label)+'</small>'+pressEsc(name)+'</span><span class="gl-val">'+v+'</span>'+glBar(v,100,i?'#70c4e8':'#9baabb')+'</div>').join('');
+ return glCard(title,glSummary('<span class="gl-tag">OVR</span>',glDelta(right[1]-left[1]))+'<div class="gl-bands">'+body+'</div>');
+}
+// Save the first post-trade fixture with the article. Never hunt for a later game with stats.
+function glDebutStats(o,pos){
+ if(!o)return [];
+ const v=k=>o[k]??0;
+ if(v('att'))return [[v('cmp')+'/'+v('att'),'C/A'],[v('pY'),'YDS'],[v('pT'),'TD']];
+ if(v('car')&&(!v('c')||pos==='RB')){
+   if(v('c'))return [[v('rY'),'RUSH'],[v('cY'),'REC'],[v('rT')+v('cT'),'TD']];
+   return [[v('car'),'CAR'],[v('rY'),'YDS'],[v('rT'),'TD']];
+ }
+ if(v('tgt')||v('c'))return [[v('c'),'REC'],[v('cY'),'YDS'],[v('cT'),'TD']];
+ if(v('tk')||v('sk')||v('dI')||v('pd')||v('ff'))return [[v('tk'),'TKL'],v('sk')||!v('pd')?[v('sk'),'SACK']:[v('pd'),'PD'],v('ff')&&!v('dI')?[v('ff'),'FF']:[v('dI'),'INT']];
+ if(v('fga')||v('xpa'))return [[v('fg')+'/'+v('fga'),'FG'],[v('xpm')+'/'+v('xpa'),'XP']];
+ if(v('pn'))return [[v('pn'),'PUNTS'],[(v('pnY')/v('pn')).toFixed(1),'AVG']];
+ if(v('sa'))return [[v('sa'),'SACKS ALW']];
+ return [];
+}
+function glDebutRow(p){
+ const stats=p.debut||[],status=(p.status||'').replace(/^(Starter|Reserve) · /,'').replace(/^Debut · /,'');
+ const map={'Did not play':'DNP','Played · No recorded stats':'Played · No stats','Appearance unconfirmed':'Unconfirmed','Out injured':'Injured','Played · See box score':'Played'};
+ return glPlayer(p,stats.length?'<span class="gl-nums">'+stats.map(([v,l])=>glVal(v,l)).join('')+'</span>':'<span class="gl-status">'+pressEsc(map[status]||status||'Unconfirmed')+'</span>');
+}
 function wireReturns(sides){
-  const played=sides.find(s=>s.result);
-  const html=sides.map(s=>{
-    const t=T(s.id),r=s.result;
-    return '<div class="vz-dl" style="--tc:'+fxCol(t)+'"><div class="vz-hdr">'+vzClub(t,pressEsc(cn(t)))+
-      (r?'<span class="vz-n">'+(r[3]>r[4]?'1–0':r[3]<r[4]?'0–1':'0–0–1')+'<small>Record</small></span>':'')+'</div>'+
-      (r?wireFinal(r[0],r[1],s.id,r[2],r[3],r[4],'Week '+r[1]):'')+
-      s.players.map(q=>wireNineRow(q)+wireNineNote(q.status)).join('')+
-      s.picks.map(a=>wireNineLine('Draft pick',a)).join('')+
-      (!s.players.length&&!s.picks.length?wireNineNote('No players or picks received.'):'')+'</div>';
-  }).join('');
-  return axCard(played?'Since the trade · Week '+played.result[1]:'The return · Before kickoff','',html,'wire9 vz-dls');
+ const ready=sides.filter(s=>s.result&&s.players.length);
+ if(!ready.length)return '';
+ return glCard('First game · Week '+ready[0].result[1],ready.flatMap(s=>s.players.map(glDebutRow)).join(''));
+}
+function glDebutCopy(sides){
+ const ps=sides.filter(s=>s.result).flatMap(s=>s.players.map(p=>({p,r:s.result})));
+ if(!ps.length)return '';
+ const top=ps.slice().sort((a,b)=>b.p.ovr-a.p.ovr).find(z=>z.p.debut?.length)||ps[0],{p,r}=top;
+ const opp=cn(T(r[2])),outcome=cn(T(p.tid))+' '+(r[3]===r[4]?'tied ':r[3]>r[4]?'beat ':'lost to ')+opp+' '+Math.max(r[3],r[4])+'–'+Math.min(r[3],r[4])+'.';
+ const stat=p.status?.replace(/^(Starter|Reserve) · /,'').replace(/^Debut · /,'');
+ const line=q=>{
+  const s=q.status?.split('Debut · ')[1];
+  if(!s)return '';
+  if(q.pos==='QB'&&q.debut?.length===3)return q.n+' completed '+q.debut[0][0].replace('/',' of ')+' passes for '+q.debut[1][0]+' yards';
+  return q.n+' '+(q.pos==='OL'&&s.endsWith(' allowed')?'allowed '+s.replace(' allowed',''):'had '+s);
+ };
+ const note=line(p)?line(p)+'. ':
+   stat==='Did not play'?p.n+' did not play. ':stat==='Played · No recorded stats'?p.n+' played without recording a stat. ':'';
+ const other=ps.find(z=>z.p.tid!==p.tid&&z.p.debut?.length);
+ const second=other?.p.status?.split('Debut · ')[1];
+ return note+outcome+(second?' '+'For '+cn(T(other.p.tid))+', '+line(other.p)+'.':'');
+}
+function glPayroll(tx){
+ const amt=(a,b)=>{const rows=a.pl.map(q=>b?.find(z=>z.id===q.id)?.sal);return rows.every(Number.isFinite)?rows.reduce((n,v)=>n+v,0):null};
+ const a=amt(tx.ga,tx.ctx?.pa),b=amt(tx.gb,tx.ctx?.pb);
+ if(a==null||b==null||!a&&!b)return '';
+ return glCard('Annual payroll change',[tx.a,tx.b].map((id,i)=>{const v=r2(i?a-b:b-a);return glSummary(glTeam(id),'<b>'+(v===0?'Even':(v>0?'+':'−')+moneyW(Math.abs(v)))+'</b>')}).join(''));
+}
+function wireTradeNeeds(x,tx){
+ const copy=(x.body||[]).filter((s,i)=>x.bs?.[i]==='why').join(' ');
+ if(x.impact){
+  const [id,n,pos,r,peer]=x.impact;
+  return glOVR(T(id).abbr+' · '+pos,[peer[0],peer[1],'Before'],[n,r,'Incoming']);
+ }
+ if(tx&&/salary|cap |payroll|million|\$/.test(copy))return glPayroll(tx);
+ return '';
+}
+function glGrades(x){
+ const grades=x.facts?.filter(([k])=>/ grade$/.test(k));
+ if(grades?.length!==2)return '';
+ return glCard('Trade grades','<div class="gl-bands">'+grades.map(([k,v])=>{
+  const t=G.teams.find(t=>t.abbr===k.split(' ')[0]);return glSummary(t?glTeam(t.id):pressEsc(k),'<strong class="gl-val '+axGradeC(v)+'">'+pressEsc(v)+'</strong>')}).join('')+'</div>');
+}
+function glTrade(tx){
+ const side=(id,b)=>{
+  const players=(b.pl||[]).map(q=>glPlayer({...q,tid:id,look:anyP(q.id)?.look},glVal(q.ovr,'OVR'),q.pos)).join('');
+  const picks=(b.dp||[]).map(q=>'<span class="gl-pick">'+pressEsc(q.n?'#'+q.n+' · '+q.y:q.lbl||q.y+' R'+q.rd)+'</span>').join('');
+  const coins=(b.pk||[]).map(v=>coinInline(v)).join('');
+  return '<div class="gl-group">'+glSummary(glTeam(id),'<span class="gl-tag">RECEIVES</span>')+(players+picks+coins||'<span class="gl-tag">No return</span>')+'</div>';
+ };
+ return glCard('The exchange',side(tx.a,tx.gb)+side(tx.b,tx.ga));
+}
+function glMarket(d,i){
+ const {m,fit}=d;
+ if(i===0)return glCard(m.state+(d.since==='Listed'?'':' · '+d.since),glPlayer(m,glVal(m.ovr,'OVR'))+glStrip([[d.cost,'Cap hit'],[d.contract.replace(' left',''),'Contract'],['W'+d.deadline,'Deadline']]));
+ if(i===1){
+  if(!fit)return glCard('Cap constraints',glStrip([[d.cost,'Salary'],[d.sellerRoom,T(m.tid).abbr+' room']]));
+  const q=fit.weak;
+  return q?glOVR('Projected fit · '+T(fit.tid).abbr+' '+m.pos,[q.n,q.ovr,'Starter'],[m.n,m.ovr,'Target']):
+    glCard(T(fit.tid).abbr+' · Open '+m.pos+' spot',glPlayer(m,glVal(m.ovr,'OVR'),'Projected fit'));
+ }
+ const next=d.after.find(a=>!d.now.some(b=>b[2]===a[2]));
+ if(d.starts&&next)return glOVR(T(m.tid).abbr+' · '+m.pos+' if traded',[m.n,m.ovr,'Out'],[next[0],next[1],'Next up']);
+ return glCard(T(m.tid).abbr+' · '+m.pos+' depth',glStrip([[d.slots,'Starting roles'],[d.after.length,'Covered'],[d.slots-d.after.length,'Open']]));
+}
+function glTradeEdit(x,tx){
+ // Keep analysis and pick compensation with the exchange. The next beats
+ // each have one subject, preserved from the transaction-day snapshot.
+ const sides=x.desk.returns,body=[],bs=[],nrHeads={...x.nrHeads,lead:'The deal',why:'Roster impact',grade:'The grades',debut:'First impressions'};
+ const copy=x.body.join(' '),rows=x.desk.needs||[];
+ const focus=rows.find(([id,n,pos,r,peer,ready])=>ready&&peer&&copy.includes(peer[0])&&r>peer[1]);
+ const live=sides.some(s=>s.result),canShow=live&&!!fxPressLedger(x);
+ const lead=x.body.filter((p,i)=>['lead','star'].includes(x.bs[i])).join(' ');
+ const player=sides.flatMap(s=>s.players).sort((a,b)=>b.ovr-a.ovr)[0];
+ const add=(k,p)=>{if(p){bs.push(k);body.push(p)}};
+ if(live&&player&&(focus&&lead.includes(focus[4][0])||/debut|first game|first week|did not need long|lineup:|first returns/i.test(lead))){
+   const t=T(player.tid),other=T(t.id===tx.a?tx.b:tx.a),bundle=other.id===tx.a?tx.gb:tx.ga;
+   const back=wireAssets(bundle);
+   add('lead',cn(t)+' acquired '+posW(player.pos)+' '+player.n+' from '+cn(other)+' before Week '+sides.find(s=>s.result).result[1]+'.'+(back?' '+cn(other)+' received '+back+' in return.':''));
+ }else add('lead',lead);
+ const why=x.body.filter((p,i)=>x.bs[i]==='why');
+ if(focus){
+   const [id,n,pos,r,peer]=focus;
+   nrHeads.why='The change at '+pos;
+   add('why',n+' arrived at '+r+' overall, '+(r-peer[1])+' points above '+peer[0]+' ('+peer[1]+'), the previous cutoff for a starting spot at '+pos+' in '+T(id).city+'.');
+ }else{
+   const finance=why.filter(p=>/salary|cap |payroll|million|\$/.test(p));
+   if(finance.length&&glPayroll(tx)){add('why',finance[0]);nrHeads.why='The money'}
+   else if(why.length)add('lead',why[0]);
+ }
+ if(canShow)add('debut',glDebutCopy(sides));
+ for(const [i,p] of x.body.entries())if(x.bs[i]==='grade')add('grade',p);
+ return {...x,nrHeads,bs,body,impact:focus};
+}
+function glTidy(root){
+ for(const [sel,count,what] of [['.studio-round',6,'picks'],['.ax-ggrid',6,'teams'],['.ax-frtop',3,'players'],['.fx-card',4,'more']]){
+  for(const el of root.querySelectorAll(sel)){
+    const kids=[...el.children].filter(c=>sel!=='.fx-card'||c.matches('.fx-pk'));
+    if(kids.length<=count)continue;
+    const more=document.createElement('details'),grid=document.createElement('div');
+    more.className='gl-extra';
+    more.innerHTML='<summary><span class="gl-more">Show '+(kids.length-count)+' '+what+'</span><span class="gl-less">Show less</span></summary>';
+    if(sel!=='.fx-card'){el.after(more);grid.className=el.className;more.append(grid)}
+    else kids.at(-1).after(more);
+    (sel==='.fx-card'?more:grid).append(...kids.slice(count));
+  }
+ }
+}
+function glGames(t,x,n=1){
+ if(!t||x.y!==G.year||!x.wk)return '';
+ return glCard(t.abbr+' · Up next',G.sched.slice(x.wk,x.wk+n).map((games,i)=>{
+  const g=games.find(g=>g.a===t.id||g.h===t.id);if(!g)return '';
+  const home=t.id===g.h;
+  return glSummary('<span class="gl-tag">Week '+(x.wk+i+1)+'</span>','<span class="gl-team">'+(home?'vs':'at')+' '+glTeam(home?g.a:g.h)+'</span>');
+ }).join(''));
+}
+function glHigh(x){
+ const [old,n,unit,w]=x.high;
+ return glCard(unit,[['Week '+w,old],['Week '+x.wk,n]].map(([l,v],i)=>glSummary('<span class="gl-tag">'+l+'</span>',glVal(v,''))+glBar(v,n,i?'#63c5eb':'#96a7b7')).join(''));
+}
+function glPlay(g,e){
+ if(!e?.sc)return '';
+ const [a,b]=e.sc;
+ return glCard('After the play · '+(e.q>=4?'OT':'Q'+(e.q+1))+' '+Math.floor(e.c/60)+':'+String(e.c%60).padStart(2,'0'),glSummary(glTeam(g.a)+glVal(a,''),glVal(b,'')+glTeam(g.h)));
+}
+function glRates(A,H,k,w){
+ if(!['pass-rush','run-matchup'].includes(k)||!w)return;
+ const sack=k==='pass-rush',grid=[A,H].map(t=>{
+  const games=wxRes(t.id).filter(x=>x.wk>=w-3&&x.wk<w);
+  if(games.length!==3||games.some(x=>!x.g.box?.length))return;
+  return [0,1].map(opp=>{
+   let n=0,d=0;
+   for(const {g} of games)for(const [,s,o] of g.box)if(+(s!==+(t.id===g.h))===opp){
+    n+=o[sack?'skd':'rY']||0;d+=sack?(o.att||0)+(o.skd||0):o.car||0;
+   }
+   return d?((sack?100:1)*n/d).toFixed(1)+(sack?'%':''):null;
+  });
+ });
+ return grid.every(r=>r&&r.every(Boolean))?grid:null;
+}
+function glMatrix(F,A,H,m){
+ const sack=F.prime.k==='pass-rush',labels=sack?['Taken','Made']:['Gained','Allowed'];
+ return glCard((sack?'Sack rate':'Yards per carry')+' · W'+(F.wk-3)+'–'+(F.wk-1),glSummary(glTeam(A.id),glTeam(H.id))+labels.map((l,i)=>'<div class="gl-line">'+glVal(m[0][i],'')+'<span class="gl-tag">'+l+'</span>'+glVal(m[1][i],'')+'</div>').join(''));
+}
+function glTrend(d){
+ const r=d.rows[0],pts=r.points.filter(p=>Number.isFinite(p[3]));
+ if(!pts.length)return '';
+ return glCard(T(r.id).abbr+' · '+r.what,glStrip(pts.map(p=>[p[3],'W'+p[1]])));
+}
+function glStars(x,F,A,H){
+ const idx=x.lay.indexOf('stars'),lay=x.lay.slice(0,idx),start=lay.findLastIndex(k=>k.startsWith('h:'));
+ const text=lay.slice(start+1).filter(k=>/^p\d+$/.test(k)).map(k=>x.body[+k.slice(1)]).join(' ');
+ const seen=new Set(),rows=[];
+ for(const [i,t] of [A,H].entries())for(const [id,line] of magStars(F,x.lay,i)){
+  const p=anyP(id);
+  if(!p||seen.has(id)||!text.includes(fname(p)))continue;
+  seen.add(id);
+  const short=String(line||'').split(/, | and | · /)[0].replace('touchdown passes','PASS TD').replace('passing yards','PASS YDS').replace('rushing yards','RUSH YDS').replace('receiving yards','REC YDS').replace('interceptions','INT');
+  rows.push(glPlayer({...p,tid:t.id,n:fname(p)},'<span class="gl-status">'+pressEsc(short)+'</span>'));
+ }
+ return glCard('Players to watch',rows.join(''));
+}
+function glReq(x,p,depth){
+ const title=x.nrHeads?.lead||'',d=x.desk?.requestDepth,first=x.body?.[0]||'';
+ if(d&&!x.bs?.includes('why')&&(/opening|step in/i.test(title)||/starting spot/.test(first)))return depth();
+ if(/contract|deal|salary|million|\$/.test(first)&&x.desk?.filedDeal)return wireRequestContract(x);
+ return glCard('Trade request',glPlayer({id:p.id,n:fname(p),tid:x.ptid??x.tids[0],pos:p.pos,age:factOf(x,'Age'),look:p.look},glVal(factOf(x,'OVR')??'–','OVR')));
+ function factOf(a,k){return a.facts?.find(z=>z[0]===k)?.[1]}
+}
+function glSalary(x,p){
+ const rows=x.desk?.rows;if(!rows?.length)return '';
+ const mx=Math.max(...rows.map(r=>r[2]));
+ return glCard('Annual salary · '+p.pos,rows.map(([id,n,a],i)=>glSummary(glTeam(id)+'<b>'+pressEsc(!i?x.desk.signedName||p.l:n)+'</b>','<b>'+wireRate(a)+'</b>')+glBar(a,mx,i?'#93a6b6':'#65c3eb')).join(''));
+}
+function glStreak(x,t,n){
+ const d=x.runStats;if(!d)return '';
+ const title=t.abbr+' · Last '+n+' games';
+ if(d.player)return glCard(title,glPlayer(d.player,glStrip(d.line)));
+ return glCard(title,glStrip(d.line));
+}
+function glRunData(t,specific,players,how,totals){
+ const z=players.find(v=>v?.p&&specific.includes(fname(v.p)));
+ if(!z)return {line:totals};
+ const o=z.o,line=z.p.pos==='QB'?[[o.pY||0,'Pass yds'],[o.pT||0,'TD'],[o.pI||0,'INT']]:z.p.pos==='RB'?[[o.rY,'Rush yds']]:specific.includes('sack')?[[o.sk,'Sacks']]:[[o.dI,'INT']];
+ const {id,n,tid,pos,age,look,number}=wireContext(z.p);
+ return {player:{id,n,tid,pos,age,look,number},line};
 }
 function wireAlumCard(d,i){
   const {m,tiles,game,history,metric,former}=d;
@@ -20158,10 +20400,10 @@ function wireNineFeature(d,i){
 function wireAfterGame(x,g){
   if(!g||!wireGameReady(g)||x.y!==G.year||!G.sched?.[x.wk-1]?.some(z=>z.id===g.id))return '';
   const games=G.sched.slice(0,x.wk).flat().filter(z=>z.played);
-  return wireNineCard('Through Week '+x.wk,[g.w,g.w===g.a?g.h:g.a].map(id=>{
+  return wireNineCard('Week '+x.wk+' · Record & point diff.',[g.w,g.w===g.a?g.h:g.a].map(id=>{
     const list=games.filter(z=>z.a===id||z.h===id),wins=list.filter(z=>z.w===id).length;
     const net=list.reduce((n,z)=>n+(z.a===id?z.as-z.hs:z.hs-z.as),0);
-    return '<div class="w9line">'+badge(T(id),'sm')+'<b>'+pressEsc(T(id).abbr)+'</b><b>'+wins+'–'+(list.length-wins)+'</b><span>'+(net>0?'+':'')+net+' point differential</span></div>';
+    return '<div class="w9line">'+badge(T(id),'sm')+'<b>'+pressEsc(T(id).abbr)+'</b><b>'+wins+'–'+(list.length-wins)+'</b><span>'+(net>0?'+':'')+net+'</span></div>';
   }).join(''));
 }
 function wirePayroll(p,t,amt,rank){
@@ -20212,11 +20454,13 @@ function wireCompleteGroups(x,groups){
 function wireRequestRead(x){
   const m=x.desk?.market;
   if(!m)return '';
+  if(m.weak)return glOVR('Projected fit · '+T(m.tid).abbr+' '+m.p.pos,[m.weak.n,m.weak.ovr,'Starter'],[m.p.n,m.p.ovr,'Target']);
   const pair=m.weak?'<div class="w9pair">'+wireNineRow(m.p,'Target')+wireNineRow(m.weak,'Starter')+'</div>':wireNineRow(m.p);
   return wireNineCard('Hypothetical fit · '+T(m.tid).abbr,pair+wireNineLine('Cap room after move',m.room)+wireNineLine('Deadline','Week '+m.deadline));
 }
 function wireQuarterCard(v){
   if(!v)return '';
+  if(v.play)return glPlay(v,v.play);
   if(v.split)return wireNineCard('Results by margin',wireNineStats(v.split));
   if(v.picks)return wireNineCard('Defensive interceptions',wireNineStats(v.picks));
   const [a,b]=v.periods||[];
@@ -20225,6 +20469,7 @@ function wireQuarterCard(v){
 }
 function wireFiledContext(x){
   const F=x.fx,ids=[F.a,F.h],copy=x.body;
+  F.equal=glRates(T(F.a),T(F.h),F.prime?.k,F.wk);
   if(!copy||!x.lay)return x;
   // Do this once, while assembling the edition, never on playback.
   const people=ids.flatMap(id=>roster(id)).filter(q=>q.req&&(copy.some(t=>t.includes(fname(q)))||x.dek?.includes(fname(q))));
@@ -20237,14 +20482,6 @@ function wireFiledContext(x){
   }
   return x;
 }
-function wireTradeNeeds(x){
-  const list=x.desk?.needs||[];
-  return wireNineCard('At the time of the deal',list.map(([id,n,pos,rating,peer,ready])=>{
-    const value=peer&&ready?'Prior cutoff · '+peer[0]+' ('+peer[1]+')':!ready?'Unavailable at filing':'Open starting spot';
-    return '<div class="w9flag">'+pressEsc(T(id).abbr+' · '+pos)+'</div>'+wireNineLine(n,rating+' OVR')+'<small>'+pressEsc(value)+'</small>';
-  }).join(''));
-}
-
 function wireHistAlumni(games,players,seen,home,y,w){
   const u=home.id;let best;
   for(const g of games){
@@ -20424,7 +20661,7 @@ function wireHistAnniversary(home,y,w){
     compact:m.yr+' · '+(sweep?'Division sweep':blank?'Shutout':run>=3?'Streak snapped':top?(m.won?'Biggest winning margin':'Heaviest losing margin'):final+' final'),
     sections:[['The game in context',substance],[sweep?'The season series':swing?'The next '+(after.length===2?'two':'three')+' weeks':'Where that season ended',trail]],
     graphic:{a:m.away,h:m.host,as:m.as,hs:m.hs},title:'Week '+w+' · '+m.yr,date:[home.id,m.yr,w].join('/'),
-    run:after.length>=2?{tid:home.id,rows:after.map(z=>[z.wk,T(z.opp).abbr,z.won?'W':'L',wireHistScore(z.pf,z.pa)])}:null};
+    run:!sweep&&!swing?{tid:home.id,year:m.yr,record:wireHistScore(wins,season.length-wins),outcome}:{tid:home.id,label:sweep?'Season series':'Next games',rows:(sweep?against:after).map(z=>[z.wk,T(z.opp).abbr,z.won?'W':'L',wireHistScore(z.pf,z.pa)])}};
 }
 
 // The Receipts audit the forecast that actually ran. Use a verified late
@@ -20446,7 +20683,7 @@ function wireReceiptTurn(g,W,L){
     const time=Number.isInteger(clock)&&clock>=0&&clock<=900?Math.floor(clock/60)+':'+String(clock%60).padStart(2,'0'):'';
     const place=q>=4?'in overtime':time?'with '+time+' left':'in the fourth quarter';
     const a=winnerLead.sc[side],b=winnerLead.sc[other];
-    return {k:q>=4?'overtime':'late',head:q>=4?'The overtime swing':'The last lead change',
+    return {play:{q,c:clock,sc:winnerLead.sc},k:q>=4?'overtime':'late',head:q>=4?'The overtime swing':'The last lead change',
       body:cn(W)+' took the lead for good, '+sc(a,b)+', on '+action+' '+place+'.'+
         (largest[1]>=8?' Earlier, '+W.abbr+' had trailed by '+plzW(largest[1],'point')+'.':after!==winnerLead?' The final was '+sc(prior[side],prior[other])+'.':'')};
   }
@@ -20573,7 +20810,7 @@ function wireBrief(games,stories,players){
           head,deck,[g.a,g.h],null,[[exact||near?'Credit where it’s due':'Our read, revisited',grade],...(turn?[[turn.head,turn.body]]:[])],
           'The filed pick · Week '+w,null,{compactH:exact?W.abbr+' '+actual+': exact pick':near?W.abbr+': nearly on the nose':miss?'We backed '+pred.abbr+' over '+W.abbr:W.abbr+' by '+margin+', not '+call,
             compactD:exact?'Both totals matched.':near?'Winner right · within two total points':miss?'Final: '+W.abbr+' '+actual:turn?.k==='fourth'?'A different game in the fourth.':'Final: '+W.abbr+' '+actual,
-            detail:turn?.k==='picks'?{picks:[away,host].map((t,i)=>[t.abbr,g.box.filter(b=>b[1]===i).reduce((n,b)=>n+(b[2]?.dI||0),0)])}:{clubs:[away.abbr,host.abbr],periods:g.lines?.map(a=>a.slice())},ledger:{kind:'game',issue:1,clubs:[away.abbr,host.abbr],forecast:[a,h],actual:[g.as,g.hs]}});
+            detail:turn?.play?{play:turn.play,a:g.a,h:g.h}:turn?.k==='picks'?{picks:[away,host].map((t,i)=>[t.abbr,g.box.filter(b=>b[1]===i).reduce((n,b)=>n+(b[2]?.dI||0),0)])}:{clubs:[away.abbr,host.abbr],periods:g.lines?.map(a=>a.slice())},ledger:{kind:'game',issue:1,clubs:[away.abbr,host.abbr],forecast:[a,h],actual:[g.as,g.hs]}});
       }
     }
   }
@@ -21710,7 +21947,7 @@ function draftTradeStory(e){
   if(guess)body.splice(1,0,['lead',guess[0]<e.from?`Our mock put ${p.l} at No. ${guess[0]} to ${cn(T(guess[1]))}. That was ahead of ${cn(U)}'s original pick at No. ${e.from}.`:`Our mock had ${p.l} within reach at No. ${e.from}. Instead of waiting, ${cn(U)} paid to take ${plz(jump-1,'intervening pick')} out of play.`]);
   body.push(['other',costs?`The jump also costs ${moneyW(costs)} more in annual rookie salary than the original slot, ${price?'before accounting for the other assets':'on the slotted rookie deal'}.`:`Both slots carry the same ${moneyW(rookieSal(e.n-1))} annual rookie salary.${price?' The additional compensation is the premium.':''}`]);
   const quotes=[];
-  return mkStory({k:'dtrade',tag:'Draft',s:40+(e.n<=10?14:e.n<=32?6:0)+(jump>=8?6:0)+(divDeal?5:0),h,dek,body,quotes,facts:[['Moved up',`${e.from} → ${e.n}`],['Pick',`${p.pos} ${p.l}`]],tx:e.tx,pid:p.id,act:'player',v:p.id});
+  return mkStory({k:'dtrade',desk:{fit:old?[[fname(old),old.ovr,'Returning'],[fname(p),p.ovr,'Rookie']]:null,slots:[[moneyW(rookieSal(e.from-1)),'Pick '+e.from],[moneyW(rookieSal(e.n-1)),'Pick '+e.n]]},tag:'Draft',s:40+(e.n<=10?14:e.n<=32?6:0)+(jump>=8?6:0)+(divDeal?5:0),h,dek,body,quotes,facts:[['Moved up',`${e.from} → ${e.n}`],['Pick',`${p.pos} ${p.l}`]],tx:e.tx,pid:p.id,act:'player',v:p.id});
 }
 /* positional value on draft day: quarterbacks go early unless the team already has its man; premium positions get a small push */
 function draftPosV(r,p){
@@ -25803,6 +26040,7 @@ function filmGraphic(d){
 function sdLens(x,k){
   const F=x.fx||{},d=F.desk;if(!d)return '';
   if(k==='sd:film'&&d.rows){
+    if(d.rows[0]?.points?.length&&d.rows[0].what!==d.rows[1]?.what)return glTrend(d);
     if((d.k==='sacks'||d.key==='Pass protection')&&d.rows.length===2){
       // Early saves recorded a fifth week for four-game protection stories. Do not mutate those saves.
       const rows=(x.body||[]).some(s=>/recorded [\d,]+ sacks? over the last four games/i.test(s))?d.rows.map(v=>({...v,points:v.points.slice(-4)})):d.rows;
@@ -27447,16 +27685,8 @@ function gwRateProof(F,A,H){
   });
   if(!tokens.every(Boolean)||tokens[0].role===tokens[1].role)return '';
   tokens.sort((a,b)=>+(a.role===(sack?'made':'allowed'))-+(b.role===(sack?'made':'allowed')));
-  const scale=Math.max(sack?10:5,Math.ceil(Math.max(...tokens.map(z=>z.rate))/(sack?5:2))*(sack?5:2));
-  const unit=sack?'Sacks per 100 pass plays':'Yards per carry';
-  const span=String(p.note||'').split(' · ')[0];
-  const body=`<div class="gd-rates">${tokens.map(z=>{
-    const classif={taken:'Pass protection',made:'Pass rush',rushed:'Rushing offense',allowed:'Run defense'}[z.role];
-    const stats=sack?`${z.num} ${z.num===1?'sack':'sacks'} ${z.role==='made'?'made':'allowed'} / ${z.den} ${z.role==='made'?'opponent ':''}pass plays`:
-      `${z.num} yards ${z.role==='allowed'?'allowed':'gained'} / ${z.den} carries`;
-    return `<div class="gd-rate" style="--tc:${z.c}">${gwDeskClub(z.t,classif)}<strong>${e(z.rateText)}</strong><div class="gd-track" aria-hidden="true"><i style="width:${(100*z.rate/scale).toFixed(2)}%"></i></div><small>${e(stats)}</small></div>`;
-  }).join('')}</div><div class="gd-foot">${e(span)}${span?' · ':''}${sack?'Pass attempts plus sacks; scrambles excluded.':'Three completed games per team.'}</div>`;
-  return gwDeskShell('trench',sack?'Pass rush / protection':'Ground game / run defense',unit,'Bar scale: 0–'+scale+(sack?'%':' yards per carry'),body);
+  const z=tokens[0];
+  return glCard(z.t.abbr+' · '+(sack?'Pass protection':'Rushing offense'),glStrip([[z.num,sack?'Sacks taken':'Rush yds'],[z.den,sack?'Pass plays':'Carries'],[z.rateText,sack?'Sack rate':'Yds / carry']]));
 }
 function gwStakesProof(F){
   const valid=n=>Number.isFinite(n)&&n>=0&&n<=1,rows=F.st?.filter(z=>Array.isArray(z)&&G.teams[z[0]]&&valid(z[2])&&valid(z[3]));
@@ -27628,6 +27858,8 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
     if(p.visual==='stakes'&&F.st?.length)return gotwBlock(x,'stakes');
     if(p.visual==='race'&&F.race?.length)return gotwBlock(x,'race');
     if(p.visual==='h2h'&&Array.isArray(p.h2h)&&p.h2h.length)return gotwBlock({...x,fx:{...F,h2h:p.h2h.slice(-3)}},'h2h');
+    const rates=F.equal||(x.y===G.year&&glRates(A,H,F.prime?.k,F.wk));
+    if(rates)return glMatrix(F,A,H,rates);
     return gwRateProof(F,A,H)||gotwPrimeVisual(k,F,A,H,ca,ch);
   }
   if(k==='pt'){
@@ -27653,13 +27885,10 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
     return axCard(F.h2h.length===1?'The last meeting':`The last ${numW(F.h2h.length)} meetings`,'',`<div class="vz-mh">${vzClub(A,aw+(aw===1?' win':' wins'))}<em>${draw?plz(draw,'tie'):'Head to head'}</em>${vzClub(H,hw+(hw===1?' win':' wins'))}</div>`+F.h2h.slice().reverse().map(([y,wk,po,hwon,hp,ap])=>{
         const when=po>=0?`${y} · ${poRoundName(po,H.conf).replace(/^./,c=>c.toUpperCase())}`:`${y}${wk?' · Week '+wk:''}`,m=Math.abs(hp-ap),win=hp>ap?H:A;
         return `<div class="vz-r vz-mt"><strong class="${ap>hp?'w':''}">${ap}</strong><span><small>${when}</small><b>${m?`${teamDisplayCode(win.abbr)} by ${m}`:'Tied'}</b></span><strong class="${hp>ap?'w':''}">${hp}</strong></div>`;}).join(''),'vz-meet',`--ca:${ca};--ch:${ch}`);}
-  if(k==='stars'&&F.stars?.length===2){
-    const col=(t,rows,i)=>`<div class="gw-pw" style="--tc:${i?ch:ca}">${vzClub(t,cn(t))}${rows.map(([id,line,hot])=>{const p=anyP(id);if(!p)return '';
-      return `<button type="button" class="gw-pp" data-act="player" data-v="${p.id}"><span class="vz-face">${faceSVG({...p,tid:t.id})}</span><span><b>${fname(p)}</b><small>${p.pos} · ${line}</small>${hot?'<em>Hot</em>':''}</span></button>`;}).join('')}</div>`;
-    return axCard('Players to watch','',`<div class="gw-pws">${col(A,magStars(F,x.lay,0),0)}${col(H,magStars(F,x.lay,1),1)}</div>`,'gw-stars');}
+  if(k==='stars'&&F.stars?.length===2)return glStars(x,F,A,H);
   if(k==='line'||k==='market'||k==='injuries'){const tl=[];
     if(market)tl.push(['Spread',market.spread],['Total',market.total]);
-    if(F.vote!=null){const fv=F.vote>=50?H:A;tl.push(F.vote===50?['Fan vote','Even split','50% each']:['Fans pick',teamDisplayCode(fv.abbr),`${F.vote>=50?F.vote:100-F.vote}%`]);}
+    if(F.vote!=null&&/fans?|vote/i.test((x.body||[]).join(' '))){const fv=F.vote>=50?H:A;tl.push(F.vote===50?['Fan vote','Even split','50% each']:['Fans pick',teamDisplayCode(fv.abbr),`${F.vote>=50?F.vote:100-F.vote}%`]);}
     if(F.wp!=null&&!(x.lay?.includes('pick')&&F.pick)){const mv=F.wp>=.5?H:A;tl.push(Math.round(F.wp*100)===50?['Our model','Even odds','50% each']:['Our model',teamDisplayCode(mv.abbr),fxPct(Math.max(F.wp,1-F.wp))]);}
     const outs=(F.out||[]).flatMap((m,i)=>m.map(z=>[z,i])).filter(([z])=>anyP(z[0])).slice(0,4);
     if(k==='injuries')tl.length=0;
@@ -27738,7 +27967,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
     for(let i=0;i<2;i++)if(!teams[i]&&teams[1-i])teams[i]=teams[1-i]===A?H:A;
     const [c0,c1]=teams[0]&&teams[1]?gwPair(teams[0],teams[1]):[teams[0]?gwCol(teams[0]):'',teams[1]?gwCol(teams[1]):''];
     const profile=s=>s.some(r=>r[0]==='Overall');
-    const same=sides[0].length&&sides[0].length===sides[1].length&&sides[0].every((r,i)=>r[0]===sides[1][i][0]);
+    const same=(X.pos===players[1].pos||sides.every(profile))&&sides[0].length&&sides[0].length===sides[1].length&&sides[0].every((r,i)=>r[0]===sides[1][i][0]);
     const label=(k,p)=>({'TD':p.pos==='QB'?'Pass TD':p.pos==='RB'?'Rush TD':'Rec TD','Rec':'Catches','Yds':'Rec yds','Seasons':'Years logged'}[k]||k);
     const number=n=>Number.isFinite(n)?n.toLocaleString():'–';
     const span=prior?'Last season':F.wk===2?'Week 1':F.wk>2?'Weeks 1–'+(F.wk-1):'Season totals';
@@ -27751,7 +27980,7 @@ function gotwBlock(x,k){const F=x.fx||{},market=wireFiledMarket(F),A=T(F.a),H=T(
       if(key==='Seasons'&&a===0&&b===0)return ''; // An empty league history tells us nothing about these careers.
       const mx=Math.max(1,Math.abs(a)||0,Math.abs(b)||0),win=key==='Age'||key==='Seasons'||a===b?0:(low?a<b:a>b)?1:2;
       return vzMir(number(a),number(b),(Number(a)||0)/mx,(Number(b)||0)/mx,label(key,X),{lo:win===1?'b':win===2?'a':''});
-    }).join(''):sides.map((side,i)=>`<div class="vz-sub">${fname(players[i])}</div>`+axTiles(side.slice(0,3).map(([k,n])=>[label(k,players[i]),number(n)]))).join('');
+    }).join(''):'';
     const scope=sides.every(profile)?(k==='qbs'?'Quarterback profiles':'Player profiles'):(X.pos==='QB'&&Y.pos==='QB'?'Quarterbacks':'Player matchup')+' · '+span;
     return axCard(scope,'',`<div class="vz-dh">${card(X,0)}<em>vs</em>${card(Y,1)}</div>${rows}`,'vz-duel',`--ca:${c0||'var(--muted)'};--ch:${c1||'var(--muted)'}`);
   }
@@ -29135,6 +29364,7 @@ function wirePlan(x){
 
 function wireFeaturePart(x,k,returnPreviewCopy){
     const B=x.body||[],q=x.quotes||[];
+    if(x.k==='awards'&&k==='sd:mt')return fxBlock(x,'hnsum');
     if(k.startsWith('legacyQbs:')){const qbs=returnPreviewCopy.get(k)?.qbs;return qbs?gotwBlock({...x,fx:{...x.fx,qbs}},'qbs'):'';}
     if(k.startsWith('copy:'))return `<p>${pressEsc(k.slice(5))}</p>`;
     if(returnPreviewCopy.has(k))return '<p>'+returnPreviewCopy.get(k)+'</p>';
@@ -29216,7 +29446,7 @@ function fxBlock(x,k){
   if(x.k==='gbpreview'){const A=T(F.a),N=T(F.n),[cA0,cN0]=gwPair(A,N);
     if(k==='hero')return '';   /* the cover is the story's tile on the home feed, not repeated inside it */
     if(k==='panel'&&F.panel)return `<div class="fx-card gbx-pan sc-bowl" style="--ca:${cA0};--cn:${cN0}"><div class="fx-eb"><span>Panel picks · ${A.abbr} ${F.panel.filter(q=>q[1]===A.id).length}, ${N.abbr} ${F.panel.filter(q=>q[1]===N.id).length}</span></div><div class="gbx-tb">${F.panel.map(q=>`<i style="background:${q[1]===A.id?'var(--ca)':'var(--cn)'}"></i>`).join('')}</div>
-      ${F.panel.map(([nm,tid,w,l,ln])=>{const t=T(tid),fav=Number.isFinite(F.wp)&&F.wp!==.5?F.wp>.5?A:N:null;return `<div class="gbx-pr"><span class="gbx-pl">${badge(t,'sm')}</span><span class="gbx-pt"><b>${nm}</b><small>“${pressEsc(wireBowlPanelQuote(ln,t,A,N,fav,w,l))}”</small></span><span class="gbx-ps"><b>${t.abbr}</b>${w}–${l}</span></div>`;}).join('')}</div>`;
+      ${F.panel.map(([nm,tid,w,l,ln])=>{const t=T(tid),fav=Number.isFinite(F.wp)&&F.wp!==.5?F.wp>.5?A:N:null;return `<div class="gbx-pr"><span class="gbx-pl">${badge(t,'sm')}</span><span class="gbx-pt"><b>${nm}</b></span><span class="gbx-ps"><b>${t.abbr}</b>${w}–${l}</span></div>`;}).join('')}</div>`;
     if(k==='bets'&&F.bets)return `<div class="fx-card gbx-bets"><div class="fx-eb"><span>The prop sheet</span></div>${F.bets.map(([q,opts,note])=>`<div class="gbx-bet"><b>${q}</b><div class="gbx-opts">${opts.map(([l,o])=>`<span><i>${l}</i><em>${o}</em></span>`).join('')}</div>${note?`<small>${note}</small>`:''}</div>`).join('')}</div>`;
     if(k==='mvp'&&F.mvp&&F.mvp.length)return `<div class="fx-card gbx-mvp"><div class="fx-eb"><span>${CUP} MVP odds</span></div>${F.mvp.map(([pid,o])=>{const p=anyP(pid);return p?`<button class="gbx-mr" data-act="player" data-v="${pid}">${ph(p,'sm')}<span><b>${fname(p)}</b><small>${p.pos} · ${p.tid!=null&&G.teams[p.tid]?T(p.tid).abbr:''}</small></span><em>${o}</em></button>`:'';}).join('')}<div class="gbx-mr gbx-fd"><span><b>The field</b><small>Everybody else</small></span><em>+4000</em></div></div>`;
     if(k==='hist'&&F.past&&F.past.length)return `<div class="fx-card gbx-hist"><div class="fx-eb"><span>The last ${F.past.length===1?'one':nWord(F.past.length)}</span></div>${F.past.map(([y,c,ru,sc,n])=>{/* the AGC team always on the left, the NGC team on the right; the champion in gold */
@@ -29739,7 +29969,11 @@ function wirePerformanceBoard(x,p,g,entry,t){
   }else band=bars('Completions',cmp,att,att-cmp,'Incomplete');
   body=stat(cmp+'/'+att,'comp / att')+stat(td>=4?yd:td,td>=4?'passing yards':'passing TD')+stat(v('pI'),'INT thrown');
  }
- if(double){
+ if(['rY','cY'].includes(k)&&/longest|long gain/i.test(wireBigLead(x))&&v(k==='rY'?'rL':'cL')>0&&v(k==='rY'?'rL':'cL')<=v(k)){
+   const n=v(k==='rY'?'rL':'cL'),qty=v(k==='rY'?'car':'c');
+   title=k==='rY'?'Rushing yards':'Receiving yards';num=v(k);unit='yards';
+   band=bars('Longest '+(k==='rY'?'run':'catch'),n,v(k),v(k)-n,'Other '+(qty-1));
+ }else if(double){
    const onTeam=[prior.g.a,prior.g.h].includes(t.id),oldOpp=onTeam?T(prior.g.a===t.id?prior.g.h:prior.g.a):null;
    title='The two-game ledger';num=prev+v(k);unit=k==='sk'?'sacks in two games':({rY:'rushing',pY:'passing',cY:'receiving'}[k]+' yards in two games');
    band=comp('W'+prior.wk+(oldOpp?' · '+oldOpp.abbr:''),prev,'This game · '+opp.abbr,v(k));
@@ -29837,7 +30071,7 @@ function axLadder(p,x){
 /* ---- team blocks ---- */
 function axForm(t,hl,ttl){
   if(STORY_AT&&STORY_AT.y!==G.year)return '';
-  const R=wxRes(t.id);if(R.length<3)return '';
+  const R=wxRes(t.id).filter(r=>!STORY_AT?.wk||r.wk<=STORY_AT.wk).slice(hl>0?-hl:0);if(R.length<3)return '';
   const clean=R.filter(r=>r.pf!==r.pa),won=clean.filter(r=>r.w).length,lost=clean.length-won,ties=R.length-clean.length;
   const record=`${won}–${lost}${ties?`–${ties}`:''}`,span=`Weeks ${R[0].wk}–${R.at(-1).wk}`,mx=Math.max(7,...R.map(r=>Math.abs(r.pf-r.pa)));
   const run=hl>0&&hl<R.length?hl:0;
@@ -29901,6 +30135,7 @@ function axHotSeatHistory(t,x){
   if(!Number.isInteger(x.y))return '';
   const filed=x.desk?.seat;
   const before=(t.hist||[]).filter(row=>row.y<x.y);
+  if(before.length===1&&filed)return glCard(t.abbr+' · Record',glStrip([[before[0].w+'–'+before[0].l,String(before[0].y)],[filed.w+'–'+filed.l,'Through W'+x.wk]]));
   if(before.length>=2&&Number.isInteger(filed?.w)&&Number.isInteger(filed?.l)){
     return axHist(t,t.abbr+' franchise record by season',[...before,{y:x.y,w:filed.w,l:filed.l}],x.y);
   }
@@ -29993,7 +30228,7 @@ function vzBowlTape(x,part){
   const row=(a,n,lab,w)=>`<div class="vz-tr"><b class="${w===1?'w':''}" style="--c:var(--ca)">${a}</b><span>${lab}</span><b class="${w===2?'w':''}" style="--c:var(--ch)">${n}</b></div>`;
   if(part==='tape'){
     const LAB={'Points per game':'Scored / game','Points allowed':'Allowed / game','Offense':'Offense rating','Defense':'Defense rating','Overall':'Overall rating'};
-    const tape=F.tape.map(([l,a,n,w])=>row(a,n,LAB[l]||l,w)).join('');
+    const tape=F.tape.filter(([l])=>!['Offense','Defense','Overall'].includes(l)).map(([l,a,n,w])=>row(a,n,LAB[l]||l,w)).join('');
     return card('Tale of the tape',tape);
   }
   if(part==='path'&&d.path?.length===2){
@@ -30145,6 +30380,7 @@ function autoBody0(x){
           sc(nrAngleSec(x,'history','What it means'),pp(x.filedBowl?P[n-2]:wireBowlHistoryCopy(P[n-2]))+wireQuote(q[0]?.[3]==='runnerUp'?null:q[0])+wireTry(()=>axRoad(W)||axChamps(W))),
           sc(nrAngleSec(x,'loss','The other side'),pp(P[n-1])+wireQuote(q[0]?.[3]==='runnerUp'?q[0]:null)+q.slice(2).map(wireQuote).join('')+wireTry(()=>pressGameLens(g)||axStats(g)))].join(''));}
   }
+  if(x.k==='trade'&&x.desk?.returns&&x.bs&&tx)x=glTradeEdit(x,tx);
   const S=carSpec(x,{r,g,p,t0,tx,mg,fact,gmX});
   return S?secBody(x,S,r):'';
 }
@@ -30190,8 +30426,10 @@ function wireColumnFile(x){
   return axCard(e(x.brief.title),'','<div class="wc-file">'+rows.map(([id,k,v])=>'<div class="wc-file-row">'+badge(T(id),'sm')+'<span><small>'+e(T(id).abbr)+' · '+e(k)+'</small><b>'+e(v)+'</b></span></div>').join('')+'</div>'+(f.note?'<div class="wc-note">'+e(f.note)+'</div>':''));
 }
 function wireColumnRun(x){
-  const r=x.brief?.archiveRun;if(!r?.rows?.length||!T(r.tid))return '';
-  return axCard(T(r.tid).abbr+' · After the final whistle','','<div class="wc-run">'+r.rows.map(([wk,opp,w,sc])=>'<div><small>W'+pressEsc(wk)+' · '+pressEsc(opp)+'</small><b>'+pressEsc(w)+' '+pressEsc(sc)+'</b></div>').join('')+'</div>');
+  const r=x.brief?.archiveRun;
+  if(r?.record)return glCard(T(r.tid).abbr+' · '+r.year,glStrip([[r.record,'Record'],...(r.outcome?[[r.outcome,'Finish']]:[])]));
+  if(!r?.rows?.length||!T(r.tid))return '';
+  return axCard(T(r.tid).abbr+' · '+(r.label||'After the final whistle'),'','<div class="wc-run">'+r.rows.map(([wk,opp,w,sc])=>'<div><small>W'+pressEsc(wk)+' · '+pressEsc(opp)+'</small><b>'+pressEsc(w)+' '+pressEsc(sc)+'</b></div>').join('')+'</div>');
 }
 function wireHistoricalFinal(x){
   const f=x.brief?.archivedFinal,a=f&&T(f.a),h=f&&T(f.h);
@@ -30213,21 +30451,21 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
   const rows=()=>storyRows(x,1),ledger=()=>fxPressLedger(x);
   switch(k){
     case 'inj':return [
-      {t:has('season')?['How it ended','The injury']:['The injury','The diagnosis'],g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'Injured'}))]},
+      {t:has('season')?['How it ended','The injury']:['The injury','The diagnosis'],g:'lead *',c:[p&&(()=>tm?glCard('Injury report',glPlayer({id:p.id,tid:tm.id,n:fname(p),pos:p.pos,look:p.look},glVal(fact('Out')||'–','Out'))):axPlayer(p,{eb:'Injured'}))]},
       {t:'Next man up',g:'next',c:[p&&tm&&(()=>pressRotation(x)||axDepth(p,tm,'Out'))]},
       {t:'His season',g:'season'},
-      {t:['What it costs','The road ahead'],g:'stakes',c:[ahead(0),tm&&reg&&G.week>=5&&(()=>axDiv(tm))]},
+      {t:['What it costs','The road ahead'],g:'stakes',c:[ahead(0)]},
       {t:'What comes next',g:'after'}];
     case 'sus':return [
       {t:'What happened',g:'acct'},
-      {t:has('acct')?['The ban','The ruling']:['The ruling','The ban'],g:'lead ban *',c:[p&&(()=>axPlayer(p,{eb:'Suspended'}))]},
-      {t:'Next man up',g:'next',c:[p&&tm&&(()=>pressRotation(x)||axDepth(p,tm,'Out')),ahead(1)]},
-      {t:['What it costs','The fallout'],g:'stakes',c:[tm&&reg&&G.week>=5&&(()=>axDiv(tm))]}];
+      {t:has('acct')?['The ban','The ruling']:['The ruling','The ban'],g:'lead ban *',c:[p&&(()=>tm&&fact('Games')?glGames(tm,x,Math.min(4,Number(fact('Games')))).replace('Up next','Suspension · '+fact('Games')+' games')||glCard('Suspension',glPlayer({...p,n:fname(p),tid:tm.id},glVal(fact('Games'),'Games'))):axPlayer(p,{eb:'Suspended'}))]},
+      {t:'Next man up',g:'next',c:[p&&tm&&(()=>pressRotation(x)||axDepth(p,tm,'Out'))]},
+      {t:['What it costs','The fallout'],g:'stakes'}];
     case 'perf':return [
       {t:['The performance','The big day'],g:'lead *',c:[p&&g&&(()=>axLine(p,g,null,x.wirePerfStat||
         (p.pos==='QB'&&/\b(?:rushing yards|[0-9]+-yard (?:touchdown )?run|runs for)\b/i.test(x.h)?'rY':null),x))]},
-      {t:'How it happened',g:'game',c:[g&&(()=>pressGameLens(g)||axScore(g))]},
-      {t:['His season','The bigger picture'],g:'season mean',c:[p&&(()=>wk>=4?axSeason(p):axPlayer(p,{eb:'Player of the day'}))]}];
+      {t:'How it happened',g:'game',c:[g&&(()=>glPlay(g,x.keyPlay)||pressGameLens(g)||axScore(g))]},
+      {t:['His season','The bigger picture'],g:'season mean',c:[p&&(()=>x.high?glHigh(x):wk>=4?axSeason(p):axPlayer(p,{eb:'Player of the day'}))]}];
     case 'upset':return [
       {t:['The upset','The stunner'],g:'lead *',c:[g&&(()=>axScore(g))]},
       {t:'Going in',g:'odds',c:[g&&(()=>axVote(g,x))],keep:1},
@@ -30246,19 +30484,19 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:cf?'The '+CUP:'Up next',g:'next'}];}
     case 'streak':{const W=x.tag!=='Skid',n=parseInt(String((x.facts||[[0,0]])[0][1]).replace(/\D/g,''),10)||0;return [
       {t:W?['The run','The streak']:['The slide','The skid'],g:'lead *',c:[t0&&(()=>axForm(t0,n,W?'The run':'The slide'))]},
-      {t:W?["Who's driving it",'How they are doing it']:['What has gone wrong','Where it broke down'],g:'who how',c:[t0&&(()=>axNums(t0))]},
-      {t:'Where it leaves them',g:'mean',c:[t0&&wk>=6&&(()=>axDiv(t0))]},
-      {t:'Up next',g:'next'}];}
+      {t:W?["Who's driving it",'How they are doing it']:['What has gone wrong','Where it broke down'],g:'who how',c:[t0&&(()=>glStreak(x,t0,n)||axNums(t0))]},
+      {t:'Where it leaves them',g:'mean',c:[t0&&(()=>glCard(t0.abbr+' · '+CONF_S[t0.conf],glStrip([[fact('Record'),'Record'],[fact('Conf. rank'),'Rank']])))]},
+      {t:'Up next',g:'next',c:[t0&&(()=>glGames(t0,x))]}];}
     case 'hotseat':return [
       {t:['The pressure','The heat'],g:'lead exp *',c:[t0&&(()=>axHeat(t0))]},
       {t:['What has gone wrong','Where it broke down'],g:'why',c:[t0&&(()=>ledger()||axNums(t0))]},
       {t:'The GM and the franchise record',g:'ten',c:[t0&&(()=>axHotSeatHistory(t0,x))]},
-      {t:["What's next",'The clock'],g:'next',c:[t0&&(()=>wk>=7?axDiv(t0):axAhead(t0,x,3))]}];
+      {t:["What's next",'The clock'],g:'next',c:[t0&&(()=>glGames(t0,x,1))]}];
     case 'req':{const filed=x.desk?.requestDepth;
       const depth=filed?()=>axCard('Depth when filed','Healthy players under contract if he leaves',axTiles([['Available',filed.available],['Starting spots',filed.need],...(filed.next?[['Last projected starter',filed.next[0],filed.next[1]+' OVR']]:[])])):null;
       return [
-      {t:'The request',g:'lead *',c:[p&&(()=>axPlayer(p,{tid:x.ptid,noDeal:true,noOvr:true,line:[p.pos,tm?cn(tm):null,fact('Age')!=null?'Age '+fact('Age')+' when filed':null].filter(Boolean).join(' · '),eb:x.ptid!==undefined&&x.ptid!==t0?.id?(x.ptid===null?'Free agent when filed':'New club when filed'):'Requested a trade'}))]},
-      {t:'Roster and contract when filed',g:'why',c:[()=>wireRequestContract(x),depth],keep:1},
+      {t:'The request',g:'lead *',c:[p&&(()=>glReq(x,p,depth))]},
+      {t:'If he leaves',g:'why',c:[depth]},
       {t:'The market and timing',g:'mkt',c:[()=>wireRequestRead(x)]}];}
     case 'race':
     case 'rookies':{
@@ -30271,7 +30509,7 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
     case 'clinch':{const out=x.tag==='Eliminated';return [
       {t:out?['Eliminated','The end of the line']:x.tag==='Division champs'?['Division champions','The banner']:['Clinched','Playoff bound'],g:'lead *',c:[t0&&(()=>axForm(t0,0,out?'How it ended':'How they got here'))]},
       {t:out?'What went wrong':'The season',g:'road'},
-      {t:out?'What comes next':'What is left',g:'next',c:[t0&&(()=>axDiv(t0))],keep:1}];}
+      {t:out?'What comes next':'What is left',g:'next',c:[t0&&(()=>x.seedFiled?glCard(t0.abbr+' · '+CONF_S[t0.conf],glStrip([['#'+x.seedFiled,'Seed'],[fact('Record'),'Record'],[fact('Games left'),'Games left']])):glGames(t0,x))]}];}
     case 'mile':return [
       {t:['The milestone','The number'],g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'Milestone'}))]},
       {t:x.rowsT||'All-time',g:'list',c:[rows],keep:1},
@@ -30292,8 +30530,8 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       const moved=x.h?.includes(', then trade'),signed=moved?G.players.find(q=>q.id===x.pid):null;
       const depth=moved?(signed?.tid!=null&&x.h.endsWith(' to '+cn(T(signed.tid)))?T(signed.tid):null):tm;
       return [
-      {t:moved?'The deal':['The deal','Staying put'],g:'lead deal *',c:[p&&(()=>axPlayer(p,{eb:moved?'At signing':'Staying put'})),p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
-      {t:moved?'Before the trade':'Why he stayed',g:'why',c:[p&&(()=>axSeason(p))]},
+      {t:moved?'The deal':['The deal','Staying put'],g:'lead deal *',c:[p&&(()=>axPlayer(p,{eb:moved?'At signing':'Staying put',noDeal:true})),!has('why')&&p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
+      {t:moved?'Before the trade':'Why he stayed',g:'why',c:[p&&(()=>glSalary(x,p)||ledger())]},
       {t:'What it means',g:'room',c:[x.desk?.pay?()=>wireNineCard('Payroll at signing',wireNineStats(x.desk.pay)):p&&depth&&(()=>axDepth(p,depth,'',`${depth.abbr} at ${p.pos}`))]}];}
     case 'scenery':return [
       {t:'The release',g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'Released'})),p&&(()=>axSeason(p))]},
@@ -30305,7 +30543,7 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:'The value',g:'val'},{t:'The depth chart at signing',g:'fit'}];
       if(x.tx!=null&&!tx)return [{t:'The trade',g:'lead *'},{t:'The other side',g:'other'}];
       return tx?[
-      {t:'The trade',g:'lead other *',c:[()=>axTrade(tx,x)]},
+      {t:'The trade',g:'lead other *',c:[()=>/on the books/i.test(x.nrHeads?.lead||'')?glPayroll(tx)||glTrade(tx):glTrade(tx)]},
       {t:['The dealmaker','The front office'],g:'gm',c:[()=>axGM(gmX(),'The architect')]}]:[
       {t:['The signing','The deal'],g:'lead *',c:[p&&(()=>axPlayer(p,{eb:'The signing'})),p&&(()=>ledger()||axContract(p,p.salary,Math.max(1,p.yrs)))]},
       {t:'The value',g:'val'},
@@ -30328,20 +30566,20 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
         return [
         {t:'The change',g:'out *',c:[gOld&&(()=>axGM(gOld,'Out'))]},
         {t:['The new GM','The hire'],g:'in',c:[()=>axGM(gNew,'Taking over')],keep:1},
-        {t:'What he inherits',g:'inh',c:[()=>axHist(t0,null,x.desk?.gmHist??wireGMHistory(t0,x.y)),()=>wireGMScoring(t0,x.desk?.gmHist??wireGMHistory(t0,x.y))]}];}
+        {t:'What he inherits',g:'inh',c:[()=>x.desk?.inherit?glCard(t0.abbr+' · Roster',glStrip(x.desk.inherit)):axHist(t0,null,x.desk?.gmHist??wireGMHistory(t0,x.y))]}];}
       return [
         {t:'The cap crunch',g:'lead *',c:[t0&&x.desk?.capRoom?.length&&(()=>axRoom(t0.id,x.desk.capRoom,'Cap room when filed'))]},
         {t:'How it got here',g:'why',c:[t0&&(()=>axGM(gmX(),'General manager'))]},
         {t:'What comes next',g:'next'}];
     case 'trade':return [
-      {t:'The deal',g:'lead * star',c:[tx&&(()=>axTrade(tx,x))]},
-      {t:'The roster impact',g:'why',c:[()=>x.desk?.swap&&has('debut')?wireTradeNeeds(x):ledger()],keep:1},
-      {t:'First impressions',g:'debut',c:[()=>has('debut')&&ledger()]},
-      {t:'Grading the trade',g:'grade',c:[()=>x.facts?.length?wireNineCard('Wire grades',wireNineStats(x.facts)):'' ]}];
+      {t:'The deal',g:'lead * star',c:[tx&&(()=>glTrade(tx))]},
+      {t:'The roster impact',g:'why',c:[()=>wireTradeNeeds(x,tx)]},
+      {t:'First impressions',g:'debut',c:[()=>ledger()]},
+      {t:'Grading the trade',g:'grade',c:[()=>glGrades(x)]}];
     case 'dtrade':return [
-      {t:['The trade','The move up'],g:'lead *',c:[tx&&(()=>axTrade(tx,x))]},
-      {t:'The pick',g:'fit',c:[p&&(()=>axPlayer(p,{eb:'The pick'}))],keep:1},
-      {t:'The other side',g:'other'}];
+      {t:['The trade','The move up'],g:'lead *',c:[tx&&(()=>glTrade(tx))]},
+      {t:'The pick',g:'fit',c:[p&&(()=>x.desk?.fit?glOVR(p.pos+' · Depth chart',...x.desk.fit):axPlayer(p,{eb:'The pick'}))],keep:1},
+      {t:'The cost of moving up',g:'other',c:[()=>x.desk?.slots?glCard('Annual rookie salary',glStrip(x.desk.slots)):'']}];
     case 'record':return [
       {t:['The record','A new mark'],g:'lead *',c:[p&&(()=>axLadder(p,x))]},
       {t:'How he did it',g:'game',c:[g&&(()=>pressGameLens(g)||axScore(g))]},
@@ -30355,7 +30593,7 @@ function carSpec(x,{r,g,p,t0,tx,mg,fact,gmX}){
       {t:HEAD_K.champ,g:'*',c:[g&&(()=>axScore(g,`${x.y} ${CUP}`)),p&&g&&(()=>axLine(p,g,'The MVP line'))]},
       {t:'How it was won',c:[g&&(()=>axFlow(g,{margin:mg}))],keep:1}];
     default:return [
-      {t:'The story',g:'*',c:[tx&&(()=>axTrade(tx,x)),!tx&&p&&(()=>axPlayer(p)),!tx&&!p&&g&&(()=>axScore(g))]},
+      {t:'The story',g:'*',c:[tx&&(()=>glTrade(tx)),!tx&&p&&(()=>axPlayer(p)),!tx&&!p&&g&&(()=>axScore(g))]},
       {t:'The details',c:[p&&(()=>axSeason(p)),g&&(()=>axStars(g)),!p&&!g&&t0&&(()=>axForm(t0,0))],keep:1}];
   }
 }
@@ -31316,7 +31554,7 @@ function fx2Block(x,k){
     if(k.startsWith('hn:')){const a=F.aw.find(z=>z.k===k.slice(3));if(!a)return '';const w=a.c.find(c=>c[0]===a.win);if(!w||!G.teams[w[3]])return '';const t=T(w[3]),p=anyP(a.win),mx=Math.max(100,...a.c.map(c=>c[5])),topGrade=Math.max(...a.c.map(c=>c[5])),vd=topGrade>w[5]?[topGrade-w[5]<=4?'Close grades · Wire leaned to a finalist':'Wire favored a finalist','rb']:VD[a.vd]||VD.lock;
       return `<div class="fx-card ax-aw" style="--tc:${fxCol(t)}"><div class="fx-eb"><span>${(AWARD_DEFS.find(d=>d[0]===a.k)||[])[1]||a.k}</span></div>
         <button class="ax-aww" data-act="player" data-v="${a.win}"><span class="ax-awf">${p?faceSVG(wireUniform(p,w[3])):''}<i>${AWFIG}</i></span><span class="ax-pi"><small>Winner${a.rep?' · back-to-back':''}</small><b>${w[1]}</b><span>${w[2]} · ${cn(t)}</span><em>${line(w)}</em><span class="ax-vd ${vd[1]}">${vd[0]}</span></span><span class="ax-ptl">${logoSVG(t)}</span></button>
-        <div class="fx-sub">Wire grades · out of 100</div><div class="ax-bars bal">${a.c.slice().sort((q,z)=>z[5]-q[5]).map(c=>`<div class="${c[0]===a.win?'me':''}"><span>${c[1]}<small>${c[2]} · ${T(c[3]).abbr} · ${line(c)}</small></span><span class="fx-bar"><i style="width:${(Math.max(0,c[5])/mx*100).toFixed(0)}%;background:${fxCol(T(c[3]))}"></i></span><b>${c[5]}</b></div>`).join('')}</div></div>`;}
+        <div class="fx-sub">Wire grades · out of 100</div><div class="ax-bars bal">${a.c.slice().sort((q,z)=>z[5]-q[5]).map(c=>`<div class="${c[0]===a.win?'me':''}"><span>${c[1]}<small>${c[2]} · ${T(c[3]).abbr}</small></span><span class="fx-bar"><i style="width:${(Math.max(0,c[5])/mx*100).toFixed(0)}%;background:${fxCol(T(c[3]))}"></i></span><b>${c[5]}</b></div>`).join('')}</div></div>`;}
     if(k==='hnteams')return axCard('Trophies by team','',`<div class="ax-bars room">${F.tally.map(([tid,n])=>`<div class="${tid===G.user?'me':''}"><span>${cn(T(tid))}</span><span class="ax-trs">${Array.from({length:n},()=>`<i>${AWFIG}</i>`).join('')}</span><b>${n}</b></div>`).join('')}</div>`);
     return null;}
   if(x.k==='fapreview'&&F.board){
