@@ -5439,6 +5439,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .wh-st b{display:block;font-weight:800;font-size:76px;line-height:.86;letter-spacing:-.01em;white-space:nowrap}.wh-st b.sm{font-size:56px}.wh-st b.xs{font-size:44px}
 .wh-st small{display:block;margin-top:8px;font-weight:700;font-size:17px;line-height:1.08;letter-spacing:.02em}
 .wh-st em{display:inline-block;margin-bottom:9px;padding:4px 10px;border-radius:99px;background:#f4b83a;color:#201603;font:800 12px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;text-shadow:none}
+.wh-badge{position:absolute;left:26px;top:26px;width:138px;height:138px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.42));animation:whUp .5s cubic-bezier(.2,.8,.25,1) both}.wh-c .wh-face{right:50%;margin-right:-103px}.wh-l .wh-crest{right:50%;margin-right:-78px;top:16px}.wh-big{justify-content:space-evenly}.wh-big .wh-lg{width:132px;height:132px}
+.wh>.wh-mv{position:absolute;left:20px;top:58px;animation:whIn .5s .08s ease-out both}.wh>.wh-mv i{width:78px;height:78px}.wh>.wh-mv i:first-child{width:50px;height:50px}
 .wh-mv{display:flex;align-items:center;gap:9px}.wh-mv i{width:62px;height:62px;filter:drop-shadow(0 5px 10px rgba(0,0,0,.4))}.wh-mv i:first-child{width:46px;height:46px;opacity:.72}
 .wh-mv u,.wh-sw{display:block;width:26px;height:5px;border-radius:9px;background:rgba(255,255,255,.85);position:relative;text-decoration:none}
 .wh-mv u::after,.wh-sw::after,.wh-sw::before{content:'';position:absolute;right:-1px;top:-4px;width:10px;height:10px;border:solid rgba(255,255,255,.95);border-width:4px 4px 0 0;border-radius:3px;transform:rotate(45deg)}
@@ -13264,13 +13266,14 @@ function whWx(x){
   return '<i class="wh-wx wh-'+k+'" aria-hidden="true">'+s+'</i>';
 }
 function whGame(x,W,L,s,mid,cls){
-  const side=(t,n,lose)=>'<span class="wh-side'+(lose?' lose':'')+'"><span class="wh-lg">'+logoSVG(t)+'</span>'+(n!=null?'<b>'+n+'</b>':'<small>'+pressEsc(cn(t))+'</small>')+'</span>';
-  return '<div class="wh wh-g '+(cls||'')+'" style="--tc:'+whCol(W)+';--t2:'+whCol(L)+'">'+whWx(x)+side(W,s?.[0],false)+'<em>'+mid+'</em>'+side(L,s?.[1],!!s)+'</div>';
+  const side=(t,n,lose)=>'<span class="wh-side'+(lose?' lose':'')+'"><span class="wh-lg">'+logoSVG(t)+'</span>'+(n!=null?'<b>'+n+'</b>':'')+'</span>';
+  return '<div class="wh wh-g '+(cls||'')+(s?'':' wh-big')+'" style="--tc:'+whCol(W)+';--t2:'+whCol(L)+'">'+whWx(x)+side(W,s?.[0],false)+(/^<u/.test(mid)?'<em>'+mid+'</em>':'')+side(L,s?.[1],!!s)+'</div>';
 }
+/* The cover is a picture, not a caption: the headline right under it already has the words and the number. */
 function whSolo(x,t,face,stat,extra){
-  const big=stat?String(stat[0]):'';
-  return '<div class="wh '+(face?'wh-p':'wh-l')+'" style="--tc:'+whCol(t)+'">'+(t?'<i class="wh-mk" aria-hidden="true">'+logoSVG(t)+'</i>':'')+whWx(x)+(face?'<span class="wh-face">'+face+'</span>':'<span class="wh-crest">'+(t?logoSVG(t):gflLogo())+'</span>')+
-    '<span class="wh-st">'+(extra||'')+(stat?(stat[2]?'<em>'+pressEsc(stat[2])+'</em>':'')+'<b class="'+(big.length>6?'xs':big.length>4?'sm':'')+'">'+pressEsc(big)+'</b><small>'+pressEsc(stat[1])+'</small>':'')+'</span></div>';
+  const mv=/^<span class="wh-mv">.*?<\/u><i>.*?<\/i><\/span>/s.exec(extra||'')?.[0]||'';
+  return '<div class="wh '+(face?'wh-p':'wh-l')+(face&&!t?' wh-c':'')+'" style="--tc:'+whCol(t)+'">'+whWx(x)+
+    (face?(mv||(t?'<span class="wh-badge">'+logoSVG(t)+'</span>':''))+'<span class="wh-face">'+face+'</span>':'<span class="wh-crest">'+(t?logoSVG(t):gflLogo())+'</span>')+'</div>';
 }
 function wireHero(x){
   try{
@@ -14084,6 +14087,7 @@ function dkPerf9(x){
     td>=3&&!qb&&[6,O1+' knew where the ball was going near the goal line. '+N+' got there anyway.'],
     [4,dkPick(x,'z9',[O1+' will be watching a lot of film of '+N+' this week, and none of it will be fun.',N+' picked a good week to have his best stuff.'.replace('his best stuff','a day like this')])]]);
   let b0='He '+y.body[0].slice(head.length).replace(/ in an? \d+–\d+(?: overtime)? (?:win over|loss to) .+?\.(?= |$)/,'.');
+  if(/ and caught \w+ passes? for /.test(b0))b0=b0.replace(/ He also caught \w+ for \d+ more\./,'');
   const body=[cxJoin(lead,b0),...y.body.slice(1)],bs=y.bs.slice();
   return {...y,body,bs};
 }
