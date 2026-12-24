@@ -2182,9 +2182,9 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .sg-gy small{display:block;font-family:var(--body);font-weight:500;font-size:11.5px;color:var(--muted)}
 .sg-gt{font-size:14px}
 /* post-game viewer */
-.gx-hero{position:relative;margin:-4px -4px 0;padding:12px 12px 12px;border-radius:16px;overflow:hidden;color:#FFFFFF;background:linear-gradient(90deg,color-mix(in srgb,var(--ta) 85%,#000) 0%,color-mix(in srgb,var(--ta) 45%,#0A0F18) 46%,color-mix(in srgb,var(--th) 45%,#0A0F18) 54%,color-mix(in srgb,var(--th) 85%,#000) 100%)}
-.gx-hero::before{content:none}
-.gx-tag{position:relative;text-align:center;font-family:var(--display);font-weight:800;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.pgm-hero{position:relative;margin:-4px -4px 0;padding:12px 12px 12px;border-radius:16px;overflow:hidden;color:#FFFFFF;background:linear-gradient(90deg,color-mix(in srgb,var(--ta) 78%,#000) 0%,color-mix(in srgb,var(--ta) 42%,#0A0F18) 46%,color-mix(in srgb,var(--th) 42%,#0A0F18) 54%,color-mix(in srgb,var(--th) 78%,#000) 100%)}
+.pgm-hero::before{content:none}
+.pgm-tag{position:relative;text-align:center;font-family:var(--display);font-weight:800;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
 .gx-sb{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin-top:8px}
 .gx-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px}
 .gx-t .gx-lg{width:58px;height:58px;margin-bottom:4px}
@@ -2192,8 +2192,8 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .gx-t b{position:relative;display:flex;align-items:center;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.04em;line-height:1}
 .gx-t small{font-size:11px;opacity:.75}
 .gx-sc{font-family:var(--display);font-weight:800;font-size:46px;line-height:1;margin-top:4px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
-.gx-t.l{opacity:.62}
-.gx-t.l .gx-lg{opacity:.85}
+.gx-t.l{opacity:.86}
+.gx-t.l .gx-lg{opacity:1}
 .gx-t.s0 .gx-win{left:auto;right:calc(100% + 6px)}
 .gx-win{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);font-family:var(--display);font-weight:800;font-size:9.5px;letter-spacing:.12em;padding:2px 5px;border-radius:5px;background:#FFFFFF;color:#0B0E14}
 .gx-at{font-family:var(--display);font-weight:800;font-size:16px;opacity:.6;align-self:center}
@@ -2209,10 +2209,10 @@ html,body{overscroll-behavior-y:none;/* rapid taps (quick sim) must not trigger 
 .gx-qr:not(.gx-qh) span:not(.gx-qt):not(.gx-qtot):not(.up){color:var(--muted)}
 /* Keep the replay action in reach on phone-height final sheets. */
 @media(max-height:900px){
-  .sheet-panel .wrap:has(>.gx-hero){gap:10px}
-  .gx-hero .gx-t{padding:2px}
-  .gx-hero .gx-sb{margin-top:5px}
-  .gx-hero .gx-lg{width:52px;height:52px}
+  .sheet-panel .wrap:has(>.pgm-hero){gap:10px}
+  .pgm-hero .gx-t{padding:2px}
+  .pgm-hero .gx-sb{margin-top:5px}
+  .pgm-hero .gx-lg{width:52px;height:52px}
 }
 .gx-qtot{font-weight:800;font-size:20px}
 .gx-sec{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 -6px}
@@ -5700,7 +5700,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .press-body .fx-dr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.press-body .fx-dy{display:grid;justify-items:center;gap:4px;padding:10px 4px;border:0;border-radius:16px;background:color-mix(in srgb,var(--win) 26%,var(--surface2))}.press-body .fx-dy.out{background:color-mix(in srgb,var(--loss) 16%,var(--surface2))}.press-body .fx-dy .badge{width:40px;height:40px;opacity:1}.press-body .fx-dy.out .badge{opacity:.5}
 .gx-ladder .me{min-width:40px;justify-self:center}.gx-ladder .me:last-child{justify-self:end}.gx-ladder .me:first-child{justify-self:start}
 .press-body .vz-duel .vz-face,.press-body .gw-out .vz-face{width:64px!important;height:64px!important;border-radius:16px!important;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 80%,#fff 5%),color-mix(in srgb,var(--tc) 55%,#05080d))!important}.press-body .gw-out .vz-face{width:48px!important;height:48px!important}.press-body .vz-face svg>rect:first-child{fill:transparent}.press-body .vz-face>svg{width:100%!important;height:100%!important}
-</style><style>#live:not(:has(.cc-sheet)) .fld:not(:has(>.fl-pog)){height:clamp(230px,calc(100dvh - 444px),400px);max-height:none;border-radius:18px}@media(max-height:760px) and (min-height:560px) and (max-width:600px){#live:has(.cc-sheet[data-side]){--cc-rows:5}#live:has(.cc-sheet) .fld:not(:has(>.fl-pog)){height:clamp(120px,calc(100dvh - 446px),300px);max-height:none;border-radius:14px}#live .cc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#live .cc-tile{grid-template-columns:minmax(0,1fr) auto;padding-inline:9px;font-size:14px}#live .cc-title{grid-column:1;grid-row:1;justify-self:start}#live .cc-count{grid-column:2;grid-row:1;font-size:0}#live .cc-count b{font-size:13px}#live .cc-tile:last-child:nth-child(odd){grid-column:1/-1}}</style></head>
+</style><style>/* the field is the size it has beside the call sheet on every tab */@media(max-height:760px) and (min-height:560px) and (max-width:600px){#live:has(.cc-sheet[data-side]){--cc-rows:5}#live .fld:not(:has(>.fl-pog)){height:clamp(120px,calc(100dvh - 446px),300px);max-height:none;border-radius:14px}#live .cc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#live .cc-tile{grid-template-columns:minmax(0,1fr) auto;padding-inline:9px;font-size:14px}#live .cc-title{grid-column:1;grid-row:1;justify-self:start}#live .cc-count{grid-column:2;grid-row:1;font-size:0}#live .cc-count b{font-size:13px}#live .cc-tile:last-child:nth-child(odd){grid-column:1/-1}}</style></head>
 <body>
 <div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
 
@@ -34923,7 +34923,7 @@ function gameSheet(s){
     body+=planLine(g);
     if(g.box){const x=matchAward(g,wS);
       if(x){const t=sides[wS];body+=`<div class="gx-sec">${g.asg?'All-Star MVP':g.neutral?`${CUP} MVP`:'Player of the game'}</div><button class="gx-tp gx-pog" data-act="player" data-v="${x.p.id}" style="--tc:${t.color}"><span class="gx-tpf">${gameSidePortrait(x.p,t)}</span><span class="gx-tpb"><b>${fname(x.p)}</b><small>${x.p.pos} · ${t.abbr}</small><em>${perfLine(x.o,x.p.pos)}</em></span></button>`;}}
-    if(g.fv!=null&&!g.asg){const hv=g.fv;body+=`<button class="gx-fvb" data-act="book" data-v="${g.id}"><div class="gx-fvh"><span class="apk-ttl"><span class="gx-sec">Fan vote</span>${FV_SPON}</span><b class="gx-fvgo">Bets settled ›</b></div><div class="gx-fv"><span>${A.abbr} ${100-hv}%</span><div><i style="width:${100-hv}%;background:${A.color}"></i><i style="width:${hv}%;background:${H.color}"></i></div><span>${hv}% ${H.abbr}</span></div></button>`;}
+    if(g.fv!=null&&!g.asg){const hv=g.fv;body+=`<button class="gx-fvb" data-act="book" data-v="${g.id}"><div class="gx-fvh"><span class="apk-ttl"><span class="gx-sec">Fan vote</span>${FV_SPON}</span><b class="gx-fvgo">Bets settled ›</b></div><div class="gx-fv"><span>${A.abbr} ${100-hv}%</span><div><i style="width:${100-hv}%;background:${sideCols(g)[0]}"></i><i style="width:${hv}%;background:${sideCols(g)[1]}"></i></div><span>${hv}% ${H.abbr}</span></div></button>`;}
   }
   else if(gt==='team'){const fd=g.plays?.length?playTotals(g.plays,g.plays.length):null,tt=fd&&g.tt?g.tt.map((t,i)=>({...t,fd:fd[i].fd})):g.tt;if(!tt)body='<div class="empty">Team stats are not available for this game.</div>';else{
     body=teamStatsHTML(A,H,tt,null,sideCols(g));}}
@@ -34931,7 +34931,7 @@ function gameSheet(s){
     const list=g.box.filter(x=>x[1]===s.team).map(([id,,o])=>({p:pm.get(id),o})).filter(x=>x.p);
     body=`<div class="seg tseg">${[A,H].map((t,i)=>`<button class="${s.team===i?'on':''}" data-act="boxTeam" data-v="${i}" style="--tc:${t.color}">${badge(t,'xs')} ${cn(t)}</button>`).join('')}</div>${statTables(list,sides[s.team])}`;}
   else body=[0,1].map(i=>`<div><div class="eyebrow" style="margin-bottom:6px">${cn([A,H][i])} top performers</div><div style="font-size:14px;display:flex;flex-direction:column;gap:4px">${(g.top||[[],[]])[i].map(x=>`<div>${x}</div>`).join('')}</div></div>`).join('');
-  return `<div class="gx-hero" style="--ta:${A.color};--th:${H.color}"><div class="gx-tag">${tag}${g.ot?' · Overtime':''} · Final</div><div class="gx-sb">${side(0)}<span class="gx-at">@</span>${side(1)}</div>
+  return `<div class="pgm-hero" style="${sideCols(g).map((c,i)=>`--t${i?'h':'a'}:${lumOf(c)>.22?`color-mix(in srgb,${c} ${lumOf(c)>.4?52:72}%,#0A0F18)`:c}`).join(';')}"><div class="pgm-tag">${tag}${g.ot?' · Overtime':''} · Final</div><div class="gx-sb">${side(0)}<span class="gx-at">@</span>${side(1)}</div>
       <div class="gx-res">${cn(W)} ${vb(W,'wins','win')} by ${Math.abs(g.hs-g.as)}${g.sgm?' · <b>Scorigami</b>':''}</div></div>
     <div class="seg">${[['box','Summary'],['team','Teams'],['stats','Players']].map(([k,l])=>`<button class="${gt===k?'on':''}" data-act="gameTab" data-v="${k}">${l}</button>`).join('')}</div>
     ${body}
@@ -35393,6 +35393,16 @@ function coachSnapState(){
   return {counts:{...s.counts},recommended:ready?coachSuggestion(side,x):null,
     available:true,eligible:true,auto:s.auto,opponentPunt:cpuPlan==='punt',noFormation,ready,side:displayedSide,token,snapKey:token,lastCall:s.lastCall,
     situation:shown?(ORD[x.down]+' & '+(x.togo>=100-x.yl?'Goal':x.togo)+' · '+spot):'',kickDistance:displayed?.yl!=null?117-displayed.yl:null,status:s.auto?'Auto Coach is calling plays':cpuPlan==='punt'?'Punt return unit takes the field':cpuPlan==='fg'?'Field goal block unit takes the field':cpuPlan==='kneel'?'Victory formation':available?'Your call':L.playing?'Play in progress':'Broadcast paused'};
+}
+/* Auto Coach calls from the same play bank: each snap it runs is added to the count of its family, on offense and on defense */
+function coachCount(s,from){
+  const g=s.g,mine=g.h===G.user?1:0;
+  for(const p of g.plays.slice(Math.max(0,from))){
+    if(p.coachPending||p.type==='note'||p.pos==null)continue;
+    const c=pbOf(p),off=p.pos===mine;
+    const id=off&&(p.type==='fg'||p.type==='miss')?'kick':off&&p.type==='punt'?'punt':c&&PB_BOOK.by[off?c.o:c.d]?.family;
+    if(id)s.counts[id]=(s.counts[id]||0)+1;
+  }
 }
 function coachSetAuto(v){
   const s=coachSession,L=UI.live;if(!coachCanDirect(s?.g,L)||s.busy||s.auto===!!v)return;
@@ -36241,7 +36251,7 @@ function tickLive(){
       const marker=g.plays[L.idx];
       if(!coachAutoIntent(session,marker)){clearTimeout(liveTimer);renderLive(false);return;}
     }
-    session.seq++;session.driver.step(null);coachFinishSession(session);
+    session.seq++;const from9=g.plays.length-1;session.driver.step(null);coachCount(session,from9);coachFinishSession(session);
     L.plan=null;if(fvRT()&&!liveCalm()&&g.plays[L.idx]&&!g.plays[L.idx].coachPending&&FV.gid===g.id){FV.ahead={g,i:L.idx-1,key:'c'+L.idx,q:fvAheadList(g,L.idx-1).filter(z=>z[0]>=L.idx),at:0,got:0};L.warmSet=L.idx;L.warmA=session.auto;L.warmT=performance.now();L.held=0;schedLive(0);return;}
     renderLive(false);
     // When the real auto call is set, let its transition finish before the
@@ -46024,7 +46034,7 @@ function fvDraw(now){
       if(yd!=null&&seg.gold&&S.turn?.score)yd=Math.min(yd,S.turn.goalYards);
       if(seg.retCap!=null&&yd!=null)yd=clamp(yd,0,seg.retCap);
       ctx.font=`800 ${seg.mute?10:11}px "Saira Condensed","Arial Narrow",sans-serif`;ctx.textBaseline='middle';
-      const ys=yd==null||seg.mute?'':(atSpot?'   SPOT ':' ')+(yd>0?'+':'')+yd,w1=ctx.measureText(tagName).width,w2=ys?ctx.measureText(ys).width:0,w=w1+w2+16,hh=17;
+      const ys=yd==null||seg.mute||atSpot?'':' '+(yd>0?'+':'')+yd,/* once he is down: his name and nothing else */w1=ctx.measureText(tagName).width,w2=ys?ctx.measureText(ys).width:0,w=w1+w2+16,hh=17;
       const [lx,ly]=FVP.plate(tagCarrier,bx,byy,w,hh,sc2,W,H,now);
 
       const {fill:tag,ink:txtInk}=FV.col[tagCarrier.tm];
