@@ -6973,10 +6973,10 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 .gpLine.bpLine>div>span:last-child{margin-left:0;text-align:left}
 /* ---------- boost cards, third series ---------- */
 .bxa{display:block;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,var(--a),var(--b) 88%)}
-.bxa svg{display:block;width:100%;height:100%}
-#ripShow .bpOdds.bx3>div{grid-template-columns:auto minmax(0,1fr);gap:9px;min-height:0!important;height:min(6.35dvh,60px);padding:0 9px 0 6px!important}
+.bxa svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+#ripShow .bpOdds.bx3>div{grid-template-columns:min(5.35dvh,51px) minmax(0,1fr);gap:9px;min-height:0!important;height:min(6.35dvh,60px);padding:0 9px 0 6px!important}
 #ripShow .bpPreview .bpHead{margin-bottom:min(1.7dvh,16px)}
-.bx3 .bxa{height:min(5.35dvh,51px);aspect-ratio:1;border-radius:9px;box-shadow:0 0 0 2px var(--tier)}
+.bx3 .bxa{width:min(5.35dvh,51px);height:min(5.35dvh,51px);border-radius:9px;box-shadow:0 0 0 2px var(--tier)}
 #ripShow .bpOdds.bx3>div>div{display:block;text-align:left;min-width:0;line-height:1.08}
 .bx3 .bxr{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 #ripShow .bx3 .bxr b{font:800 clamp(13px,2.05dvh,18px)/1 var(--display);color:#fff;text-transform:uppercase;letter-spacing:.02em}
@@ -7039,9 +7039,10 @@ body:has(#main .shopScreen) #main{height:calc(100dvh - 16px);padding-bottom:var(
 @media(max-height:620px){.pgm-hero .gx-res{display:none}}
 
 @media(max-height:720px){.bxh{margin-top:-2px}.bxh-a .bxa{width:28px;height:28px}}
-#lvBoard .bug-dd{transition:transform .25s ease-out}
-#lvBoard .wrap:has(>.bxh) .bug-dd{transform:translateX(20px)}
-#lvBoard .wrap:has(>.bxh.say) .bug-dd{transform:translateX(36px)}
+#lvBoard .bug-dd{transition:transform .25s ease-out;transform:translateX(var(--bxs,0px))}
+label.hx{all:unset!important;position:absolute!important;inset:0!important;z-index:3!important;display:block!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important}
+:disabled>label.hx{display:none!important}
+label.hx>input{all:unset!important;position:absolute!important;width:1px!important;height:1px!important;margin:0!important;visibility:hidden!important}
 #live .cc-grid.cc-unit{grid-template-columns:minmax(0,1fr)!important}
 #live .cc-unit .cc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;opacity:1;color:#fff;background:#14532f;border-color:#2f8f57;cursor:default}
 #live .cc-unit .cc-title{opacity:1;color:#fff}
@@ -46239,6 +46240,7 @@ const so=setOff(a,line);x+=so[0];y+=so[1];return [x,y];},hold:holder,room:goals&
   /* the call-out, at the moment it pays off */
   const tk=[24,27,28].includes(key)?(B.Tr??B.Tc):B.sack||B.f.k===4?B.Tc:B.f.k===0||B.f.k===3?(B.Ta??B.Tc):B.f.k===1?B.Th+.25:key===20||key===26?B.rt:key===22?(B.W.Tgo??1.5):B.Tc;
   const say=B.on&&B.f.p&&(!BXQ.has(key))&&!x.pre&&x.sec>=tk&&x.sec<tk+1.5;
+  {const D=HB.querySelector('.bug-dd'),sg=(say?1:0)+(D?D.textContent:'')+innerWidth;if(D&&e._sg!==sg){e._sg=sg;const r=e.offsetLeft+e.querySelector('.bxa').offsetWidth+(say?87:of?12+9*of:0)+7,L=(HB.clientWidth-D.offsetWidth)/2;HB.style.setProperty('--bxs',Math.max(0,Math.ceil(r-L))+'px');}}
   if(say!==(e.classList.contains('say'))){if(say){const y=B.v&&(B.f.k===1||B.f.k===4||B.got||key===22)?(B.v>0?'+':'−')+Math.abs(B.v)+(Math.abs(B.v)===1?' yd':' yds'):'';e.querySelector('i').textContent=y;}e.classList.toggle('say',say);}
  }
  function bxCtx(e,S,sec,out,K,P,o){const B=bxScene(S,sec);if(!B)return null;const m=new Map(out.map(z=>[z.a,z]));
@@ -46466,10 +46468,10 @@ function fvOp(S){
   if(S.op!==undefined)return S.op;S.op=null;
   if(!S.sim||S.stk&&(!/^(punt|ko)$/.test(S.stk)||S.krLoss||S.krScore&&!S.sim||onsideOf(S.p||{}))||S.bad||S.focusKick||!(S.secs>0)||!S.play)return null;
   const n=Math.ceil(S.secs*30)+2,X=new Float32Array(n),Y=new Float32Array(n),W=S.play,d=S.dir,qb=S.ball.find(b=>b.k==='h')?.a,up=W.Tr<90?W.Tr:W.Tm<90?W.Tm:99,end=Math.min(S.Tgl??99,S.deadT??99);
-  let x=S.P0+(S.stk==='punt'?-d*4.4:d*3),y=S.by,hx=x,hy=y;const kk=S.stk?S.ball.find(b=>b.sp===(S.stk==='punt'?'punt':'kick')):null;
+  let x=S.P0+(S.stk==='punt'?-d*4.4:S.stk==='ko'?0:d*3),y=S.by,hx=x,hy=y;const kk=S.stk?S.ball.find(b=>b.sp===(S.stk==='punt'?'punt':'kick')):null;
   for(let i=0;i<n;i++){const u=i/30,t=S.inv(u*1000),b=fvBall(S,t,t);
     if(b&&kk&&b.seg){const g=b.seg;
-      if(u<kk.s0){x=S.P0+(S.stk==='punt'?-d*4.4:d*3);y=S.by;hx=x;hy=y;}
+      if(u<kk.s0){x=S.P0+(S.stk==='punt'?-d*4.4:0);y=S.by;hx=x;hy=y;}
       else if(g===kk){const f=b.f||0,e=fvEase(f);x=lerp0(b.x,g.B[0]-d*1.5,e*.5);x=lerp0(hx,x,fvEase(clamp(f/.35,0,1)));y=lerp0(hy,g.B[1],fvEase(clamp(f/.8,0,1)));}
       else if(b.a){const cd=b.a.tm===S.ot?d:-d,on=fvEase(clamp((u-kk.s1-.1)/.7,0,1))*(1-fvEase(clamp((u-end)/.4,0,1)));x=b.x+cd*2.4*on;y=b.y;}
       else{x=b.x;y=b.y;}}
@@ -46535,7 +46537,7 @@ function fvDraw(now){
     }
     // Give runs and passes the same five yards of breathing room in the pocket.
     // Open the shot downfield only as the ball itself crosses the line.
-    let lead=S.lead;
+    let lead=S.stk==='ko'?0:S.lead;
     if(ball&&Math.abs(lead)>6)lead=S.dir*(5+3*fvEase((ball.x-S.P0)*S.dir/24));
     // Sweep through the possession change rather than reversing the pan in
     // one frame. Script time keeps this in sync at every playback speed.
@@ -49321,6 +49323,32 @@ function onGameChange({target}){
   }
 }
 
+/* Every button ticks. Android has a vibration motor call. An iPhone gives web pages none, but it ticks when a finger lands on the label of a
+   real iOS switch, so each button carries a clear label with a hidden switch in it. The switch's own click never reaches the game */
+const TAP_ON='button,[data-act],[role="button"],summary',TAP_IN='button,input:not(.hx-i),select,textarea,a[href],summary,[data-act],[role="button"]';
+function tapDress(root){
+  if(root.nodeType!==1)return;
+  const Q=[...root.querySelectorAll(TAP_ON)],up=root.closest(TAP_ON);if(up)Q.push(up);
+  /* read everything, then write, so a screen full of buttons is measured once */
+  const N=Q.filter(b=>!b.querySelector(':scope>.hx')&&!b.querySelector(TAP_IN)&&!b.matches('input,select,textarea,.sheet-bg')).map(b=>[b,getComputedStyle(b).position==='static']);
+  for(const [b,flat] of N){
+    const l=document.createElement('label'),i=document.createElement('input');
+    l.className='hx';l.setAttribute('aria-hidden','true');i.type='checkbox';i.className='hx-i';i.tabIndex=-1;i.setAttribute('switch','');l.append(i);
+    if(flat)b.style.position='relative';
+    b.append(l);
+  }
+}
+function tapTick(){
+  if('vibrate' in navigator){
+    document.addEventListener('click',e=>{const b=e.isTrusted&&e.target.closest?.(TAP_ON);if(b&&!b.disabled)try{navigator.vibrate(10);}catch(_){/* harmless: no motor */}},true);
+    return;
+  }
+  if(!('switch' in HTMLInputElement.prototype))return;
+  for(const k of ['click','input','change'])window.addEventListener(k,e=>{if(e.target.className==='hx-i')e.stopImmediatePropagation();},true);
+  tapDress(document.body);
+  new MutationObserver(L=>{const D=new Set();for(const m of L)for(const n of m.addedNodes)if(n.className!=='hx'&&n.isConnected)D.add(n.nodeType===1?n:m.target);D.forEach(tapDress);}).observe(document.body,{childList:true,subtree:true});
+}
+
 function bindGameControls(){
   // The skill sheet can be dismissed by sliding the point summary down or tapping outside.
   let gmDrag=null;
@@ -49340,6 +49368,7 @@ function bindGameControls(){
       document.querySelector('#sheet .sheet-bg')?.click();
   });
 
+  tapTick();
   document.addEventListener('click',onGameClick);
   document.addEventListener('input',onGameInput);
   document.addEventListener('change',onGameChange);
