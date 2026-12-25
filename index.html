@@ -35854,45 +35854,141 @@ const stadium=(()=>{
   try{localStorage.setItem('gfl.stadium.mute',muted?'1':'0')}catch{}
   sync();
  }
+ // Each clip's own loudness evened out, and how long it takes to reach its hit, so the sound lands on the contact and not after it.
+ const trim={hit2:1.5,line0:1.15,line1:1.17,grunt1:1.1},lead={hit:.03,hit2:.04,kick:.02,catch:.025,line0:.06,line1:.05,line2:.075,grunt0:.06,grunt1:.07,grunt2:.08,roar:.12};
+ // What the moment is worth, 0.7 (a rout) to 1.35 (last minutes, one score), from the score before the snap.
+ function stakes(S){
+  const p=S.p||{},P=(S.play?.g||S.g)?.plays,k=P?P.indexOf(p):-1,sc=(k>0?P[k-1].sc:null)||p.sc||[0,0],m=Math.abs(sc[0]-sc[1]),q=p.q||0;
+  let v=1;
+  if(m>=22)v=q>=2?.7:.85;else if(q>=3&&m<=8)v=(p.clk??900)<300||q>3?1.35:1.2;else if(q>=3&&m>16)v=.8;
+  return v;
+ }
+ const neutral=S=>!!(S.play?.g||S.g)?.neutral;
+ // The home crowd is loud when the visitors have the ball and hushes for its own offense.
+ function hum(S){
+  const p=S.p||{},v=stakes(S);
+  if(S.stk==='ko')return .15*v;
+  const away=p.pos===0&&!neutral(S),d=p.down||1;
+  return Math.min(.25,(d>=3?(away?.215:.15):away?.155:.13)*v+(p.yl>=80?.02:0));
+ }
  function plan(S){
-  const W=S.play,p=S.p||{},fast=UI.live.speed===2,seed=(W.i??UI.live.idx)*17+3;
+  const W=S.play,p=S.p||{},ko=S.stk==='ko',fast=UI.live.speed===2,seed=(W.i??UI.live.idx)*17+(ko?11:3);
   events=[];
-  function cue(time,key,vol,rate=1,len=0){
-   if(time!=null&&time>=0&&time<90)events.push({time,key,vol,rate,len});
-  }
+  let n=seed;
+  const cue=(time,key,vol,rate=1,len=0)=>{if(time!=null&&time>=0&&time<90)events.push({time,key,vol,rate,len})};
   if(S.preFoul)return;
-  const kick=W.ball?.find(b=>['kick','punt','boot'].includes(b.sp));
+  const td=W.score&&!p.nul,dead=Math.min(td?W.Tgl??99:99,S.deadT??99),over=Math.min(dead,W.good??99,W.goodNo??99);
+  const at=(a,t)=>{const i=Math.max(0,Math.min(a.n-1,Math.round(t*30)))*4;return [a.tr[i],a.tr[i+1]]};
+  const act=m=>S.of?.get(m),seg=t=>S.ball.find(b=>b.s0<=t&&b.s1>t);
+  const spot=t=>{const b=seg(t);if(!b)return null;if(b.a)return at(b.a,t);const f=Math.max(0,Math.min(1,(t-b.s0)/((b.s1-b.s0)||1)));return b.A&&b.B?[b.A[0]+(b.B[0]-b.A[0])*f,b.A[1]+(b.B[1]-b.A[1])*f]:null};
+  const vel=(a,t)=>{const x=at(a,t-.13),y=at(a,t-.03);return [(y[0]-x[0])*10,(y[1]-x[1])*10]};
+  /* one body into another: louder and lower the faster they meet, softer the farther it is from the ball */
+  const hits=[];
+  const hit=(t,vol)=>{if(t>0&&t<90)hits.push([t,vol])};
+  const far=(a,t)=>{const b=spot(t),x=at(a,t);return b?1/(1+((Math.hypot(b[0]-x[0],b[1]-x[1]))/13)**2):.5};
+  const closing=(a,b,t)=>{const x=vel(a,t),y=vel(b,t);return Math.min(13,Math.hypot(x[0]-y[0],x[1]-y[1]))};
+  const men=W.men||[],kneel=p.type==='kneel'||p.type==='spike';
+
+  /* the lines: one clash and a grunt on every snap, then they keep leaning on each other until the ball is away */
   if(W.Tsnap>0){
-   cue(W.Tsnap,'catch',.23,.83+seed%7*.025);
-   if(!W.st||S.stk==='punt'){
-    const contacts=(W.pairs||[]).filter(z=>z.t>0&&z.t<1.5).map(z=>z.t).sort((a,b)=>a-b);
-    const first=contacts[0]??.37,second=contacts.find(x=>x>first+.105)??first+.17;
-    cue(first,'line'+seed%3,.64,.93+seed%8*.018);
-    cue(first+.035,'grunt'+(seed+1)%3,.31,.87+seed%6*.029);
-    cue(second,seed%2?'hit':'hit2',.37,.84+seed%7*.027);
-    if(!fast&&contacts.length>2){
-     cue(second+.12,'grunt'+seed%3,.18,1.03+seed%5*.022);
-     cue(Math.max(second+.18,contacts.at(-1)),'line'+(seed+2)%3,.27,.85+seed%6*.026);
+   cue(W.Tsnap,'catch',.2,.83+seed%7*.025);
+   const c=(W.pairs||[]).filter(z=>z.t>0&&z.t<1.5).map(z=>z.t).sort((a,b)=>a-b),k=kneel?.4:1;
+   const first=c[0]??W.Tsnap+.12,second=Math.min(first+.32,c.find(x=>x>first+.13)??first+.19);
+   cue(first,'line'+seed%3,.6*k,.93+seed%8*.018);
+   cue(first+.05,'grunt'+(seed+1)%3,.3*k,.87+seed%6*.029);
+   if(!kneel)hits.push([second,.32]);
+   if(!fast&&!kneel){
+    cue(second+.1,'grunt'+seed%3,.21,1.0+seed%5*.022);
+    const end=Math.min(over,W.Tc??99,W.Tr<90?W.Tr:W.pass&&!W.st?99:first+1.25,first+3.4)-.15;
+    let v=1;
+    for(let t=second+.5+seed%4*.05;t<end;t+=.46+(n%5)*.06,v*=.86){
+     n+=7;
+     if(n%2)cue(t,'grunt'+n%3,.2*v,.88+n%7*.03);else cue(t,'line'+n%3,.25*v,.86+n%6*.03);
     }
    }
   }
-  if(kick)cue(kick.t0,'kick',.57,.94+seed%6*.02);
-  const caught=W.men?.flatMap(q=>q.ev||[]).find(e=>e.k==='catch'&&!e.no&&e.t<90);
-  if(caught&&!W.noRet)cue(caught.t,'catch',.46,1.02+seed%5*.025);
-  const td=W.score&&!p.nul,dead=td?W.Tgl:S.deadT;
-  if(!td&&!W.res?.oob&&!W.I?.oob&&!W.noRet&&W.Tc<89&&W.Tc<dead-.08)
-   cue(W.Tc,seed%2?'hit':'hit2',W.sack?.62:.44,.88+seed%9*.023);
-  const turnover=['int','fum','safety'].includes(p.type);
-  const gain=playGain(p)||0;
-  const when=td?W.Tgl:W.good??(p.type==='int'?caught?.t??dead:p.type==='fum'?W.fumT??dead:dead);
-  const big=td||W.good!=null||turnover;
-  if(!p.nul&&(big||W.sack||gain>=10||(!W.st&&p.togo>0&&gain>=p.togo))){
-   const home=S.p?.pos===(turnover?0:1)||W.g?.neutral;
-   cue(when,'roar',(home?1:.62)*(td?.70:big?.53:W.sack?.39:.31),.97+seed%5*.015,fast?1.45:td?5.7:big?3.6:2.1);
+  const kick=W.ball?.find(b=>['kick','punt','boot'].includes(b.sp));
+  if(kick&&(W.st||/kick|punt/.test(kick.sp)))cue(kick.t0,'kick',.57,.94+seed%6*.02);
+
+  /* every ball that ends up in somebody's hands: passes, kickoffs, punts, interceptions, loose balls, pitches */
+  S.ball.forEach((b,i)=>{
+   const z=S.ball[i+1];
+   if(b.k!=='a'||z?.k!=='h'||!(b.s1<90)||b.s1>dead+.1||/snap/.test(b.sp)&&!W.st)return;
+   const soft=b.toss||/snap/.test(b.sp),kicked=/kick|punt/.test(b.sp),pace=b.A&&b.B?Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1])/Math.max(.1,b.s1-b.s0):15;
+   n+=5;cue(b.s1,'catch',soft?.2:kicked?.56:/thr/.test(b.sp)?Math.min(.56,.4+pace*.006):.36,(kicked?.94:1.02)+n%5*.022);
+  });
+
+  /* every hit */
+  const C=men.filter(m=>m.ev?.some(e=>e.k==='tkd'));
+  if(W.Tc<89&&!W.noRet&&(!td||W.Tc<dead)){
+   const c=seg(W.Tc)?.a;let near=9,by=null;
+   if(c)for(const m of men){const a=act(m);if(!a||a.tm===c.tm)continue;const x=at(a,W.Tc),y=at(c,W.Tc),d=Math.hypot(x[0]-y[0],x[1]-y[1]);if(d<near){near=d;by=a}}
+   if(near<2.6)hit(W.Tc,(W.sack?.44:.32)+closing(c,by,W.Tc)*.024);
   }
+  for(const m of men){
+   const a=act(m);if(!a)continue;
+   for(const e of m.ev||[]){
+    if(e.t0>over+.4)continue;
+    if(e.k==='truck')hit(e.t0+.16,.54*far(a,e.t0+.16));
+    else if(e.k==='sarm')hit(e.t0+.1,.25);
+    else if(e.k==='drag')hit(e.t0+.06,.27);
+    else if(e.k==='shove')hit(e.t0+.12,.36);
+    else if(e.k==='wrap'&&e.kind==='gang')hit(e.t0+.08,.2+Math.min(.16,Math.hypot(...vel(a,e.t0+.08))*.02));
+    else if(e.k==='fall'&&C.includes(m))hit(e.t0+(e.d||.34),.17);
+   }
+   if(m.pile&&m.pile.t<90)hit(m.pile.t+m.pile.d,.33);
+  }
+  if(W.qhit)hit(W.qhit,.42);
+  /* blocks away from the line, near the ball: on returns and in front of runners */
+  let blocks=0;
+  for(const z of (W.pairs||[]).slice().sort((a,b)=>a.t-b.t)){
+   if(!(z.t>(W.Tsnap>0?1.5:.5))||z.t>over||blocks>(fast?2:5))continue;
+   const a=act(z.b),f=a?far(a,z.t):0;if(f<.42)continue;
+   blocks++;hit(z.t,.27*f);if(blocks%2&&!fast)cue(z.t+.04,'grunt'+(n+=2)%3,.19*f,.9+n%5*.03);
+  }
+  /* together they are one crunch, not a rattle: of two inside a tenth of a second the bigger is heard, and it is a little bigger */
+  hits.sort((a,b)=>a[0]-b[0]);
+  const H=[];
+  for(const h of hits){const l=H[H.length-1];if(l&&h[0]-l[0]<(fast?.16:.095)){const top=Math.max(l[1],h[1]);l[1]=Math.min(.68,top+Math.min(l[1],h[1])*.2)}else H.push([h[0],h[1]])}
+  H.forEach(([t,v],i)=>{const x=seed+i;cue(t,x%2?'hit':'hit2',v,1.1-v*.38+x%4*.02);if(v>.5&&!fast)cue(t+.05,'grunt'+x%3,.16,.86+x%4*.03)});
+
+  /* the crowd's answer: which side it helps, how big it is, how much it matters */
+  const ot=p.pos===1?1:0,v=stakes(S),txt=p.txt||'';let side=-1,size=0,when=dead,len=2.1;
+  const says=(who,k,t,l)=>{side=who;size=k;when=t;len=l};
+  if(ko||S.stk==='punt'){
+   const got=S.ball.findIndex(b=>b.k==='h'&&b.a&&b.a.tm!==S.ot&&b.s0>1),b=S.ball[got];
+   if(b&&!W.noRet&&(ko||!p.nul)){
+    const x0=at(b.a,b.s0)[0],x1=at(b.a,Math.min(dead,b.a.n/30))[0],y=Math.max(0,(x0-x1)*S.dir);
+    if(W.score)says(1-S.ot,.7,dead,5.7);else if(y>=(ko?28:13))says(1-S.ot,Math.min(.56,.3+(y-(ko?28:13))*.008),dead,2.6);else if(ko&&y<17&&y>0)says(S.ot,.26,dead,1.9);
+   }
+   if(!ko&&p.type==='fum')says(S.ot,.55,dead,3.6);
+  }else if(!p.nul){
+   const gain=playGain(p)||0,off=['run','pass','sack','inc'].includes(p.type),sticks=p.togo>0&&gain>=p.togo,lost=p.post&&p.post[0]!==p.pos;
+   if(td)says(S.scoreA?.tm??ot,.7,W.Tgl,5.7);
+   else if(W.good!=null)says(ot,p.type==='fg'?.5:.3,W.good,p.type==='fg'?3.6:2);
+   else if(p.type==='miss'||W.fg&&W.goodNo!=null)says(1-ot,.5,W.goodNo??dead,3.2);
+   else if(p.type==='int')says(1-ot,.56,S.ball.find((b,i)=>b.k==='h'&&b.a&&b.a.tm!==S.ot)?.s0??dead,3.6);
+   else if(p.type==='fum'||p.type==='safety')says(!lost&&p.type==='fum'?ot:1-ot,lost||p.type==='safety'?.56:.3,p.type==='safety'?dead:S.ball.filter(b=>b.k==='h'&&b.a).pop()?.s0??dead,lost?3.6:2);
+   else if(off&&(p.down===4&&lost||/turnover on downs/i.test(txt)))says(1-ot,.55,dead,3.6);
+   else if(W.sack)says(1-ot,p.down>=3?.46:.38,W.Tc<89?W.Tc+.15:dead,2.4);
+   else if(off&&p.down===3&&!sticks)says(1-ot,.36,dead,2.3);
+   else if(off&&gain>=20)says(ot,Math.min(.6,.38+(gain-20)*.006),dead,3);
+   else if(off&&sticks&&p.down>=3)says(ot,.44,dead,2.6);
+   else if(off&&(gain>=10||sticks))says(ot,.3,dead,2);
+   else if(off&&p.down<3&&gain<=-2)says(1-ot,.24,dead,1.7);
+  }
+  mood=0;
+  if(size){
+   const home=neutral(S)?.85:side===1?1:.42;
+   mood=neutral(S)||side===1?1:-1;
+   cue(when,'roar',Math.min(.82,size*v)*home,.97+seed%5*.015,fast?Math.min(1.45,len):home<.5?len*.62:len);
+  }
+  events.sort((a,b)=>a.time-b.time);
  }
+ let mood=0,pre=null,lastClock=0,pace=1;
  // Follow only the visible ball and carrier. Release the extra crowd layer
  // automatically when the field stops rendering or cuts to a card.
+ const kickEnd=S=>S.ball.find(b=>b.sp==='kick'||b.sp==='punt')?.s1;
  let surge,peak=0,updateAt=-1;
  function crowd(S,t,sec){
   if(!bed||S.preFoul)return;
@@ -35905,8 +36001,8 @@ const stadium=(()=>{
   if(!surge)surge=play('surge0',0);
   if(!surge)return;
   const b=S.ball.find(q=>q.s0<=sec&&q.s1>sec);
-  const critical=p.down>=3,elapsed=Math.max(0,sec-(W.Tsnap||0));
-  let level=(critical?.088:.028)+Math.min(.085,elapsed*.022);
+  const ko=S.stk==='ko',critical=!ko&&p.down>=3,elapsed=Math.max(0,sec-(W.Tsnap||0)),flat=neutral(S);
+  let level=(critical?p.pos===1&&!flat?.055:.1:.028)+Math.min(.085,elapsed*.022);
   if(b?.sp==='thr'&&!b.toss){
    const air=sec-b.s0;
    level+=.08+Math.min(.32,air*.20);
@@ -35916,19 +36012,22 @@ const stadium=(()=>{
    const a=b.a,idx=Math.min(a.n-1,Math.floor(sec*30))*4;
    const x=a.tr[idx],prior=a.tr[Math.max(0,idx-24)];
    const ret=W.st||a.tm!==S.ot,dir=ret?(a.tm===S.ot?S.dir:-S.dir):S.dir;
-   const base=ret?a.tr[Math.min(a.n-1,Math.floor(b.s0*30))*4]:S.P0;
+   const got=ret?S.ball.find(q=>q.k==='h'&&q.a===a&&q.s1>=(kickEnd(S)??0))||b:b,base=ret?a.tr[Math.min(a.n-1,Math.floor(got.s0*30))*4]:S.P0;
    const yards=Math.max(0,(x-base)*dir),speed=(x-prior)*dir*5;
    const moving=speed>2.4,runTime=sec-b.s0;
-   const sticks=!ret&&p.togo>0&&yards>=p.togo;
+   const sticks=!ret&&p.togo>0&&yards>=p.togo,theirs=!flat&&a.tm!==1;
    const remaining=(S.toGoal??100)-(x-S.P0)*S.dir;
-   level+=Math.min(.19,yards*.024)+.30*(1-Math.exp(-Math.max(0,yards-8)/35));
+   const gone=ret&&W.st?Math.max(0,yards-10):yards,was=level;
+   level+=Math.min(.19,gone*.024)+.30*(1-Math.exp(-Math.max(0,gone-8)/35));
    if(sticks)level+=critical?.145:.08;
    if(moving)level+=Math.min(.12,runTime*.035)+(speed>6?.055:0);
    if(!ret&&moving&&remaining<15&&yards>1)level+=.10*(1-remaining/15);
    if(ret&&a.tm!==S.ot&&!W.st)level+=.24;
    if(b.s0>0&&S.ball.some(q=>q.sp==='thr'&&Math.abs(q.s1-b.s0)<.06))level+=.09;
+   if(theirs)level=was+(level-was)*.66;/* the visitors on the move: a worried noise, not a cheer */
   }
   if(W.fumT!=null&&sec>=W.fumT)level+=.24;
+  level*=stakes(S);
   level=level>.60?.60+.27*(1-Math.exp(-3.7*(level-.60))):level;
   peak=Math.max(peak,level);
   const target=Math.max(level,peak*.88);
@@ -35937,18 +36036,25 @@ const stadium=(()=>{
   surge.setTargetAtTime(0,clock+(fast?.19:.32),fast?.25:.55);
  }
  function frame(S,t,sc){
-  if(!S.sim||!S.play||sc.set||!S.fwd||!UI.live?.playing)return;
+  if(!UI.live?.playing)return;
+  /* lined up: the noise builds before a third down, and drops for the home offense */
+  if(sc.set){if(pre!==sc&&bed&&S.p){pre=sc;bed.cancelScheduledValues(ctx.currentTime);bed.setTargetAtTime(hum(S),ctx.currentTime,.7)}return}
+  if(!S.sim||!S.play||!S.fwd)return;
   const now=S.fwd(t)/1000;
   if(scene!==sc){
    scene=sc;last=-1;peak=0;updateAt=-1;plan(S);
-   if(bed){bed.cancelScheduledValues(ctx.currentTime);bed.setTargetAtTime(S.p?.down>=3?.19:.145,ctx.currentTime,.36)}
+   if(bed){bed.cancelScheduledValues(ctx.currentTime);bed.setTargetAtTime(hum(S),ctx.currentTime,.36)}
   }
   if(now<=last)return;
-  for(const e of events)if(e.time>last&&e.time<=now&&now-e.time<.65&&bed){
+  /* how fast the play is running against real time, so the head start each clip needs is right at every speed */
+  {const c=ctx?.currentTime||0,d=c-lastClock;if(last>=0&&d>.004&&d<.12)pace+=(Math.max(.25,Math.min(4,(now-last)/d))-pace)*.25;lastClock=c}
+  if(bed)for(const e of events)if(!e.done&&e.time-(lead[e.key]||0)/e.rate*pace<=now){
+   e.done=1;
+   if(now-e.time>=.65)continue;
    if(e.key==='roar'){if(ctx.currentTime-cheer<1.45)continue;cheer=ctx.currentTime}
-   play(e.key,e.vol,e.rate,e.len);
+   play(e.key,e.vol*(trim[e.key]||1),e.rate,e.len);
   }
-  if(bed&&last<S.deadT&&now>=S.deadT)bed.setTargetAtTime(.108,ctx.currentTime,.45);
+  if(bed&&last<S.deadT&&now>=S.deadT)bed.setTargetAtTime(mood<0?.08:mood>0?.13:.105,ctx.currentTime,mood<0?.25:.45);
   crowd(S,t,now);
   last=now;
  }
