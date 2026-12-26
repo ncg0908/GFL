@@ -162,6 +162,7 @@ try{if(document.fonts&&document.fonts.load){['500','700','800'].forEach(w=>docum
 }
 @keyframes rotHint{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#rot svg{animation:none}}
+#island{position:fixed;top:0;left:0;right:0;height:4px;z-index:2147482000;pointer-events:none}
 html{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{height:100%;margin:0;padding:8px;overflow-y:auto;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
@@ -5529,8 +5530,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .gx-gap.gl-gain,.glance .gx-gap.gl-gain{background:#2f9e44;color:#fff}.gx-gap.gl-loss,.glance .gx-gap.gl-loss{background:#d13b40;color:#fff}
 .gx-hero{display:grid;grid-template-columns:122px minmax(0,1fr);align-items:center;gap:14px;width:100%;padding:0 12px 0 0;margin:0 0 10px;border:0;border-radius:14px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(105deg,color-mix(in srgb,var(--tc) 88%,#000),color-mix(in srgb,var(--tc) 46%,#090d14))}
 .gx-hero .gx-face.big{height:124px;border-radius:0}.gx-hero .gx-face.big>svg{width:116px;height:116px}
-.gx-hero>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
-.gx-hero small{font:700 13px/1.2 var(--body);color:#ffffffd9}.gx-hero b{font:800 16px/1.15 var(--display);letter-spacing:.02em}.gx-hero strong{font:800 56px/.92 var(--display);letter-spacing:-.02em}
+.gx-hero>span:not(.gx-face){display:flex;flex-direction:column;gap:3px;min-width:0}
+.gx-hero>span :is(small,b,strong){display:block}.gx-hero small{font:700 13px/1.2 var(--body);color:#ffffffd9}.gx-hero b{font:800 16px/1.15 var(--display);letter-spacing:.02em}.gx-hero strong{font:800 56px/.92 var(--display);letter-spacing:-.02em}
 .v8-perf-board .v8-pf-track{height:12px;border-radius:7px}
 .gx-pay{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0;border:0;background:none;color:var(--ink);text-align:left}
 .gx-pay>span:nth-child(2){flex:1;min-width:0}.gx-pay b{display:block;font:700 14px/1.2 var(--body)}.gx-pay b em{font:700 12px/1 var(--display);color:var(--muted)}
@@ -5688,11 +5689,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .st-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--ink) 76%,transparent)}
 .st-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.st-key b{font:800 17px/1 var(--display);color:var(--ink)}
 .st-key u{width:10px;height:10px;border-radius:50%;background:var(--k,var(--tc))}
-.st-key .me{--k:color-mix(in srgb,var(--tc) 84%,var(--ink) 14%)}.st-key .td{--k:#f2b63a}.st-key .ok{--k:#b8693a}.st-key .no{--k:color-mix(in srgb,var(--ink) 26%,transparent)}.st-key .it{--k:var(--loss)}.st-key .two{--k:color-mix(in srgb,var(--ink) 80%,var(--tc))}
+.st-key .me{--k:color-mix(in srgb,var(--tc) 84%,var(--ink) 14%)}.st-key .td{--k:var(--ink)}.st-key .ok{--k:#b8693a}.st-key .no{--k:color-mix(in srgb,var(--ink) 26%,transparent)}.st-key .it{--k:var(--loss)}.st-key .two{--k:color-mix(in srgb,var(--ink) 80%,var(--tc))}
 .st-balls{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.st-balls i{width:28px;height:17.5px}.st-balls.many{gap:4px}.st-balls.many i{width:20px;height:12.5px}.st-balls.big{gap:10px}.st-balls.big i{width:54px;height:34px}
 .st-balls svg,.st-helms svg,.st-ln u svg{display:block;width:100%;height:100%}
 .st-balls path,.st-ln u path{fill:#b8693a}.st-balls .lc,.st-ln u .lc{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:.9}
-.st-balls .td path{fill:#f2b63a}.st-balls .td .lc{fill:none;stroke:#5a3a00}.st-balls .it path{fill:var(--loss)}.st-balls .no path{fill:color-mix(in srgb,var(--ink) 13%,transparent)}.st-balls .no .lc,.st-balls .it .lc{fill:none}.st-balls .no .lc{stroke:none}
+.st-balls .td path{fill:var(--ink)}.st-balls .td .lc{fill:none;stroke:var(--surface)}.st-balls .it path{fill:var(--loss)}.st-balls .no path{fill:color-mix(in srgb,var(--ink) 13%,transparent)}.st-balls .no .lc,.st-balls .it .lc{fill:none}.st-balls .no .lc{stroke:none}
 .st-balls .mine path{fill:color-mix(in srgb,var(--tc) 86%,var(--ink) 12%)}.st-balls .mine .lc{fill:none}
 .st-helms{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:10px}.st-helms i{width:42px;height:38px;transform:rotate(-104deg)}
 .st-helms path{fill:color-mix(in srgb,var(--oc) 88%,var(--ink) 10%)}.st-helms .mk{fill:none;stroke:color-mix(in srgb,var(--ink) 80%,var(--oc));stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.st-helms .no{opacity:.24}
@@ -5703,7 +5704,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .st-field>small{display:flex;justify-content:space-between;font:700 11px/1 var(--display);color:var(--muted);margin-top:4px}
 .st-sb{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .st-sb>span{display:flex;align-items:center;justify-content:space-between;padding:10px 34px 10px 12px;border-radius:16px;color:#fff;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 88%,#000 6%),color-mix(in srgb,var(--tc) 55%,#0a0f16))}
-.st-sb>span:last-child{flex-direction:row-reverse;padding:10px 12px 10px 34px}.st-sb i{width:48px;height:48px}.st-sb i svg{width:100%;height:100%;display:block}.st-sb>span>b{font:800 38px/1 var(--display)}.st-sb .dim b{opacity:.6}
+.st-sb>span~span{flex-direction:row-reverse;padding:10px 12px 10px 34px}.st-sb i{width:48px;height:48px}.st-sb i svg{width:100%;height:100%;display:block}.st-sb>span>b{font:800 38px/1 var(--display)}.st-sb .dim b{opacity:.6}
 .st-sb>em{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;min-width:50px;padding:8px 9px;border-radius:14px;background:var(--surface2);font:700 11px/1 var(--display);color:var(--muted)}.st-sb>em b{font:800 16px/1 var(--display);color:var(--ink)}
 .st-row{display:grid;grid-template-columns:18px 44px minmax(0,1fr) 54px;align-items:center;gap:10px;width:100%;padding:8px 10px 8px 6px;margin:0 0 6px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);text-align:left}
 .st-row:last-child{margin-bottom:0}.st-row>em{font:800 17px/1 var(--display);font-style:normal;color:var(--muted);text-align:center}.st-row b{display:block;font:700 15px/1.2 var(--body)}.st-row small{font:600 12px/1.3 var(--body);color:var(--muted)}
@@ -36372,6 +36373,48 @@ function coachIssue(id,token){
 window.LiveCoachFlow=Object.freeze({snapshot:coachSnapState,setAuto:coachSetAuto,call:coachIssue});
 const coachView=coachSnapState,coachToggle=()=>coachSetAuto(!coachSnapState().auto),coachSubmit=coachIssue;
 // Stadium mix. Time cues against the simulated field clock, independent of playback rate.
+/* The strip around the camera belongs to the phone, not the page, so it is told what to wear: whatever is painted right below it,
+   dimming included. The thin bar at the very top is the same colour, for the browsers that read the page instead of the tag. */
+const island=(()=>{
+  let bar=null,now='',until=0,busy=0;
+  const num=c=>{const m=/^rgba?\(([^)]+)\)/.exec(c),q=!m&&/^color\(srgb ([^)]+)\)/.exec(c);if(!m&&!q)return null;const v=(m||q)[1].split(/[\s,/]+/).filter(Boolean).map(Number);return [...v.slice(0,3).map(n=>q?n*255:n),v[3]??1];};
+  const ease=e=>{let o=1;for(;e&&e!==document.documentElement;e=e.parentElement)o*=+getComputedStyle(e).opacity;return o;};
+  function tone(){
+    const y=5,x=innerWidth*.25,L=document.elementsFromPoint(x,y).reverse();let r=[13,20,27];
+    const lay=(c,o)=>{if(c&&c[3]*o>0){const a=Math.min(1,c[3]*o);r=r.map((v,i)=>v+(c[i]-v)*a);}};
+    lay(num(getComputedStyle(document.body).backgroundColor),1);
+    for(const e of L){
+      if(e===document.documentElement||e.closest('svg')||e.getBoundingClientRect().width<innerWidth*.7)continue;   /* a button is not the background */
+      const s=getComputedStyle(e),g=/gradient\(/.test(s.backgroundImage)&&s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb [^)]+\)/g),c=num(s.backgroundColor);
+      if(!g&&!(c&&c[3]))continue;const o=ease(e);lay(c,o);
+      if(g){
+        /* a glow is read where the strip meets it: how far that is from its middle, along its own stops */
+        const m=/radial-gradient\(([^,]*?)at ([\d.-]+)% ([\d.-]+)%/.exec(s.backgroundImage),b=e.getBoundingClientRect();
+        if(m){
+          const S=[...s.backgroundImage.matchAll(/(rgba?\([^)]+\)|color\(srgb [^)]+\))(?: ([\d.]+)(%|px))?/g)].map(z=>[num(z[1]),z[2]==null?null:+z[2]/100]);if(S[0][1]==null)S[0][1]=0;if(S.at(-1)[1]==null)S.at(-1)[1]=1;const stops=S.filter(z=>z[1]!=null);
+          const cx=b.width*m[2]/100,cy=b.height*m[3]/100,z=/([\d.]+)% ([\d.]+)%/.exec(m[1]),rx=z?b.width*z[1]/100:Math.max(cx,b.width-cx)*Math.SQRT2,ry=z?b.height*z[2]/100:Math.max(cy,b.height-cy)*Math.SQRT2,N=7,sum=[0,0,0,0];
+          for(let n=0;n<N;n++){const d=Math.hypot((b.width*(n+.5)/N-cx)/rx,(y-b.top-cy)/ry);let k=stops.findIndex(q=>q[1]>=d);if(k<0)k=stops.length-1;const q=stops[k],p=stops[Math.max(0,k-1)],f=q[1]>p[1]?Math.min(1,(d-p[1])/(q[1]-p[1])):1;for(let i=0;i<4;i++)sum[i]+=(p[0][i]+(q[0][i]-p[0][i])*f)/N;}
+          lay(sum,o);continue;
+        }
+        lay(num(g[0]),o);
+      }
+    }
+    /* a sheet on its way out no longer takes touches, so it is not in the list, but it still darkens the page */
+    for(const q of document.querySelectorAll('.sheet.closing>.sheet-bg'))lay(num(getComputedStyle(q).backgroundColor),+getComputedStyle(q).opacity);
+    return 'rgb('+r.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(', ')+')';
+  }
+  function paint(){
+    if(document.hidden||!document.body)return;const c=tone();if(c===now)return;now=c;
+    if(!bar){bar=document.createElement('div');bar.id='island';bar.setAttribute('aria-hidden','true');document.body.append(bar);}
+    bar.style.backgroundColor=c;document.documentElement.style.backgroundColor=c;
+    for(const m of document.querySelectorAll('meta[name="theme-color"]'))m.content=c;
+  }
+  /* anything that can change the picture is followed until it has settled */
+  function follow(ms=650){until=performance.now()+ms;if(busy)return;busy=1;const f=()=>{try{paint();}catch(e){softErr('island',e);}if(performance.now()<until)requestAnimationFrame(f);else busy=0;};requestAnimationFrame(f);}
+  for(const e of ['click','touchend','keydown','animationstart','transitionrun','visibilitychange','resize','load'])(e==='resize'||e==='load'?window:document).addEventListener(e,()=>follow(e==='animationstart'||e==='transitionrun'?300:650),{passive:true,capture:true});
+  setInterval(()=>{if(!busy)follow(0);},500);follow();
+  return {follow,get tone(){return now;}};
+})();
 /* ===================== music =====================
    The tracks live beside the page in music/. A copy of the game opened on its own, away from the site, asks the project for them instead. */
 const MUSIC_HOME='https://raw.githubusercontent.com/ncg0908/GFL/main/music/';
@@ -36382,10 +36425,10 @@ async function musicFile(name){
 }
 /* The menu player. One track after another, whatever screen is open. It only gives way to a live game, and the next track starts after it. */
 const jukebox=(()=>{
-  const TRACKS=[['Double Parked','double-parked',93],['Night Shift','night-shift',105],['Plus One','plus-one',112],['Valet','valet',101]],BARS=44;
+  const TRACKS=[['After Six','after-six',135],['Long Way Home','long-way-home',141],['Porch Light','porch-light',156],['Spare Key','spare-key',155],['Day Rate','day-rate',128]],BARS=44;
   let ctx,out,ear,src=null,srcGain=null,buf=null,i=0,at=0,began=0,vol=.6,paused=false,wasLive=false,loading=0,failed=0,ahead=null,drag=false,raf=0;
-  try{const s=JSON.parse(localStorage.getItem('gfl.music')||'{}');i=(s.i|0)%TRACKS.length;paused=!!s.paused;if(s.vol>=0&&s.vol<=1)vol=s.vol;}catch(e){}
-  const keep=()=>{try{localStorage.setItem('gfl.music',JSON.stringify({i,paused,vol}));}catch(e){}};
+  try{const s=JSON.parse(localStorage.getItem('gfl.music2')||'{}');i=(s.i|0)%TRACKS.length;paused=!!s.paused;if(s.vol>=0&&s.vol<=1)vol=s.vol;}catch(e){}
+  const keep=()=>{try{localStorage.setItem('gfl.music2',JSON.stringify({i,paused,vol}));}catch(e){}};
   const loud=v=>v*v*.85,len=()=>buf?buf.duration:TRACKS[i][2],spot=()=>Math.min(len(),src?at+ctx.currentTime-began:at);
   const live=()=>typeof UI!=='undefined'&&!!UI.live,want=()=>!paused&&!live()&&!document.hidden;
   function hush(sec){
@@ -36576,7 +36619,7 @@ const stadium=(()=>{
   if(!L?.playing||L.idx&&!L.again||L.hi||!bed||!bank.tOpen||liveGame()?.neutral)return;
   if(!house('tOpen',null,2,.25))return;
   const c=ctx.currentTime,g=bus.gain;L.hi=show.end;
-  show.v.disconnect();show.v.connect(top);show.v.gain.value=.68;
+  show.v.disconnect();show.v.connect(top);show.v.gain.value=.4*.84;   /* the same level as the call at the end */
   g.cancelScheduledValues(c);g.setTargetAtTime(.36,c,.12);g.setTargetAtTime(.84,show.end-.15,.3);
  }
  /* how much longer the opening kick should wait, in ms. `lead`: how long after play starts the ball is kicked */
