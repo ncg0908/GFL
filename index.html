@@ -36500,10 +36500,11 @@ const stadium=(()=>{
  function enabled(){return !!(UI.live?.playing||ringing)&&!muted&&!document.hidden}
  function stop(){
   if(!bed&&!active.size)return;
+  if(show?.k==='tOpen'&&show.end>ctx.currentTime+.3){shown.delete('tOpen');if(session){session.hi=session.held=session.since=0;session.again=1}}   /* cut off by a pause: from the top when play resumes */
   const end=ctx.currentTime+.045;
   bus.gain.cancelScheduledValues(ctx.currentTime);bus.gain.setTargetAtTime(0,ctx.currentTime,.009);
   for(const a of active)a.stop(end);
-  active.clear();talk=show=null;ringing=0;owed=null;cheers=surge=bed=bus=noise=null;cheer=gloom=-10;party=-20;sour=0;voices.clear();
+  active.clear();talk=show=null;ringing=0;cheers=surge=bed=bus=noise=null;cheer=gloom=-10;party=-20;sour=0;voices.clear();
  }
  function play(key,gain,rate=1,len=0,wait=0,skip=0){
   if(!bus||!bank[key]||!enabled())return;
@@ -36527,11 +36528,11 @@ const stadium=(()=>{
   const limiter=ctx.createDynamicsCompressor();
   limiter.threshold.value=-7;limiter.knee.value=5;limiter.ratio.value=8;
   limiter.attack.value=.003;limiter.release.value=.18;
-  bus.connect(limiter);limiter.connect(ctx.destination);bus.gain.value=0;
+  bus.connect(limiter);limiter.connect(ctx.destination);top=limiter;bus.gain.value=0;
   bus.gain.setTargetAtTime(.84,ctx.currentTime,.12);
   const end=over();if(end)ringing={};   /* lets the first sounds through */
   bed=play('bed',.115);
-  if(end){ringing=0;finale()}
+  if(end){ringing=0;finale()}else welcome();
  }
  /* The game is over: the call, the crowd and the music together. The crowd thins out over a minute and the music plays on
     until you leave. Skipping to the final lands in the same place. */
@@ -36568,6 +36569,24 @@ const stadium=(()=>{
    lap(t,won&&first?SUITE.score:SUITE.funk);
   });
  }
+ /* Before the opening kickoff the home side is welcomed by name, at any speed: the stands drop under the announcer, and the kick
+    waits until it has been said. */
+ function welcome(){
+  const L=UI.live;
+  if(!L?.playing||L.idx&&!L.again||L.hi||!bed||!bank.tOpen||liveGame()?.neutral)return;
+  if(!house('tOpen',null,2,.25))return;
+  const c=ctx.currentTime,g=bus.gain;L.hi=show.end;
+  show.v.disconnect();show.v.connect(top);show.v.gain.value=.68;
+  g.cancelScheduledValues(c);g.setTargetAtTime(.36,c,.12);g.setTargetAtTime(.84,show.end-.15,.3);
+ }
+ /* how much longer the opening kick should wait, in ms. `lead`: how long after play starts the ball is kicked */
+ function hold(L,lead){
+  if(!L||L.idx||L.held||muted||liveGame()?.neutral||!enabled())return 0;
+  const now=performance.now();L.since=L.since||now;
+  if(L.hi){const w=(L.hi+.35-lead-ctx.currentTime)*1000;L.held=1;return w>30?w:0}
+  if(now-L.since<5000)return 120;   /* still being unpacked */
+  L.held=1;return 0;
+ }
  function sync(){
   try{
    if(session!==UI.live){stop();session=UI.live;scene=null;said.clear();saidAt=-20;shown.clear();seen.clear();idleAt=ctx?.currentTime??-20;club=null}
@@ -36583,10 +36602,10 @@ const stadium=(()=>{
    {const g=liveGame();if(g&&club!==g.id){club=g.id;const ab=T(g.h)?.abbr;
     for(const [to,from] of [['tOpen',g.neutral?'':'o'+ab],['tWin',g.neutral?'':'w'+ab],['tBye','b'+Math.abs(g.id|0)%6]]){
      delete bank[to];const src=teamPA[from];if(!src)continue;
-     ctx.decodeAudioData(Uint8Array.from(atob(src),c=>c.charCodeAt(0)).buffer,b=>{if(club===g.id)bank[to]=b},()=>{});
+     ctx.decodeAudioData(Uint8Array.from(atob(src),c=>c.charCodeAt(0)).buffer,b=>{if(club===g.id){bank[to]=b;welcome()}},()=>{});
     }}}
    if(fresh1){fresh1=false;
-    for(const [key,src] of Object.entries(clips)){
+    for(const [key,src] of Object.entries(clips).sort((a,b)=>(b[0]==='bed')-(a[0]==='bed'))){
      const bytes=Uint8Array.from(atob(src),c=>c.charCodeAt(0));
      ctx.decodeAudioData(bytes.buffer,b=>{bank[key]=b;start()},()=>console.warn('Stadium clip unavailable',key));
     }
@@ -36733,7 +36752,7 @@ const stadium=(()=>{
  }
  /* The stadium itself: the announcer and the music. One thing at a time, seldom the same thing twice running, and it always makes
     room for the snap count. `over`: an announcement that may run on under the count, turned down. */
- let show=null,shown=new Map(),idleAt=-20,staged=null,owed=null;
+ let show=null,shown=new Map(),idleAt=-20,staged=null;
  const REST={pTD:5,mScore:5,pFirst:75,mFirst:60,pThird:150,pLoud:60,pGoal:60,pStop:60,mFunk:60,mRed:90,mRally:80,mThird:80};
  function house(k,sc,over=0,wait=0){
   if(!bus||!enabled()||!bank[k])return false;
@@ -36757,7 +36776,7 @@ const stadium=(()=>{
  const REAL=/^(run|pass|inc|sack|int|fum|td|safety)$/;
  function stage(S,sc,left){
   const p=S.p||{},P=(S.play?.g||S.g||liveGame())?.plays||[],i=P.indexOf(p),flat=neutral(S),think=!!S.coachHuddle,last=P.slice(0,Math.max(0,i)).reverse(),z=last.find(x=>x.type!=='note');
-  if(S.stk==='ko'||S.kick){if(!z&&i>=0){if(flat)house('pKick',sc,2);else if(!house('tOpen',sc,2))owed=p}return}
+  if(S.stk==='ko'||S.kick){if(!z&&i>=0&&flat)house('pKick',sc,2);return}
   if(p.q>3&&z&&z.q<=3){house('pOver',sc,1);return}
   if(flat)return;
   if(p.pos===0&&p.down>=3&&(think||REAL.test(p.type))){
@@ -37002,7 +37021,7 @@ const stadium=(()=>{
   const {s,v}=noise,t=ctx.currentTime;noise=null;
   v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(0,t,sec/3);s.stop(t+sec*1.6);
  }
- let fresh1=false,club=null,counted=null,ringing=0,mood=0,pre=null,card=null,called=null,sour=0,lastClock=0,pace=1;
+ let top=null,fresh1=false,club=null,counted=null,ringing=0,mood=0,pre=null,card=null,called=null,sour=0,lastClock=0,pace=1;
  let surge,cheers,curve=null,tail=null,updateAt=-1;
  /* How the home crowd feels through the play, ten times a second. joy: above zero they like what they see, below zero they do not.
     edge: plain tension, whoever it is for (a ball in the air, a kick, a third down). */
@@ -37102,8 +37121,6 @@ const stadium=(()=>{
   if(sc.set&&staged!==sc&&bed&&S.pat==null&&L.speed!==2&&S.p&&(S.coachHuddle||S.play)){
    staged=sc;stage(S,sc,S.coachHuddle?9:FV.mv?(FV.mv.T-(FV.mv.u||0))/(FV.mv.pace||1)+.5:.5);
   }
-  if(owed&&S.p&&owed!==S.p)owed=null;
-  if(owed&&bed&&house('tOpen',sc,2))owed=null;   /* still being unpacked when the teams lined up */
   if(sc.set&&S.coachHuddle&&bed)idle(S);
   if(sc.set&&chatted!==sc&&bed&&S.pat==null&&L.speed!==2&&S.p&&S.stk!=='ko'&&(S.coachHuddle||S.play&&FV.mv)){chatted=sc;chatter(S,S.coachHuddle?9:(FV.mv.T-(FV.mv.u||0))/(FV.mv.pace||1)+(S.play.Tsnap||0)-.4)}
   /* third down with the visitors' ball: the stands build, then stomp until the play is over */
@@ -37221,7 +37238,7 @@ const stadium=(()=>{
   if(p.decl||g?.neutral)return;
   if(p.pt===1)react('boo',1,L9(p),0,fast?.3:.5);else if(p.pt===0)react('roar',.8,L9(p),0,fast?.3:.5);
  }
- return {sync,toggle,stop,frame,flag};
+ return {sync,toggle,stop,frame,flag,hold};
 })();
 
 function openLive(gid,freshBroadcast=false){
@@ -38029,6 +38046,7 @@ function liveSnapStep(g,L,plan){
 /* idx is the first unresolved entry. A previous try or a halftime show
    finishes before any highlight jump, kickoff, foul or snap at this index. */
 function tickLive(){
+  {const w=stadium.hold(UI.live,UI.live?.speed===1?3:1.2);if(w){schedLive(w);return;}}
   const L=UI.live,g=liveGame();
   if(FV.cv?.style.opacity==='0'&&L?.ph!=='jmp')FV.cv.style.opacity='1';
   if(!L?.playing||!g)return;
