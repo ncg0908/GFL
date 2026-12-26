@@ -162,7 +162,6 @@ try{if(document.fonts&&document.fonts.load){['500','700','800'].forEach(w=>docum
 }
 @keyframes rotHint{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#rot svg{animation:none}}
-#island{position:fixed;top:0;left:0;right:0;height:4px;z-index:2147482000;pointer-events:none}
 html{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{height:100%;margin:0;padding:8px;overflow-y:auto;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
@@ -7330,6 +7329,29 @@ label.hx>input{all:unset!important;position:absolute!important;width:1px!importa
  #live .cc-recommended{grid-column:1/-1;grid-row:3;justify-self:center;font-size:8px;padding:1px 2px}
  #live #lvBody:has(.cc-sheet){overflow:auto}
 }
+
+/* ===================== the top of the phone =====================
+   The phone paints the strip around the camera itself, in the one colour it read when the game was opened (theme-color, #152029), and never
+   changes it. So nothing tries to recolour the strip: every screen, and every dimmed page, begins in that colour and eases into its own. */
+:root{--strip:#152029;--strip0:rgba(21,32,41,0);--fromStrip:linear-gradient(180deg,var(--strip) 0,var(--strip) env(safe-area-inset-top,0px),rgba(21,32,41,.74) calc(env(safe-area-inset-top,0px) + 24px),rgba(21,32,41,.26) calc(env(safe-area-inset-top,0px) + 62px),var(--strip0) calc(env(safe-area-inset-top,0px) + 100px))}
+html{background:var(--strip)}
+#ripShow:focus-visible,.welc:focus-visible{outline:0}
+body:not(.dnight){background:var(--fromStrip) fixed,var(--bg)}
+body.dnight{background:var(--fromStrip) fixed,radial-gradient(ellipse at 50% 120%,#24385E 0%,#101A30 40%,#060914 75%) fixed}
+.lt{background:var(--fromStrip),radial-gradient(120% 70% at 50% 0%,#1B2C4A 0%,#0B1322 55%,#05080F 100%)}
+.ch-bg{background:var(--fromStrip),radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--tc) 85%,#FFFFFF 15%) 0%,var(--tc) 28%,color-mix(in srgb,var(--tc) 35%,#05070B) 70%,#05070B 100%)}
+.lsb{background:var(--fromStrip),radial-gradient(120% 55% at 50% 0,#17283A 0,#0B131C 55%,#070C12 100%)}
+.pg-ov{background:var(--fromStrip),radial-gradient(ellipse at 50% 30%,rgba(28,40,52,.94),rgba(6,9,13,.97))}
+.aw{background:var(--fromStrip),radial-gradient(ellipse at 50% -10%,#2A3442,var(--po-bg) 60%)}
+.cov{background:var(--fromStrip),radial-gradient(ellipse at 50% 0%,#1E2836,#05080C 70%)}
+.wr::after{content:"";position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 100px);z-index:1;pointer-events:none;background:var(--fromStrip)}
+/* a page that dims for a sheet dims from the top down, so its header still meets the strip */
+.sheet-bg{background:linear-gradient(180deg,transparent env(safe-area-inset-top,0px),var(--scrim) calc(env(safe-area-inset-top,0px) + 64px))}
+#ripShow{background:var(--fromStrip)}
+#shopNotes::backdrop{background:linear-gradient(180deg,transparent env(safe-area-inset-top,0px),#03070cba calc(env(safe-area-inset-top,0px) + 64px))}
+#lvBar .wrap{padding-block:9px 4px}
+#live .fl-pk{color:#fff}
+.welc{background:linear-gradient(180deg,transparent env(safe-area-inset-top,0px),rgba(5,8,12,.72) calc(env(safe-area-inset-top,0px) + 90px))}
 </style>
 <script>
 (()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
@@ -36373,48 +36395,6 @@ function coachIssue(id,token){
 window.LiveCoachFlow=Object.freeze({snapshot:coachSnapState,setAuto:coachSetAuto,call:coachIssue});
 const coachView=coachSnapState,coachToggle=()=>coachSetAuto(!coachSnapState().auto),coachSubmit=coachIssue;
 // Stadium mix. Time cues against the simulated field clock, independent of playback rate.
-/* The strip around the camera belongs to the phone, not the page, so it is told what to wear: whatever is painted right below it,
-   dimming included. The thin bar at the very top is the same colour, for the browsers that read the page instead of the tag. */
-const island=(()=>{
-  let bar=null,now='',until=0,busy=0;
-  const num=c=>{const m=/^rgba?\(([^)]+)\)/.exec(c),q=!m&&/^color\(srgb ([^)]+)\)/.exec(c);if(!m&&!q)return null;const v=(m||q)[1].split(/[\s,/]+/).filter(Boolean).map(Number);return [...v.slice(0,3).map(n=>q?n*255:n),v[3]??1];};
-  const ease=e=>{let o=1;for(;e&&e!==document.documentElement;e=e.parentElement)o*=+getComputedStyle(e).opacity;return o;};
-  function tone(){
-    const y=5,x=innerWidth*.25,L=document.elementsFromPoint(x,y).reverse();let r=[13,20,27];
-    const lay=(c,o)=>{if(c&&c[3]*o>0){const a=Math.min(1,c[3]*o);r=r.map((v,i)=>v+(c[i]-v)*a);}};
-    lay(num(getComputedStyle(document.body).backgroundColor),1);
-    for(const e of L){
-      if(e===document.documentElement||e.closest('svg')||e.getBoundingClientRect().width<innerWidth*.7)continue;   /* a button is not the background */
-      const s=getComputedStyle(e),g=/gradient\(/.test(s.backgroundImage)&&s.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb [^)]+\)/g),c=num(s.backgroundColor);
-      if(!g&&!(c&&c[3]))continue;const o=ease(e);lay(c,o);
-      if(g){
-        /* a glow is read where the strip meets it: how far that is from its middle, along its own stops */
-        const m=/radial-gradient\(([^,]*?)at ([\d.-]+)% ([\d.-]+)%/.exec(s.backgroundImage),b=e.getBoundingClientRect();
-        if(m){
-          const S=[...s.backgroundImage.matchAll(/(rgba?\([^)]+\)|color\(srgb [^)]+\))(?: ([\d.]+)(%|px))?/g)].map(z=>[num(z[1]),z[2]==null?null:+z[2]/100]);if(S[0][1]==null)S[0][1]=0;if(S.at(-1)[1]==null)S.at(-1)[1]=1;const stops=S.filter(z=>z[1]!=null);
-          const cx=b.width*m[2]/100,cy=b.height*m[3]/100,z=/([\d.]+)% ([\d.]+)%/.exec(m[1]),rx=z?b.width*z[1]/100:Math.max(cx,b.width-cx)*Math.SQRT2,ry=z?b.height*z[2]/100:Math.max(cy,b.height-cy)*Math.SQRT2,N=7,sum=[0,0,0,0];
-          for(let n=0;n<N;n++){const d=Math.hypot((b.width*(n+.5)/N-cx)/rx,(y-b.top-cy)/ry);let k=stops.findIndex(q=>q[1]>=d);if(k<0)k=stops.length-1;const q=stops[k],p=stops[Math.max(0,k-1)],f=q[1]>p[1]?Math.min(1,(d-p[1])/(q[1]-p[1])):1;for(let i=0;i<4;i++)sum[i]+=(p[0][i]+(q[0][i]-p[0][i])*f)/N;}
-          lay(sum,o);continue;
-        }
-        lay(num(g[0]),o);
-      }
-    }
-    /* a sheet on its way out no longer takes touches, so it is not in the list, but it still darkens the page */
-    for(const q of document.querySelectorAll('.sheet.closing>.sheet-bg'))lay(num(getComputedStyle(q).backgroundColor),+getComputedStyle(q).opacity);
-    return 'rgb('+r.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(', ')+')';
-  }
-  function paint(){
-    if(document.hidden||!document.body)return;const c=tone();if(c===now)return;now=c;
-    if(!bar){bar=document.createElement('div');bar.id='island';bar.setAttribute('aria-hidden','true');document.body.append(bar);}
-    bar.style.backgroundColor=c;document.documentElement.style.backgroundColor=c;
-    for(const m of document.querySelectorAll('meta[name="theme-color"]'))m.content=c;
-  }
-  /* anything that can change the picture is followed until it has settled */
-  function follow(ms=650){until=performance.now()+ms;if(busy)return;busy=1;const f=()=>{try{paint();}catch(e){softErr('island',e);}if(performance.now()<until)requestAnimationFrame(f);else busy=0;};requestAnimationFrame(f);}
-  for(const e of ['click','touchend','keydown','animationstart','transitionrun','visibilitychange','resize','load'])(e==='resize'||e==='load'?window:document).addEventListener(e,()=>follow(e==='animationstart'||e==='transitionrun'?300:650),{passive:true,capture:true});
-  setInterval(()=>{if(!busy)follow(0);},500);follow();
-  return {follow,get tone(){return now;}};
-})();
 /* ===================== music =====================
    The tracks live beside the page in music/. A copy of the game opened on its own, away from the site, asks the project for them instead. */
 const MUSIC_HOME='https://raw.githubusercontent.com/ncg0908/GFL/main/music/';
@@ -36425,20 +36405,23 @@ async function musicFile(name){
 }
 /* The menu player. One track after another, whatever screen is open. It only gives way to a live game, and the next track starts after it. */
 const jukebox=(()=>{
+  /* the game's own song belongs to the way in: the start screen, your GM's desk and the wheel of teams. The five tracks begin with the menu itself. */
+  const THEME=['Start Your Dynasty','start-your-dynasty',80],THEME_GAIN=.82;let intro=false,spare=0;
+  const setup=()=>typeof G==='undefined'||!G||G.user==null||!!UI.menu||intro&&!!UI.welcome,song=()=>intro?THEME:TRACKS[i],want0=()=>!paused&&!document.hidden;
   const TRACKS=[['After Six','after-six',135],['Long Way Home','long-way-home',141],['Porch Light','porch-light',156],['Spare Key','spare-key',155],['Day Rate','day-rate',128]],BARS=44;
   let ctx,out,ear,src=null,srcGain=null,buf=null,i=0,at=0,began=0,vol=.6,paused=false,wasLive=false,loading=0,failed=0,ahead=null,drag=false,raf=0;
   try{const s=JSON.parse(localStorage.getItem('gfl.music2')||'{}');i=(s.i|0)%TRACKS.length;paused=!!s.paused;if(s.vol>=0&&s.vol<=1)vol=s.vol;}catch(e){}
   const keep=()=>{try{localStorage.setItem('gfl.music2',JSON.stringify({i,paused,vol}));}catch(e){}};
-  const loud=v=>v*v*.85,len=()=>buf?buf.duration:TRACKS[i][2],spot=()=>Math.min(len(),src?at+ctx.currentTime-began:at);
+  const loud=v=>v*v*.85,len=()=>buf?buf.duration:song()[2],spot=()=>Math.min(len(),src?at+ctx.currentTime-began:at);
   const live=()=>typeof UI!=='undefined'&&!!UI.live,want=()=>!paused&&!live()&&!document.hidden;
   function hush(sec){
     if(!src)return;at=spot();const s=src,g=srcGain,c=ctx.currentTime;src=srcGain=null;s.onended=null;
     g.gain.cancelScheduledValues(c);g.gain.setValueAtTime(g.gain.value,c);g.gain.linearRampToValueAtTime(0,c+sec);s.stop(c+sec+.02);
   }
   async function load(){
-    const n=i,me=++loading;failed=0;
+    const n=intro?-1:i,me=++loading;failed=0;
     try{
-      const b=ahead&&ahead.n===n?await ahead.b:await musicFile(TRACKS[n][1]);ahead=null;
+      const b=ahead&&ahead.n===n?await ahead.b:await musicFile(song()[1]);ahead=null;
       const d=await new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no));
       if(me!==loading)return;buf=d;loading=0;tick();
     }catch(e){if(me!==loading)return;loading=0;ahead=null;failed=Date.now();softErr('music',e);paint();}
@@ -36446,18 +36429,22 @@ const jukebox=(()=>{
   function go(n,pos=0){hush(.18);i=(n+TRACKS.length)%TRACKS.length;at=pos;buf=null;loading=0;failed=0;keep();tick();}
   function start(){
     const s=ctx.createBufferSource(),g=ctx.createGain(),c=ctx.currentTime;if(at>=buf.duration-.05)at=0;
-    s.buffer=buf;s.connect(g);g.connect(ear);g.gain.setValueAtTime(0,c);g.gain.linearRampToValueAtTime(1,c+(at?.35:.03));
-    s.onended=()=>{if(src===s){src=srcGain=null;at=0;go(i+1);}};s.start(c,at);src=s;srcGain=g;began=c;
+    s.buffer=buf;s.connect(g);g.connect(ear);g.gain.setValueAtTime(0,c);g.gain.linearRampToValueAtTime(intro?THEME_GAIN:1,c+(at?.35:.03));
+    s.onended=()=>{if(src===s){src=srcGain=null;at=0;if(intro)tick();else go(i+1);}};s.start(c,at);src=s;srcGain=g;began=c;
   }
   /* the one place that decides whether there should be music right now */
   function tick(){
+    const st=setup();
+    if(st!==intro){const was=at=spot();hush(st?.5:1.1);intro=st;at=st?0:spare;if(st)spare=was;buf=null;loading=0;failed=0;if(ahead&&ahead.n!==(st?-1:i))ahead=null;}
+    /* fetched before the first touch, so the song answers it at once; the first track is fetched while the song plays */
+    if(intro&&!ahead&&!loading&&want0()&&document.querySelector('.st-splash,.gmx,.slx')&&(!buf||src)&&!(failed&&Date.now()-failed<15000)){const n=buf?i:-1,b=musicFile(n<0?THEME[1]:TRACKS[n][1]);b.catch(()=>{});ahead={n,b};}
     const on=live();
     if(on!==wasLive){wasLive=on;if(on)hush(.5);else{go(i+1);return;}}
     if(!want()){hush(.25);paint();return;}
     if(ctx&&ctx.state==='running'){
       if(!buf){if(!loading&&(!failed||Date.now()-failed>15000))load();}
       else if(!src)start();
-      else if(!ahead&&len()-spot()<25){const n=(i+1)%TRACKS.length,b=musicFile(TRACKS[n][1]);b.catch(()=>{});ahead={n,b};}
+      else if(!intro&&!ahead&&len()-spot()<25){const n=(i+1)%TRACKS.length,b=musicFile(TRACKS[n][1]);b.catch(()=>{});ahead={n,b};}
     }
     paint();
   }
@@ -36487,7 +36474,7 @@ const jukebox=(()=>{
   function paint(){
     if(!$('jk'))return;
     const b=$('jkPlay'),k=paused?'play':'pause',p=$('jkPos'),v=$('jkVol'),d=len(),s=drag?p.value/1000*d:spot();
-    put('jkName',TRACKS[i][0]);put('jkSub',failed?'Could not load. Check your connection':`GFL After Hours · Track ${i+1} of ${TRACKS.length}`);put('jkNow',clock(s));put('jkEnd',clock(d));
+    put('jkName',song()[0]);put('jkSub',failed?'Could not load. Check your connection':`GFL After Hours · Track ${i+1} of ${TRACKS.length}`);put('jkNow',clock(s));put('jkEnd',clock(d));
     if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=ic(I[k],32);b.setAttribute('aria-label',paused?'Play':'Pause');}
     if(!drag)p.value=Math.round(s/d*1000);fill(p,p.value/10);p.setAttribute('aria-valuetext',clock(s)+' of '+clock(d));
     if(document.activeElement!==v||!v.dataset.on){v.value=Math.round(vol*100);v.dataset.on=1;}fill(v,v.value);
@@ -36524,7 +36511,7 @@ const jukebox=(()=>{
   document.addEventListener('change',e=>{if(e.target.id!=='jkPos')return;drag=false;const p=e.target.value/1000*len();hush(.05);at=p;tick();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});spin();}tick();});
   setInterval(tick,400);
-  return {html,tick,get now(){return {track:TRACKS[i][0],at:spot(),playing:!!src,paused,vol,live:wasLive,state:ctx?.state,loading,failed}}};
+  return {html,tick,get now(){return {track:song()[0],at:spot(),playing:!!src,paused,vol,live:wasLive,state:ctx?.state,loading,failed}}};
 })();
 const stadium=(()=>{
  /* every club's own welcome and win call, and six goodbyes. Only the home side's are unpacked */
